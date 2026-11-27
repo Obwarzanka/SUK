@@ -217,18 +217,38 @@ public class SimRailWindow : DarkWindow
                         if ((i > 0 ? kv.Value[..i] : kv.Value) == en.EntrySig && !mapa.Mapa.ContainsKey(kv.Key + "bl")) blokadySrk.Add(kv.Key + "bl");
                     }
                 }
+        // nazwy przychodzą w pisowni SRK (inna wielkość liter niż w mapie) – słownik bez rozróżniania wielkości liter
+        var mapaBezWielkosci = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var kv in mapa.Mapa) mapaBezWielkosci.TryAdd(kv.Key, kv.Value);
         string Rodzaj(string nazwaGry)
         {
             if (blokadySrk.Contains(nazwaGry)) return "blokada";
-            if (v == null || !mapa.Mapa.TryGetValue(nazwaGry, out var id)) return "odcinek";
+            if (v == null || !mapaBezWielkosci.TryGetValue(nazwaGry, out var id)) return "odcinek";
             var i = id.IndexOf('~'); if (i > 0) id = id[..i];
             return v.Switches.ContainsKey(id) ? "zwrotnica" : v.Signals.ContainsKey(id) ? "sygnalizator" : v.Blocks.ContainsKey(id) ? "blokada"
                  : v.Derailers.ContainsKey(id) ? "wykolejnica" : "odcinek";
         }
+        // Posterunek obiektu (pulpit LCS z kilku stacji): kod z identyfikatora SUK („PS:12” → PS) → nazwa z „posts” układu
+        // → ta sama nazwa z listy posterunków mapy (pisownia gry). Blokada „<semafor>bl” – posterunek semafora.
+        var postyUkladu = station?.Posts ?? new Dictionary<string, string>();
+        string Posterunek(string nazwaGry)
+        {
+            if (mapa.Posterunki.Count <= 1) return mapa.Posterunki.FirstOrDefault();
+            if (string.IsNullOrEmpty(nazwaGry)) return null;
+            // blokada „<semafor>bl” i koniec na szlak „<semafor>kps” – posterunek semafora (wp_tbl w mapie LCS wskazuje
+            // powtarzacz WY na pulpicie Knapówki, a blokada należy do Włoszczowej, jak semafor wp_t)
+            string id = null;
+            foreach (var k in new[] { "bl", "kps" })
+                if (id == null && nazwaGry.Length > k.Length && nazwaGry.EndsWith(k, StringComparison.OrdinalIgnoreCase)) mapaBezWielkosci.TryGetValue(nazwaGry[..^k.Length], out id);
+            if (id == null && !mapaBezWielkosci.TryGetValue(nazwaGry, out id)) return null;
+            var i = id.IndexOf(':');
+            if (i <= 0 || !postyUkladu.TryGetValue(id[..i], out var nazwa)) return null;
+            return mapa.Posterunki.FirstOrDefault(p => SimRailMapa.Klucz(p) == SimRailMapa.Klucz(nazwa));
+        }
         try
         {
             odb.Wyczysc();
-            odb.UzyjSrk(adr, mapa.Mapa.Keys.Concat(blokadySrk), Rodzaj, mapa.Posterunki.FirstOrDefault() ?? "");
+            odb.UzyjSrk(adr, mapa.Mapa.Keys.Concat(blokadySrk), Rodzaj, mapa.Posterunki, Posterunek);
             btnSrk.Content = "Rozłącz SRK"; btnStart.Content = "Nasłuchuj";
             status.Text = $"Łączenie z serwerem SRK {adr} ({mapa.Mapa.Count} obiektów z mapy, {blokadySrk.Count} blokad liniowych)…";
         }

@@ -37,9 +37,11 @@ public sealed class SrkKlient : IDisposable
     const int VdAll = -641;
 
     readonly SimRailOdbiornik odb;
-    readonly string adres, stacja, nazwaKlienta;
+    readonly string adres, nazwaKlienta;
+    /// <summary>Posterunki gry układu – jeden albo kilka (pulpit LCS).</summary>
+    readonly List<string> stacje;
     readonly HashSet<string> nazwy;
-    readonly Func<string, string> rodzajDla;
+    readonly Func<string, string> rodzajDla, stacjaDla;
     readonly ConcurrentQueue<NetMQMessage> doWyslania = new();
     readonly ConcurrentDictionary<long, TaskCompletionSource<string>> statusy = new();
     /// <summary>nazwa (bez względu na wielkość liter) → pisownia SRK.</summary>
@@ -67,19 +69,29 @@ public sealed class SrkKlient : IDisposable
 
     /// <param name="nazwy">nazwy obiektów gry z mapy układu – tylko je program zbiera (zmiany przychodzą dla całej mapy)</param>
     /// <param name="rodzajDla">rodzaj obiektu wg układu SUK: zwrotnica / sygnalizator / blokada / wykolejnica / odcinek</param>
-    /// <param name="stacja">posterunek gry układu (do polecenia, filtra pulpitu i pobrania danych stacji)</param>
-    public SrkKlient(SimRailOdbiornik odb, string adres, IEnumerable<string> nazwy, Func<string, string> rodzajDla, string stacja)
+    /// <param name="stacje">posterunki gry układu (pobranie danych stacji, filtr pulpitu); pulpit LCS – kilka</param>
+    /// <param name="stacjaDla">posterunek obiektu gry (do polecenia i pola Stacja stanu); null/pusty wynik – pierwszy z <paramref name="stacje"/></param>
+    public SrkKlient(SimRailOdbiornik odb, string adres, IEnumerable<string> nazwy, Func<string, string> rodzajDla, IEnumerable<string> stacje, Func<string, string> stacjaDla = null)
     {
-        this.odb = odb; this.adres = adres.Trim(); this.rodzajDla = rodzajDla; this.stacja = stacja ?? "";
+        this.odb = odb; this.adres = adres.Trim(); this.rodzajDla = rodzajDla; this.stacjaDla = stacjaDla;
+        this.stacje = (stacje ?? Enumerable.Empty<string>()).Where(s => !string.IsNullOrWhiteSpace(s)).Select(s => s.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         this.nazwy = new HashSet<string>(nazwy, StringComparer.OrdinalIgnoreCase);
         // serwer dzieli nazwę klienta po nieznanym separatorze – same litery i cyfry
         nazwaKlienta = "SUK" + new string(Environment.MachineName.Where(char.IsLetterOrDigit).ToArray()) + Environment.ProcessId;
     }
 
+    /// <summary>Posterunek gry obiektu: z układu (kod w identyfikatorze SUK), inaczej pierwszy posterunek układu.</summary>
+    string StacjaDla(string nazwaGry)
+    {
+        string s = null;
+        try { s = stacjaDla?.Invoke(nazwaGry); } catch { }
+        return !string.IsNullOrEmpty(s) ? s : stacje.FirstOrDefault() ?? "";
+    }
+
     public void Start()
     {
         praca = true;
-        Log($"start: {adres}, posterunek „{stacja}”, nazw z mapy {nazwy.Count}, klient {nazwaKlienta}");
+        Log($"start: {adres}, posterunki „{string.Join("”, „", stacje)}”, nazw z mapy {nazwy.Count}, klient {nazwaKlienta}");
         watek = new Thread(Petla) { IsBackground = true, Name = "SrkKlient" };
         watek.Start();
     }
@@ -179,10 +191,10 @@ public sealed class SrkKlient : IDisposable
 
     void Powitanie()
     {
-        Log("powitanie → SRK" + (stacja.Length > 0 ? $", dane stacji „{stacja}”" : "") + $", prośba o stany {nazwy.Count} obiektów");
+        Log("powitanie → SRK" + (stacje.Count > 0 ? $", dane stacji „{string.Join("”, „", stacje)}”" : "") + $", prośba o stany {nazwy.Count} obiektów");
         doWyslania.Enqueue(Wiad(B(0), B(2), Tekst(LokalneIp()), Tekst(nazwaKlienta), B(0)));
         // dane stacji: lista obiektów z pisownią SRK (odpowiedź kodem 39); potem prośby o stany już właściwymi nazwami
-        if (stacja.Length > 0) doWyslania.Enqueue(Wiad(B(3), B(2), B(0x14), Tekst(stacja), Int32(VdAll)));
+        foreach (var st in stacje) doWyslania.Enqueue(Wiad(B(3), B(2), B(0x14), Tekst(st), Int32(VdAll)));
         ProsOStany();
     }
 
@@ -192,7 +204,15 @@ public sealed class SrkKlient : IDisposable
     }
 
     /// <summary>Nazwa w pisowni SRK (gdy znana), inaczej bez zmian.</summary>
-    string Gra(string n) => string.IsNullOrEmpty(n) ? n : pisownia.TryGetValue(n, out var p) ? p : n;
+    string Gra(string n)
+    {
+        if (string.IsNullOrEmpty(n)) return n;
+        if (pisownia.TryGetValue(n, out var p)) return p;
+        // koniec przebiegu na szlak „<semafor wjazdowy>kps” i blokada „<semafor>bl” – pisownia z semafora (kn_ekps → Kn_Ekps)
+        foreach (var k in new[] { "kps", "bl" })
+            if (n.Length > k.Length && n.EndsWith(k, StringComparison.OrdinalIgnoreCase) && pisownia.TryGetValue(n[..^k.Length], out var b)) return b + k;
+        return n;
+    }
 
     void Obsluz(NetMQMessage m)
     {
@@ -264,8 +284,8 @@ public sealed class SrkKlient : IDisposable
         }
         catch (Exception ex) { Log("dane stacji nieczytelne: " + ex.Message); return; }
         var st = Regex.Match(yaml, @"^stationName:\s*(.*?)\s*$", RegexOptions.Multiline).Groups[1].Value.Trim('\'', '"');
-        if (stacja.Length > 0 && !string.Equals(st, stacja, StringComparison.OrdinalIgnoreCase))
-        { Log($"dane stacji dla „{st}” (oczekiwano „{stacja}”) – pomijam"); return; }
+        if (stacje.Count > 0 && !stacje.Contains(st, StringComparer.OrdinalIgnoreCase))
+        { Log($"dane stacji dla „{st}” (oczekiwano „{string.Join("”, „", stacje)}”) – pomijam"); return; }
         int nowe = 0;
         foreach (Match x in Regex.Matches(yaml, @"^[ \t]*(?:-[ \t]*)?name:[ \t]*(.+?)[ \t]*$", RegexOptions.Multiline))
         {
@@ -276,7 +296,7 @@ public sealed class SrkKlient : IDisposable
         }
         int inne = nazwy.Count(n => pisownia.TryGetValue(n, out var p) && p != n);
         Log($"dane stacji „{st}”: {yaml.Length} znaków, pisownia SRK dla {ZnanePisownie}/{nazwy.Count} nazw mapy ({inne} różni się wielkością liter)" +
-            (stacja.Length == 0 ? "" : st.Length == 0 ? " – UWAGA: pusta odpowiedź, sprawdź nazwę posterunku w mapie" : ""));
+            (stacje.Count == 0 ? "" : st.Length == 0 ? " – UWAGA: pusta odpowiedź, sprawdź nazwę posterunku w mapie" : ""));
         if (nowe > 0) ProsOStany();
     }
 
@@ -320,7 +340,7 @@ public sealed class SrkKlient : IDisposable
         }
         var pociagi = a[17] is object[] lp ? string.Join(",", lp.Select(x => x?.ToString()).Where(x => !string.IsNullOrEmpty(x))) : "";
         odb.WstrzyknijSrk(new SimRailOdbiornik.Obiekt(n, rodzaj, (basic & 2) != 0, Flagi(basic, BasicFlagi), Flagi(route, RouteFlagi), Flagi(block, BlockFlagi),
-                                                      zw, pociagi, route, block, rodzaj == "blokada" ? lb : -1, -1, Stacja: stacja), CzasGry());
+                                                      zw, pociagi, route, block, rodzaj == "blokada" ? lb : -1, -1, Stacja: StacjaDla(n)), CzasGry());
     }
 
     static int I(object o) => o switch { null => 0, bool b => b ? 1 : 0, string => 0, object[] => 0, Dictionary<object, object> => 0, byte[] => 0, _ => Convert.ToInt32(o) };
@@ -386,9 +406,10 @@ public sealed class SrkKlient : IDisposable
     (bool, string) Pojedyncze(string nazwa, string order, string potem, double zwloka)
     {
         if (!Ordery.TryGetValue(order, out var o)) return (false, $"SRK: nieznane polecenie gry {order}");
-        var w = Wyslij(new[] { B(3), B(2), B(2), Tekst(nazwa), B(o), NR, Tekst(stacja) }, $"{order} {nazwa}");
+        var stacja = StacjaDla(nazwa);
+        var w = Wyslij(new[] { B(3), B(2), B(2), Tekst(nazwa), B(o), NR, Tekst(stacja) }, $"{order} {nazwa} ({stacja})");
         if (w.Ok && !string.IsNullOrEmpty(potem) && Ordery.TryGetValue(potem, out var o2))
-            _ = Task.Delay(TimeSpan.FromSeconds(zwloka)).ContinueWith(_ => Wyslij(new[] { B(3), B(2), B(2), Tekst(nazwa), B(o2), NR, Tekst(stacja) }, $"{potem} {nazwa}", czekaj: false));
+            _ = Task.Delay(TimeSpan.FromSeconds(zwloka)).ContinueWith(_ => Wyslij(new[] { B(3), B(2), B(2), Tekst(nazwa), B(o2), NR, Tekst(stacja) }, $"{potem} {nazwa} ({stacja})", czekaj: false));
         return w;
     }
 

@@ -66,10 +66,12 @@ public sealed class SimRailOdbiornik : IDisposable
     }
 
     /// <summary>Stany i polecenia przez serwer SRK gry (SimRailLAN ≥ 0.8.21 / PortSrk) zamiast moda SimRailMost.</summary>
-    public void UzyjSrk(string adres, IEnumerable<string> nazwy, Func<string, string> rodzajDla, string stacja)
+    /// <param name="stacje">posterunki gry układu (pulpit LCS – kilka)</param>
+    /// <param name="stacjaDla">posterunek obiektu gry (polecenia pojedyncze idą z nazwą jego posterunku)</param>
+    public void UzyjSrk(string adres, IEnumerable<string> nazwy, Func<string, string> rodzajDla, IEnumerable<string> stacje, Func<string, string> stacjaDla = null)
     {
         Stop();
-        Srk = new SrkKlient(this, adres, nazwy, rodzajDla, stacja);
+        Srk = new SrkKlient(this, adres, nazwy, rodzajDla, stacje, stacjaDla);
         Zrodlo = "SRK " + adres;
         Srk.Start();
     }

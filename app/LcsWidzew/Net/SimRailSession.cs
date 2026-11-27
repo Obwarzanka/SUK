@@ -717,7 +717,41 @@ public sealed class SimRailSession : ILcsSession, IDisposable
     /// <summary>Polecenia przejazdu (spoza słownika poleceń LCS – tylko pulpit zdalny SimRail): ZAMK – zamknięcie, OTW – otwarcie.</summary>
     static readonly Dictionary<string, string> PrzejazdNaGre = new() { ["ZAMK"] = "CloseCrossing", ["OTW"] = "OpenCrossing", ["AZAMK"] = "EmergencyCloseCrossing" };
 
+    // ------------------------------------------------------------------ pulpit LCS: obiekt z wyświetlanego obrazu
+    // Przyciski pulpitu wysyłają sam napis obiektu („T SZ”). W LCS z kilku stacji ten sam napis jest na kilku stacjach
+    // (semafor T w Górze Włodowskiej i w Psarach) – najpierw obiekt z posterunków wyświetlanego obrazu; na obrazie
+    // poglądowym przy kilku stacjach polecenie jest odrzucane (wcześniej szło do pierwszej stacji układu).
+    HashSet<string> postyStrony = new();
+    string niejednoznaczne;
+
+    T Wybierz<T>(IEnumerable<T> zbior, Func<T, string> post, Func<T, bool> pasuje, string ozn) where T : class
+    {
+        var l = zbior.Where(pasuje).ToList();
+        if (l.Count <= 1) return l.FirstOrDefault();
+        var naStronie = l.FirstOrDefault(x => postyStrony.Contains(post(x) ?? ""));
+        if (naStronie != null) return naStronie;
+        var posty = l.Select(x => post(x) ?? "").Distinct().ToList();
+        if (posty.Count < 2) return l[0];
+        niejednoznaczne = $"„{ozn}” jest na kilku stacjach ({string.Join(", ", posty.Select(p => L.Posts.GetValueOrDefault(p) ?? p))}) – " +
+                          $"przejdź na obraz stacji albo wpisz z kodem, np. {posty[0]}:{ozn}";
+        return null;
+    }
+
+    /// <summary>Oznaczenie z pulpitu = opis, pełna nazwa („PS:T”) albo nazwa bez kodu („T”, „WJ~2”).</summary>
+    static bool Oznacza(string f, string label, string name) =>
+        SystemNadrzedny.Fold(label ?? "") == f || SystemNadrzedny.Fold(name ?? "") == f || SystemNadrzedny.Fold(Station.Lbl(name) ?? "") == f;
+
+    SignalDef Sygnal(string ozn) { var f = SystemNadrzedny.Fold(ozn ?? ""); return Wybierz(L.Signals.Values, x => x.Post, x => Oznacza(f, x.Label, x.Name), ozn); }
+
     public CmdResult Exec(string line)
+    {
+        niejednoznaczne = null;
+        var r = ExecWew(line);
+        if (!r.Ok && niejednoznaczne != null) r = new CmdResult(false, $"{r.Msg} – {niejednoznaczne}");
+        return r;
+    }
+
+    CmdResult ExecWew(string line)
     {
         var t = (line ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).ToList();
         var kp = t.Select(x => SystemNadrzedny.Fold(x)).LastOrDefault(PrzejazdNaGre.ContainsKey);
@@ -758,8 +792,7 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         var wyniki = new List<string>(); bool wszystkieOk = true;
         foreach (var ob in obiekty)
         {
-            var f = SystemNadrzedny.Fold(ob);
-            var sg = L.Signals.Values.FirstOrDefault(x => SystemNadrzedny.Fold(x.Label ?? "") == f || SystemNadrzedny.Fold(x.Name) == f);
+            var sg = Sygnal(ob);
             if (sg == null) { wszystkieOk = false; wyniki.Add($"{ob}: nie ma takiego sygnalizatora"); continue; }
             var ng = NazwaGry(sg.Name, "sygnalizator");
             if (ng == null) { wszystkieOk = false; wyniki.Add($"{ob}: brak w mapie SimRail"); continue; }
@@ -796,8 +829,7 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         if (kod == "OPS" && obiekty.Count == 0 && pending != null) obiekty = new() { Station.Lbl(pending.Arg) };
         if (obiekty.Count == 0) return new CmdResult(false, "Brak sygnalizatora w poleceniu");
         string Fold(string s) => SystemNadrzedny.Fold(s ?? "");
-        var f0 = Fold(obiekty[0]);
-        var start = L.Signals.Values.FirstOrDefault(x => Fold(x.Label) == f0 || Fold(x.Name) == f0);
+        var start = Sygnal(obiekty[0]);
         if (start == null) return new CmdResult(false, $"{obiekty[0]}: nie ma takiego sygnalizatora");
         var sStart = NazwaGry(start.Name, "sygnalizator");
         if (sStart == null) return new CmdResult(false, $"{start.Label}: brak w mapie SimRail");
@@ -819,7 +851,7 @@ public sealed class SimRailSession : ILcsSession, IDisposable
             var fk = Fold(obiekty[^1]);
             var rd = RouteTable.GetValueOrDefault(start.Name, new())
                 .FirstOrDefault(r => Fold(Station.Lbl(r.End)) == fk || Fold(r.End) == fk || (L.Signals.TryGetValue(r.End ?? "", out var es) && Fold(es.Label) == fk));
-            koniecSuk = rd?.End ?? L.Signals.Values.FirstOrDefault(x => Fold(x.Label) == fk || Fold(x.Name) == fk)?.Name;
+            koniecSuk = rd?.End ?? Sygnal(obiekty[^1])?.Name;
             if (koniecSuk == null) return new CmdResult(false, $"{obiekty[^1]}: nie ma takiego końca przebiegu od {start.Label}");
         }
         else if (mojePending && pending.Code == "ZDP" && pending.Targets.Count >= 3)
@@ -884,7 +916,8 @@ public sealed class SimRailSession : ILcsSession, IDisposable
     CmdResult Blokada(List<string> obiekty, string kod)
     {
         var id = obiekty.FirstOrDefault(L.Blocks.ContainsKey)
-                 ?? L.Blocks.Values.FirstOrDefault(b => obiekty.Any(o => SystemNadrzedny.Fold(o) == SystemNadrzedny.Fold(b.Label ?? "") || SystemNadrzedny.Fold(o) == SystemNadrzedny.Fold(b.Id)))?.Id;
+                 ?? obiekty.Select(o => Wybierz(L.Blocks.Values, x => x.Ends.FirstOrDefault()?.Post ?? Station.PostOf(x.Id),
+                                                x => Oznacza(SystemNadrzedny.Fold(o), x.Label, x.Id), o)).FirstOrDefault(x => x != null)?.Id;
         if (id == null) return new CmdResult(false, "Brak szlaku w poleceniu");
         var b = L.Blocks[id];
         var nazwy = odb.Obiekty().Where(o => o.Lb >= 0 || o.Rodzaj == "blokada" || o.Nazwa.EndsWith("bl", StringComparison.OrdinalIgnoreCase)).Select(o => o.Nazwa).ToList();
@@ -929,12 +962,13 @@ public sealed class SimRailSession : ILcsSession, IDisposable
     {
         if (obiekty.Count < 2) return new CmdResult(false, "Przebieg: podaj początek i koniec");
         string Fold(string s) => SystemNadrzedny.Fold(s ?? "");
-        var f0 = Fold(obiekty[0]);
-        var start = L.Signals.Values.FirstOrDefault(x => Fold(x.Label) == f0 || Fold(x.Name) == f0);
+        var start = Sygnal(obiekty[0]);
         if (start == null) return new CmdResult(false, $"{obiekty[0]}: nie ma takiego sygnalizatora");
         var fk = Fold(obiekty[^1]);
+        // zwrotnice wariantu – najpierw z posterunku semafora początkowego (LCS: te same numery na kilku stacjach)
         var przez = obiekty.Skip(1).Take(obiekty.Count - 2)
-            .Select(o => L.Switches.Values.FirstOrDefault(x => Fold(x.Label) == Fold(o) || Fold(x.Num) == Fold(o))?.Num).Where(x => x != null).ToList();
+            .Select(o => (L.Switches.Values.FirstOrDefault(x => x.Post == start.Post && Oznacza(Fold(o), x.Label, x.Num))
+                          ?? L.Switches.Values.FirstOrDefault(x => Oznacza(Fold(o), x.Label, x.Num)))?.Num).Where(x => x != null).ToList();
         var kand = RouteTable.GetValueOrDefault(start.Name, new())
             .Where(r => r.Type == rodzaj && (Fold(Station.Lbl(r.End)) == fk || Fold(r.End) == fk ||
                                              (L.Signals.TryGetValue(r.End ?? "", out var es) && Fold(es.Label) == fk)))
@@ -952,7 +986,9 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         }
         var sStart = NazwaGry(start.Name, "sygnalizator");   // alias „~2” → ten sam semafor gry
         if (sStart == null) return new CmdResult(false, $"{start.Label}: brak w mapie SimRail");
-        string koniecSr = rd.End != null && L.Signals.ContainsKey(rd.End) ? NazwaGry(rd.End, "sygnalizator") ?? "" : "";   // szlak: koniec nieznany – wybór po zwrotnicach
+        // wyjazd na szlak: koniec w grze = „<semafor wjazdowy toru szlaku na tej stacji>kps” (Ps_A → Ps_Akps, jak w katalogu
+        // przebiegów gry); bez semafora wjazdowego w mapie – koniec nieznany (mod wybiera po zwrotnicach, SRK odrzuci)
+        string koniecSr = rd.End != null && L.Signals.ContainsKey(rd.End) ? NazwaGry(rd.End, "sygnalizator") ?? "" : KoniecNaSzlak(rd.End, start);
         var zw = new List<string>();
         foreach (var (num, pos) in rd.Sw)
         {
@@ -966,22 +1002,31 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         return new CmdResult(ok, msg);
     }
 
+    /// <summary>Koniec przebiegu na szlak w grze: semafor wjazdowy końca szlaku po stronie posterunku semafora początkowego + „kps”.</summary>
+    string KoniecNaSzlak(string szlak, SignalDef start)
+    {
+        if (szlak == null || !L.Blocks.TryGetValue(szlak, out var b)) return "";
+        var en = b.Ends.FirstOrDefault(x => !string.IsNullOrEmpty(x.EntrySig) && x.Post == start.Post)
+                 ?? b.Ends.FirstOrDefault(x => !string.IsNullOrEmpty(x.EntrySig));
+        var wj = en == null ? null : NazwaGry(en.EntrySig, "sygnalizator");
+        return wj == null ? "" : wj + "kps";
+    }
+
     /// <summary>Obiekt po oznaczeniu z pulpitu: zwrotnica / wykolejnica dla Plus/Minus, sygnalizator dla Stój, oba dla Stop, odcinek dla ZMK.</summary>
     string Znajdz(string ozn, string kod)
     {
         var f = SystemNadrzedny.Fold(ozn);
-        bool Rowne(string label, string name) => SystemNadrzedny.Fold(label ?? "") == f || SystemNadrzedny.Fold(name ?? "") == f;
         if (kod is "ZMK" or "OZMK")
-            return L.Sections.Keys.FirstOrDefault(k => SystemNadrzedny.Fold(Station.Lbl(k)) == f || SystemNadrzedny.Fold(k) == f
-                                                       || SystemNadrzedny.Fold(Station.Lbl(k)) == "IT" + f);
+            return Wybierz(L.Sections.Keys, Station.PostOf, k => SystemNadrzedny.Fold(Station.Lbl(k)) == f || SystemNadrzedny.Fold(k) == f
+                                                                 || SystemNadrzedny.Fold(Station.Lbl(k)) == "IT" + f, ozn);
         if (kod != "STOJ")
         {
-            var sw = L.Switches.Values.FirstOrDefault(x => Rowne(x.Label, x.Num)); if (sw != null) return sw.Num;
-            var de = L.Derailers.Values.FirstOrDefault(x => Rowne(x.Label, x.Name)); if (de != null) return de.Name;
+            var sw = Wybierz(L.Switches.Values, x => x.Post, x => Oznacza(f, x.Label, x.Num), ozn); if (sw != null) return sw.Num;
+            var de = Wybierz(L.Derailers.Values, x => x.Post, x => Oznacza(f, x.Label, x.Name), ozn); if (de != null) return de.Name;
         }
         if (kod is "STOJ" or "STOP" or "OSTOP")
         {
-            var sg = L.Signals.Values.FirstOrDefault(x => Rowne(x.Label, x.Name)); if (sg != null) return sg.Name;
+            var sg = Sygnal(ozn); if (sg != null) return sg.Name;
         }
         return null;
     }
@@ -1008,7 +1053,7 @@ public sealed class SimRailSession : ILcsSession, IDisposable
     public void Cancel() { if (pending != null) Exec($"{Station.Lbl(pending.Arg)} OPS"); }
     public void AckAlarm(long id) { }
     public void Login(User u) => user = u;
-    public void SetPage(string page) { }
+    public void SetPage(string page) => postyStrony = L.Pages.FirstOrDefault(p => p.Id == page)?.Posts.ToHashSet() ?? new HashSet<string>();
     public string RequestControl(string post) => null;
     public void ReleaseControl(string post) { }
     public void AnswerControl(string post, bool yes) { }
