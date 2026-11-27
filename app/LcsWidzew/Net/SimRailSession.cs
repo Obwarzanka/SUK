@@ -73,7 +73,8 @@ public sealed class SimRailSession : ILcsSession, IDisposable
             try { ScalKatalog(File.ReadAllText(kz), kz, zPamieci: true); } catch (Exception ex) { Zdarz("Zdarzenie", "", "Zapamiętany katalog przebiegów gry – błąd: " + ex.Message); }
         if (!odb.Dziala) odb.Start(port);
         Aktywna = true;
-        Zdarz("Zdarzenie", "", "Pulpit zdalny SimRail: stany i polecenia przez mod SimRailMost (zależności liczy gra)");
+        Zdarz("Zdarzenie", "", odb.Srk != null ? $"Pulpit zdalny SimRail: stany i polecenia bezpośrednio z serwera SRK gry ({odb.Srk.Adres}, zależności liczy gra)"
+                                               : "Pulpit zdalny SimRail: stany i polecenia przez mod SimRailMost (zależności liczy gra)");
     }
 
     public void Dispose() { Aktywna = false; }
@@ -146,6 +147,8 @@ public sealed class SimRailSession : ILcsSession, IDisposable
                 if (prosto || bok) { w.Pos = prosto ^ sw.BasicMinus ? "+" : "-"; zwrZPolozeniem.Add(o.Nazwa); }
                 // „NoDir” u zwrotnicy, która miała już położenie = iglice w drodze (gra nie podaje celu – przeciwne do dotychczasowego);
                 // pulpit rysuje przekładanie (iglica odcięta od obu odgałęzień), początek z poprzedniego meldunku
+                // serwer SRK bezpośrednio (SrkKlient): położenie jako polecenie gry – „+” SUK = Plus gry (jak w WyslijPrzebieg)
+                else if (o.Zwrotnica is "Plus" or "Minus") { w.Pos = o.Zwrotnica == "Plus" ? "+" : "-"; zwrZPolozeniem.Add(o.Nazwa); }
                 else if (o.Zwrotnica is "NoDir" && zwrZPolozeniem.Contains(o.Nazwa))
                     w.Moving = Last?.Sws.GetValueOrDefault(id)?.Moving ?? new MoveInd { Target = w.Pos == "+" ? "-" : "+", Started = I.T };
                 w.Rozpr = o.Zwrotnica is "Rozprucie" or "Broken";

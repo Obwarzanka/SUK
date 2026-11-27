@@ -28,6 +28,10 @@
     <PackageVersion Include="Microsoft.Extensions.Hosting.WindowsServices" Version="10.0.13" />
   </ItemGroup>
 
+  <ItemGroup Label="Pulpit zdalny SimRail – bezpośrednio z serwera SRK gry">
+    <PackageVersion Include="NetMQ" Version="4.0.1.13" />
+  </ItemGroup>
+
   <ItemGroup Label="Klient sieciowy pulpitu (S04)">
     <PackageVersion Include="Microsoft.AspNetCore.SignalR.Client" Version="10.0.13" />
   </ItemGroup>
