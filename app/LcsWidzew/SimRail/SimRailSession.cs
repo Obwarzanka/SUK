@@ -173,7 +173,12 @@ public sealed class SimRailSession : ILcsSession, IDisposable
                 g.Closed = zastopowany;
                 g.Flank = boczna;
                 // mod ≥ 0.12.3: barwa symbolu w grze – powtarzacz sąsiedniej stacji (WJ / WY) gra barwi na zielono bez bitu Signal
-                if (!sygnal && !zastepczy && Zielona(o.BarwaSygnalu) && L.Signals.TryGetValue(id, out var sd) && sd.Type is "to" or "sp") g.Aspect = Aspect.Train;
+                if (L.Signals.TryGetValue(id, out var sd) && sd.Type is "to" or "sp")
+                {
+                    if (!sygnal && !zastepczy && Zielona(o.BarwaSygnalu)) g.Aspect = Aspect.Train;
+                    // pulpit rysuje powtarzacz w barwie z gry (szary / czerwony – przebieg do powtarzacza bez sygnału / zielony)
+                    if (o.BarwaSygnalu is { Length: 6 }) g.BarwaGry = o.BarwaSygnalu;
+                }
             }
         }
         BlokadyZGry(I, obiekty);
@@ -365,6 +370,11 @@ public sealed class SimRailSession : ILcsSession, IDisposable
     const int BsStopped = 8, BsGlobalStopped = 16, BsOverlap = 64, BsFlankProtection = 128, BsIndividualClose = 256;
     const int LbArrivalRequest = 1, LbDepartureRequest = 2, LbArrivalApproved = 4, LbDepartureApproved = 8, LbDepartureSignal = 16,
               LbTrainOnRoute = 32, LbReleasing = 2048, LbBroken = 65536, LbChanging = 131072, LbPermissionGranted = 262144;
+    // dalsze flagi LineBlockState (wartości z wyliczenia gry, PROMPT_BLOKADA_TYPU_C.md) – znaczenie dla blokady półsamoczynnej
+    // (typ C, Eap) NIESPRAWDZONE NA ŻYWEJ GRZE; SUK pokazuje je w opisie stanu i w Zdarzeniach
+    const int LbArrivalConfirmedManually = 64, LbArrivalSignal = 128, LbTrainArrivalConfirmed = 256, LbNeighbourDepartureSignal = 8192,
+              LbNeighbourArrivalSignal = 16384, LbMoreBlocksOccupied = 1048576, LbIncomingBlockOccupied = 2097152, LbOneBlockZeroed = 4194304,
+              LbReadyToTrainDeparture = 33554432;
     const int CsUnknown = 1, CsOpen = 2, CsSwitch = 4, CsClose = 8, CsHold = 32, CsBroken = 128;
 
     // ------------------------------------------------------------------ blokady liniowe z gry
@@ -431,6 +441,7 @@ public sealed class SimRailSession : ILcsSession, IDisposable
                 bi.TrzonGry = t != "-" ? t : null;
             }
             if ((lb & LbReleasing) != 0) bi.ReleaseUntil = I.T + 1;
+            if (b.TypC) PolsamoczynnaZGry(b, bi, lb, outw);      // tylko typ C – Eap (pol) bez zmian, barwy jak w grze
             bi.Info = $"gra {ng}: {OpisBlokady(lb)}{(o.WidokBlokady.Length > 0 ? $", strzałka w grze {o.WidokBlokady}" : "")}";
             if (stanBlokady.TryGetValue(b.Id, out var poprz) && poprz != lb) Zdarz("Zdarzenie", b.Label ?? b.Id, $"blokada liniowa (gra): {OpisBlokady(lb)}");
             stanBlokady[b.Id] = lb;
@@ -438,6 +449,24 @@ public sealed class SimRailSession : ILcsSession, IDisposable
     }
 
     readonly Dictionary<string, string> grotBlokady = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// Blokada typu C z gry – koniec 0 to ta stacja. HIPOTEZY do sprawdzenia na żywej grze (Łazy, tory 4 i 6):
+    /// Pwl – „DepartureSignal” (sygnał zezwalający na wyjazd, do bloku początkowego); dKo – „ArrivalConfirmedManually”;
+    /// Ko możliwy – „TrainArrivalConfirmed”; wykorzystany kierunek (blok początkowy zablokowany, czeka na Ko) – strzałka w grze
+    /// czerwona w całości (Ie-104 § 8 pkt 19: czerwony / czerwony), „TrainOnRoute” albo jedna z dwóch flag wyżej.
+    /// Gra sama decyduje o poleceniach – te meldunki służą tylko do zobrazowania.
+    /// </summary>
+    static void PolsamoczynnaZGry(BlockDef b, BlockInd bi, int lb, int outw)
+    {
+        bi.Pwl[0] = (lb & LbDepartureSignal) != 0;
+        bi.DKo[0] = (lb & LbArrivalConfirmedManually) != 0;
+        bi.KoReady[0] = (lb & LbTrainArrivalConfirmed) != 0;
+        bool czerwona = bi.GrotGry == "e50000" && bi.TrzonGry == "e50000";
+        if (bi.KoReady[0] || bi.DKo[0]) bi.AwaitEnd = 0;
+        else if (czerwona || (lb & LbTrainOnRoute) != 0) bi.AwaitEnd = bi.Dir == outw ? (b.Ends.Count > 1 ? 1 : -1) : bi.Dir == -outw ? 0 : null;
+        else bi.AwaitEnd = null;
+    }
 
     static string OpisBlokady(int lb)
     {
@@ -447,6 +476,9 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         F(LbDepartureApproved, "kierunek WYJAZD"); F(LbArrivalApproved, "kierunek PRZYJAZD"); F(LbDepartureRequest, "nasze żądanie kierunku");
         F(LbArrivalRequest, "żądanie kierunku od sąsiada"); F(LbDepartureSignal, "sygnał wyjazdowy"); F(LbTrainOnRoute, "pociąg na szlaku");
         F(LbReleasing, "zwalnianie kierunku"); F(LbChanging, "zmiana kierunku"); F(LbPermissionGranted, "pozwolenie udzielone"); F(LbBroken, "USZKODZENIE");
+        F(LbArrivalConfirmedManually, "przyjazd potwierdzony ręcznie (dKo?)"); F(LbArrivalSignal, "sygnał wjazdowy"); F(LbTrainArrivalConfirmed, "przyjazd pociągu stwierdzony (Ko?)");
+        F(LbNeighbourDepartureSignal, "sygnał wyjazdowy u sąsiada"); F(LbNeighbourArrivalSignal, "sygnał wjazdowy u sąsiada"); F(LbMoreBlocksOccupied, "zajęte odstępy");
+        F(LbIncomingBlockOccupied, "zajęty odstęp przed stacją"); F(LbOneBlockZeroed, "odstęp wyzerowany"); F(LbReadyToTrainDeparture, "gotowa do wyprawienia pociągu");
         return n.Count > 0 ? string.Join(", ", n) + $" ({lb})" : $"stan {lb}";
     }
 
@@ -712,6 +744,22 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         ["ZMK"] = "Close", ["OZMK"] = "RevokeClose",
     };
 
+    /// <summary>
+    /// Polecenia specjalne dwuetapowe (inicjacja i potwierdzenie – potwierdzenie wysyła mod po <see cref="ZwlokaSpecjalnego"/> s).
+    /// Napisy historii w grze: PLUSBZ / MINBZ, KSR → KSRP, ZLO → ZLOP. Potwierdzenie BZ (PlusDespiteOccupiedCircuit) przyjęte
+    /// z wyliczenia Order gry – bez podsłuchu pulpitu gry.
+    /// </summary>
+    static readonly Dictionary<string, (string Init, string Potw)> SpecjalneNaGre = new()
+    {
+        ["PLUSBZ"] = ("PlusDespiteOccupiedCircuitInit", "PlusDespiteOccupiedCircuit"),
+        ["MINBZ"] = ("MinusDespiteOccupiedCircuitInit", "MinusDespiteOccupiedCircuit"),
+        ["KSR"] = ("RemoveBrokenSwitchAlertInit", "RemoveBrokenSwitchAlertConfirm"),
+        ["ZEROLO"] = ("AxleCounterResetInit", "AxleCounterResetConfirm"),
+    };
+
+    /// <summary>Gra przyjmuje potwierdzenie polecenia specjalnego nie wcześniej niż 5 s po inicjacji (podsłuch pulpitu gry: SZ → SZP po 6–11 s).</summary>
+    const double ZwlokaSpecjalnego = 6;
+
     /// <summary>Polecenia przejazdu (spoza słownika poleceń LCS – tylko pulpit zdalny SimRail): ZAMK – zamknięcie, OTW – otwarcie.</summary>
     static readonly Dictionary<string, string> PrzejazdNaGre = new() { ["ZAMK"] = "CloseCrossing", ["OTW"] = "OpenCrossing", ["AZAMK"] = "EmergencyCloseCrossing" };
 
@@ -725,12 +773,14 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         var kod = SystemNadrzedny.KodPolecenia(t[ik]);
         var obiekty = t.Where((x, i) => i != ik).ToList();
         if (kod is "POCIAG" or "MANEWR") return Przebieg(obiekty, kod == "POCIAG" ? "P" : "M");
-        if (kod is "WBL" or "OWBL" or "PZK" or "ZWBL" or "AZK" or "ZKB" or "OZKB" or "PZM" || (kod is "STOP" or "OSTOP" && obiekty.Any(o => L.Blocks.ContainsKey(o))))
+        if (kod is "WBL" or "OWBL" or "PZK" or "ZWBL" or "AZK" or "ZKB" or "OZKB" or "PZM" or "BKON" or "PO" or "DKO" or "DPO" || (kod is "STOP" or "OSTOP" && obiekty.Any(o => L.Blocks.ContainsKey(o))))
             return Blokada(obiekty, kod);
         if (kod is "SZ" or "SZI" or "NSZ" or "OSZ") return SygnalZastepczy(obiekty, kod, line);
         if (kod is "ZD" or "ZDM" or "ZDP" or "ZDPP" or "ZCZ" or "OZCZ" or "OPS") return ZwolnieniePrzebiegu(obiekty, kod, line);
-        if (!NaGre.TryGetValue(kod, out var order))
-            return new CmdResult(false, $"Pulpit zdalny SimRail: polecenie {kod} jeszcze nieobsługiwane (Plus, Minus, Stop, oStop, Stój, ZMK, oZMK, Pociąg, Manewr, ZD, ZDM, ZDP, ZDPP, ZCZ, OPS, SZ, SZI, NSZ, oSZ, blokada: Wbl, oWbl, Pzk, Zwbl, AZK, ZKB, oZKB, PZM, przejazd: ZAMK, OTW).");
+        string order, potem = null;
+        if (SpecjalneNaGre.TryGetValue(kod, out var sp)) (order, potem) = sp;
+        else if (!NaGre.TryGetValue(kod, out order))
+            return new CmdResult(false, $"Pulpit zdalny SimRail: polecenie {kod} jeszcze nieobsługiwane (Plus, Minus, PlusBZ, MinBZ, KSR, ZeroLO, Stop, oStop, Stój, ZMK, oZMK, Pociąg, Manewr, ZD, ZDM, ZDP, ZDPP, ZCZ, OPS, SZ, SZI, NSZ, oSZ, blokada: Wbl, oWbl, Pzk, Zwbl, AZK, ZKB, oZKB, PZM, przejazd: ZAMK, OTW).");
         if (obiekty.Count == 0) return new CmdResult(false, "Brak obiektu polecenia");
         var wyniki = new List<string>(); bool wszystkieOk = true;
         foreach (var ob in obiekty)
@@ -739,7 +789,8 @@ public sealed class SimRailSession : ILcsSession, IDisposable
             if (id == null) { wszystkieOk = false; wyniki.Add($"{ob}: nie ma takiego obiektu na pulpicie"); continue; }
             var ng = NazwaGry(id, RodzajSuk(id));
             if (ng == null) { wszystkieOk = false; wyniki.Add($"{ob}: brak w mapie SimRail"); continue; }
-            var (ok, msg) = odb.WyslijPolecenie(ng, order);
+            var (ok, msg) = potem != null ? odb.WyslijPolecenie(ng, order, potem, ZwlokaSpecjalnego) : odb.WyslijPolecenie(ng, order);
+            if (ok && potem != null) msg += $" – potwierdzenie za {ZwlokaSpecjalnego:0} s";
             wszystkieOk &= ok; wyniki.Add($"{ob}: {msg}");
             Zdarz("Polecenie", ob, $"{kod} → gra: {(ok ? "wysłano" : "odrzucono")} ({msg})");
         }
@@ -768,8 +819,8 @@ public sealed class SimRailSession : ILcsSession, IDisposable
             var (ok, msg) = kod switch
             {
                 "SZ" when poSzi => odb.WyslijPolecenie(ng, "SubsidiarySignalConfirm"),
-                "SZ" => odb.WyslijPolecenie(ng, "SubsidiarySignalInit", "SubsidiarySignalConfirm", 1.5),
-                "NSZ" => odb.WyslijPolecenie(ng, "SubsidiarySignalWithW24Init", "SubsidiarySignalWithW24Confirm", 1.5),
+                "SZ" => odb.WyslijPolecenie(ng, "SubsidiarySignalInit", "SubsidiarySignalConfirm", ZwlokaSpecjalnego),
+                "NSZ" => odb.WyslijPolecenie(ng, "SubsidiarySignalWithW24Init", "SubsidiarySignalWithW24Confirm", ZwlokaSpecjalnego),
                 "SZI" => odb.WyslijPolecenie(ng, "SubsidiarySignalInit"),
                 _ => odb.WyslijPolecenie(ng, "RevokeSubsidiarySignal"),
             };
@@ -877,6 +928,7 @@ public sealed class SimRailSession : ILcsSession, IDisposable
     /// Blokada liniowa w grze: Wbl – wybór kierunku WYJAZD (ChooseBlockDirection, a przy kierunku PRZYJAZD – zmiana kierunku
     /// ChangeBlockDirection), oWbl – odwołanie, Pzk – pozwolenie (BlockDirectionApproval), Zwbl – zwolnienie kierunku,
     /// AZK – awaryjna zmiana kierunku (inicjacja + potwierdzenie; potwierdzenie polecenia specjalnego daje pulpit SUK).
+    /// Ko (BKON) – blok końcowy (EndindgBlock), Po – blok początkowy (StartingBlock), dKo / dPo – doraźne (Manual…Init + Confirm).
     /// Które polecenia przyjmie dana blokada (SHL, Eac, Eap) – decyduje serwer gry; wynik widać po stanie blokady.
     /// </summary>
     CmdResult Blokada(List<string> obiekty, string kod)
@@ -903,6 +955,11 @@ public sealed class SimRailSession : ILcsSession, IDisposable
             "PZM" => new[] { "BlockDirectionChangePermission" },
             "STOP" => new[] { "Stop" },
             "OSTOP" => new[] { "RevokeStop" },
+            // blokada półsamoczynna (PBL, np. typ C / Eap): blok końcowy i początkowy; doraźne – polecenie specjalne gry (inicjacja + potwierdzenie)
+            "BKON" => new[] { "EndindgBlock" },          // tak (z literówką) nazywa się w wyliczeniu Order gry
+            "PO" => new[] { "StartingBlock" },
+            "DKO" => new[] { "ManualEndingBlockInit", "ManualEndingBlockConfirm" },
+            "DPO" => new[] { "ManualStartingBlockInit", "ManualStartingBlockConfirm" },
             _ => Array.Empty<string>(),
         };
         if (polecenia.Length == 0) return new CmdResult(false, $"Polecenie {kod} dla blokady nieobsługiwane");
@@ -969,8 +1026,10 @@ public sealed class SimRailSession : ILcsSession, IDisposable
     {
         var f = SystemNadrzedny.Fold(ozn);
         bool Rowne(string label, string name) => SystemNadrzedny.Fold(label ?? "") == f || SystemNadrzedny.Fold(name ?? "") == f;
-        if (kod is "ZMK" or "OZMK")
-            return L.Sections.Keys.FirstOrDefault(k => SystemNadrzedny.Fold(Station.Lbl(k)) == f || SystemNadrzedny.Fold(k) == f
+        // ZMK / oZMK / ZeroLO na zwrotnicy – do zwrotnicy gry (pulpit gry: „ZMK ko102”); na torze – odcinek
+        if (kod is "ZMK" or "OZMK" or "ZEROLO")
+            return L.Switches.Values.FirstOrDefault(x => Rowne(x.Label, x.Num))?.Num
+                ?? L.Sections.Keys.FirstOrDefault(k => SystemNadrzedny.Fold(Station.Lbl(k)) == f || SystemNadrzedny.Fold(k) == f
                                                        || SystemNadrzedny.Fold(Station.Lbl(k)) == "IT" + f);
         if (kod != "STOJ")
         {

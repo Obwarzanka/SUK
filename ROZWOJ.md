@@ -372,6 +372,13 @@ Szczegółowe opisy zrobionych prac (etapy 0–7 i poprawki po uwagach właścic
   - lampki białe i czerwone.
 - **SBL: stawność 2/3/4**, sygnały S1/S2/S5/S4 na semaforach odstępowych, szczelina **kTor**, semafory przeciwnego kierunku ciemne.
 - Warunki Wbl/Pzk/Zwbl: szlak wolny i brak utwierdzonego przebiegu wyjazdowego.
+- **Blokada typu C (2026-11-28)** – osobne typy `c` (dwukierunkowa) i `c1` (jednokierunkowa), `pol` / `pol1` bez zmian (poza jedną poprawką: Poz na jednokierunkowej jest odrzucany, dawniej odwracał kierunek stały).
+  - Źródła: Ie-104 § 8 pkt 19 (symbol trzyokienkowy: segmenty a/b strzałki, Ko/dKo, SKP/dSKP) i zał. „polecenia” pkt 7 (Po, Ko, Pzk, dPo, dKo, dSKP – bez Wbl); Ie-20 zał. pkt 17 (stany), § 20 ust. 7–8 (bloki, warunki Ko i zmiany kierunku), § 25 ust. 6; Poradnik UTK t. I (opis rys. 350, przyciski i lampki PBL).
+  - KZ (`Sim/Kz/Blocks.cs`): Pzk = blok pozwolenia u strony mającej pozwolenie (bez żądania); Ko dodatkowo wymaga „Stój” na semaforze wjazdowym; dPo tylko przy pozwoleniu; sygnał zezwalający na semaforze wjazdowym z szlaku typu C dopiero po Po sąsiada (`WjazdBezBlokuKoncowego`, `Interlocking.cs`); sąsiad nieuprzywilejowany zwraca pozwolenie bez pociągów (`SasiadObliczenia.cs`); Wbl przy sąsiedzie spoza LCS = prośba telefoniczna (uproszczenie).
+  - Pulpit (`UI/PanelView.cs`): barwy wg Ie-104 – żółta/żółta, trzon czerwony przy Pwl, czerwona/czerwona po Po (bez migania); prostokąt Ko zielony (Ko możliwy) / żółty migający (dKo). Menu szlaku: Po, Ko, Pzk, dPo, dKo. Meldunek `BlockInd.DKo`.
+  - Pulpit zdalny SimRail: flagi `LineBlockState` 64/128/256/… w opisie stanu; dla typu C Pwl ← DepartureSignal, dKo ← ArrivalConfirmedManually, Ko możliwy ← TrainArrivalConfirmed, wykorzystany kierunek ← strzałka czerwona w grze lub TrainOnRoute – **hipotezy, niesprawdzone w grze**. Przyciski Po/Ko/dPo/dKo w trybie gry zawsze czynne (decyduje serwer).
+  - Konwerter / edytor: `c`, `c1`, `c1wj` (`zob_do_suk.py`, `ObrMapaGry.TypyBlokadSuk`), kod gry „C” → `c` (dawniej `pol`). Łazy: `lb_m4bl`, `lb_m6bl` = `c1wj` (szM4, szM6 – `c1`, Ko w Łazach).
+  - Selftest: `BLOKADA TYPU C: kontrola 25 z 25`. Zrzut `zrzuty/Pulpit_Lazy_blokada_typu_C.png` (+ `…_tory_4_6.png`). Tryb zrzutu: `#potwierdz=adres`, `#napraw=usterka:obiekt`.
 
 ### Etap 3 – Projektowanie zależności (tablica zależności)
 **ZROBIONE 2026-10-26 (tablica przebiegów):** w edytorze zobrazowania – „Przebiegi od X” po kliknięciu semafora (✓, ★, V, droga na obrazie), okno „Przebiegi…” (F6), Sprawdź, Testuj; symulator czyta tylko tablicę (pole `przebiegi`). Zostaje w symulatorze: zależności specjalne (droga ochronna, sprzeczne, dopuszczone, ochrona boczna, warunki) – ewentualne przeniesienie do edytora do decyzji właściciela.
@@ -457,6 +464,7 @@ Komputer zależności zleca przestawienie i czeka na meldunek. Pociągi widzą t
 - Długości torów (`len`) niespójne między torami równoległymi (autoukład: do 142 m na LW tor 1) – do sprawdzenia przez właściciela.
 - Plan Ig-10: właściciel uzupełnia w układzie kategorie torów (`cat`), elektryfikację (`elec`) i liczbę komór (`lamps`). Do potwierdzenia: znak powtarzacza na planie; kolejność barw komór (dziś od słupa: zielone, pomarańczowe, czerwone, pomarańczowe, białe).
 - `PLAN.md` jest przestarzały (v0.4–0.5) i leży w `archiwum/` – źródłem prawdy jest ten plik.
+- **Blokada typu C – do potwierdzenia przez właściciela (2026-11-28):** (1) uzależnienie semafora wjazdowego od odblokowanego bloku końcowego (Poradnik UTK, Ie-20 nie mówi tego wprost dla typu C); (2) warunek Ko „szlak wolny” – typ C bywa bez kontroli niezajętości szlaku (Ie-20 § 20 ust. 7 pkt 5), wtedy dyżurny stwierdza koniec pociągu wzrokowo; (3) prośba o pozwolenie do sąsiada spoza LCS przez „Wbl” (w rzeczywistości telefon); (4) brak SKP/dSKP i NO/NP; (5) znaczenie flag gry dla Łazów (4ŁC/6ŁC mają w grze `lineBlockType` 124 z bitem „Samoczynna”, nie „C”) – sprawdzić na żywej grze.
 
 ## 6. Zrobione (skrót)
 - Edytor układu torowego (`EdytorUT.exe`, etapy 0–7 – szczegóły w `HISTORIA_EDYTOR_UT.md`):

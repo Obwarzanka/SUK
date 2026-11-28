@@ -21,6 +21,22 @@ public partial class KomputerZaleznosci
         if (T - bs.FreeSince > Simulator.Cfg.NbrDelay) { bs.AwaitEnd = null; Log("Zdarzenie", $"{b.Nbr}: blok końcowy – szlak {id} wolny", "Blokada liniowa", id); }
     }
 
+    /// <summary>
+    /// Blokada typu C dwukierunkowa, sąsiad spoza LCS ma pozwolenie, ale nie jest stroną uprzywilejowaną (kierunek zasadniczy
+    /// <see cref="BlockDef.DefDir"/> – od nas): po wyprawieniu swoich pociągów zwraca pozwolenie blokiem pozwolenia
+    /// (Poradnik UTK t. I, opis rys. 350: „Gdy nastąpiło wyprawienie wszystkich pociągów … stacja Y musi zablokować blok pozwolenia
+    /// z powrotem”). Warunki jak dla Poz (Ie-20 § 20 ust. 8 pkt 7): szlak wolny, bez przebiegu i sygnału na szlak.
+    /// </summary>
+    void PozwolenieSasiadaTypC(string id, BlockDef b, BlockState bs)
+    {
+        if (b.OneWay || b.Internal || b.Ends.Count != 1 || bs.Req != null || bs.AwaitEnd != null) return;
+        int nasz = b.Ends[0].Outward;
+        if (bs.Dir != -nasz || b.DefDir != nasz || bs.NbrSilent) return;
+        if ((ruchObliczenia && oczekujacySasiad[id]) || BlockConds(b).Count > 0) return;
+        bs.Dir = nasz;
+        Log("Zdarzenie", $"{b.Nbr}: blok pozwolenia – pozwolenie zwrócone, kierunek WYJAZD na szlak {id}", "Blokada liniowa", id);
+    }
+
     void OdpowiedzSasiada(string id, BlockDef b, BlockState bs, BlockReq rq)
     {
         if (T - rq.At <= Simulator.Cfg.NbrDelay) return;

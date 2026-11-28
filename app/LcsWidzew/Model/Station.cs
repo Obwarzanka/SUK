@@ -58,6 +58,8 @@ public class Edge
 public class SwitchDef
 {
     public string Num, Node, Sec, Tip, Plus, Minus, Label, Post; public int TipDir; public bool Manual;
+    /// <summary>Przesunięcie opisu (numeru) od węzła [dx, dy] – z edytora zobrazowania (JSON "lbl"); null – położenie domyślne pulpitu.</summary>
+    public double[] Lbl;
     /// <summary>Położenie zasadnicze na tor zwrotny (JSON "zas": "-") – wtedy (+) to odgałęzienie. Diverging – odgałęzienie wg geometrii (prędkość na bok).</summary>
     public bool BasicMinus; public string Diverging;
     /// <summary>Prędkość przy jeździe na bok (na ostrze i z ostrza) [km/h]; VProsto – na wprost (0 – bez ograniczenia).</summary>
@@ -96,6 +98,8 @@ public class SignalDef
     public string Side = "P";
     /// <summary>Semafor wjazdowy bez trójkąta końca przebiegu wyjazdowego w stanie zasadniczym (zobrazowanie, nowy edytor – odmiana semafora).</summary>
     public bool NoEndMark;
+    /// <summary>Przesunięcie nazwy od węzła [dx, dy] – z edytora zobrazowania (JSON "lbl"); null – położenie domyślne pulpitu.</summary>
+    public double[] Lbl;
     public bool IsTrain => Type is "wjazdowy" or "wyjazdowy";
     public bool ForTrains => Type is "wjazdowy" or "wyjazdowy" or "odstepowy";
     /// <summary>Semafor wyjazdowy bez funkcji tarczy manewrowej (nie podaje Ms2) – w JSON "shunt": false.</summary>
@@ -145,7 +149,9 @@ public class DerailerDef { public string Name, Node, Sec, Label, Post; }
 public class BlockEnd { public string Boundary, EntrySig, Post, Label; public int Outward; /// <summary>Zwrot „na zewnątrz” na rysunku (±1 w poziomie) – tylko do rysowania.</summary>
     public int VOut;
     /// <summary>Zobrazowanie: środek strzałki blokady narysowany w edytorze zobrazowania (null – za semaforem wjazdowym jak dotąd).</summary>
-    public double? MarkX, MarkY; }
+    public double? MarkX, MarkY;
+    /// <summary>Przesunięcie nazwy szlaku od środka strzałki [dx, dy] – z edytora zobrazowania (JSON "lbl").</summary>
+    public double[] Lbl; }
 
 public class BlockDef
 {
@@ -165,17 +171,23 @@ public class BlockDef
         ("sbl1", "SBL jednokierunkowa – samoczynna blokada liniowa bez bloku pozwolenia, kierunek stały"),
         ("pol", "PBL dwukierunkowa – półsamoczynna blokada liniowa: blok pozwolenia, blok początkowy i końcowy"),
         ("pol1", "PBL jednokierunkowa – półsamoczynna blokada liniowa bez bloku pozwolenia: blok początkowy i końcowy"),
+        // Ie-104 § 8 pkt 19 i zał. (polecenia) pkt 7, Ie-20 zał. pkt 17: blokada trzyokienkowa – Poz, Ko, Po; bez Wbl / oWbl / Zwbl / AZK
+        ("c", "PBL typu C dwukierunkowa (trzyokienkowa) – bloki pozwolenia, początkowy i końcowy; kierunek oddaje Pzk (Poz)"),
+        ("c1", "PBL typu C jednokierunkowa – blok początkowy i końcowy, kierunek stały"),
         ("tel", "brak blokady liniowej – telefoniczne zapowiadanie pociągów")
     };
     /// <summary>Stawność SBL (KOMPUTERY.pdf 1.6.1): 2 – S1/S2, 3 – S1/S5/S2, 4 – S1/S5/S4 (zielone migające)/S2.</summary>
     public int Aspects = 3;
-    public bool OneWay => Type is "sbl1" or "pol1";
-    public bool SemiAuto => Type is "pol" or "pol1";
+    public bool OneWay => Type is "sbl1" or "pol1" or "c1";
+    public bool SemiAuto => Type is "pol" or "pol1" or "c" or "c1";
+    /// <summary>Półsamoczynna blokada liniowa typu C (trzyokienkowa): polecenia Po, Ko, Pzk, dPo, dKo (Ie-104 zał. pkt 7), bez Wbl.</summary>
+    public bool TypC => Type is "c" or "c1";
     public bool NoBlock => Type == "tel";
     /// <summary>Kierunek zmieniany żądaniem i pozwoleniem (blok pozwolenia).</summary>
     public bool Permission => !OneWay && !NoBlock;
     public string TypeName => Types.FirstOrDefault(t => t.Code == Type).Name ?? Type;
-    public string TypeShort => (Type switch { "sbl" => "SBL dwukierunkowa", "sbl1" => "SBL jednokierunkowa", "pol" => "PBL dwukierunkowa", "pol1" => "PBL jednokierunkowa", "tel" => "telefoniczne zapowiadanie", _ => Type })
+    public string TypeShort => (Type switch { "sbl" => "SBL dwukierunkowa", "sbl1" => "SBL jednokierunkowa", "pol" => "PBL dwukierunkowa", "pol1" => "PBL jednokierunkowa",
+                                              "c" => "PBL typu C dwukierunkowa", "c1" => "PBL typu C jednokierunkowa", "tel" => "telefoniczne zapowiadanie", _ => Type })
         + (NoBlock ? "" : SecsWE.Count == 1 ? ", jednoodstępowa" : $", {SecsWE.Count} odstępy");
 
     /// <summary>Pierwszy odstęp w kierunku jazdy dir (od strony stacji wyprawiającej).</summary>
@@ -370,6 +382,9 @@ public class Station
     public static string Lbl(string key) { if (key == null) return ""; var i = key.IndexOf(':'); return i >= 0 ? key[(i + 1)..] : key; }
     public static string PostOf(string key) { if (key == null) return ""; var i = key.IndexOf(':'); return i >= 0 ? key[..i] : ""; }
 
+    /// <summary>„lbl”: [dx, dy] – przesunięcie opisu z edytora zobrazowania.</summary>
+    static double[] Przesuniecie(JsonElement v) =>
+        v.TryGetProperty("lbl", out var l) && l.ValueKind == JsonValueKind.Array && l.GetArrayLength() == 2 ? new[] { l[0].GetDouble(), l[1].GetDouble() } : null;
     static string S(JsonElement e, string n, string def = null) => e.TryGetProperty(n, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : def;
 
     public static Station Load(string path)
@@ -552,6 +567,7 @@ public class Station
                      : SwitchDef.Types.FirstOrDefault(t => t.Kind == S(v, "kind")).V is double tv && tv > 0 ? tv : 40,
                 VProsto = v.TryGetProperty("vprosto", out var vp) && vp.ValueKind == JsonValueKind.Number ? vp.GetDouble() : 0,
                 BasicMinus = S(v, "zas") == "-" };
+            s.Lbl = Przesuniecie(v);
             st.Switches[s.Num] = s; st.Nodes[s.Node].Switch = s.Num;
         }
         foreach (var p in r.GetProperty("signals").EnumerateObject())
@@ -566,6 +582,7 @@ public class Station
                 Lamps = v.TryGetProperty("lamps", out var lm) && lm.ValueKind == JsonValueKind.Number ? lm.GetInt32() : v.TryGetProperty("lamps", out var lm2) && lm2.ValueKind == JsonValueKind.String && int.TryParse(lm2.GetString(), out var lmi) ? lmi : 0,
                 NoShunt = v.TryGetProperty("shunt", out var sh) && (sh.ValueKind == JsonValueKind.False || (sh.ValueKind == JsonValueKind.String && sh.GetString() == "false"))
             };
+            s.Lbl = Przesuniecie(v);
             st.Signals[s.Name] = s; st.Nodes[s.Node].Signals.Add(s.Name);
         }
         foreach (var p in r.GetProperty("derailers").EnumerateObject())
@@ -581,7 +598,11 @@ public class Station
             if (v.TryGetProperty("evenDir", out var ev) && ev.ValueKind == JsonValueKind.Number) b.EvenDir = Math.Sign(ev.GetInt32());
             if (v.TryGetProperty("aspects", out var asp) && asp.ValueKind == JsonValueKind.Number) b.Aspects = Math.Clamp(asp.GetInt32(), 2, 4);
             foreach (var en in v.GetProperty("ends").EnumerateArray())
-                b.Ends.Add(new BlockEnd { Boundary = S(en, "boundary"), EntrySig = S(en, "entrySig"), Post = S(en, "post"), Label = S(en, "label"), Outward = en.GetProperty("outward").GetInt32() });
+                b.Ends.Add(new BlockEnd { Boundary = S(en, "boundary"), EntrySig = S(en, "entrySig"), Post = S(en, "post"), Label = S(en, "label"), Outward = en.GetProperty("outward").GetInt32(),
+                    // strzałka i opis z edytora zobrazowania (pulpit zdalny SimRail, zob_do_suk.py)
+                    MarkX = en.TryGetProperty("markX", out var mkx) && mkx.ValueKind == JsonValueKind.Number ? mkx.GetDouble() : null,
+                    MarkY = en.TryGetProperty("markY", out var mky) && mky.ValueKind == JsonValueKind.Number ? mky.GetDouble() : null,
+                    Lbl = Przesuniecie(en) });
             foreach (var s in v.GetProperty("secsWE").EnumerateArray()) b.SecsWE.Add(s.GetString());
             if (b.Type is null or "blok") b.Type = "sbl";                                       // dawny zapis: SBL jednoodstępowa
             if (b.OneWay && b.DefDir == 0 && b.Ends.Count > 0) b.DefDir = b.Ends[0].Outward;   // jednokierunkowa – kierunek stały
@@ -616,6 +637,10 @@ public class Station
                 st.Gantries[p.Name] = new GantryDef { Id = p.Name, Label = S(p.Value, "label", Lbl(p.Name)), Post = S(p.Value, "post", PostOf(p.Name)), X = p.Value.GetProperty("x").GetDouble(), Y0 = p.Value.GetProperty("y0").GetDouble(), Y1 = p.Value.GetProperty("y1").GetDouble() };
         if (r.TryGetProperty("dashed", out var da))
             foreach (var p in da.EnumerateArray()) st.Dashed.Add(new DashedDef { X0 = p.GetProperty("x0").GetDouble(), X1 = p.GetProperty("x1").GetDouble(), Y = p.GetProperty("y").GetDouble() });
+        // numery torów postawione w edytorze zobrazowania (pulpit zdalny SimRail, zob_do_suk.py) – jak „display.trackLabels”
+        if (r.TryGetProperty("trackLabels", out var tlb) && tlb.ValueKind == JsonValueKind.Array)
+            foreach (var p in tlb.EnumerateArray())
+                st.TrackLabels.Add(new LabelDef { Text = S(p, "text"), X = p.GetProperty("x").GetDouble(), Y = p.GetProperty("y").GetDouble(), Anchor = "middle" });
         if (r.TryGetProperty("routeRules", out var rr))
             foreach (var p in rr.EnumerateArray())
                 st.RouteRules.Add(new RouteRule { Start = S(p, "start"), End = S(p, "end"), Type = S(p, "type"), Sw = S(p, "sw", ""), Off = p.TryGetProperty("off", out var of) && of.GetBoolean(), Basic = p.TryGetProperty("basic", out var bs) && bs.GetBoolean(),

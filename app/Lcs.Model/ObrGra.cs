@@ -74,6 +74,39 @@ public sealed class ObrMapaGry
         return w.ToList();
     }
 
+    /// <summary>
+    /// Typy blokad liniowych (pole „blokady”: ID blokady gry → typ). Wartość z pulpitu gry (lineBlockType: SHL, Eac, Eap…) albo typ SUK
+    /// wybrany ręcznie (<see cref="TypyBlokadSuk"/>) – zob_do_suk.py bierze typ SUK wprost, kod gry tłumaczy.
+    /// </summary>
+    public static readonly (string Kod, string Nazwa)[] TypyBlokadSuk =
+    {
+        // jednokierunkowe: „…wj” – pociągi jadą do tej stacji (blok końcowy tutaj), bez przyrostka – od tej stacji (blok początkowy tutaj)
+        ("sbl", "SBL dwukierunkowa"), ("sbl1", "SBL jednokier. – wyjazd ode mnie"), ("sbl1wj", "SBL jednokier. – wjazd do mnie"),
+        ("pol", "PBL dwukierunkowa"), ("pol1", "PBL jednokier. – wyjazd (blok początkowy u mnie)"),
+        ("pol1wj", "PBL jednokier. – wjazd (blok końcowy u mnie)"),
+        // typ C (trzyokienkowa, Ie-104 § 8 pkt 19): Po, Ko, Pzk, dPo, dKo – bez Wbl
+        ("c", "PBL typu C dwukierunkowa"), ("c1", "PBL typu C jednokier. – wyjazd (Po u mnie)"), ("c1wj", "PBL typu C jednokier. – wjazd (Ko u mnie)"),
+        ("tel", "bez blokady – telefoniczne zapowiadanie"),
+    };
+
+    /// <summary>Typ SUK dla kodu gry (jak TYPY_BLOKAD w zob_do_suk.py); kod niezrozumiały – SBL.</summary>
+    public static string TypSuk(string wpis)
+    {
+        var w = (wpis ?? "").Trim().ToLowerInvariant();
+        if (TypyBlokadSuk.Any(t => t.Kod == w)) return w;
+        return w switch { "eap" or "ctz" => "pol", "tel" => "tel", _ => "sbl" };      // „c” (typ C z gry) – wprost, jest na liście
+    }
+
+    public List<(string Gra, string Wpis)> Blokady() =>
+        root["blokady"] is JsonObject b ? b.Select(kv => (kv.Key, kv.Value?.GetValue<string>() ?? "")).OrderBy(x => x.Key, StringComparer.Ordinal).ToList() : new();
+
+    public void UstawBlokade(string gra, string typ)
+    {
+        if (root["blokady"] is not JsonObject b) root["blokady"] = b = new JsonObject();
+        var k = b.Select(kv => kv.Key).FirstOrDefault(x => string.Equals(x, gra, StringComparison.OrdinalIgnoreCase)) ?? gra;
+        if (string.IsNullOrWhiteSpace(typ)) b.Remove(k); else b[k] = typ;
+    }
+
     public void Zapisz()
     {
         // poprzednia wersja – raz na otwarcie mapy (.bak), jak przy zapisie zobrazowania

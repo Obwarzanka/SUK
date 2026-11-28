@@ -139,6 +139,13 @@ Po kliknięciu przycisku nagłówek pokazuje całe polecenie (np. „POCIĄG R 1
 | zwrotnica | `PLUS` `MINUS` `ZMK` `OZMK` `PLUSBZ` `MINUSBZ` `KSR` (kolejność jak na filmie ISDR), dalej `STOP` `OSTOP` `ZEROLO`; zwrotnica w turkusowej ramce, po wybraniu polecenia – w zielonej do „Wyślij” |
 | odcinek, szlak, wykolejnica | kody Ie-104 jak w dawnym menu, np. przy szlaku `WBL` `OWBL` `PZK` `ZWBL` `PO` `KO` `POZ` `DPO` `DKO` `AZK` (opis – w podpowiedzi przycisku) |
 
+**Blokada liniowa typu C** (półsamoczynna trzyokienkowa; typ szlaku `c` – dwukierunkowa, `c1` – jednokierunkowa; Ie-104 § 8 pkt 19, Ie-20 § 20 ust. 7–8):
+- Przyciski szlaku: **Po** (blok początkowy), **Ko** (blok końcowy), **Pzk** (blok pozwolenia – tylko dwukierunkowa, daje go posterunek mający pozwolenie, bez żądania), **dPo**, **dKo** (specjalne). Nie ma Wbl, oWbl, Zwbl, AZK ani Stop.
+- Wyjazd: sygnał zezwalający → trzon strzałki czerwony (Pwl) → po wygaszeniu sygnału **Po** → strzałka czerwona w całości (kierunek wykorzystany) aż do Ko posterunku przyjmującego. Przy wyjeździe na sygnał zastępczy / rozkaz pisemny – najpierw **dPo**.
+- Przyjazd: sygnał zezwalający na semaforze wjazdowym dopiero po bloku początkowym sąsiada. **Ko** – gdy pociąg przybył (szlak wolny), semafor wjazdowy wskazywał sygnał zezwalający i wrócił do „Stój”. Wtedy obok oznaczenia szlaku świeci zielony prostokąt Ko. Przy wjeździe na sygnał zastępczy / rozkaz pisemny **dKo** przed wjazdem (prostokąt Ko miga na żółto), po wjeździe – Ko.
+- Dwukierunkowa z sąsiadem spoza LCS: „Prośba o blok pozwolenia” zastępuje rozmowę telefoniczną. Sąsiad, który nie jest stroną uprzywilejowaną, zwraca pozwolenie, gdy nie ma pociągów do wyprawienia.
+- Pulpit zdalny SimRail: Ko → `EndindgBlock`, Po → `StartingBlock`, dKo / dPo → `Manual…Init` + `Confirm`, Pzk → `BlockDirectionApproval`. O wyniku decyduje gra. Stan Pwl, dKo i „Ko możliwy” SUK odczytuje z flag blokady gry (niesprawdzone na żywej grze). W edytorze zobrazowania (zakładka Gra, „Blokady liniowe”) typy: „PBL typu C dwukierunkowa”, „… jednokier. – wyjazd (Po u mnie)”, „… jednokier. – wjazd (Ko u mnie)” (`c1wj`, np. Łazy tory 4 i 6).
+
 Polecenia specjalne mają dwa etapy (Ie-104 § 11 ust. 13):
 - **SZI** – inicjalizacja sygnału zastępczego. Po 5 s jaśnieje **SZ** (sygnał zastępczy) albo **NSZ**. NSZ to sygnał zastępczy z W24, tylko przy wyjeździe na tor szlaku w kierunku przeciwnym do zasadniczego.
 - **ZDP** – inicjalizacja zwolnienia doraźnego przebiegu pociągowego. Po 5 s jaśnieje **ZDPP**: przebieg zwalnia się natychmiast.

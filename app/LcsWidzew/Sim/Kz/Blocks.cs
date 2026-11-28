@@ -41,8 +41,30 @@ public partial class KomputerZaleznosci
         if (!b.SemiAuto || e >= b.Ends.Count) return false;
         var bs = Blocks[b.Id];
         if (bs.AwaitEnd != e || b.SecsWE.Any(SecOcc) || bs.FreeSince == 0) return false;
+        // typ C: semafor wjazdowy zmienił obraz na „Stój” (Ie-20 § 20 ust. 7 pkt 3, ust. 8 pkt 5)
+        if (b.TypC && !WjazdowyStoj(b, e)) return false;
         // semafor wjazdowy wrócił do „Stój” po najechaniu pociągu (samoczynnie) – warunek spełniony przez przejazd
         return bs.EntryOk[e] || bs.DKo[e];
+    }
+
+    bool WjazdowyStoj(BlockDef b, int e) => !Sigs.TryGetValue(b.Ends[e].EntrySig ?? "", out var es) || es.Aspect == Aspect.Stop;
+
+    /// <summary>
+    /// Blokada typu C: sygnał zezwalający na semaforze wjazdowym z szlaku tylko przy odblokowanym bloku końcowym, tj. po bloku
+    /// początkowym posterunku wyprawiającego (Poradnik dla inspektorów UTK t. I, opis rys. 350: „blok końcowy … od którego zależą
+    /// wskazania semafora wjazdowego”). DO POTWIERDZENIA z właścicielem – Ie-20 nie mówi tego wprost dla typu C (§ 20 ust. 9 pkt 2
+    /// dotyczy innej odmiany). Zwraca przeszkodę albo null.
+    /// </summary>
+    public string WjazdBezBlokuKoncowego(string sig)
+    {
+        foreach (var b in L.Blocks.Values)
+        {
+            if (!b.TypC) continue;
+            for (int e = 0; e < b.Ends.Count; e++)
+                if (b.Ends[e].EntrySig == sig && Blocks[b.Id].AwaitEnd != e)
+                    return $"blokada typu C {b.Id}: blok końcowy zablokowany – sygnał zezwalający na wjazd dopiero po bloku początkowym (Po) posterunku wyprawiającego";
+        }
+        return null;
     }
 
     /// <summary>Przeciwwtórność liniowa: po sygnale zezwalającym na wyjazd kolejny sygnał dopiero po bloku początkowym (Po).</summary>
@@ -157,6 +179,7 @@ public partial class KomputerZaleznosci
                 }
                 // pociąg od posterunku sąsiedniego spoza LCS – jego blok początkowy przychodzi samoczynnie
                 BlokPoczatkowySasiada(id, b, bs, occ);
+                if (b.TypC) PozwolenieSasiadaTypC(id, b, bs);
                 if (bs.AwaitEnd is int ae)
                 {
                     if (occ) bs.FreeSince = 0;
@@ -188,17 +211,28 @@ public partial class KomputerZaleznosci
     {
         if (e < 0) { var bb = L.Blocks[id]; return new(false, $"Szlak {id} wewnętrzny – podaj, z którego posterunku wyjazd: " + string.Join(" albo ", bb.Ends.Select(x => $"„{id} {SystemNadrzedny.Codes[code].Code} {x.Post}”")) + " (albo E / W – w prawo / w lewo na obrazie)"); }
         var b = L.Blocks[id]; var bs = Blocks[id]; var my = b.Ends[e];
+        // typ C (Ie-104 zał. pkt 7): Po, Ko, Pzk, dPo, dKo, dSKP – bez włączania, odwołania i zwalniania kierunku ani AZK
+        if (b.TypC && code is "OWBL" or "ZWBL" or "AZK" or "STOP" or "OSTOP")
+            return new(false, $"Szlak {id}: {b.TypeShort} – brak polecenia {SystemNadrzedny.Codes[code].Code} (typ C: Po, Ko, Pzk, dPo, dKo)");
+        if (b.TypC && code == "WBL" && !b.OneWay && b.Internal)
+            return new(false, $"Szlak {id}: {b.TypeShort} – bez Wbl; kierunek oddaje blokiem pozwolenia (Pzk) posterunek, który ma pozwolenie");
+        if (code == "POZ" && b.OneWay)
+            return new(false, $"Szlak {id}: {b.TypeShort} – bez bloku pozwolenia, kierunek stały ({DirText(b, b.DefDir)})");
         if (code is "WBL" or "OWBL" or "PZK" or "ZWBL" or "AZK" && !b.Permission)
             return new(false, b.NoBlock ? $"Szlak {id}: telefoniczne zapowiadanie – brak blokady liniowej i kierunku"
                                         : $"Szlak {id}: {b.TypeShort} – bez bloku pozwolenia, kierunek stały ({DirText(b, b.DefDir)})");
         if (code is "BKON" or "PO" or "POZ" or "DPO" or "DKO" && !b.SemiAuto)
             return new(false, $"Szlak {id}: {b.TypeShort} – przyciski Po, Ko, Poz, dPo, dKo dotyczą blokady półsamoczynnej");
+        // typ C: Pzk = blok pozwolenia (Ie-104 zał. pkt 7 „Danie pozwolenia na ustawienie kierunku PRZYJAZD”) – bez żądania drugiej strony
+        if (b.TypC && code == "PZK") code = "POZ";
         if (code == "BKON")
         {
             if (bs.AwaitEnd == null) return new(false, "Szlak nie jest zablokowany blokiem początkowym (Po)");
             if (bs.AwaitEnd != e) return new(false, "Blok końcowy (Ko) daje posterunek przyjmujący pociąg");
             if (b.SecsWE.Any(SecOcc)) return new(false, "Szlak zajęty – pociąg nie przybył w całości (sprawdź sygnały końca pociągu)");
             if (bs.FreeSince == 0) return new(false, "Nie stwierdzono przejazdu pociągu przez szlak");
+            if (b.TypC && !WjazdowyStoj(b, e))
+                return new(false, $"Semafor wjazdowy {Station.Lbl(my.EntrySig)} nie wskazuje „Stój” – Ko po zmianie obrazu na „Stój” (Ie-20 § 20 ust. 7 pkt 3)");
             if (!bs.EntryOk[e] && !bs.DKo[e]) return new(false, "Nie stwierdzono wjazdu na sygnał zezwalający – przy wjeździe na sygnał zastępczy lub rozkaz pisemny użyj dKo przed wjazdem pociągu");
             bs.AwaitEnd = null; bs.EntryOk[e] = false; bs.DKo[e] = false;
             return new(true, "blok końcowy (Ko) – szlak wolny, blok początkowy sąsiada odblokowany");
@@ -217,6 +251,7 @@ public partial class KomputerZaleznosci
         if (code == "DPO")
         {
             if (bs.AwaitEnd != null) return new(false, "Szlak już zablokowany blokiem początkowym");
+            if (b.TypC && bs.Dir != my.Outward) return new(false, "Brak pozwolenia (kierunku) na wyprawienie pociągu z tej strony");
             bs.Pwl[e] = false; bs.PoReady[e] = true; bs.DPoCount++;
             return new(true, $"dPo – przeciwwtórność odwzbudzona, możliwy blok początkowy (licznik dPo: {bs.DPoCount})");
         }
@@ -231,6 +266,8 @@ public partial class KomputerZaleznosci
             // blok pozwolenia: stacja mająca pozwolenie oddaje je sąsiedniej (odpowiedź na Wbl albo z własnej inicjatywy)
             if (bs.AwaitEnd != null) return new(false, "Szlak zablokowany – pociąg w drodze");
             if (bs.Pwl[e]) return new(false, "Przeciwwtórność liniowa (Pwl) – najpierw blok początkowy");
+            // typ C: blok pozwolenia blokuje tylko posterunek, który ma pozwolenie (Poradnik UTK t. I, opis rys. 350; Ie-20 § 20 ust. 8 pkt 7)
+            if (b.TypC && bs.Dir != my.Outward) return new(false, "Pozwolenie ma druga strona – blok pozwolenia (Pzk) daje posterunek, który ma pozwolenie");
             if (bs.Dir != 0 && bs.Dir != my.Outward && bs.Req == null) return new(false, "Pozwolenie ma druga strona");
             if (b.Ends.Count < 2 && !b.Internal && bs.Dir != my.Outward && bs.Req == null) return new(false, "Brak pozwolenia do oddania");
             { var why = BlockConds(b); if (why.Count > 0) return new(false, why[0]); }
@@ -254,6 +291,8 @@ public partial class KomputerZaleznosci
                 if (bs.Busy) return new(false, "Trwa zmiana stanu blokady");
                 { var why = BlockConds(b); if (why.Count > 0) return new(false, why[0] + " (§20 ust. 4)"); }
                 bs.Req = new BlockReq { Numer = ++numerZadania, EndIdx = e, At = T };
+                // typ C nie ma Wbl – prośba do sąsiada spoza LCS zastępuje rozmowę telefoniczną (UPROSZCZENIE, do potwierdzenia)
+                if (b.TypC) return new(true, $"prośba o blok pozwolenia do {b.Nbr} (typ C: telefonicznie – sąsiad zablokuje blok pozwolenia)");
                 return new(true, b.Internal ? $"żądanie kierunku WYJAZD – oczekuje na pozwolenie (Pzk) od strony {Station.Lbl(b.Ends[1 - e].EntrySig)}" : "żądanie pozwolenia wysłane do " + b.Nbr);
             case "OWBL":
                 if (bs.Req == null || bs.Req.EndIdx != e) return new(false, "Brak własnego żądania");

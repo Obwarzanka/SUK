@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -113,6 +113,8 @@ public partial class MainWindow
             GraPanel.Children.Add(row);
         }
 
+        BlokadyGra();
+
         // --- do przypięcia
         if (StanGry != null)
         {
@@ -135,6 +137,44 @@ public partial class MainWindow
                 GraPanel.Children.Add(Note("Były w pulpicie gry, a ich element / odcinek usunięto w edytorze – dorysuj i przypnij albo zostaw."));
                 foreach (var g in StanGry.Nieumieszczone) GraPanel.Children.Add(Note("• " + g));
             }
+        }
+    }
+
+    /// <summary>
+    /// Typy blokad liniowych szlaków (pole „blokady” mapy): wybór typu SUK – zapis od razu w mapie, pulpit SUK bierze go przy następnym
+    /// „posterunek uruchom”. Gra nie zawsze podaje typ (Łazy 4ŁC/6ŁC: wartość 124 bez nazwy w grze) – wtedy ręcznie.
+    /// </summary>
+    void BlokadyGra()
+    {
+        var bl = MapaGry.Blokady();
+        GraPanel.Children.Add(new TextBlock { Text = $"Blokady liniowe ({bl.Count})", FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 12, 0, 4) });
+        if (bl.Count == 0) { GraPanel.Children.Add(Note("Mapa nie ma typów blokad (pole „blokady”) – szlaki będą SBL dwukierunkowe.")); return; }
+        GraPanel.Children.Add(Note("Typ szlaku na pulpicie SUK. Wpis z gry (SHL, Eac, Eap…) albo wybrany tu typ – zapisuje się od razu, pulpit po „posterunek uruchom”."));
+        var nazwy = Obraz?.Elementy.Where(e => e.Typ == ObrSymbole.StrzalkaBlokady && MapaGry.Gra(Obraz.Id, ObrMapaGry.Elementy, e.Id) is string)
+                        .ToDictionary(e => MapaGry.Gra(Obraz.Id, ObrMapaGry.Elementy, e.Id), e => e.Opisy.FirstOrDefault(d => !string.IsNullOrWhiteSpace(d.Tekst))?.Tekst ?? "",
+                                      StringComparer.OrdinalIgnoreCase) ?? new();
+        foreach (var (gra, wpis) in bl)
+        {
+            var row = new DockPanel { Margin = new Thickness(0, 1, 0, 1) };
+            var cb = new ComboBox { Width = 270, ToolTip = $"Typ blokady {gra} na pulpicie SUK" };
+            foreach (var (kod, nazwa) in ObrMapaGry.TypyBlokadSuk) cb.Items.Add(new ComboBoxItem { Content = nazwa, Tag = kod });
+            var suk = ObrMapaGry.TypSuk(wpis);
+            cb.SelectedItem = cb.Items.OfType<ComboBoxItem>().First(i => (string)i.Tag == suk);
+            bool zGry = !ObrMapaGry.TypyBlokadSuk.Any(t => t.Kod == wpis.Trim().ToLowerInvariant());
+            bool nieznany = zGry && !new[] { "shl", "eac", "ea", "e", "cbl2010", "eap", "c", "ctz", "tel" }.Contains(wpis.Trim().ToLowerInvariant());
+            cb.SelectionChanged += (s, e) =>
+            {
+                if (cb.SelectedItem is not ComboBoxItem it) return;
+                MapaGry.UstawBlokade(gra, (string)it.Tag);
+                try { MapaGry.Zapisz(); Message($"Blokada {gra}: {it.Content} (zapisane w {Path.GetFileName(MapaGry.Plik)}; pulpit – posterunek uruchom)"); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Message("Nie można zapisać mapy gry: " + ex.Message); }
+            };
+            DockPanel.SetDock(cb, System.Windows.Controls.Dock.Right); row.Children.Add(cb);
+            var n = nazwy.GetValueOrDefault(gra);
+            row.Children.Add(new TextBlock { Text = $"{(string.IsNullOrEmpty(n) ? "" : n + "  ")}{gra}" + (zGry ? $"  (gra: {(nieznany ? "nieznany" : wpis)})" : ""),
+                                             VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis,
+                                             Foreground = nieznany ? BladFg : Brushes.Black, ToolTip = wpis });
+            GraPanel.Children.Add(row);
         }
     }
 

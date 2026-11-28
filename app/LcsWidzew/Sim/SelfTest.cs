@@ -184,6 +184,79 @@ public static class SelfTest
                 }
             sb.AppendLine($"PIERWSZY ODSTĘP: kontrola {oOk} z {oTot}");
         }
+        // blokada typu C (Ie-104 § 8 pkt 19 i zał. pkt 7, Ie-20 § 20 ust. 7–8): szlak zewnętrzny układu na próbę jako c1 / c (tylko w pamięci)
+        {
+            int cOk = 0, cTot = 0;
+            void C(bool c, string m) { cTot++; if (c) cOk++; sb.AppendLine($"typ C: {(c ? "OK  " : "BŁĄD")} {m}"); }
+            var p0 = sim.RouteTable.Values.SelectMany(v => v).Where(r => r.Variant == 0 && r.Type == "P").ToList();
+            var kand = st.Blocks.Values.Where(b => !b.Internal && b.Ends.Count == 1 && b.SecsWE.Count > 0).OrderBy(b => b.Id)
+                .Select(b => (B: b, Wy: p0.Where(r => r.EndKind == "szlak" && r.End == b.Id).OrderBy(r => r.Id).FirstOrDefault(),
+                                    Wj: p0.Where(r => r.Start == b.Ends[0].EntrySig && r.EndKind != "szlak").OrderBy(r => r.Id).FirstOrDefault()))
+                .FirstOrDefault(x => x.Wy != null && x.Wj != null);
+            if (kand.B != null)
+            {
+                var b = kand.B; var typ0 = b.Type; int dir0 = b.DefDir, outw = b.Ends[0].Outward; var id = b.Id;
+                sb.AppendLine($"typ C: szlak {id} na próbę (wyjazd {kand.Wy.Id}, wjazd {kand.Wj.Id})");
+                Simulator Nowy(string typ, int defDir) { b.Type = typ; b.DefDir = defDir; return new Simulator(st, options: options) { User = sim.User }; }
+                CmdResult X(Simulator s, string c, bool conf = false) { s.Page = PageOf(b.Ends[0].EntrySig); var r = s.Exec(c, conf); sb.AppendLine($"typ C:   > {c}: {(r.Ok ? "OK" : "ODRZ")} {r.Msg}"); return r; }
+                void Czekaj(Simulator s, double sek) { for (double t = 0; t < sek; t += 0.25) s.Tick(0.25); }
+                bool Nastaw(Simulator s, RouteDef r) { X(s, Cmd(r)); for (int k = 0; k < 240 && s.Sigs[r.Start].Aspect != Aspect.Train; k++) s.Tick(0.25); return s.Sigs[r.Start].Aspect == Aspect.Train; }
+                void Zwolnij(Simulator s, RouteDef r) { X(s, $"{r.Start} ZDP", true); Czekaj(s, 1); }
+                void Zajmij(Simulator s, bool z) { foreach (var sc in b.SecsWE) s.Secs[sc].Fault = z ? "occ" : null; Czekaj(s, 0.5); }
+                try
+                {
+                    // jednokierunkowa, wyjazd od tej stacji: Pwl → Po → szlak zablokowany → Ko sąsiada
+                    var s1 = Nowy("c1", outw);
+                    C(!X(s1, $"{id} Wbl").Ok & !X(s1, $"{id} Pzk").Ok & !X(s1, $"{id} Poz").Ok, "jednokierunkowa: Wbl, Pzk, Poz odrzucone");
+                    C(!X(s1, $"{id} Zwbl").Ok & !X(s1, $"{id} Stop").Ok, "typ C: bez Zwbl i Stop (Ie-104 zał. pkt 7)");
+                    C(!X(s1, $"{id} Po").Ok, "Po przed wyprawieniem pociągu odrzucony");
+                    C(Nastaw(s1, kand.Wy), $"wyjazd {kand.Wy.Id}: sygnał zezwalający");
+                    Czekaj(s1, 0.5);
+                    C(s1.Blocks[id].Pwl[0], "Pwl po sygnale zezwalającym na wyjazd");
+                    C(!X(s1, $"{id} Po").Ok, "Po przy wyświetlonym sygnale odrzucony");
+                    Zwolnij(s1, kand.Wy);
+                    C(X(s1, $"{id} Po").Ok && s1.Blocks[id].AwaitEnd == -1, "Po po wygaszeniu sygnału – szlak zablokowany do Ko sąsiada");
+                    C(s1.WhyNot(kand.Wy).Count > 0, "kolejny wyjazd zablokowany do bloku końcowego");
+                    Czekaj(s1, Simulator.Cfg.NbrDelay + 2);
+                    C(s1.Blocks[id].AwaitEnd == null, "Ko sąsiada – szlak wolny, blok początkowy odblokowany");
+                    // jednokierunkowa, wjazd do tej stacji (Ko tutaj): Po sąsiada → wjazd → przyjazd w całości → „Stój” → Ko
+                    var s2 = Nowy("c1", -outw);
+                    C(s2.WhyNot(kand.Wj).Any(x => x.Contains("blok końcowy zablokowany")), "wjazd przed Po sąsiada – blok końcowy zablokowany");
+                    C(!X(s2, $"{id} Ko").Ok, "Ko bez bloku początkowego sąsiada odrzucony");
+                    Zajmij(s2, true);
+                    C(s2.Blocks[id].AwaitEnd == 0, "Po sąsiada (pociąg na szlaku) – blok końcowy odblokowany");
+                    C(!X(s2, $"{id} Ko").Ok, "Ko przed przybyciem pociągu odrzucony");
+                    C(Nastaw(s2, kand.Wj), $"wjazd {kand.Wj.Id}: sygnał zezwalający po Po sąsiada");
+                    Zajmij(s2, false);
+                    C(!X(s2, $"{id} Ko").Ok, "Ko przy sygnale zezwalającym na semaforze wjazdowym odrzucony");
+                    Zwolnij(s2, kand.Wj);
+                    C(s2.KoReady(b, 0), "wjazd stwierdzony, semafor na „Stój” – Ko możliwy");
+                    C(X(s2, $"{id} Ko").Ok && s2.Blocks[id].AwaitEnd == null, "Ko – szlak wolny");
+                    // dKo – wjazd na sygnał zastępczy / rozkaz pisemny
+                    var s3 = Nowy("c1", -outw);
+                    Zajmij(s3, true);
+                    C(X(s3, $"{id} dKo", true).Ok && s3.Blocks[id].DKo[0], "dKo przed wjazdem na sygnał zastępczy");
+                    Zajmij(s3, false);
+                    C(X(s3, $"{id} Ko").Ok, "Ko po wjeździe na sygnał zastępczy (dKo zamiast sygnału zezwalającego)");
+                    var s3b = Nowy("c1", -outw);
+                    Zajmij(s3b, true); Zajmij(s3b, false);
+                    C(!X(s3b, $"{id} Ko").Ok, "Ko bez sygnału zezwalającego i bez dKo odrzucony");
+                    // dwukierunkowa: Pzk (blok pozwolenia) tylko przy wolnym szlaku i odblokowanej blokadzie, u strony mającej pozwolenie
+                    var s4 = Nowy("c", outw);
+                    C(!X(s4, $"{id} Zwbl").Ok & !X(s4, $"{id} AZK", true).Ok, "dwukierunkowa: Zwbl, AZK odrzucone");
+                    Zajmij(s4, true);
+                    C(!X(s4, $"{id} Pzk").Ok, "Pzk przy zajętym szlaku odrzucony");
+                    Zajmij(s4, false);
+                    C(X(s4, $"{id} Pzk").Ok && s4.Blocks[id].Dir == -outw, "Pzk – pozwolenie oddane, kierunek PRZYJAZD");
+                    C(!X(s4, $"{id} Pzk").Ok & !X(s4, $"{id} Po").Ok, "bez pozwolenia: Pzk i Po odrzucone");
+                    Czekaj(s4, 1);
+                    C(s4.Blocks[id].Dir == outw, "sąsiad nieuprzywilejowany bez pociągów zwraca blok pozwolenia");
+                }
+                finally { b.Type = typ0; b.DefDir = dir0; }
+                sb.AppendLine($"BLOKADA TYPU C: kontrola {cOk} z {cTot}");
+            }
+            else sb.AppendLine("BLOKADA TYPU C: brak szlaku zewnętrznego z wyjazdem i wjazdem – pominięto");
+        }
         // manewr na szlak: do W5 (granica przetaczania), bez W5 – tylko do semafora wjazdowego (granica posterunku)
         {
             int wOk = 0, wTot = 0;

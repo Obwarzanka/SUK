@@ -251,15 +251,16 @@ def obraz_z_zakladki(el, nazwa_obrazu):
                     "d": [-8 + round(int(p.get("objectNamePositionHorizontal") or 0) * 0.8 / 4) * 4, 13 if dy < 0 else -13]}])
     # sygnalizatory
     nsyg = 0
-    nazwy_syg = {nazwa(p).lower() for p in sygnaly}
+    typ_syg = {nazwa(p).lower(): p.get("signalType", "") for p in sygnaly}
     for p in sygnaly:
         x, y = p["position"]; o, _ = odcinek_komorki(x, y)
         if o is None: raport.append(f"{nazwa_obrazu}: sygnalizator {p.get('visibleName')} poza torem"); continue
         typ, styl = TYPY_SYG.get(p.get("signalType", ""), ("tarcza", None))
         # punkt końcowy na blokadzie liniowej (1803_KO_U1bl – „PK 1P” przed wjazdowym): bez symbolu, koniec wyjazdu na szlak pokazuje
         # trójkąt końca przy semaforze wjazdowym (przebiegi gry kończą się na „…kps”) – uwaga właściciela 2026-11-21
-        # … chyba że blokada nie ma semafora (Łazy t13544kbl – 224ŁA): wtedy PK zostaje, jak trójkąt w grze
-        if typ == "pk" and nazwa(p).lower().endswith("bl") and nazwa(p)[:-2].lower() in nazwy_syg: continue
+        # … chyba że przed blokadą nie ma semafora: Łazy t13544kbl (224ŁA) bez sygnalizatora, lb_p3bl/lb_p7bl za wskaźnikiem „Stop”
+        # – tam przebieg pociągowy na szlak kończy się na tym PK (katalog gry: LB_P3kps → lb_p3bl), PK zostaje jak w grze
+        if typ == "pk" and nazwa(p).lower().endswith("bl") and typ_syg.get(nazwa(p)[:-2].lower(), "Stop") != "Stop": continue
         w_prawo = p.get("direction") == "Right"
         el_(typ, _sr=nazwa(p), **miejsce(o, x, y, w_prawo), styl=styl,
             opisy=[{"rola": "nazwa", "tekst": p.get("visibleName", ""), "d": [0, 17 if w_prawo else -16]}]); nsyg += 1

@@ -74,6 +74,8 @@ TYP_SUK = {("semafor", "wjazdowy"): "wjazdowy", ("semafor", "wjazdowyBezKonca"):
 
 wezly, krawedzie, switches, signals, derailers, bumpers = {}, [], {}, {}, {}, {}
 platforms, labels, crossings, pages, sekcje = [], [], [], [], {}
+track_labels = []                                 # numery torów w miejscu z edytora
+miejsce_bl = {}                                   # blokada gry → (x, y środka strzałki, przesunięcie opisu) z edytora
 strzalki_bl = []                                  # (prefiks obrazu, odcinek obrazu) strzałek blokady liniowej
 przerwy, okna_pip, bez_konca = set(), [], []    # węzły przerw z edytora, okna numeru pociągu (PIP), wjazdowe bez trójkąta końca
 mapa_suk = {}                      # ID gry → id SUK (pierwsze wystąpienie)
@@ -298,6 +300,7 @@ for oi, o in enumerate(zob.get("obrazy", [])):
         num = unikalna(f"{POST}:{lab}", "zwr"); nw = pref + e["na"]
         wezly[nw]["kind"] = "switch"; wezly[nw]["ref"] = lab
         switches[num] = {"num": num, "node": nw, "label": lab, "post": POST}
+        if (dd := next((d.get("d") for d in e.get("opisy", []) if d.get("tekst")), None)): switches[num]["lbl"] = dd   # opis z edytora
         if e.get("styl") == "plusBok": switches[num]["zas"] = "-"
         if m["elementy"].get(e["id"]): mapa_suk.setdefault(m["elementy"][e["id"]], num)
     # sygnalizatory, wykolejnice
@@ -315,11 +318,19 @@ for oi, o in enumerate(zob.get("obrazy", [])):
             ax, ay = W[s["a"]]["p"]; bx, by = W[s["b"]]["p"]
             w_prawo = ((bx - ax) >= 0) == (e.get("kier", 1) > 0)
             signals[nm] = {"name": nm, "node": nw, "_w_prawo": w_prawo, "type": typ, "label": lab, "post": POST}
+            if (dd := next((d.get("d") for d in e.get("opisy", []) if d.get("tekst")), None)): signals[nm]["lbl"] = dd
             if e.get("styl") == "pociagowy": signals[nm]["shunt"] = False
             if e.get("styl") == "wjazdowyBezKonca": bez_konca.append(nm)      # bez trójkąta końca przebiegu wyjazdowego (jak w edytorze)
         if m["elementy"].get(eid): mapa_suk.setdefault(m["elementy"][eid], nm)
     for e in o["elementy"]:
-        if e["typ"] == "strzalkaBlokady" and e.get("na"): strzalki_bl.append((pref, e["na"], m["elementy"].get(e["id"]) or "", opis_el(e)))
+        if e["typ"] == "strzalkaBlokady" and e.get("na"):
+            strzalki_bl.append((pref, e["na"], m["elementy"].get(e["id"]) or "", opis_el(e)))
+            # miejsce strzałki i jej opisu jak w edytorze (pulpit: BlockEnd.MarkX/MarkY, przesunięcie nazwy szlaku)
+            so = next((s for s in o["odcinki"] if s["id"] == e["na"]), None)
+            if so and m["elementy"].get(e["id"]):
+                (ax, ay), (bx, by) = P(W[so["a"]]["p"]), P(W[so["b"]]["p"]); tt = e.get("t", 0.5)
+                dd = next((d.get("d") for d in e.get("opisy", []) if d.get("tekst")), None)
+                miejsce_bl[m["elementy"][e["id"]].lower()] = (round(ax + (bx - ax) * tt, 1), round(ay + (by - ay) * tt, 1), dd)
     # kozły, perony, napisy, przejazdy, numery torów
     for e in o["elementy"]:
         t = e["typ"]; tekst = next((d["tekst"] for d in e.get("opisy", []) if d.get("tekst")), "")
@@ -328,7 +339,8 @@ for oi, o in enumerate(zob.get("obrazy", [])):
             r = e.get("rozm") or [64, 24]
             platforms.append({"name": tekst, "x": P(e["p"])[0], "y": e["p"][1], "w": round(r[0] * SKALA_X, 1), "h": r[1]})
         elif t == "napis" and e.get("p") and tekst:
-            labels.append({"x": P(e["p"])[0], "y": e["p"][1], "text": tekst, "anchor": "middle" if tekst.startswith("„") else "start"})
+            dd = next((d.get("d") for d in e.get("opisy", []) if d.get("tekst")), None) or [0, 0]   # przesunięcie opisu z edytora
+            labels.append({"x": P(e["p"])[0] + dd[0], "y": e["p"][1] + dd[1], "text": tekst, "anchor": "middle" if tekst.startswith("„") else "start"})
         elif t == "polePip" and e.get("p"):
             r = e.get("rozm") or [88, 68]
             okna_pip.append({"x": P(e["p"])[0], "y": float(e["p"][1]), "w": round(r[0] * SKALA_X, 1), "h": float(r[1])})
@@ -336,6 +348,12 @@ for oi, o in enumerate(zob.get("obrazy", [])):
             r = e.get("rozm") or [0, 64]
             crossings.append({"name": tekst, "kind": "Y", "x": P(e["p"])[0], "y0": e["p"][1] - 16, "y1": e["p"][1] - 16 + r[1]})
         elif t == "numerToru" and e.get("na") and tekst:
+            # miejsce numeru jak w edytorze: punkt odcinka (t) + przesunięcie opisu
+            so = next((s for s in o["odcinki"] if s["id"] == e["na"]), None)
+            if so:
+                (ax, ay), (bx, by) = P(W[so["a"]]["p"]), P(W[so["b"]]["p"]); tt = e.get("t", 0.5)
+                dd = next((d.get("d") for d in e.get("opisy", []) if d.get("tekst")), None) or [0, 0]
+                track_labels.append({"text": tekst, "x": round(ax + (bx - ax) * tt + dd[0], 1), "y": round(ay + (by - ay) * tt + dd[1], 1)})
             for k in krawedzie:
                 if k["_seg"] == e["na"]:
                     k["track"] = tekst; sekcje[k["sec"]] = {"tor": True}
@@ -508,7 +526,13 @@ for s in signals.values():
 # Eap – PBL (półsamoczynna: blok początkowy / końcowy). Nazwa blokady w grze = ID semafora wjazdowego + „bl” (1803_KO_Abl).
 # Źródło: mapa („blokady” – pulpit_do_zob.py), a w starszej mapie – najnowszy zrzut pulpitu gry (pulpit_<posterunek>_*.json
 # zapisuje mod SimRailMost) w katalogu zobrazowania lub wyżej; odczytane typy dopisuje się do mapy.
-TYPY_BLOKAD = {"shl": "sbl", "eac": "sbl", "eap": "pol"}
+# typ blokady w grze (enum LineBlockType – flagi; z bitem „Samoczynna” = SBL): SHL, Eac, Ea, E, CBL2010 – SBL; Eap, CTz – PBL;
+# C – PBL typu C (trzyokienkowa, Ie-104 § 8 pkt 19); TEL – bez blokady.
+# W mapie („blokady”) może też stać typ SUK wybrany ręcznie w edytorze (zakładka Gra): sbl, sbl1, pol, pol1, c, c1, tel – bierze się go wprost.
+TYPY_BLOKAD = {"shl": "sbl", "eac": "sbl", "ea": "sbl", "e": "sbl", "cbl2010": "sbl", "eap": "pol", "c": "c", "ctz": "pol", "tel": "tel",
+               "sbl": "sbl", "sbl1": "sbl1", "pol": "pol", "pol1": "pol1", "c1": "c1",
+               # jednokierunkowe „…wj” – pociągi jadą DO tej stacji (blok końcowy tutaj, Łazy 4ŁC/6ŁC – blokada typu C); bez – OD tej stacji
+               "sbl1wj": "sbl1", "pol1wj": "pol1", "c1wj": "c1"}
 def blokady_gry():
     if mapa.get("blokady"): return {k.lower(): v for k, v in mapa["blokady"].items()}
     for z in zrzuty_pulpitu():
@@ -581,7 +605,8 @@ for nm, s in signals.items():
     for i in lan:
         if not secs or secs[-1] != krawedzie[i]["sec"]: secs.append(krawedzie[i]["sec"])
     w_lewo = wezly[n]["x"] < wezly[n0]["x"]
-    bid = f"sz{s['label']}"
+    # PK blokady bez nazwy (224): szlak nazwany jak blokada w grze – „sz224ŁA”
+    bid = f"sz{s['label'] or (nazwa_bl.get((gra_syg.get(nm) or '').lower()) or nm).split(':')[-1]}"
     lbt = typ_bl.get((gra_syg.get(nm) or "").lower() + "bl") or typ_bl.get(z_strzalek.get(nm, ("",))[0].lower())
     typ = TYPY_BLOKAD.get((lbt or "").lower(), "sbl")
     if typ_bl and not lbt: raport.append(f"szlak {bid}: brak blokady {gra_syg.get(nm)}bl w grze – SBL")
@@ -590,10 +615,16 @@ for nm, s in signals.items():
     blocks[bid] = {"id": bid, "type": typ, "nbr": "sąsiad", "internal": False,
                    "ends": [{"boundary": n0, "outward": 1 if krawedzie[lan[0]]["a"] == n0 else -1, "entrySig": nm, "post": POST,
                              **({"label": nazwa_szl} if nazwa_szl else {})}],
-                   "far": n, "secsWE": secs[::-1] if w_lewo else secs, "defDir": -1 if w_lewo else 1, "tor": "1", "line": "", "label": bid}
+                   "far": n, "secsWE": secs[::-1] if w_lewo else secs, "defDir": (-1 if w_lewo else 1) * (-1 if (lbt or "").lower().endswith("wj") else 1),
+                   "tor": "1", "line": "", "label": bid}
     boundaries[n0] = {"szlak": bid}; farends[n] = {"szlak": bid, "nbr": "sąsiad"}
     for i in lan: krawedzie[i]["szlak"] = True
     s["szlak"] = bid
+    # strzałka i nazwa szlaku tam, gdzie postawiono je w edytorze (blokada gry: semafor + „bl” albo ze strzałki bez semafora)
+    mb = miejsce_bl.get((gra_syg.get(nm) or "").lower() + "bl") or miejsce_bl.get(z_strzalek.get(nm, ("",))[0].lower())
+    if mb:
+        en0 = blocks[bid]["ends"][0]; en0["markX"], en0["markY"] = mb[0], mb[1]
+        if mb[2]: en0["lbl"] = mb[2]
     blk_pkt[bid] = [p for i in lan for p in krawedzie[i]["pts"]]
 
 # dalsze odstępy szlaku: pulpit EBI w grze rysuje je jako osobne kreski w kolumnie przy końcu szlaku (Koluszki: x 12–60, nad A i pod B),
@@ -607,7 +638,8 @@ for e in krawedzie:
     if odl and min(odl)[0] <= 200 ** 2: kreski[min(odl)[1]].append((min(odl)[0], e["sec"]))
 for bid, kk in kreski.items():
     dalej = [s for _, s in sorted(kk) if s not in blocks[bid]["secsWE"]]
-    b = blocks[bid]; b["secsWE"] = (dalej[::-1] + b["secsWE"]) if b["defDir"] < 0 else (b["secsWE"] + dalej)
+    b = blocks[bid]; w_lewo_b = wezly[b["far"]]["x"] < wezly[b["ends"][0]["boundary"]]["x"]    # geometria, nie defDir (jednokier. „wj”)
+    b["secsWE"] = (dalej[::-1] + b["secsWE"]) if w_lewo_b else (b["secsWE"] + dalej)
     raport.append(f"szlak {bid}: dalsze odstępy z kresek pulpitu gry {dalej}")
 
 # granice odstępów SBL na szlaku: przerwa w torze tam, gdzie zmienia się obwód (jak w EBI gry), także bez przerw z edytora.
@@ -652,7 +684,7 @@ wynik = {"name": f"{NAZWA} (zobrazowanie z SimRail – pulpit zdalny)", "code": 
          "blocks": blocks, "boundaries": boundaries, "farEnds": farends, "trackEnds": {}, "platforms": platforms, "labels": labels,
          "crossings": crossings, "dashed": [], "ports": {}, "routeRules": [], "bumpers": bumpers,
          # jak na obrazie z edytora: przerwy w torze tylko w tych węzłach (i pod sygnalizatorami), okna PIP, wjazdowe bez trójkąta końca
-         "gaps": sorted(przerwy & set(wezly)), "trainFields": train_fields, "noEndMark": bez_konca}
+         "gaps": sorted(przerwy & set(wezly)), "trainFields": train_fields, "noEndMark": bez_konca, "trackLabels": track_labels}
 # tor bez obwodu w grze (pusty railNetworkName – gra rysuje go kreskami, Łazy 301→301k, 347k, tory 355/356…): linia przerywana
 for e in krawedzie:
     if e["sec"].startswith(f"{POST}:_"): e["noDetect"] = True
