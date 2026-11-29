@@ -84,33 +84,7 @@ public partial class MainWindow
                                     ids.Count == 1 ? OpisGra(rodzaj, ids[0]) : $"Zaznaczone odcinki toru: {ids.Count}"));
         if (ids.Count > 0)
         {
-            foreach (var id in ids.Take(6))
-            {
-                var g = MapaGry.Gra(o.Id, rodzaj, id); var p = StanGry?.Stan(o.Id, rodzaj, id);
-                var tekst = g == ObrMapaGry.Bez ? "bez obiektu gry (świadomie)" : g != null ? $"{g} – przypięte w mapie"
-                          : p?.Gra != null ? $"{p.Gra} – {ObrStanGry.Opis(p.Stan)}" : p != null ? ObrStanGry.Opis(p.Stan) : "brak w stanie przypięć (Przelicz)";
-                GraPanel.Children.Add(new TextBlock { Text = (ids.Count > 1 ? $"{id}: " : "") + tekst, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 2),
-                                                      Foreground = g == null && (p == null || ObrStanGry.DoPrzypiecia(p)) ? BladFg : Brushes.Black });
-            }
-            if (ids.Count > 6) GraPanel.Children.Add(Note($"… i {ids.Count - 6} dalszych"));
-            // kandydaci: z konwertera (sąsiedzi, numery), potem wszystkie znane ID tego rodzaju
-            var el = rodzaj == ObrMapaGry.Elementy ? o.Elementy.FirstOrDefault(x => x.Id == ids[0]) : null;
-            var kand = ids.SelectMany(id => StanGry?.Stan(o.Id, rodzaj, id)?.Kandydaci ?? Array.Empty<string>()).Distinct().ToList();
-            var znane = MapaGry.Znane(rodzaj, el == null ? null : ObrMapaGry.RodzajElementu(el.Typ));
-            GraIdBox.Items.Clear();
-            foreach (var k in kand.Concat(znane.Except(kand))) GraIdBox.Items.Add(k);
-            var biez = ids.Select(id => MapaGry.Gra(o.Id, rodzaj, id) ?? StanGry?.Stan(o.Id, rodzaj, id)?.Gra).Distinct().ToList();
-            GraIdBox.Text = biez.Count == 1 && biez[0] != ObrMapaGry.Bez ? biez[0] ?? kand.FirstOrDefault() ?? "" : kand.FirstOrDefault() ?? "";
-            GraIdBox.ToolTip = "ID obiektu gry (railNetworkName); na liście – najpierw kandydaci z konwertera, potem wszystkie znane z mapy";
-            if (GraIdBox.Parent is Panel pp) pp.Children.Remove(GraIdBox);
-            GraPanel.Children.Add(GraIdBox);
-            var row = new WrapPanel();
-            row.Children.Add(Btn("Przypnij", (s, e) => PrzypnijGra(GraIdBox.Text), "Zapisz w mapie: te elementy / odcinki = ten obiekt gry"));
-            row.Children.Add(new Border { Width = 4 });
-            row.Children.Add(Btn("Bez obiektu gry", (s, e) => PrzypnijGra(ObrMapaGry.Bez), "Świadomie bez obiektu gry (np. tor dorysowany tylko dla wyglądu) – bez wpisu w nieprzypisane.txt"));
-            row.Children.Add(new Border { Width = 4 });
-            row.Children.Add(Btn("Usuń", (s, e) => PrzypnijGra(null), "Usuń przypięcie z mapy – konwerter znów zaproponuje obiekt (po numerze, położeniu, sąsiadach)"));
-            GraPanel.Children.Add(row);
+            PolePrzypiecia(GraPanel, GraIdBox, rodzaj, ids);
         }
 
         BlokadyGra();
@@ -138,6 +112,102 @@ public partial class MainWindow
                 foreach (var g in StanGry.Nieumieszczone) GraPanel.Children.Add(Note("• " + g));
             }
         }
+    }
+
+    /// <summary>Stan przypięcia pozycji: tekst i czy do przypięcia (czerwono).</summary>
+    (string Tekst, bool Brak) StanPrzypiecia(string rodzaj, string id)
+    {
+        var o = Obraz;
+        var g = MapaGry.Gra(o.Id, rodzaj, id); var p = StanGry?.Stan(o.Id, rodzaj, id);
+        var tekst = g == ObrMapaGry.Bez ? "bez obiektu gry (świadomie)" : g != null ? $"{g} – przypięte w mapie"
+                  : p?.Gra != null ? $"{p.Gra} – {ObrStanGry.Opis(p.Stan)}" : p != null ? ObrStanGry.Opis(p.Stan)
+                  : StanGry == null ? "nieprzypięte – wpisz ID obiektu gry" : "nieprzypięte (brak w stanie przypięć – Przelicz)";
+        return (tekst, g == null && (p == null || ObrStanGry.DoPrzypiecia(p)));
+    }
+
+    /// <summary>
+    /// Stan przypięcia, pole ID gry (wpis ręczny; lista – kandydaci z konwertera, potem znane z mapy) i przyciski Przypnij / Bez obiektu gry / Usuń –
+    /// w zakładce Gra i we Właściwościach (to samo działanie, zapis od razu w mapie).
+    /// </summary>
+    void PolePrzypiecia(Panel panel, ComboBox box, string rodzaj, List<string> ids)
+    {
+        var o = Obraz;
+        foreach (var id in ids.Take(6))
+        {
+            var (tekst, brak) = StanPrzypiecia(rodzaj, id);
+            panel.Children.Add(new TextBlock { Text = (ids.Count > 1 ? $"{id}: " : "") + tekst, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 2),
+                                               Foreground = brak ? BladFg : Brushes.Black });
+        }
+        if (ids.Count > 6) panel.Children.Add(Note($"… i {ids.Count - 6} dalszych"));
+        // kandydaci: z konwertera (sąsiedzi, numery), potem wszystkie znane ID tego rodzaju
+        var el = rodzaj == ObrMapaGry.Elementy ? o.Elementy.FirstOrDefault(x => x.Id == ids[0]) : null;
+        var kand = ids.SelectMany(id => StanGry?.Stan(o.Id, rodzaj, id)?.Kandydaci ?? Array.Empty<string>()).Distinct().ToList();
+        var znane = MapaGry.Znane(rodzaj, el == null ? null : ObrMapaGry.RodzajElementu(el.Typ));
+        box.Items.Clear();
+        foreach (var k in kand.Concat(znane.Except(kand))) box.Items.Add(k);
+        var biez = ids.Select(id => MapaGry.Gra(o.Id, rodzaj, id) ?? StanGry?.Stan(o.Id, rodzaj, id)?.Gra).Distinct().ToList();
+        box.Text = biez.Count == 1 && biez[0] != ObrMapaGry.Bez ? biez[0] ?? kand.FirstOrDefault() ?? "" : kand.FirstOrDefault() ?? "";
+        box.ToolTip = (el?.Typ == ObrSymbole.StrzalkaBlokady ? "ID blokady liniowej z gry" : "ID obiektu gry (railNetworkName)")
+                    + " – wpisz ręcznie albo wybierz; na liście najpierw kandydaci z konwertera, potem wszystkie znane z mapy. Enter – Przypnij";
+        if (box.Parent is Panel pp) pp.Children.Remove(box);
+        panel.Children.Add(box);
+        var sel = (rodzaj, ids.ToList());
+        box.Tag = sel;
+        box.PreviewKeyDown -= PrzypnijEnter; box.PreviewKeyDown += PrzypnijEnter;
+        var row = new WrapPanel();
+        row.Children.Add(Btn("Przypnij", (s, e) => PrzypnijGra(box.Text, sel), "Zapisz w mapie: te elementy / odcinki = ten obiekt gry"));
+        row.Children.Add(new Border { Width = 4 });
+        row.Children.Add(Btn("Bez obiektu gry", (s, e) => PrzypnijGra(ObrMapaGry.Bez, sel), "Świadomie bez obiektu gry (np. tor dorysowany tylko dla wyglądu) – bez wpisu w nieprzypisane.txt"));
+        row.Children.Add(new Border { Width = 4 });
+        row.Children.Add(Btn("Usuń", (s, e) => PrzypnijGra(null, sel), "Usuń przypięcie z mapy – konwerter znów zaproponuje obiekt (po numerze, położeniu, sąsiadach)"));
+        panel.Children.Add(row);
+    }
+
+    void PrzypnijEnter(object s, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key != System.Windows.Input.Key.Enter || s is not ComboBox { Tag: ValueTuple<string, List<string>> sel } box) return;
+        e.Handled = true; PrzypnijGra(box.Text, sel);
+    }
+
+    /// <summary>Pole ID gry we Właściwościach (test).</summary>
+    public readonly ComboBox WlGraIdBox = new() { IsEditable = true, Margin = new Thickness(0, 2, 0, 6) };
+
+    /// <summary>
+    /// Właściwości zaznaczonego elementu / toru / rozjazdu: „Obiekt SimRail” – wpis nazwy obiektu gry ręcznie, bez przechodzenia do zakładki Gra.
+    /// Zobrazowanie bez mapy gry – przycisk „Utwórz mapę gry…” (posterunek gry i kod SUK).
+    /// </summary>
+    void ObiektGryWlasciwosci(string rodzaj, string id)
+    {
+        PropPanel.Children.Add(new TextBlock { Text = "Obiekt SimRail", FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 10, 0, 2) });
+        if (MapaGry == null)
+        {
+            PropPanel.Children.Add(Note("Zobrazowanie bez mapy obiektów gry (<układ>.simrail.json). Utwórz ją, żeby wpisywać nazwy obiektów SimRail ręcznie."));
+            PropPanel.Children.Add(Btn("Utwórz mapę gry…", (s, e) => UtworzMapeGry(), "Pusta mapa obok zobrazowania: posterunek gry i kod SUK; potem ID obiektów gry wpisuje się tutaj albo w zakładce Gra"));
+            return;
+        }
+        PolePrzypiecia(PropPanel, WlGraIdBox, rodzaj, new List<string> { id });
+    }
+
+    /// <summary>Nowa mapa gry dla zobrazowania bez pulpitu SimRail (zapisanego – mapa leży obok pliku). Bez podanych wartości – pyta.</summary>
+    public bool UtworzMapeGry(string posterunek = null, string kod = null)
+    {
+        if (Doc == null || MapaGry != null) return false;
+        if (Doc.Path == null && !SaveDoc(false)) { Message("Gra: najpierw zapisz zobrazowanie – mapa leży obok pliku"); return false; }
+        var post = Doc.Ut?.Posts.FirstOrDefault(p => Obraz?.Posterunki.Contains(p.Id) == true) ?? Doc.Ut?.Posts.FirstOrDefault();
+        posterunek ??= NoPrompt ? null : Zapytaj("Nazwa posterunku w grze (SimRail)", post?.Nazwa ?? "");
+        if (string.IsNullOrWhiteSpace(posterunek)) return false;
+        kod ??= NoPrompt ? null : Zapytaj("Kod posterunku SUK (np. LW)", post?.Kod ?? "");
+        if (string.IsNullOrWhiteSpace(kod)) return false;
+        try
+        {
+            if (ObrMapaGry.Utworz(Doc.Path, posterunek, kod) == null) Message("Gra: mapa już jest – " + Path.GetFileName(ObrMapaGry.PlikDla(Doc.Path)));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Message("Nie można utworzyć mapy gry: " + ex.Message); return false; }
+        WczytajGre();
+        if (MapaGry == null) return false;
+        Message($"Gra: utworzono mapę {Path.GetFileName(MapaGry.Plik)} ({MapaGry.Posterunek}, {MapaGry.Kod}) – wpisz ID obiektów gry we Właściwościach albo w zakładce Gra");
+        RefreshWlasciwosci();
+        return true;
     }
 
     /// <summary>
@@ -179,16 +249,19 @@ public partial class MainWindow
     }
 
     /// <summary>Przypięcie zaznaczonych do obiektu gry (<paramref name="gra"/>), „bez obiektu gry” (<see cref="ObrMapaGry.Bez"/>) albo usunięcie (null).</summary>
-    public bool PrzypnijGra(string gra)
+    public bool PrzypnijGra(string gra) => PrzypnijGra(gra, WybraneGra());
+
+    public bool PrzypnijGra(string gra, (string Rodzaj, List<string> Ids) sel)
     {
-        var o = Obraz; var (rodzaj, ids) = WybraneGra();
+        var o = Obraz; var (rodzaj, ids) = sel;
         if (MapaGry == null || o == null || ids.Count == 0) return false;
         if (gra != null && string.IsNullOrWhiteSpace(gra)) { Message("Gra: wpisz albo wybierz ID obiektu gry"); return false; }
         foreach (var id in ids) { MapaGry.Ustaw(o.Id, rodzaj, id, gra); StanGry?.Ustaw(o.Id, rodzaj, id, gra); }
         try { MapaGry.Zapisz(); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Message("Nie można zapisać mapy gry: " + ex.Message); return false; }
         Message($"Gra: {(ids.Count == 1 ? OpisGra(rodzaj, ids[0]) : $"{ids.Count} odcinków")} → {(gra == null ? "przypięcie usunięte" : gra == ObrMapaGry.Bez ? "bez obiektu gry" : gra)} (zapisane w {Path.GetFileName(MapaGry.Plik)})");
-        ZnacznikiGry(); RefreshGra();
+        ZnacznikiGry(); RefreshWlasciwosci();
+        if (Side.SelectedItem == TabGra || graZbudowana) RefreshGra();
         return true;
     }
 

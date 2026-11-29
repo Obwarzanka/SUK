@@ -22,6 +22,34 @@ public static partial class Test
         await Settle(w);
         Ok(!w.Side.Items.Contains(w.TabGra), "zobrazowanie bez mapy gry – bez zakładki Gra (SUK z UT)");
 
+        // Właściwości bez mapy gry: „Utwórz mapę gry…” → pusta mapa, zakładka Gra, pole ID gry we Właściwościach
+        var o0 = w.Obraz; var e0 = o0.Odcinki[0].Id;
+        w.View.Select(null, new[] { e0 }); w.Side.SelectedItem = w.TabWlasciwosci; await Settle(w);
+        Ok(Btn(w.PropPanel, "Utwórz mapę gry") != null, "Właściwości toru bez mapy gry – przycisk „Utwórz mapę gry…”");
+        Ok(w.UtworzMapeGry("Testowo", "tt") && File.Exists(ObrMapaGry.PlikDla(zob)) && w.MapaGry?.Kod == "TT" && w.Side.Items.Contains(w.TabGra),
+            "Utwórz mapę gry – plik .simrail.json (posterunek, kod TT), zakładka Gra");
+        Ok(!w.UtworzMapeGry("Inny", "XX") && w.MapaGry.Kod == "TT", "druga mapa nie nadpisuje pierwszej");
+        await Settle(w);
+        Ok(All<ComboBox>(w.PropPanel).Contains(w.WlGraIdBox) && Btn(w.PropPanel, "Przypnij") != null, "Właściwości toru – pole „Obiekt SimRail” i Przypnij");
+        w.WlGraIdBox.Text = "t_reczny;iz9"; Click(Btn(w.PropPanel, "Przypnij")); await Settle(w);
+        var m0 = JsonNode.Parse(File.ReadAllText(ObrMapaGry.PlikDla(zob)));
+        Ok(m0["obrazy"][o0.Id]["odcinki"][e0]?.GetValue<string>() == "t_reczny;iz9" && m0["posterunek"]?.GetValue<string>() == "Testowo",
+            "nazwa wpisana ręcznie we Właściwościach – zapis w mapie");
+        Ok(All<TextBlock>(w.PropPanel).Any(t => t.Text == "t_reczny;iz9 – przypięte w mapie"), "Właściwości pokazują przypięcie");
+        if (shot != null) { w.View.Fit(); await Settle(w); Save(w, Path.ChangeExtension(shot, null) + "_wlasciwosci.png"); }
+        var zw0 = o0.Elementy.FirstOrDefault(x => x.Typ == ObrSymbole.Zwrotnica);
+        if (zw0 != null)
+        {
+            w.View.Select(new[] { zw0.Na }, null); await Settle(w);
+            Ok(All<ComboBox>(w.PropPanel).Contains(w.WlGraIdBox), "Właściwości rozjazdu – pole „Obiekt SimRail” zwrotnicy");
+            w.WlGraIdBox.Text = "z_reczna"; Click(Btn(w.PropPanel, "Przypnij")); await Settle(w);
+            Ok(JsonNode.Parse(File.ReadAllText(ObrMapaGry.PlikDla(zob)))["obrazy"][o0.Id]["elementy"][zw0.Id]?.GetValue<string>() == "z_reczna", "zwrotnica – ID gry wpisane ręcznie");
+        }
+        Ok(ObrMapaGry.RodzajElementu(ObrSymbole.StrzalkaBlokady) == ObrMapaGry.Blokada && ObrMapaGry.RodzajElementu(ObrSymbole.Napis) == null,
+            "strzałka blokady – przypinana (ID blokady gry), napis – nie");
+        w.MapaGry.UstawBlokade("l1_bl_test", "sbl"); w.MapaGry.Zapisz();
+        Ok(w.MapaGry.Znane(ObrMapaGry.Elementy, ObrMapaGry.Blokada).Contains("l1_bl_test"), "strzałka blokady – na liście ID blokad z mapy");
+
         // mapa gry i stan przypięć jak z pulpit_do_zob.py / zob_do_suk.py: pierwszy odcinek z mapy, drugi – brak, sygnalizator – niejednoznaczny
         var o = w.Obraz;
         var odc = o.Odcinki.Take(2).Select(e => e.Id).ToList();

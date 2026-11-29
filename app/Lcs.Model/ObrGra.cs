@@ -36,6 +36,24 @@ public sealed class ObrMapaGry
         return JsonNode.Parse(File.ReadAllText(p)) is JsonObject r ? new ObrMapaGry(p, r) : null;
     }
 
+    /// <summary>
+    /// Nowa, pusta mapa obok zobrazowania narysowanego bez pulpitu gry (wpis nazw obiektów SimRail ręcznie, w edytorze):
+    /// posterunek gry i kod SUK, bez przypięć. Istniejącej mapy nie nadpisuje (null). Konwerter (zob_do_suk.py) czyta ją jak mapę z pulpit_do_zob.py.
+    /// </summary>
+    public static ObrMapaGry Utworz(string zob, string posterunek, string kod)
+    {
+        var p = PlikDla(zob);
+        if (p == null || File.Exists(p)) return null;
+        var m = new ObrMapaGry(p, new JsonObject
+        {
+            ["opis"] = "ID SimRail elementów i odcinków zobrazowania (obraz → id rysunku → railNetworkName). Utworzona w edytorze zobrazowania – nazwy wpisane ręcznie.",
+            ["posterunek"] = (posterunek ?? "").Trim(), ["kod"] = (kod ?? "").Trim().ToUpperInvariant(),
+            ["obrazy"] = new JsonObject(), ["blokady"] = new JsonObject(),
+        });
+        m.Zapisz();
+        return m;
+    }
+
     JsonObject Grupa(string obraz, string rodzaj, bool utworz)
     {
         if (root["obrazy"] is not JsonObject ob) { if (!utworz) return null; root["obrazy"] = ob = new JsonObject(); }
@@ -55,7 +73,7 @@ public sealed class ObrMapaGry
         if (string.IsNullOrWhiteSpace(gra)) g.Remove(id); else g[id] = gra.Trim();
     }
 
-    /// <summary>Znane ID gry danego rodzaju (wszystkie obrazy): elementy – z numerów (<c>zwr:</c>, <c>syg:</c>, <c>wyk:</c>) i przypięć,
+    /// <summary>Znane ID gry danego rodzaju (wszystkie obrazy): elementy – z numerów (<c>zwr:</c>, <c>syg:</c>, <c>wyk:</c>), strzałki blokady – z pola „blokady”,
     /// odcinki – obwody / tory z przypięć odcinków. Do wyboru ręcznego.</summary>
     public List<string> Znane(string rodzaj, string prefiksNumeru = null)
     {
@@ -68,6 +86,8 @@ public sealed class ObrMapaGry
                 foreach (var (k, v) in nr)
                     if (k.StartsWith(prefiksNumeru + ":", StringComparison.Ordinal) && v is JsonArray a)
                         foreach (var x in a) if (x?.GetValue<string>() is string s) w.Add(s);
+            if (rodzaj == Elementy && prefiksNumeru == Blokada && root["blokady"] is JsonObject bl)
+                foreach (var (k, _) in bl) w.Add(k);
             if (o[rodzaj] is JsonObject g && prefiksNumeru == null)
                 foreach (var (_, v) in g) if (v?.GetValue<string>() is string s && s != Bez) w.Add(s);
         }
@@ -116,12 +136,16 @@ public sealed class ObrMapaGry
         File.Move(tmp, Plik, true);
     }
 
-    /// <summary>Rodzaj obiektu gry dla typu elementu (jak RODZ_EL w zob_do_suk.py); null – element bez obiektu gry (napis, peron…).</summary>
+    public const string Blokada = "blk";
+
+    /// <summary>Rodzaj obiektu gry dla typu elementu (jak RODZ_EL w zob_do_suk.py, plus strzałka blokady); null – element bez obiektu gry (napis, peron…).</summary>
     public static string RodzajElementu(string typ) => typ switch
     {
         ObrSymbole.Zwrotnica => "zwr",
         ObrSymbole.Semafor or ObrSymbole.Tarcza or ObrSymbole.Powtarzacz or ObrSymbole.Pk => "syg",
         ObrSymbole.Wykolejnica => "wyk",
+        // strzałka blokady – ID blokady liniowej gry (EBI300LineBlock); konwerter nie zgaduje go po numerze, tylko z mapy
+        ObrSymbole.StrzalkaBlokady => Blokada,
         _ => null,
     };
 }
