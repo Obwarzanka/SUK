@@ -61,6 +61,7 @@ public static partial class Test
                 log.AppendLine("== etap E7: klocki, własne klocki, szkic na życzenie"); await RunE7(w, shot == null ? null : Path.ChangeExtension(shot, null) + "_E7.png");
                 log.AppendLine("== etap E8: wiele obrazów, obraz poglądowy, PNG i wydruk"); await RunE8(w, shot == null ? null : Path.ChangeExtension(shot, null) + "_E8.png");
                 log.AppendLine("== tablica przebiegów (ROZWOJ.md etap 3): propozycje, przyjęcie, zasadniczy, Sprawdź, test, eksport"); await RunPrzebiegi(w, shot == null ? null : Path.ChangeExtension(shot, null) + "_przebiegi.png");
+                log.AppendLine("== zaznaczanie toru, Podziel tor, Połącz – bez wpływu na eksport"); await RunPodzial(w, shot == null ? null : Path.ChangeExtension(shot, null) + "_podzial.png");
                 log.AppendLine("== zakładka Gra (SimRail): mapa obiektów gry, stan przypięć, przypięcie ręczne, bez obiektu gry, Przelicz"); await RunGra(w, shot == null ? null : Path.ChangeExtension(shot, null) + "_gra.png");
             }
             catch (Exception ex) { errors++; log.AppendLine("WYJĄTEK " + ex); }

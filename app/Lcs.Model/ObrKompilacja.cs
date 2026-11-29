@@ -52,7 +52,11 @@ public static class ObrKompilacja
                         cur.Pkt.Add(Pkt(o, l.Wezly[i]));
                         zo.Tory.Add(cur);
                     }
-                    cur.Pkt.Add(Pkt(o, l.Wezly[i + 1]));
+                    // podział odcinka na prostej (Podziel tor, obraz z gry) to sprawa edytora – na pulpicie bez śladu (uwaga właściciela 2026-11-30):
+                    // punkt w środku prostej wypada, łamana jest taka jak przed podziałem
+                    var nast = Pkt(o, l.Wezly[i + 1]);
+                    if (cur.Pkt.Count >= 2 && NaProstej(cur.Pkt[^2], cur.Pkt[^1], nast)) cur.Pkt[^1] = nast;
+                    else cur.Pkt.Add(nast);
                     cur.Ut.S1 = KmRozjazdu(l.Wezly[i + 1], q.Tor.Tor) ?? k1;
                     lastKm = k1;
                 }
@@ -128,6 +132,9 @@ public static class ObrKompilacja
     }
 
     static int[] Pkt(ObrObraz o, string wezel) => ObrGraf.Wezel(o, wezel).P.ToArray();
+    /// <summary>b leży między a i c na jednej prostej (ten sam kierunek po obu stronach).</summary>
+    static bool NaProstej(int[] a, int[] b, int[] c) =>
+        (long)(b[0] - a[0]) * (c[1] - b[1]) == (long)(b[1] - a[1]) * (c[0] - b[0]) && (long)(b[0] - a[0]) * (c[0] - b[0]) + (long)(b[1] - a[1]) * (c[1] - b[1]) > 0;
     static int[] R(double x, double y) => new[] { (int)Math.Round(x), (int)Math.Round(y) };
 
     /// <summary>

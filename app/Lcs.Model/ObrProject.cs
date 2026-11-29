@@ -70,6 +70,13 @@ public class ObrObraz
     public ObrGraf.Fragment Szkic { get; set; }
 
     /// <summary>
+    /// Ślad zmian grafu w bieżącej operacji (nie w pliku): podział odcinka (Z → nowa część Nowy) i połączenie (Znika włączony w Zostaje).
+    /// Edytor po zmianie przenosi po nim rzeczy trzymane po id odcinka poza obrazem (mapa obiektów gry) i czyści listy.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore] public List<(string Z, string Nowy)> Podzialy { get; } = new();
+    [System.Text.Json.Serialization.JsonIgnore] public List<(string Zostaje, string Znika)> Polaczenia { get; } = new();
+
+    /// <summary>
     /// Domyślne strefy zarezerwowane (decyzja właściciela 2026-10-22, plan § 11 pkt 7): panel Polecenia / Historia 480 × 160 j.
     /// w prawym górnym rogu (jak w ISDR). Człowiek zmienia je w zakładce Obraz.
     /// </summary>

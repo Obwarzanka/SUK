@@ -153,17 +153,23 @@ public partial class MainWindow
                 m.Items.Add(Item("Rozjazd krzyżowy", () => UstawKrzyz(wezel, ObrGraf.RozjazdKrzyzowy), rodz == ObrGraf.Rodzaj.RozjazdKrzyzowy));
                 m.Items.Add(new Separator());
             }
-            if (deg == 2) m.Items.Add(Item("Połącz tor tutaj (usuń węzeł)", () => PolaczTor(wezel)));
+            if (deg == 2) m.Items.Add(Item("Połącz tor tutaj (usuń podział)", () => PolaczTor(wezel)));
+            if (deg == 2 && ObrGraf.Tor(o, ObrGraf.Przy(o, wezel)[0]).E is var torW && torW.Count > 2)
+                m.Items.Add(Item("Połącz wszystkie podziały toru", () => PolaczPodzialy(torW)));
             if (deg == 1 && NajblizszyKoniec(wezel) is ObrWezel kn)
                 m.Items.Add(Item($"Połącz z końcem toru w ({kn.P[0]}, {kn.P[1]})", () => PolaczKonce(wezel, kn.Id)));
             m.Items.Add(Item("Usuń węzeł z torami", () => { View.Select(new[] { wezel }, null); DeleteSel(); }));
         }
         else if (odcinek != null && ObrGraf.Odcinek(o, odcinek) is ObrOdcinek e)
         {
-            if (!View.SelE.Contains(odcinek)) View.Select(null, new[] { odcinek });
+            // PPM zaznacza to samo co LPM: cały tor (Alt – sam kawałek); wcześniej sam kawałek – „Usuń”, styl działały na kawałek, a klik na cały tor
+            if (!View.SelE.Contains(odcinek)) View.Select(null, View.TorKliku(e, Keyboard.Modifiers));
             var (a, b) = ObrGraf.Konce(o, e);
             var q = ObrGraf.NaOdcinku(a, b, p[0], p[1], Doc.P.Siatka);
-            m.Items.Add(Item("Podziel tor tutaj", () => { Ch("Podział toru", x => { var oe = ObrGraf.Odcinek(x, odcinek); if (oe != null) ObrGraf.Podziel(x, oe, q); }); Message($"Tor podzielony w ({q[0]}, {q[1]}) – węzeł do przeciągnięcia"); }));
+            m.Items.Add(Item("Podziel tor tutaj", () => PodzielTor(odcinek, q)));
+            var sel = View.SelE.ToList();
+            if (sel.Any(id => ObrGraf.Odcinek(o, id) is ObrOdcinek s && (ObrGraf.PodzialNaProstej(o, s.A) || ObrGraf.PodzialNaProstej(o, s.B))))
+                m.Items.Add(Item("Połącz podziały zaznaczonego toru", () => PolaczPodzialy(sel)));
             if (ObrGraf.Poziomy(o, e)) m.Items.Add(Item("Zaznacz cały rząd", () => { var rz = ObrGraf.Rzad(Obraz, ObrGraf.Odcinek(Obraz, odcinek)); View.Select(rz, Obraz.Odcinki.Where(x => rz.Contains(x.A) && rz.Contains(x.B)).Select(x => x.Id)); }));
             m.Items.Add(new Separator());
             m.Items.Add(Item("Tor z kontrolą niezajętości (ciągły)", () => UstawStyl(ObrOdcinek.Ciagly), e.Styl == ObrOdcinek.Ciagly));
@@ -179,11 +185,46 @@ public partial class MainWindow
     /// <summary>Połączenie toru w węźle – odwrotność „Podziel tor tutaj” (uwaga właściciela 2026-10-22: „jak można rozrywać tory, to i łączyć”).</summary>
     public void PolaczTor(string wezel)
     {
-        string why = null;
-        Ch("Połączenie toru", x => why = ObrGraf.Polacz(x, wezel));
+        string why = ObrGraf.NiePolaczy(Obraz, wezel);
+        if (why == null && ObrGraf.Przy(Obraz, wezel) is { Count: 2 } przy) why = SprzeciwGry(przy[0], przy[1]);
+        string zostaje = null;
+        if (why == null) Ch("Połączenie toru", x => { var pr = ObrGraf.Przy(x, wezel); zostaje = pr.Count == 2 ? pr[0].Id : null; why = ObrGraf.Polacz(x, wezel); });
         if (why != null) { Message("Nie można połączyć: " + why); return; }
-        View.ClearSelection();
-        Message("Tor połączony – jeden odcinek");
+        View.Select(null, zostaje != null && ObrGraf.Odcinek(Obraz, zostaje) is ObrOdcinek e ? new[] { e.Id } : null);
+        Message("Tor połączony – jeden odcinek (na pulpicie bez zmian)");
+    }
+
+    /// <summary>
+    /// „Podziel tor tutaj”: węzeł w punkcie <paramref name="q"/> odcinka; zaznaczony jest nowy węzeł (do przeciągnięcia), drugi klik w tor – sam kawałek.
+    /// Na pulpicie bez zmian (kompilacja łączy kawałki, obiekt gry przechodzi na nową część).
+    /// </summary>
+    public void PodzielTor(string odcinek, int[] q)
+    {
+        var e = ObrGraf.Odcinek(Obraz, odcinek);
+        if (e == null || q == null) return;
+        var (a, b) = ObrGraf.Konce(Obraz, e);
+        if (a.SequenceEqual(q) || b.SequenceEqual(q))
+        {
+            var jest = a.SequenceEqual(q) ? e.A : e.B;
+            View.Select(new[] { jest }, null);
+            Message($"W ({q[0]}, {q[1]}) tor jest już podzielony (koniec kawałka) – kliknij dalej od węzła albo powiększ widok");
+            return;
+        }
+        string w = null;
+        Ch("Podział toru", x => { if (ObrGraf.Odcinek(x, odcinek) is ObrOdcinek oe) w = ObrGraf.Podziel(x, oe, q).Id; });
+        if (w != null) View.Select(new[] { w }, null);
+        Message($"Tor podzielony w ({q[0]}, {q[1]}) – kreska na torze; węzeł do przeciągnięcia, drugi klik w zaznaczony tor – sam kawałek; na pulpicie bez zmian");
+    }
+
+    /// <summary>Połączenie wszystkich podziałów na prostej w odcinkach <paramref name="odcinki"/> (zaznaczony tor) – bez podziałów z obiektem gry po obu stronach różnym.</summary>
+    public void PolaczPodzialy(IEnumerable<string> odcinki)
+    {
+        var ids = odcinki.ToList();
+        (int Polaczone, int Pominiete, string Powod) r = default;
+        Ch("Połączenie podziałów toru", x => r = ObrGraf.PolaczWszystkie(x, ids, SprzeciwGry));
+        View.Select(null, ids.Where(id => ObrGraf.Odcinek(Obraz, id) != null));
+        Message(r.Polaczone == 0 && r.Pominiete == 0 ? "Tor nie ma podziałów na prostej"
+            : $"Połączono podziałów: {r.Polaczone}" + (r.Pominiete > 0 ? $", zostało {r.Pominiete} ({r.Powod})" : "") + " – na pulpicie bez zmian");
     }
 
     /// <summary>Najbliższy inny koniec toru (do 400 j.) – do połączenia z końcem <paramref name="wezel"/>.</summary>

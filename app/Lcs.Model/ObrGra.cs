@@ -54,12 +54,112 @@ public sealed class ObrMapaGry
         return m;
     }
 
-    /// <summary>Zmiana posterunku gry i kodu SUK (np. literówka przy „Utwórz mapę gry…”); przypięcia zostają. Zapis od razu.</summary>
+    /// <summary>Zmiana głównego posterunku gry i kodu SUK (np. literówka przy „Utwórz mapę gry…”); przypięcia zostają. Zapis od razu.</summary>
     public void UstawPosterunek(string posterunek, string kod)
     {
-        root["posterunek"] = (posterunek ?? "").Trim();
-        root["kod"] = (kod ?? "").Trim().ToUpperInvariant();
+        var l = Posterunki;
+        var p = new PosterunekGry((posterunek ?? "").Trim(), (kod ?? "").Trim().ToUpperInvariant());
+        if (l.Count > 0 && l[0].Kod != p.Kod) PrzepiszPosterunekEl(l[0].Kod, p.Kod);
+        if (l.Count == 0) l.Add(p); else l[0] = p;
+        ZapiszPosterunki(l);
+    }
+
+    /// <summary>Posterunek gry zobrazowania: nazwa jak w grze (pole „posterunek” zrzutu logiki moda) i kod SUK (prefiks id obiektów SUK).</summary>
+    public sealed record PosterunekGry(string Nazwa, string Kod);
+
+    /// <summary>
+    /// Posterunki gry tego zobrazowania (LCS, sąsiednie nastawnie na jednym rysunku): pole „posterunkiGry” [{nazwa, kod}], a bez niego –
+    /// jeden („posterunek”, „kod”). Pierwszy = główny (kod układu SUK). Konwerter daje każdemu elementowi i odcinkowi kod jego posterunku
+    /// (ręcznie – <see cref="PosterunekEl"/>, z gry, po prefiksie nastawni w ID, po sąsiadach).
+    /// </summary>
+    public List<PosterunekGry> Posterunki
+    {
+        get
+        {
+            var l = new List<PosterunekGry>();
+            if (root["posterunkiGry"] is JsonArray a)
+                foreach (var x in a)
+                    if (x?["kod"]?.GetValue<string>() is string k && !string.IsNullOrWhiteSpace(k) && !l.Any(p => p.Kod == k.Trim().ToUpperInvariant()))
+                        l.Add(new PosterunekGry((x["nazwa"]?.GetValue<string>() ?? "").Trim(), k.Trim().ToUpperInvariant()));
+            if (l.Count == 0 && (Posterunek != "" || Kod != "")) l.Add(new PosterunekGry(Posterunek, Kod));
+            return l;
+        }
+    }
+
+    /// <summary>Lista posterunków do mapy: „posterunek”, „kod” = pierwszy; „posterunkiGry” tylko przy kilku (jeden – format jak dawniej).</summary>
+    void ZapiszPosterunki(List<PosterunekGry> l)
+    {
+        root["posterunek"] = l.Count > 0 ? l[0].Nazwa : "";
+        root["kod"] = l.Count > 0 ? l[0].Kod : "";
+        if (l.Count > 1) root["posterunkiGry"] = new JsonArray(l.Select(p => (JsonNode)new JsonObject { ["nazwa"] = p.Nazwa, ["kod"] = p.Kod }).ToArray());
+        else root.Remove("posterunkiGry");
         Zapisz();
+    }
+
+    static string BladPosterunku(string nazwa, string kod) =>
+        nazwa == "" || kod == "" ? "podaj nazwę posterunku w grze i kod SUK" : kod.Contains(':') || kod.Contains('~') ? "kod bez „:” i „~”" : null;
+
+    /// <summary>Nowy posterunek gry (kod nie może się powtarzać). Zapis od razu. Komunikat błędu albo null.</summary>
+    public string DodajPosterunek(string nazwa, string kod)
+    {
+        nazwa = (nazwa ?? "").Trim(); kod = (kod ?? "").Trim().ToUpperInvariant();
+        if (BladPosterunku(nazwa, kod) is string b) return b;
+        var l = Posterunki;
+        if (l.Any(p => p.Kod == kod)) return $"kod {kod} już jest";
+        if (l.Any(p => string.Equals(p.Nazwa, nazwa, StringComparison.CurrentCultureIgnoreCase))) return $"posterunek „{nazwa}” już jest";
+        l.Add(new PosterunekGry(nazwa, kod));
+        ZapiszPosterunki(l);
+        return null;
+    }
+
+    /// <summary>Zmiana nazwy / kodu posterunku (ręczne przypisania elementów idą za kodem). Komunikat błędu albo null.</summary>
+    public string ZmienPosterunek(string kodByl, string nazwa, string kod)
+    {
+        nazwa = (nazwa ?? "").Trim(); kod = (kod ?? "").Trim().ToUpperInvariant();
+        if (BladPosterunku(nazwa, kod) is string b) return b;
+        var l = Posterunki; int i = l.FindIndex(p => p.Kod == kodByl);
+        if (i < 0) return $"nie ma posterunku {kodByl}";
+        if (kod != kodByl && l.Any(p => p.Kod == kod)) return $"kod {kod} już jest";
+        l[i] = new PosterunekGry(nazwa, kod);
+        if (kod != kodByl) PrzepiszPosterunekEl(kodByl, kod);
+        ZapiszPosterunki(l);
+        return null;
+    }
+
+    /// <summary>Usunięcie posterunku (zostaje co najmniej jeden); ręczne przypisania do niego znikają – konwerter przypisze od nowa.</summary>
+    public string UsunPosterunek(string kod)
+    {
+        var l = Posterunki;
+        if (l.Count <= 1) return "zobrazowanie musi mieć co najmniej jeden posterunek";
+        if (l.RemoveAll(p => p.Kod == kod) == 0) return $"nie ma posterunku {kod}";
+        PrzepiszPosterunekEl(kod, null);
+        ZapiszPosterunki(l);
+        return null;
+    }
+
+    void PrzepiszPosterunekEl(string byl, string nowy)
+    {
+        if (root["obrazy"] is not JsonObject ob) return;
+        foreach (var (_, on) in ob)
+            if (on?["posterunekEl"] is JsonObject pe)
+                foreach (var (_, gn) in pe)
+                    if (gn is JsonObject g)
+                        foreach (var id in g.Where(kv => kv.Value?.GetValue<string>() == byl).Select(kv => kv.Key).ToList())
+                            if (nowy == null) g.Remove(id); else g[id] = nowy;
+    }
+
+    /// <summary>Posterunek elementu / odcinka wybrany ręcznie (kod) albo null – automatycznie (konwerter).</summary>
+    public string PosterunekEl(string obraz, string rodzaj, string id) =>
+        root["obrazy"]?[obraz]?["posterunekEl"]?[rodzaj]?[id]?.GetValue<string>();
+
+    /// <summary>Ręczny posterunek elementu / odcinka (kod) albo null – automatycznie. Bez zapisu (<see cref="Zapisz"/>).</summary>
+    public void UstawPosterunekEl(string obraz, string rodzaj, string id, string kod)
+    {
+        if (root["obrazy"] is not JsonObject ob) { if (kod == null) return; root["obrazy"] = ob = new JsonObject(); }
+        if (ob[obraz] is not JsonObject o) { if (kod == null) return; ob[obraz] = o = new JsonObject(); }
+        if (o["posterunekEl"] is not JsonObject pe) { if (kod == null) return; o["posterunekEl"] = pe = new JsonObject(); }
+        if (pe[rodzaj] is not JsonObject g) { if (kod == null) return; pe[rodzaj] = g = new JsonObject(); }
+        if (kod == null) g.Remove(id); else g[id] = kod;
     }
 
     JsonObject Grupa(string obraz, string rodzaj, bool utworz)
@@ -165,7 +265,8 @@ public sealed class ObrMapaGry
 /// </summary>
 public sealed class ObrStanGry
 {
-    public sealed record Poz(string Gra, string Stan, IReadOnlyList<string> Kandydaci);
+    /// <param name="Post">kod posterunku (kilka posterunków w zobrazowaniu); PostZ – skąd: reczny, gra, prefiks, sasiedzi, tor, glowny.</param>
+    public sealed record Poz(string Gra, string Stan, IReadOnlyList<string> Kandydaci, string Post = null, string PostZ = null);
     public const string Mapa = "mapa", Numer = "numer", Polozenie = "polozenie", Sasiedzi = "sasiedzi", BezObiektu = "bez", Brak = "brak", Niejednoznaczny = "niejednoznaczny";
 
     public string Plik { get; private init; }
@@ -188,7 +289,8 @@ public sealed class ObrStanGry
                     if (on?[rodz] is JsonObject g)
                         foreach (var (id, v) in g)
                             s.poz[(oid, rodz, id)] = new Poz(v?["gra"]?.GetValue<string>(), v?["stan"]?.GetValue<string>() ?? Brak,
-                                (v?["kandydaci"] as JsonArray)?.Select(x => x?.GetValue<string>()).Where(x => x != null).ToList() ?? new List<string>());
+                                (v?["kandydaci"] as JsonArray)?.Select(x => x?.GetValue<string>()).Where(x => x != null).ToList() ?? new List<string>(),
+                                v?["post"]?.GetValue<string>(), v?["postZ"]?.GetValue<string>());
         if (r["nieumieszczone"] is JsonArray n) s.Nieumieszczone.AddRange(n.Select(x => x?.GetValue<string>()).Where(x => x != null));
         return s;
     }
@@ -196,9 +298,27 @@ public sealed class ObrStanGry
     public Poz Stan(string obraz, string rodzaj, string id) => poz.TryGetValue((obraz, rodzaj, id), out var p) ? p : null;
 
     /// <summary>Po przypięciu ręcznym w edytorze – stan tej pozycji bez ponownego uruchamiania konwertera.</summary>
-    public void Ustaw(string obraz, string rodzaj, string id, string gra) =>
-        poz[(obraz, rodzaj, id)] = gra == null ? new Poz(null, Brak, Stan(obraz, rodzaj, id)?.Kandydaci ?? Array.Empty<string>())
-                                 : gra == ObrMapaGry.Bez ? new Poz(null, BezObiektu, Array.Empty<string>()) : new Poz(gra, Mapa, Array.Empty<string>());
+    public void Ustaw(string obraz, string rodzaj, string id, string gra)
+    {
+        var p = Stan(obraz, rodzaj, id);
+        poz[(obraz, rodzaj, id)] = (gra == null ? new Poz(null, Brak, p?.Kandydaci ?? Array.Empty<string>())
+                                    : gra == ObrMapaGry.Bez ? new Poz(null, BezObiektu, Array.Empty<string>()) : new Poz(gra, Mapa, Array.Empty<string>()))
+                                   with { Post = p?.Post, PostZ = p?.PostZ };
+    }
+
+    /// <summary>Po ręcznym wyborze posterunku w edytorze (kod; null – automatycznie: do „Przelicz” posterunek nieznany).</summary>
+    public void UstawPost(string obraz, string rodzaj, string id, string kod)
+    {
+        var p = Stan(obraz, rodzaj, id) ?? new Poz(null, Brak, Array.Empty<string>());
+        poz[(obraz, rodzaj, id)] = p with { Post = kod, PostZ = kod == null ? null : "reczny" };
+    }
+
+    /// <summary>Skąd posterunek (pole postZ konwertera).</summary>
+    public static string OpisPost(string z) => z switch
+    {
+        "reczny" => "wybrany ręcznie", "gra" => "z gry", "prefiks" => "po prefiksie nastawni w ID", "sasiedzi" => "po sąsiednich odcinkach",
+        "tor" => "z toru, na którym stoi", "glowny" => "główny (nic nie wskazuje innego)", null => "nieznany – Przelicz (F5)", _ => z,
+    };
 
     public IEnumerable<(string Rodzaj, string Id, Poz P)> Obrazu(string obraz) =>
         poz.Where(kv => kv.Key.Obraz == obraz).Select(kv => (kv.Key.Rodzaj, kv.Key.Id, kv.Value));

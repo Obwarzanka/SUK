@@ -74,7 +74,7 @@ public partial class ObrView : FrameworkElement
     static readonly Pen GridMinor = P(B(0x16, 0x16, 0x16), 1), GridMajor = P(B(0x2c, 0x2c, 0x2c), 1), Frame = P(B(0x60, 0x60, 0x60), 1),
         CursorPen = P(B(0x00, 0x90, 0x90), 1), RzadPen = P(B(0x30, 0x80, 0xc0, 0xb0), 1, new double[] { 6, 4 }), RzadHotPen = P(B(0x50, 0xb0, 0xff), 1.5, new double[] { 6, 3 }),
         StrefaPen = P(B(0xc0, 0x90, 0x30, 0xc0), 1, new double[] { 4, 3 }), NodePen = P(B(0x00, 0xb0, 0xb0), 1.2), SelPen = P(B(0x00, 0xa0, 0xff, 0x90), 12),
-        DraftPen = P(B(0xff, 0xff, 0xff), 2, new double[] { 2, 2 }), OddPen = P(B(0xff, 0x40, 0x40), 2, new double[] { 2, 2 }), RectPen = P(B(0x50, 0xb0, 0xff), 1, new double[] { 4, 3 });
+        DraftPen = P(B(0xff, 0xff, 0xff), 2, new double[] { 2, 2 }), OddPen = P(B(0xff, 0x40, 0x40), 2, new double[] { 2, 2 }), PodzialPen = P(B(0x00, 0xb0, 0xb0), 1.5), RectPen = P(B(0x50, 0xb0, 0xff), 1, new double[] { 4, 3 });
     static readonly Brush StrefaFill = B(0xc0, 0x90, 0x30, 0x28), StrefaText = B(0xc0, 0x98, 0x50), RzadText = B(0x50, 0x90, 0xc8), NodeFill = B(0x00, 0x60, 0x60),
         SelFill = B(0x00, 0xa0, 0xff), RectFill = B(0x50, 0xb0, 0xff, 0x20), Warn = B(0xff, 0xb0, 0x20), JoinFill = B(0xe0, 0xe0, 0x60);
     static readonly Typeface Ui = new("Segoe UI");
@@ -320,11 +320,20 @@ public partial class ObrView : FrameworkElement
                 return;
             }
             // klik – cały tor od rozjazdu do rozjazdu / końca; Alt – sam odcinek (uwaga właściciela 2026-11-21)
-            var tor = mods.HasFlag(ModifierKeys.Alt) ? new HashSet<string> { e.Id } : ObrGraf.Tor(Obraz, e).E;
+            var tor = TorKliku(e, mods);
             if (shift)
             {
                 if (tor.All(SelE.Contains)) SelE.ExceptWith(tor); else SelE.UnionWith(tor);
                 SelectionChanged?.Invoke(); InvalidateVisual(); return;
+            }
+            // drugi klik (bez przeciągania) w zaznaczony cały tor – sam kawałek między podziałami; klik w zaznaczony kawałek – znów cały tor
+            // (uwaga właściciela 2026-11-30: po „Podziel tor” klik dalej brał cały tor – podziału nie było jak użyć)
+            var caly = ObrGraf.Tor(Obraz, e).E;
+            klikPrzelacz = null;
+            if (caly.Count > 1 && SelW.Count == 0 && SelEl.Count == 0)
+            {
+                if (SelE.SetEquals(caly)) klikPrzelacz = new HashSet<string> { e.Id };
+                else if (SelE.Count == 1 && SelE.Contains(e.Id)) klikPrzelacz = caly;
             }
             if (!SelE.Contains(e.Id)) Select(null, tor);
             drag = (sp, ObrGraf.WezlyRuchu(Obraz, SelW, SelE), false, 0, 0);
@@ -332,6 +341,13 @@ public partial class ObrView : FrameworkElement
         }
         rect = (p, p, shift);
     }
+
+    /// <summary>Zaznaczenie po kliknięciu w puszczeniu bez ruchu: cały tor ↔ sam kawałek (null – bez zmiany).</summary>
+    HashSet<string> klikPrzelacz;
+
+    /// <summary>Odcinki zaznaczane klikiem w odcinek: cały tor (od rozjazdu do rozjazdu / końca), z Alt – sam odcinek. Także PPM (menu).</summary>
+    public HashSet<string> TorKliku(ObrOdcinek e, ModifierKeys mods) =>
+        mods.HasFlag(ModifierKeys.Alt) ? new HashSet<string> { e.Id } : ObrGraf.Tor(Obraz, e).E;
 
     /// <summary>Przesunięcie widoku o (dx, dy) pikseli ekranu.</summary>
     public void PanBy(double dx, double dy) => PanTo(new Point(Off.X + dx, Off.Y + dy));
@@ -407,7 +423,9 @@ public partial class ObrView : FrameworkElement
             drag = null; preview = null; ReleaseMouseCapture();
             if (rz && dy != 0) RzadDragged?.Invoke(nodes, dy);
             else if (!rz && (dx != 0 || dy != 0) && dragOk) SelMoved?.Invoke(nodes, dx, dy);
+            else if (!rz && dx == 0 && dy == 0 && !Ruszone(p) && klikPrzelacz != null) Select(null, klikPrzelacz);
         }
+        klikPrzelacz = null;
         if (rect is var (sa, sb, _) && Tool == ObrTool.Szkic)
         {
             // prostokąt obszaru szkicu na życzenie
@@ -602,6 +620,7 @@ public partial class ObrView : FrameworkElement
     {
         var pen = new Pen(Grey, Math.Max(1, 4.6 * Zoom)) { StartLineCap = PenLineCap.Flat, EndLineCap = PenLineCap.Flat };
         var dash = new Pen(Grey, Math.Max(1, 4.5 * Zoom)) { DashStyle = new DashStyle(new double[] { 2.2, 1.6 }, 0) };
+        var selPen = pen.Thickness + 7 <= SelPen.Thickness ? SelPen : new Pen(SelPen.Brush, pen.Thickness + 8) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
         var w = o.Wezly.ToDictionary(x => x.Id);
         // nieczynne ramię rozjazdu w stanie zasadniczym: odgałęzienie, a przy „+” na bok – przedłużenie na wprost
         var odg = o.Wezly.Select(x => (x.Id, e: ObrSymbole.ZwrotnicaW(o, x.Id)?.Styl == ObrSymbole.PlusBok ? ObrSymbole.OdcinekPlus(o, x.Id, false) : ObrGraf.Odgalezienie(o, x.Id)))
@@ -636,7 +655,8 @@ public partial class ObrView : FrameworkElement
             if (ka > 0) { pa += v * ka * Zoom; cutA = true; }
             if (kb > 0) { pb -= v * kb * Zoom; cutB = true; }
             if ((ka > 0 || kb > 0) && (ka + kb) * Zoom >= len - 1e-6) continue;      // cały krótki odcinek w przerwie
-            if (SelE.Contains(e.Id) && preview == null) dc.DrawLine(SelPen, ToScreen(a.P), ToScreen(b.P));
+            // podświetlenie zawsze szersze od toru (przy powiększeniu stałe 12 px chowało się pod torem – nie było widać, co zaznaczone)
+            if (SelE.Contains(e.Id) && preview == null) dc.DrawLine(selPen, ToScreen(a.P), ToScreen(b.P));
             // bez przerwy tor przechodzi w sąsiedni w sposób ciągły – zaokrąglony koniec wypełnia załamanie (jak PanelView)
             var capA = !cutA && ObrGraf.Przy(o, a.Id).Count >= 2 ? PenLineCap.Round : PenLineCap.Flat;
             var capB = !cutB && ObrGraf.Przy(o, b.Id).Count >= 2 ? PenLineCap.Round : PenLineCap.Flat;
@@ -652,6 +672,14 @@ public partial class ObrView : FrameworkElement
             if (SelW.Contains(n.Id) && preview == null) dc.DrawRectangle(SelFill, null, new Rect(c.X - 4, c.Y - 4, 8, 8));
             else if (rodz == ObrGraf.Rodzaj.Koniec) dc.DrawEllipse(NodeFill, NodePen, c, 3, 3);
             else if (rodz is ObrGraf.Rodzaj.Rozjazd or ObrGraf.Rodzaj.Skrzyzowanie or ObrGraf.Rodzaj.RozjazdKrzyzowy) dc.DrawEllipse(null, NodePen, c, 3.5, 3.5);
+            else if (ObrGraf.PodzialNaProstej(o, n.Id))
+            {
+                // podział toru na prostej (Podziel tor, obraz z gry) – kreska w poprzek, inaczej węzła nie widać i nie ma w co trafić przy „Połącz”
+                var (kx, ky) = ObrGraf.Kier(o, ObrGraf.Przy(o, n.Id)[0], n.Id);
+                var v = new Vector(-ky, kx); v.Normalize();
+                double h = Math.Max(4, 3.2 * Zoom);
+                dc.DrawLine(PodzialPen, c - v * h, c + v * h);
+            }
             if (rodz == ObrGraf.Rodzaj.RozjazdKrzyzowy) dc.DrawEllipse(JoinFill, null, c, 2, 2);
         }
         foreach (var (el, _) in ObrGraf.Uwagi(o).Concat(ObrSymbole.Uwagi(o)).Concat(o.Przypiecia.Where(p => p.Stan == ObrPrzypiecie.DoWyjasnienia).Select(p => (p.El, p.Powod))))

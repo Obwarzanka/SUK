@@ -133,6 +133,8 @@ Gotowe, gdy: odświeżenie Koluszek z nowego zrzutu nie zmienia rysunku, a rapor
 
 ### P5. Kilka posterunków w jednym układzie i Łączność – SUK
 
+> 2026-11-30: kilka posterunków gry na jednym zobrazowaniu – lista posterunków w mapie (`posterunkiGry`) i w edytorze (zakładka Gra), posterunek każdego elementu i odcinka w konwerterze (z gry, po prefiksie nastawni, po sąsiadach, ręcznie – `posterunekEl`), kody SUK per obiekt na pulpicie. Zostaje: sprawdzenie w grze, Łączność (P5.2), domino (P5.3).
+
 1. Mapa `posterunki: ["Łazy", "Łazy Ła"]` z rejestru; `SimRailSession` już obsługuje listę (`ObejmujeKtorys`) – sprawdzić
    na odtworzeniu (`kontrola_2026-11-23/odtworz.sh`) z danymi Łazów.
 2. Łączność: domyślnie „(z gry)”; posterunek z mapy uruchomionego układu zamiast ręcznego `Stacja` (ustawienie zostaje
