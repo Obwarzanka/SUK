@@ -10,6 +10,7 @@ using Lcs.WorldHost;
 using Lcs.Logi;
 using LcsWidzew.Model;
 using LcsWidzew.Net;
+using LcsWidzew.SimRail;
 using LcsWidzew.Sim;
 using LcsWidzew.UI;
 
@@ -68,7 +69,7 @@ public partial class MainWindow : Window
             if (e.Key == Key.F3) ShowPage(1);
         };
         BuildTabs();
-        Loaded += (s, e) => { Start(scenario, null); Dispatcher.BeginInvoke(() => { ShowPage(station.Pages.Count - 1); if (ShotPath == null) ShowLogin(); else Demo(); }, DispatcherPriority.Loaded); };
+        Loaded += (s, e) => { Start(scenario, null); Dispatcher.BeginInvoke(() => { ShowPage(station.Pages.Count - 1); if (ShotPath == null) { StartSimRail(); ShowLogin(); } else Demo(); }, DispatcherPriority.Loaded); };
         // EDR (E9e, decyzja właściciela 2026-10-28): przy każdym zamknięciu – „Zachować dane sesji EDR?”; „Nie zapisuj” przywraca dzienniki sprzed sesji
         Closing += (s, e) =>
         {
@@ -215,6 +216,7 @@ public partial class MainWindow : Window
                 continue;
             }
             if (c.StartsWith("#fault=") && sim != null) { var f = c[7..].Split(':', 2); sim.Instruktor.ApplyFault(f[0], f.Length > 1 ? f[1] : "", false); continue; }
+            if (c.StartsWith("#napraw=") && sim != null) { var f = c[8..].Split(':', 2); sim.Instruktor.ApplyFault(f[0], f.Length > 1 ? f[1] : "", true); continue; }
             if (c.StartsWith("#page=")) { ShowPage(int.Parse(c[6..])); continue; }
             if (c.StartsWith("#serwis=")) { var er = StartSerwis(int.Parse(c[8..]), sim); File.AppendAllText(ShotPath + ".txt", $"serwis: {er ?? "OK"}{(char)10}"); continue; }
             if (c.StartsWith("#serve=")) { var er = Serve(int.Parse(c[7..]), true); File.AppendAllText(ShotPath + ".txt", $"serwer: {er ?? "OK"}{(char)10}"); continue; }
@@ -281,6 +283,8 @@ public partial class MainWindow : Window
             if (c.StartsWith("#przejazd=")) { OnCrossing(c[10..], null); continue; }
             if (c.StartsWith("#obj=")) { var o = c[5..].Split(':', 2); var key = o[0] == "sw" ? station.Switches.Values.First(x => x.Label == o[1] && Panel.Page.Posts.Contains(x.Post)).Num : o[1]; ClearSel(); if (o[0] == "sw") Panel.SelSwitch = key; else Panel.SelObj = key; Select(o[0], key); continue; }
             if (c.StartsWith("#start=")) { SetStart(station.Signals.Values.First(x => x.Label == c[7..] && Panel.Page.Posts.Contains(x.Post)).Name); continue; }
+            // „#potwierdz=adres” – potwierdzenie polecenia specjalnego (jak wpis adresu w oknie potwierdzenia; po 5 s od inicjacji – „@t”)
+            if (c.StartsWith("#potwierdz=")) { var r = ses.Confirm(c[11..]); File.AppendAllText(ShotPath + ".txt", $"{c}: {(r.Ok ? "OK" : "ODRZUCONE")} {r.Msg}\n"); continue; }
             if (c.StartsWith("#ctl=")) { var r = ses.RequestControl(c[5..]); File.AppendAllText(ShotPath + ".txt", $"przejęcie {c[5..]}: {r ?? "OK"}\n"); continue; }
             var res = Run(c);
             File.AppendAllText(ShotPath + ".txt", $"{c}: {(res.Ok ? "OK" : "ODRZUCONE")} {res.Msg}\n");
@@ -652,6 +656,14 @@ public partial class MainWindow : Window
             return null;
         }
         catch (Exception ex) { return "Nie można połączyć: " + (ex.InnerException?.Message ?? ex.Message); }
+    }
+
+    /// <summary>Start jako pulpit zdalny SimRail (<see cref="App.TrybSimRail"/>): od razu sesja z grą, zamiast gry jednoosobowej na własnym komputerze zależności.</summary>
+    void StartSimRail()
+    {
+        if (!App.TrybSimRail) return;
+        var err = JoinSimRail();
+        if (err != null) MessageBox.Show(this, err + "\n\nPulpit działa jako gra jednoosobowa; pulpit zdalny: przycisk „SimRail” → „Pulpit zdalny SimRail”.", "Pulpit zdalny SimRail", MessageBoxButton.OK, MessageBoxImage.Warning);
     }
 
     /// <summary>Pulpit zdalny SimRail: stany z gry i polecenia do gry (mod SimRailMost), bez własnego komputera zależności.</summary>
@@ -1097,10 +1109,10 @@ public partial class MainWindow : Window
         Add(m, "Przestawienie „+” z bocznikowaniem (PlusBZ)", $"{lb} PlusBZ", special: true);
         Add(m, "Przestawienie „−” z bocznikowaniem (MinBZ)", $"{lb} MinBZ", special: true);
         m[^1] = m[^1] with { Label = "MINUSBZ" };                 // napis jak na filmie ISDR
-        Add(m, "Kasowanie sygnalizacji rozprucia (KSR)", $"{lb} KSR", special: true, enabled: w.Rozpr);
+        Add(m, "Kasowanie sygnalizacji rozprucia (KSR)", $"{lb} KSR", special: true, enabled: w.Rozpr || ses is SimRailSession);
         Add(m, "Zastopowanie (Stop)", $"{lb} Stop", enabled: !w.Stopped);
         Add(m, "Odwołanie zastopowania (oStop)", $"{lb} oStop", enabled: w.Stopped);
-        Add(m, "Zerowanie licznika osi (ZeroLO)", $"{lb} ZeroLO", special: true, enabled: sc.Fault != null);
+        Add(m, "Zerowanie licznika osi (ZeroLO)", $"{lb} ZeroLO", special: true, enabled: sc.Fault != null || ses is SimRailSession);   // pulpit zdalny SimRail: stan licznika zna gra – decyduje serwer
         return (lb, m, $"{menuTitle}{(w.Flank ? ", zamknięta w ochronie bocznej" : "")}");
     }
 
@@ -1109,7 +1121,7 @@ public partial class MainWindow : Window
         var s = Ind.Secs.GetValueOrDefault(sec) ?? new SecInd(); var m = NewMenu("Odcinek " + L(sec));
         Add(m, "Zamknięcie ruchowe toru (Zmk)", $"{L(sec)} Zmk", enabled: !s.Closed);
         Add(m, "Odwołanie zamknięcia ruchowego (oZmk)", $"{L(sec)} oZmk", enabled: s.Closed);
-        Add(m, "Zerowanie licznika osi (ZeroLO)", $"{L(sec)} ZeroLO", special: true, enabled: s.Fault is "reset" or "occ");
+        Add(m, "Zerowanie licznika osi (ZeroLO)", $"{L(sec)} ZeroLO", special: true, enabled: s.Fault is "reset" or "occ" || ses is SimRailSession);
         return (L(sec), m, menuTitle);
     }
 
@@ -1172,6 +1184,17 @@ public partial class MainWindow : Window
     {
         var b = station.Blocks[id]; if (!Ind.Blocks.TryGetValue(id, out var bs)) return (null, null, null); int ei = EndIdxHere(b);
         string PN(string p) => station.Posts.GetValueOrDefault(p ?? "") ?? p;
+        if (b.TypC)
+        {
+            // typ C (Ie-104 zał. pkt 7): Po, Ko, Pzk (blok pozwolenia), dPo, dKo – bez Wbl, Zwbl, AZK, Stop
+            var mc = NewMenu($"Szlak {id} – {b.TypeShort}" + (b.OneWay ? $", kierunek stały: {(b.DefDir == b.Ends[ei].Outward ? "WYJAZD" : "PRZYJAZD")}"
+                                                                         : $", {(bs.Dir == 0 ? "stan neutralny" : bs.Dir == b.Ends[ei].Outward ? "pozwolenie u nas (WYJAZD)" : "pozwolenie u sąsiada (PRZYJAZD)")}"));
+            var konce = b.Internal ? b.Ends.Select((x, i) => i) : new[] { ei };
+            foreach (var i in konce) SemiItems(mc, id, b, bs, i, b.Internal ? $" {(b.Ends[i].Outward > 0 ? "E" : "W")}" : "", b.Internal ? " – " + PN(b.Ends[i].Post) : "");
+            if (!b.OneWay && !b.Internal)
+                Add(mc, $"Prośba o blok pozwolenia do {b.Nbr} (zamiast rozmowy telefonicznej)", $"{id} Wbl", enabled: bs.Req == null && bs.Dir != b.Ends[ei].Outward);
+            return (id, mc, menuTitle);
+        }
         if (!b.Permission)
         {
             // jednokierunkowa / telefoniczne zapowiadanie – bez bloku pozwolenia
@@ -1215,11 +1238,14 @@ public partial class MainWindow : Window
     void SemiItems(List<PolecenieBtn> m, string id, BlockDef b, BlockInd bs, int i, string side, string where)
     {
         int outw = b.Ends[i].Outward;
-        Add(m, "Blok początkowy (Po)" + where, $"{id} Po{side}", enabled: bs.AwaitEnd == null && bs.Dir == outw);
-        Add(m, "Blok końcowy (Ko)" + where + (bs.KoReady.Length > i && bs.KoReady[i] ? " – wjazd stwierdzony" : ""), $"{id} Ko{side}", enabled: bs.AwaitEnd == i);
-        Add(m, "Blok pozwolenia – oddanie pozwolenia (Poz)" + where, $"{id} Poz{side}", enabled: bs.AwaitEnd == null && b.Permission);
-        Add(m, "Doraźny blok początkowy (dPo) – wyjazd na Sz / rozkaz" + where, $"{id} dPo{side}", special: true, enabled: bs.AwaitEnd == null);
-        Add(m, "Doraźny blok końcowy (dKo) – wjazd na Sz / rozkaz" + where, $"{id} dKo{side}", special: true, enabled: bs.AwaitEnd == i);
+        // pulpit zdalny SimRail: stan bloków zna gra (SUK nie zna bloku początkowego sąsiada) – przyciski czynne, decyduje serwer gry
+        bool gra = ses is SimRailSession;
+        Add(m, "Blok początkowy (Po)" + where, $"{id} Po{side}", enabled: gra || bs.AwaitEnd == null && bs.Dir == outw);
+        Add(m, "Blok końcowy (Ko)" + where + (bs.KoReady.Length > i && bs.KoReady[i] ? " – wjazd stwierdzony" : ""), $"{id} Ko{side}", enabled: gra || bs.AwaitEnd == i);
+        if (b.TypC) { if (!b.OneWay) Add(m, "Blok pozwolenia – oddanie kierunku sąsiadowi (Pzk)" + where, $"{id} Pzk{side}", enabled: bs.AwaitEnd == null && bs.Dir == outw); }
+        else Add(m, "Blok pozwolenia – oddanie pozwolenia (Poz)" + where, $"{id} Poz{side}", enabled: bs.AwaitEnd == null && b.Permission);
+        Add(m, "Doraźny blok początkowy (dPo) – wyjazd na Sz / rozkaz" + where, $"{id} dPo{side}", special: true, enabled: gra || bs.AwaitEnd == null);
+        Add(m, "Doraźny blok końcowy (dKo) – wjazd na Sz / rozkaz" + where, $"{id} dKo{side}", special: true, enabled: gra || bs.AwaitEnd == i);
     }
 
     /// <summary>„Wyślij” w panelu: polecenie do systemu nadrzędnego, wpis w Historii; ramki znikają.</summary>

@@ -266,7 +266,10 @@ public class PanelView : FrameworkElement
             case "blk":
             {
                 var b = L.Blocks[id]; var bs = S.Blocks[id]; int e = EndIdxOnPage(b);
-                var req = (bs.Req == null ? "" : bs.Req.EndIdx == e ? ", wysłano żądanie pozwolenia" : ", ŻĄDANIE POZWOLENIA od strony przeciwnej") + (bs.Info != null ? $" [{bs.Info}]" : "");
+                var req = (bs.Req == null ? "" : bs.Req.EndIdx == e ? ", wysłano żądanie pozwolenia" : ", ŻĄDANIE POZWOLENIA od strony przeciwnej")
+                          + (b.SemiAuto && bs.Pwl.Length > e && bs.Pwl[e] ? ", Pwl – po wyprawieniu pociągu daj Po" : "")
+                          + (b.SemiAuto && bs.AwaitEnd == e ? (bs.KoReady.Length > e && bs.KoReady[e] ? ", wjazd stwierdzony – można dać Ko" : bs.DKo.Length > e && bs.DKo[e] ? ", dKo – przygotowany wjazd na Sz / rozkaz" : ", oczekuje na Ko") : "")
+                          + (bs.Info != null ? $" [{bs.Info}]" : "");
                 return $"Szlak {id} – {b.TypeName} (LK{b.Line}, tor {b.Tor}, {b.Nbr}): {(b.NoBlock ? "bez blokady" : bs.Dir == 0 ? "stan neutralny" : bs.Dir == b.Ends[e].Outward ? "kierunek WYJAZD" : "kierunek PRZYJAZD")}{req}{(bs.AwaitEnd != null ? ", ZABLOKOWANY – brak bloku końcowego" : "")}{(bs.StopEnd[e] ? ", wyjazd zamknięty" : "")}   ·  LPM: koniec przebiegu albo polecenia w panelu";
             }
             case "te": return $"Znacznik końca przebiegu manewrowego {Station.Lbl(id)}";
@@ -352,7 +355,8 @@ public class PanelView : FrameworkElement
         if (bs.NoData) { arrowDir = 0; sa = sb = White; }
         else if (b.NoBlock) { arrowDir = 0; sa = sb = Dim; }
         else if (b.OneWay && bs.AzkUntil == null) { arrowDir = b.DefDir; if (sa == Grey) sa = sb = White; }
-        if (bs.AwaitEnd != null) { sb = Red; if (!b.SecsWE.Any(S.SecOcc) && !BlinkOn) sb = Dim; if (sa == Grey || sa == White) sa = Red; }
+        if (b.TypC && !bs.NoData) TypCBarwy(b, bs, arrowDir, ref sa, ref sb);
+        else if (bs.AwaitEnd != null) { sb = Red; if (!b.SecsWE.Any(S.SecOcc) && !BlinkOn) sb = Dim; if (sa == Grey || sa == White) sa = Red; }
         // kierunek blokady (wg toru A→B) → zwrot strzałki na rysunku (oś u w prawo)
         if (b.Ends.Count > 0) arrowDir *= b.Ends[0].VOut * b.Ends[0].Outward;
         Point P(double d) => mp + u * d;
@@ -451,7 +455,7 @@ public class PanelView : FrameworkElement
         var S = I; var L = Lay;
         dc.PushTransform(new MatrixTransform(scale, 0, 0, scale, offX, offY));
         dc.PushClip(new RectangleGeometry(new Rect(Page.X0, -100, Page.X1 - Page.X0, 1400)));
-        fontK = Math.Clamp(0.95 / scale, 0.9, 1.7);
+        fontK = Math.Clamp(0.95 / scale, 0.9, 1.7) * TekstK;
         double dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
         double cxPage = (Page.X0 + Page.X1) / 2;
         try
@@ -569,6 +573,10 @@ public class PanelView : FrameworkElement
 
         // oznaczenia torów stacyjnych i wyświetlacze numerów pociągów (Ie-104 § 8 pkt 26)
         var winTrains = S.Windows;
+        // okna z numerami pociągów rysowane NA KOŃCU – żaden numer toru ani opis odcinka nie może na nie wejść
+        // (wcześniej numer toru wchodził w środek numeru pociągu: „40|1|15”, „629|4|0”)
+        var oknaPoc = new List<(Rect R, FormattedText Ft, bool Occ)>();
+        var etykToru = new List<(string Txt, double X, double Y)>();
         foreach (var (sec, sd) in L.Sections)
         {
             bool track = sd.StationTrack, szl = sd.Kind == "szlak";
@@ -579,31 +587,45 @@ public class PanelView : FrameworkElement
             var mx = (a.X + b.X) / 2; var my = e.Pts.Count > 2 ? e.Pts[e.Pts.Count / 2].Y : (a.Y + b.Y) / 2;
             if (!OnPage(mx)) continue;
             // posterunek bez PIP – symbol odcinka i numer toru, bez numerów pociągów
-            if (L.Pip(sec) && winTrains.TryGetValue(sec, out var trs))
+            if (L.Pip(sec) && winTrains.TryGetValue(sec, out var trs) && trs.Count > 0)
             {
                 int ti = trs.Count == 1 ? 0 : (int)(Environment.TickCount64 / 1000 % trs.Count);
                 var txt = trs.Count > 1 ? (ti == 0 ? trs[ti] + "*" : "*" + trs[ti]) : trs[0];
                 bool occ = S.Secs[sec].TrainOcc;
                 var ft = new FormattedText(txt, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, MonoB, 10 * fontK, occ ? White : SecBrush(sec), dpi);
-                var rr = new Rect(mx - ft.Width / 2 - 3, my - ft.Height / 2, ft.Width + 6, ft.Height);
-                dc.DrawRectangle(occ ? Red : Bg, null, rr);
-                dc.DrawText(ft, new Point(rr.X + 3, rr.Y));
+                oknaPoc.Add((new Rect(mx - ft.Width / 2 - 3, my - ft.Height / 2, ft.Width + 6, ft.Height), ft, occ));
             }
             else if (track && !L.TrackLabels.Any(t => t.Text == e.Track))
-            {
-                dc.DrawRectangle(bgBrush, null, new Rect(mx - 10, my - 6, 20, 12));
-                Text(dc, e.Track, mx, my, 9.5, SwLabel, true, dpi, Mono);
-            }
+                etykToru.Add((e.Track, mx, my));
+        }
+        bool podOknem(Rect pole) => oknaPoc.Any(o => o.R.IntersectsWith(pole));
+        foreach (var (txt, x, y) in etykToru)
+        {
+            var pole = new Rect(x - 10, y - 6, 20, 12);
+            if (podOknem(pole)) continue;
+            dc.DrawRectangle(bgBrush, null, pole);
+            Text(dc, txt, x, y, 9.5, SwLabel, true, dpi, Mono);
         }
         // numery torów i opisy odcinków postawione w edytorze zobrazowania
         foreach (var t in L.TrackLabels.Where(t => OnPage(t.X)))
         {
-            dc.DrawRectangle(bgBrush, null, PulpitSymbole.PoleNumeruToru(t.X, t.Y));
+            var pole = PulpitSymbole.PoleNumeruToru(t.X, t.Y);
+            if (podOknem(pole)) continue;
+            dc.DrawRectangle(bgBrush, null, pole);
             Text(dc, t.Text, t.X, t.Y, 9.5, SwLabel, true, dpi, Mono);
         }
         if (L.SecLabelsMode == "zawsze" || L.SecLabelsMode == "nazadanie" && ShowOpisy)
             foreach (var (sec, sx, sy) in L.SecLabels.Where(t => OnPage(t.X)))
-                Text(dc, sec.Contains(':') ? sec[(sec.IndexOf(':') + 1)..] : sec, sx, sy, 9, SwLabel, true, dpi, Mono);
+            {
+                var opis = sec.Contains(':') ? sec[(sec.IndexOf(':') + 1)..] : sec;
+                if (podOknem(new Rect(sx - opis.Length * 3, sy - 6, opis.Length * 6, 12))) continue;
+                Text(dc, opis, sx, sy, 9, SwLabel, true, dpi, Mono);
+            }
+        foreach (var (rr, ft, occ) in oknaPoc)
+        {
+            dc.DrawRectangle(occ ? Red : Bg, null, rr);
+            dc.DrawText(ft, new Point(rr.X + 3, rr.Y));
+        }
 
         // zwrotnice
         foreach (var sw in L.Switches.Values)
@@ -632,8 +654,16 @@ public class PanelView : FrameworkElement
                 var fp = Along(L, sw.Tip, sw.Node, 7); fp.Reverse(); fp.AddRange(Along(L, act, sw.Node, 7).Skip(1));
                 DrawPoly(dc, new Pen(Yellow, 4.6) { LineJoin = PenLineJoin.Round }, fp);
             }
+            if (mark == Magenta && w.Moving == null && w.Pos is "+" or "-")
+            {
+                // zastopowana zwrotnica (jak w pulpicie gry): różowy odcinek na ułożonej gałęzi przy rozjeździe zamiast kwadratu
+                var act = w.Pos == "+" ? sw.Plus : sw.Minus;
+                DrawPoly(dc, new Pen(Magenta, 4.6) { StartLineCap = PenLineCap.Flat, EndLineCap = PenLineCap.Flat, LineJoin = PenLineJoin.Round }, Along(L, act, sw.Node, 14));
+                mark = null;
+            }
             bool minusDown = L.Edges[sw.Minus].Pts.Any(p => p.Y > n.Y + 1);
             double ly = minusDown ? n.Y - 12 : n.Y + 13, lx = n.X + (sw.TipDir < 0 ? 8 : -8);
+            if (sw.Lbl != null) { lx = n.X + sw.Lbl[0]; ly = n.Y + sw.Lbl[1]; }     // położenie z edytora zobrazowania
             if (pend.Contains(sw.Num)) dc.DrawRectangle(Orange, null, new Rect(lx - 14, ly - 7, 28, 14));
             if (mark != null) dc.DrawRectangle(mark, null, new Rect(n.X - 4, n.Y - 4, 8, 8));
             Text(dc, sw.Label, lx, ly, 9.5, w.Lock != null ? Green : White, true, dpi, Mono);
@@ -750,7 +780,8 @@ public class PanelView : FrameworkElement
         if (bs.NoData) { arrowDir = 0; sa = sb = White; }
         else if (b.NoBlock) { arrowDir = 0; sa = sb = Dim; }
         else if (b.OneWay && bs.AzkUntil == null) { arrowDir = b.DefDir; if (sa == Grey) sa = sb = White; }
-        if (bs.AwaitEnd != null) { sb = Red; if (!b.SecsWE.Any(S.SecOcc) && !BlinkOn) sb = Dim; if (sa == Grey || sa == White) sa = Red; }
+        if (b.TypC && !bs.NoData) TypCBarwy(b, bs, arrowDir, ref sa, ref sb);
+        else if (bs.AwaitEnd != null) { sb = Red; if (!b.SecsWE.Any(S.SecOcc) && !BlinkOn) sb = Dim; if (sa == Grey || sa == White) sa = Red; }
         Point P(double d) => new(bn.X + u.X * d, bn.Y + u.Y * d);
         double d0 = 14, d1 = 46;                                  // od granicy na zewnątrz
         var bg = new Pen(Bg, 9) { StartLineCap = PenLineCap.Flat, EndLineCap = PenLineCap.Flat };
@@ -770,7 +801,7 @@ public class PanelView : FrameworkElement
         var nazwaSzlaku = string.IsNullOrEmpty(b.Label) ? Station.Lbl(b.Id) : b.Label;   // LCS: „WPN:szB” → „szB”
         var name = string.IsNullOrEmpty(en.Label) ? nazwaSzlaku : en.Label;
         bool dup = ei == 1 && b.Ends.Count == 2 && (b.Ends[0].Label ?? nazwaSzlaku) == name && (new Point(Lay.Nodes[b.Ends[0].Boundary].X, Lay.Nodes[b.Ends[0].Boundary].Y) - new Point(bn.X, bn.Y)).Length < 110;
-        if (!dup) Text(dc, name, lp.X, lp.Y - 14, 10, SigName, true, dpi, Mono);
+        if (!dup) Text(dc, name, lp.X + (en.Lbl?[0] ?? 0), lp.Y + (en.Lbl?[1] ?? -14), 10, SigName, true, dpi, Mono);     // położenie z edytora (Lbl)
         // lampki TOR / STOP – małe, obok oznaczenia
         double lx = lp.X + (en.VOut > 0 ? 18 : -42);
         if (FreeBar(b)) dc.DrawRectangle(Green, null, new Rect(lp.X - 6, lp.Y - 25, 12, 3));
@@ -779,7 +810,17 @@ public class PanelView : FrameworkElement
         if (closedHere || (closedThere && BlinkOn)) { dc.DrawRectangle(Red, null, new Rect(lx, lp.Y + 8, 24, 9)); Text(dc, "STOP", lx + 12, lp.Y + 12.5, 6.5, White, true, dpi, MonoB); }
         // półsamoczynna: Pwl (czerwona – przeciwwtórność liniowa), Ko (biała – wjazd stwierdzony, można dać blok końcowy); SBL: kTor (czerwona)
         double ly2 = lp.Y + 19;
-        if (b.SemiAuto)
+        if (b.TypC)
+        {
+            // Ko/dKo (Ie-104 § 8 pkt 19 ust. 2 lit. d): w stanie podstawowym niewidoczny; zielony – stwierdzony wjazd pociągu
+            // (można dać Ko), żółty migający – przygotowany wjazd na sygnał zastępczy / rozkaz pisemny (dKo)
+            Brush ko = bs.AwaitEnd == ei && bs.KoReady.Length > ei && bs.KoReady[ei] ? Green
+                     : bs.AwaitEnd == ei && bs.DKo.Length > ei && bs.DKo[ei] ? (BlinkOn ? Yellow : null) : null;
+            // obok oznaczenia szlaku, od strony stacji (rysunek Ie-104: nad strzałką, przy głowicy)
+            var kc = new Point(lp.X - u.X * 25, lp.Y - 14);
+            if (ko != null) dc.DrawRectangle(ko, null, new Rect(kc.X - 7, kc.Y - 3, 14, 6));
+        }
+        else if (b.SemiAuto)
         {
             if (bs.Pwl.Length > ei && bs.Pwl[ei]) { dc.DrawRectangle(Red, null, new Rect(lx, ly2, 20, 9)); Text(dc, "Pwl", lx + 10, ly2 + 4.5, 6.5, White, true, dpi, MonoB); }
             if (bs.KoReady.Length > ei && bs.KoReady[ei]) { dc.DrawRectangle(White, null, new Rect(lx + 22, ly2, 16, 9)); Text(dc, "Ko", lx + 30, ly2 + 4.5, 6.5, Bg, true, dpi, MonoB); }
@@ -789,6 +830,21 @@ public class PanelView : FrameworkElement
         if (S.Pending?.Targets.Contains(b.Id) == true) dc.DrawRectangle(null, new Pen(Orange, 2), rc);
 
     }
+
+    /// <summary>
+    /// Blokada typu C – barwy segmentów strzałki (Ie-104 § 8 pkt 19 ust. 2 lit. b–c; Ie-20 zał. pkt 17): a – grot, b – trzon.
+    /// Kierunek ustawiony – żółty / żółty; sygnał zezwalający na wyjazd (Pwl) – grot żółty, trzon czerwony; wykorzystany kierunek
+    /// (blok początkowy zablokowany, do bloku końcowego) – czerwony / czerwony, światłem ciągłym na obu posterunkach.
+    /// </summary>
+    void TypCBarwy(BlockDef b, BlockInd bs, int arrowDir, ref Brush sa, ref Brush sb)
+    {
+        if (arrowDir == 0 || bs.AzkUntil != null) return;
+        if (sa == White) sa = sb = Yellow;                         // jednokierunkowa: kierunek stały – ustawiony
+        if (bs.AwaitEnd != null) { sa = sb = Red; return; }
+        int e = EndIdxDlaKierunku(b, arrowDir);
+        if (e >= 0 && bs.Pwl.Length > e && bs.Pwl[e]) sb = Red;
+    }
+    static int EndIdxDlaKierunku(BlockDef b, int dir) { for (int i = 0; i < b.Ends.Count; i++) if (b.Ends[i].Outward == dir) return i; return -1; }
 
     static void DrawArrowHead(DrawingContext dc, double tipX, double cy, int d, Brush c)
     {
@@ -925,6 +981,10 @@ public class PanelView : FrameworkElement
     /// Sygnalizatory w osi toru, ostrzem w kierunku, dla którego podają sygnały (Ie-104 § 8 pkt 3–5).
     /// Opis z prawej strony patrząc w kierunku wskazanym (w prawo – pod torem, w lewo – nad torem); pociągowe żółte, tarcze turkusowe (sam numer).
     /// </summary>
+    /// <summary>Miejsce nazwy sygnalizatora: z edytora zobrazowania (<see cref="SignalDef.Lbl"/>) albo domyślne – nad / pod symbolem.</summary>
+    static (double X, double Y) OpisSyg(SignalDef s, double cx, double cy, double dyDomyslne) =>
+        s.Lbl != null ? (cx + s.Lbl[0], cy + s.Lbl[1]) : (cx, cy + dyDomyslne);
+
     void DrawSignal(DrawingContext dc, SignalDef s, double dpi)
     {
         var S = Ind; var st = S.Sigs[s.Name]; var n = Lay.Nodes[s.Node];
@@ -945,7 +1005,8 @@ public class PanelView : FrameworkElement
             bool endHere = S.Routes.Values.Any(r => r.End == s.Name && r.State != "setting");
             var pc = endHere ? Red : SwLabel;
             PulpitSymbole.Pk(dc, cx, cy, d, pc);
-            Text(dc, string.IsNullOrEmpty(s.Label) ? "PK" : s.Label.StartsWith("PK") ? s.Label : "PK " + s.Label, cx, cy + (d > 0 ? 13 : -12), 8, pc, true, dpi, Mono);
+            var (pkx, pky) = OpisSyg(s, cx, cy, d > 0 ? 13 : -12);
+            Text(dc, string.IsNullOrEmpty(s.Label) ? "PK" : s.Label.StartsWith("PK") ? s.Label : "PK " + s.Label, pkx, pky, 8, pc, true, dpi, Mono);
             return;
         }
         if (s.Type is "to" or "sp")
@@ -957,8 +1018,15 @@ public class PanelView : FrameworkElement
                 rc = rb.Dir == s.Dir && rb.TrainOn ? Green : Grey;
             // pulpit zdalny SimRail: powtarzacz, któremu gra sama podaje sygnał zezwalający – zielony jak w grze
             if (st.Aspect == Aspect.Train && !st.NoData) rc = Green;
+            // barwa symbolu z pulpitu gry (WJ / WY): zieleń, czerwień (przebieg do powtarzacza bez sygnału) albo szary w spoczynku
+            else if (!st.NoData && st.BarwaGry is { Length: 6 } bg && int.TryParse(bg, System.Globalization.NumberStyles.HexNumber, null, out var bv))
+            {
+                int br = bv >> 16 & 0xff, bgn = bv >> 8 & 0xff;
+                rc = bgn >= 0x80 && br < 0x60 ? Green : br >= 0xa0 && bgn < 0x60 ? Red : Grey;
+            }
             PulpitSymbole.Powtarzacz(dc, cx, cy, d, rc, s.Type == "sp");
-            Text(dc, s.Label, cx, cy + (d > 0 ? 15 : -14), 8, SigName, true, dpi, Mono);
+            var (rx, ry) = OpisSyg(s, cx, cy, d > 0 ? 15 : -14);
+            Text(dc, s.Label, rx, ry, 8, SigName, true, dpi, Mono);
             return;
         }
         Brush c;
@@ -1001,11 +1069,14 @@ public class PanelView : FrameworkElement
         else if (SelVia.Contains(s.Name)) dc.DrawRectangle(null, new Pen(Azure, 1.6), new Rect(x0 - 3, cy - h - 4, 28, 2 * h + 8));
         // przebieg od tego sygnalizatora w trakcie nastawiania – turkusowa ramka (jak na pulpicie), droga jeszcze nie wyświetlona
         if (st.Setting) dc.DrawRoundedRectangle(null, new Pen(SetFrame, 1.8), new Rect(x0 - 4, cy - h - 5, 30, 2 * h + 10), 3, 3);
-        Text(dc, s.Label, cx, cy + (d > 0 ? 17 : -16), 10, s.Type == "tm" ? TmName : SigName, true, dpi, Mono);
+        var (sx0, sy0) = OpisSyg(s, cx, cy, d > 0 ? 17 : -16);
+        Text(dc, s.Label, sx0, sy0, 10, s.Type == "tm" ? TmName : SigName, true, dpi, Mono);
     }
 
 
     double fontK = 1;
+    /// <summary>Mnożnik opisów na planie (Ctrl+Shift +/−), niezależny od powiększenia obrazu.</summary>
+    public double TekstK { get; set; } = 1;
     void Text(DrawingContext dc, string s, double x, double y, double size, Brush b, bool center, double dpi, Typeface tf, bool alignRight = false)
     {
         if (string.IsNullOrEmpty(s)) return;

@@ -1,4 +1,4 @@
-using LcsWidzew.Model;
+﻿using LcsWidzew.Model;
 
 namespace LcsWidzew.Sim;
 
@@ -12,7 +12,7 @@ namespace LcsWidzew.Sim;
 public class SecInd { public bool TrainOcc, Closed, NoData; public string Fault, LockType, Lock; public double? TimeRel; public List<string> Shared; }
 public class MoveInd { public string Target; public double Started; }
 public class SwInd { public string Pos = "+", Lock; public MoveInd Moving; public bool Stopped, Rozpr, NoCtrl, Frozen, NoData, Local; /** <summary>Zamknięta w ochronie bocznej nastawionego przebiegu (ISDR: żółta kreska na torze przy zwrotnicy).</summary> */ public bool Flank; }
-public class SigInd { public string Sig; public Aspect Aspect; public bool Closed, LampFault, FailAlarm, NoData, Dark; public string Route, RouteEnd; public double SzLeft; /** <summary>Przebieg od tego sygnalizatora w trakcie nastawiania (zwrotnice się przekładają).</summary> */ public bool Setting; /** <summary>Sygnał zastępczy z W24 (NSZ).</summary> */ public bool W24; /** <summary>Zastopowany w ochronie bocznej nastawionego przebiegu (ISDR: czerwony).</summary> */ public bool Flank; }
+public class SigInd { public string Sig; public Aspect Aspect; public bool Closed, LampFault, FailAlarm, NoData, Dark; public string Route, RouteEnd; public double SzLeft; /** <summary>Przebieg od tego sygnalizatora w trakcie nastawiania (zwrotnice się przekładają).</summary> */ public bool Setting; /** <summary>Sygnał zastępczy z W24 (NSZ).</summary> */ public bool W24; /** <summary>Zastopowany w ochronie bocznej nastawionego przebiegu (ISDR: czerwony).</summary> */ public bool Flank; /** <summary>Pulpit zdalny SimRail: barwa symbolu w grze („rrggbb”; powtarzacze WJ / WY – szary 666666, czerwony e50000, zielony 00cc7f).</summary> */ public string BarwaGry; }
 public class DerInd { public bool On; public bool? MovingTo; public string Lock; public bool Flank; }
 public class ReqInd { public int EndIdx; }
 public class BlockInd
@@ -23,6 +23,8 @@ public class BlockInd
     public string GrotGry, TrzonGry;
     /// <summary>Półsamoczynna: lampki Pwl (czerwona), Ko możliwy (biała) dla każdego końca; kTor – szczelina kontrolna SBL (czerwona).</summary>
     public bool[] Pwl = new bool[2], KoReady = new bool[2]; public bool KTor;
+    /// <summary>Półsamoczynna: użyto dKo (przygotowanie do wjazdu na sygnał zastępczy / rozkaz pisemny) – typ C: Ko/dKo miga na żółto (Ie-104 § 8 pkt 19).</summary>
+    public bool[] DKo = new bool[2];
     /// <summary>Opis stanu z zewnętrznego źródła (pulpit zdalny SimRail: stan blokady z gry) – do podpowiedzi.</summary>
     public string Info;
 }
@@ -140,7 +142,7 @@ public partial class Simulator : IPulpitSource
             {
                 Dir = b.Dir, AzkDir = b.AzkDir, Req = b.Req == null ? null : new ReqInd { EndIdx = b.Req.EndIdx }, ReleaseUntil = b.ReleaseUntil, AzkUntil = b.AzkUntil,
                 AwaitEnd = b.AwaitEnd, StopEnd = (bool[])b.StopEnd.Clone(), NbrStop = b.NbrStop, TrainOn = Trains != null && TrainOnBlock(k),
-                Pwl = (bool[])b.Pwl.Clone(), KoReady = new[] { KoReady(L.Blocks[k], 0), KoReady(L.Blocks[k], 1) }, KTor = KTor(L.Blocks[k])
+                Pwl = (bool[])b.Pwl.Clone(), KoReady = new[] { KoReady(L.Blocks[k], 0), KoReady(L.Blocks[k], 1) }, KTor = KTor(L.Blocks[k]), DKo = (bool[])b.DKo.Clone()
             };
         foreach (var (k, r) in Routes) I.Routes[k] = new RouteInd { Start = r.Start, End = r.End, EndKind = r.EndKind, EndNode = r.EndNode, Type = r.Type, State = r.State, TimeRel = r.TimeRelUntil != null, Edges = new(r.Edges), OverlapEdges = OverlapPath(r) };
         if (Pending != null && (d == null || Pending.Desk == null || Pending.Desk == d.Id))

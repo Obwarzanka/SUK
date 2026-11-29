@@ -42,11 +42,12 @@ public class UtLine
     /// <summary>Dwa końce szlaku.</summary>
     public List<UtLineEnd> Konce { get; set; } = new();
 
-    public const string Sbl = "sbl", Sbl1 = "sbl1", Pol = "pol", Pol1 = "pol1", Tel = "tel";
+    public const string Sbl = "sbl", Sbl1 = "sbl1", Pol = "pol", Pol1 = "pol1", C = "c", C1 = "c1", Tel = "tel";
     public static readonly (string Key, string Name)[] Typy =
     {
         (Sbl, "SBL dwukierunkowa (samoczynna)"), (Sbl1, "SBL jednokierunkowa"), (Pol, "PBL dwukierunkowa (półsamoczynna)"),
-        (Pol1, "PBL jednokierunkowa"), (Tel, "bez blokady – telefoniczne zapowiadanie"),
+        (Pol1, "PBL jednokierunkowa"), (C, "PBL typu C dwukierunkowa (trzyokienkowa)"), (C1, "PBL typu C jednokierunkowa"),
+        (Tel, "bez blokady – telefoniczne zapowiadanie"),
     };
     public bool Samoczynna => Typ is Sbl or Sbl1;
 }

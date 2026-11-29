@@ -10,7 +10,7 @@ using NetMQ;
 using NetMQ.Monitoring;
 using NetMQ.Sockets;
 
-namespace LcsWidzew.Net;
+namespace LcsWidzew.SimRail;
 
 /// <summary>
 /// Pulpit zdalny SimRail bez moda w grze: bezpośrednie połączenie z serwerem zależności SRK gry (NetMQ DEALER ↔ ROUTER gry).

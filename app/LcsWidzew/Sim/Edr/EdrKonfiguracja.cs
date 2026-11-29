@@ -92,7 +92,7 @@ public partial class Edr
     readonly Dictionary<string, string> uwagiWlasne = new(), uwagiEksp = new(), uwagiPrzew = new();
     readonly Dictionary<string, bool> kursuje = new();
     readonly HashSet<string> potwDysp = new();
-    public static readonly string[] Typy = { "sbl", "blok", "pol", "pol1", "tel" };
+    public static readonly string[] Typy = { "sbl", "blok", "pol", "pol1", "c", "c1", "tel" };
 
     /// <summary>Konfigurację posterunków i dzienników zmienia administrator (w symulatorze także instruktor – dyspozytor).</summary>
     bool Admin(Desk k) => Operator(k) is { } o ? o.Rola == "Koordynator" : (k?.User?.Role ?? S.User?.Role) is "administrator" or "instruktor";
@@ -156,18 +156,18 @@ public partial class Edr
                 d.Tory = new();
                 // ustawienia domyślne: kierunek parzysty z edytora UT, kierunek zasadniczy nieustalony – ustala go człowiek w ustawieniach dziennika;
                 // blokada jednokierunkowa – kierunek stały z układu
-                var u = new EdrUstawienia { WymDw = d.Typ is "pol" or "pol1" or "tel" };
+                var u = new EdrUstawienia { WymDw = d.Typ is "pol" or "pol1" or "c" or "c1" or "tel" };
                 foreach (var id in d.Szlaki)
                 {
                     var b = S.L.Blocks[id]; var e = b.Ends.First(x => x.Post == post.Kod);
                     if (!string.IsNullOrEmpty(b.Tor) && !d.Tory.Contains(b.Tor)) d.Tory.Add(b.Tor);
                     if (b.EvenDir != 0 && u.Parzysty == 0) u.Parzysty = b.EvenDir == e.Outward ? 1 : -1;
-                    u.WymDw |= b.Type is "pol" or "pol1" or "tel";
+                    u.WymDw |= b.Type is "pol" or "pol1" or "c" or "c1" or "tel";
                     u.Tory.Add(new EdrTorUstawienia
                     {
                         Szlak = b.Id, Tor = b.Tor ?? "", Rodzaj = b.OneWay ? "Jednokierunkowy" : "Dwukierunkowy", Urzadzenie = b.TypeName,
                         Zasadniczy = b.OneWay && b.DefDir != 0 ? (b.DefDir == e.Outward ? 1 : -1) : 0,
-                        Podstawa = b.Type switch { "pol" or "pol1" => Podstawy[1], "tel" => Podstawy[3], _ => Podstawy[0] }
+                        Podstawa = b.Type switch { "pol" or "pol1" or "c" or "c1" => Podstawy[1], "tel" => Podstawy[3], _ => Podstawy[0] }
                     });
                 }
                 // tory wpisane ręcznie (dziennik bez szlaku w układzie)
@@ -175,7 +175,7 @@ public partial class Edr
                 {
                     d.Tory.Add(t);
                     u.Tory.Add(new EdrTorUstawienia { Szlak = $"{dj.Id}#{t}", Tor = t, Rodzaj = "Dwukierunkowy", Urzadzenie = "",
-                        Podstawa = d.Typ switch { "pol" or "pol1" => Podstawy[1], "tel" => Podstawy[3], _ => Podstawy[0] } });
+                        Podstawa = d.Typ switch { "pol" or "pol1" or "c" or "c1" => Podstawy[1], "tel" => Podstawy[3], _ => Podstawy[0] } });
                 }
                 u.Tory.Sort((a, b) => PorownajTory(a.Tor, b.Tor));
                 if (u.Tory.Count == 2) { u.Tory[0].Strona = "lewy"; u.Tory[1].Strona = "prawy"; }

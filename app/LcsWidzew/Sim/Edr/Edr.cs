@@ -632,7 +632,7 @@ public partial class Edr
     public static List<string> WymaganeDla(string typ)
     {
         var l = new List<string> { "Nr", "Tor", "Odj", "Prz" };
-        if (typ is "pol" or "pol1" or "tel") l.Insert(2, "Dw");
+        if (typ is "pol" or "pol1" or "c" or "c1" or "tel") l.Insert(2, "Dw");
         return l;
     }
 
