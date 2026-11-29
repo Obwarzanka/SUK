@@ -54,6 +54,14 @@ public sealed class ObrMapaGry
         return m;
     }
 
+    /// <summary>Zmiana posterunku gry i kodu SUK (np. literówka przy „Utwórz mapę gry…”); przypięcia zostają. Zapis od razu.</summary>
+    public void UstawPosterunek(string posterunek, string kod)
+    {
+        root["posterunek"] = (posterunek ?? "").Trim();
+        root["kod"] = (kod ?? "").Trim().ToUpperInvariant();
+        Zapisz();
+    }
+
     JsonObject Grupa(string obraz, string rodzaj, bool utworz)
     {
         if (root["obrazy"] is not JsonObject ob) { if (!utworz) return null; root["obrazy"] = ob = new JsonObject(); }
