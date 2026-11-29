@@ -192,6 +192,7 @@ public sealed class SrkKlient : IDisposable
     void Powitanie()
     {
         Log("powitanie → SRK" + (stacje.Count > 0 ? $", dane stacji „{string.Join("”, „", stacje)}”" : "") + $", prośba o stany {nazwy.Count} obiektów");
+        lock (daneOd) daneOd.Clear();
         doWyslania.Enqueue(Wiad(B(0), B(2), Tekst(LokalneIp()), Tekst(nazwaKlienta), B(0)));
         // dane stacji: lista obiektów z pisownią SRK (odpowiedź kodem 39); potem prośby o stany już właściwymi nazwami
         foreach (var st in stacje) doWyslania.Enqueue(Wiad(B(3), B(2), B(0x14), Tekst(st), Int32(VdAll)));
@@ -286,19 +287,38 @@ public sealed class SrkKlient : IDisposable
         var st = Regex.Match(yaml, @"^stationName:\s*(.*?)\s*$", RegexOptions.Multiline).Groups[1].Value.Trim('\'', '"');
         if (stacje.Count > 0 && !stacje.Contains(st, StringComparer.OrdinalIgnoreCase))
         { Log($"dane stacji dla „{st}” (oczekiwano „{string.Join("”, „", stacje)}”) – pomijam"); return; }
+        // 2026-11-27: kopia danych stacji z SRK do pliku (spis obiektów posterunku – np. czy zwrotnica dorysowana w edytorze w ogóle
+        // należy do tego posterunku w SRK)
+        try
+        {
+            var kat = Path.Combine(Path.GetDirectoryName(PlikLogu), "srk_stacje");
+            Directory.CreateDirectory(kat);
+            var plik = Path.Combine(kat, string.Concat((st.Length > 0 ? st : "bez_nazwy").Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c)) + ".yaml");
+            File.WriteAllText(plik, yaml, Encoding.UTF8);
+        }
+        catch { }
         int nowe = 0;
         foreach (Match x in Regex.Matches(yaml, @"^[ \t]*(?:-[ \t]*)?name:[ \t]*(.+?)[ \t]*$", RegexOptions.Multiline))
         {
             var n = x.Groups[1].Value.Trim().Trim('\'', '"');
             if (n.Length == 0 || !nazwy.Contains(n)) continue;
+            wDanychPosterunkow[n] = 0;
             if (!pisownia.TryGetValue(n, out var stara) || stara != n) nowe++;
             pisownia[n] = n;
         }
         int inne = nazwy.Count(n => pisownia.TryGetValue(n, out var p) && p != n);
         Log($"dane stacji „{st}”: {yaml.Length} znaków, pisownia SRK dla {ZnanePisownie}/{nazwy.Count} nazw mapy ({inne} różni się wielkością liter)" +
             (stacje.Count == 0 ? "" : st.Length == 0 ? " – UWAGA: pusta odpowiedź, sprawdź nazwę posterunku w mapie" : ""));
+        // po danych wszystkich posterunków: nazwy z mapy, których SRK nie podał w żadnym (obiekt spoza posterunków albo zła nazwa)
+        lock (daneOd) { daneOd.Add(st); if (daneOd.Count >= Math.Max(1, stacje.Count)) { var brak = nazwy.Where(n => !pisownia.ContainsKey(n)).OrderBy(n => n).ToList();
+            if (brak.Count > 0) Log($"UWAGA: w danych posterunków SRK nie ma {brak.Count} nazw z mapy (polecenia dla nich SRK może pominąć): {string.Join(", ", brak.Take(80))}"); } }
         if (nowe > 0) ProsOStany();
     }
+    readonly HashSet<string> daneOd = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>Nazwy z mapy, które SRK podał w danych któregoś posterunku (zwrotnice bocznic, np. z_GW_22, bywają poza nimi).</summary>
+    readonly ConcurrentDictionary<string, byte> wDanychPosterunkow = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>Obiekty, którym niedawno wysłano polecenie – ich stany idą do dziennika przez 15 s (czy SRK przestawił zwrotnicę).</summary>
+    readonly ConcurrentDictionary<string, DateTime> sledzone = new(StringComparer.OrdinalIgnoreCase);
 
     string CzasGry() => maCzas ? (czasBaza + TimeSpan.FromTicks((long)((DateTime.Now - lokalBaza).Ticks * mnoznik))).ToString("yyyy-MM-dd HH:mm:ss") : "";
 
@@ -339,6 +359,9 @@ public sealed class SrkKlient : IDisposable
             zw = p == 3 ? "Plus" : p == 4 ? "Minus" : "NoDir";
         }
         var pociagi = a[17] is object[] lp ? string.Join(",", lp.Select(x => x?.ToString()).Where(x => !string.IsNullOrEmpty(x))) : "";
+        if (sledzone.TryGetValue(n, out var od) && (DateTime.Now - od).TotalSeconds < 15)
+            Log($"stan po poleceniu: {n} ({rodzaj}){(zw.Length > 0 ? $" położenie {zw} (polecone {I(a[8])}, wizualizacja {I(a[9])}, iglice {I(a[12])})" : "")}" +
+                $", podstawowy [{Flagi(basic, BasicFlagi)}], przebieg [{Flagi(route, RouteFlagi)}], blokowanie [{Flagi(block, BlockFlagi)}]");
         odb.WstrzyknijSrk(new SimRailOdbiornik.Obiekt(n, rodzaj, (basic & 2) != 0, Flagi(basic, BasicFlagi), Flagi(route, RouteFlagi), Flagi(block, BlockFlagi),
                                                       zw, pociagi, route, block, rodzaj == "blokada" ? lb : -1, -1, Stacja: StacjaDla(n)), CzasGry());
     }
@@ -407,9 +430,20 @@ public sealed class SrkKlient : IDisposable
     {
         if (!Ordery.TryGetValue(order, out var o)) return (false, $"SRK: nieznane polecenie gry {order}");
         var stacja = StacjaDla(nazwa);
-        var w = Wyslij(new[] { B(3), B(2), B(2), Tekst(nazwa), B(o), NR, Tekst(stacja) }, $"{order} {nazwa} ({stacja})");
+        // 2026-11-27: zwrotnice bocznic GW (GW_21, z_GW_22, GW_23) są w SRK, ale poza danymi każdego posterunku – polecenie z nazwą
+        // posterunku (jak pulpit EBI) nic nie daje. Dla takich obiektów ramka bez posterunku, jak Networking.SendDevideOrder
+        // (i przypuszczalnie VDSetSwitchPosition trybu deweloperskiego) – przypuszczenie, że serwer szuka wtedy urządzenia po nazwie.
+        bool bezPosterunku = daneOd.Count > 0 && !wDanychPosterunkow.ContainsKey(nazwa);
+        byte[][] Ramki(byte ord) => bezPosterunku ? new[] { B(3), B(2), B(2), Tekst(nazwa), B(ord), NR }
+                                                  : new[] { B(3), B(2), B(2), Tekst(nazwa), B(ord), NR, Tekst(stacja) };
+        var gdzie = bezPosterunku ? "bez posterunku – obiekt spoza danych posterunków SRK" : stacja;
+        // diagnostyka: stan obiektu z SRK zaraz po poleceniu i po 2 i 6 s (przestawienie zwrotnicy trwa kilka sekund)
+        sledzone[nazwa] = DateTime.Now;
+        foreach (var ms in new[] { 300, 2000, 6000 })
+            _ = Task.Delay(ms).ContinueWith(_ => doWyslania.Enqueue(Wiad(B(5), B(2), Tekst(nazwa))));
+        var w = Wyslij(Ramki(o), $"{order} {nazwa} ({gdzie})");
         if (w.Ok && !string.IsNullOrEmpty(potem) && Ordery.TryGetValue(potem, out var o2))
-            _ = Task.Delay(TimeSpan.FromSeconds(zwloka)).ContinueWith(_ => Wyslij(new[] { B(3), B(2), B(2), Tekst(nazwa), B(o2), NR, Tekst(stacja) }, $"{potem} {nazwa} ({stacja})", czekaj: false));
+            _ = Task.Delay(TimeSpan.FromSeconds(zwloka)).ContinueWith(_ => Wyslij(Ramki(o2), $"{potem} {nazwa} ({gdzie})", czekaj: false));
         return w;
     }
 
