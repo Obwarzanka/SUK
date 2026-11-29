@@ -232,7 +232,12 @@ public partial class MainWindow
         var jeden = nw == 0 && ne == 0 && View.SelEl.Count == 1 ? o.Elementy.FirstOrDefault(x => x.Id == View.SelEl.First()) : null;
         // droga przebiegu na obrazie – tylko póki zaznaczony jest jej sygnalizator początkowy
         if (View.Droga != null && jeden?.Id != drogaEl) { View.Droga = null; drogaKlucz = drogaEl = null; View.InvalidateVisual(); }
-        if (jeden is ObrElement sel) { ElementWlasciwosci(sel); PrzebiegiSemafora(sel); }
+        if (jeden is ObrElement sel)
+        {
+            ElementWlasciwosci(sel);
+            if (ObrMapaGry.RodzajElementu(sel.Typ) != null) ObiektGryWlasciwosci(ObrMapaGry.Elementy, sel.Id);
+            PrzebiegiSemafora(sel);
+        }
         else if (nw == 0 && ne == 1 && ObrGraf.Odcinek(o, View.SelE.First()) is ObrOdcinek e)
         {
             var (a, b) = ObrGraf.Konce(o, e);
@@ -246,6 +251,7 @@ public partial class MainWindow
             styl.SelectionChanged += (s, x) => UstawStyl(styl.SelectedIndex == 1 ? ObrOdcinek.BezKontroli : ObrOdcinek.Ciagly);
             PropPanel.Children.Add(Label("Styl linii")); PropPanel.Children.Add(styl);
             PrzypiecieToru(e);
+            ObiektGryWlasciwosci(ObrMapaGry.Odcinki, e.Id);
         }
         else if (nw == 1 && ne == 0 && ObrGraf.Wezel(o, View.SelW.First()) is ObrWezel w)
         {
@@ -258,6 +264,7 @@ public partial class MainWindow
             PropPanel.Children.Add(Label("Węzeł"));
             PropPanel.Children.Add(Note($"({w.P[0]}, {w.P[1]}), torów: {ObrGraf.Przy(o, w.Id).Count} – {nazwa}"));
             if (rodz is ObrGraf.Rodzaj.Rozjazd or ObrGraf.Rodzaj.RozjazdKrzyzowy or ObrGraf.Rodzaj.Skrzyzowanie) PrzypiecieWezla(w);
+            if (ObrSymbole.ZwrotnicaW(o, w.Id) is { } zw) ObiektGryWlasciwosci(ObrMapaGry.Elementy, zw.Id);
         }
         else if (nw + ne + View.SelEl.Count > 0)
         {

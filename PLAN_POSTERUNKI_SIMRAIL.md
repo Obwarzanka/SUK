@@ -86,6 +86,8 @@ Gotowe, gdy: Łazy zrobione od zera jednym poleceniem; Bełchów/Płyćwia/Rogó
 
 ### P3. Przypisywanie elementów w edytorze – EdytorZobrazowania2
 
+> 2026-11-29: ręczny wpis ID gry także we Właściwościach zaznaczonego elementu / toru / rozjazdu, strzałki blokady przypinane (ID blokady gry), „Utwórz mapę gry…” dla zobrazowań bez pulpitu gry (pusta mapa: posterunek, kod).
+
 Cel: przypisanie do obiektu gry widać i poprawia się **w edytorze**, nie dopiero w `nieprzypisane.txt`.
 
 Decyzja do podjęcia (rekomendacja – **A**):
