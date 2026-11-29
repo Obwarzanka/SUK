@@ -68,6 +68,7 @@ public partial class MainWindow
         GraPanel.Children.Add(Note($"Posterunek gry: {MapaGry.Posterunek} ({MapaGry.Kod}). Mapa: {Path.GetFileName(MapaGry.Plik)} – przypięcie zapisuje się od razu."));
         var bp = new WrapPanel { Margin = new Thickness(0, 0, 0, 6) };
         bp.Children.Add(Btn("Przelicz (F5)", (s, e) => PrzeliczGre(), "Stan przypięć z konwertera (zob_do_suk.py --tylko-przypiecia): po numerze, położeniu, sąsiadach. Zobrazowanie zapisuje się najpierw."));
+        bp.Children.Add(Btn("Zmień posterunek…", (s, e) => ZmienPosterunekGry(), "Nazwa posterunku w grze i kod SUK w mapie gry (np. poprawka literówki); przypięcia zostają"));
         GraPanel.Children.Add(bp);
         if (StanGry == null) GraPanel.Children.Add(Note("Brak stanu przypięć – „Przelicz” (albo posterunek.cmd przypiecia <układ>)."));
         else
@@ -207,6 +208,21 @@ public partial class MainWindow
         if (MapaGry == null) return false;
         Message($"Gra: utworzono mapę {Path.GetFileName(MapaGry.Plik)} ({MapaGry.Posterunek}, {MapaGry.Kod}) – wpisz ID obiektów gry we Właściwościach albo w zakładce Gra");
         RefreshWlasciwosci();
+        return true;
+    }
+
+    /// <summary>Zmiana posterunku gry i kodu SUK w istniejącej mapie gry. Bez podanych wartości – pyta (z bieżącymi jako podpowiedź).</summary>
+    public bool ZmienPosterunekGry(string posterunek = null, string kod = null)
+    {
+        if (MapaGry == null) return false;
+        posterunek ??= NoPrompt ? null : Zapytaj("Nazwa posterunku w grze (SimRail)", MapaGry.Posterunek);
+        if (string.IsNullOrWhiteSpace(posterunek)) return false;
+        kod ??= NoPrompt ? null : Zapytaj("Kod posterunku SUK (np. LW)", MapaGry.Kod);
+        if (string.IsNullOrWhiteSpace(kod)) return false;
+        try { MapaGry.UstawPosterunek(posterunek, kod); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Message("Nie można zapisać mapy gry: " + ex.Message); return false; }
+        Message($"Gra: posterunek {MapaGry.Posterunek} ({MapaGry.Kod}) – zapisano w {Path.GetFileName(MapaGry.Plik)}");
+        RefreshGra();
         return true;
     }
 

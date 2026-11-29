@@ -29,6 +29,8 @@ public static partial class Test
         Ok(w.UtworzMapeGry("Testowo", "tt") && File.Exists(ObrMapaGry.PlikDla(zob)) && w.MapaGry?.Kod == "TT" && w.Side.Items.Contains(w.TabGra),
             "Utwórz mapę gry – plik .simrail.json (posterunek, kod TT), zakładka Gra");
         Ok(!w.UtworzMapeGry("Inny", "XX") && w.MapaGry.Kod == "TT", "druga mapa nie nadpisuje pierwszej");
+        Ok(w.ZmienPosterunekGry("Testowo Gł", "lga") && w.ZmienPosterunekGry("Testowo", "tt") && w.MapaGry.Kod == "TT"
+           && JsonNode.Parse(File.ReadAllText(ObrMapaGry.PlikDla(zob)))?["kod"]?.GetValue<string>() == "TT", "Zmień posterunek – poprawka kodu zapisana w mapie");
         await Settle(w);
         Ok(All<ComboBox>(w.PropPanel).Contains(w.WlGraIdBox) && Btn(w.PropPanel, "Przypnij") != null, "Właściwości toru – pole „Obiekt SimRail” i Przypnij");
         w.WlGraIdBox.Text = "t_reczny;iz9"; Click(Btn(w.PropPanel, "Przypnij")); await Settle(w);
