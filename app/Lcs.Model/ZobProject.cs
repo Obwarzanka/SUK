@@ -15,6 +15,8 @@ public class ZobProject
     /// <summary>Krok przyciągania [j.].</summary>
     public int Siatka { get; set; } = 8;
     public List<ZobObraz> Obrazy { get; set; } = new();
+    /// <summary>Blokada stacyjna (nowy edytor, z <see cref="ObrProject.BlokiStacyjne"/>); null – brak.</summary>
+    public List<ObrBlokStacyjny> BlokiStacyjne { get; set; }
 }
 
 /// <summary>Obraz pulpitu: szczegółowy (posterunek, Ie-104 § 5) albo poglądowy (obszar, § 6).</summary>
@@ -55,6 +57,8 @@ public class ZobObraz
     /// lewy górny róg, <see cref="ZobSymbol.Zasieg"/> – szerokość i wysokość [j.]; null – brak (plik starego edytora bez zmian).
     /// </summary>
     public List<ZobSymbol> PolaPip { get; set; }
+    /// <summary>Ramki blokady stacyjnej (nowy edytor); null – brak.</summary>
+    public List<ObrRamkaBs> RamkiBs { get; set; }
 
     /// <summary>
     /// Kopia obrazu z całą treścią (narysowaną przez człowieka) – nowe <c>Id</c> obrazu, torów obrazu i napisów; przypięcia do UT bez zmian.

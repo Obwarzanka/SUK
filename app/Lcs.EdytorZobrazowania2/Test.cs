@@ -63,6 +63,7 @@ public static partial class Test
                 log.AppendLine("== tablica przebiegów (ROZWOJ.md etap 3): propozycje, przyjęcie, zasadniczy, Sprawdź, test, eksport"); await RunPrzebiegi(w, shot == null ? null : Path.ChangeExtension(shot, null) + "_przebiegi.png");
                 log.AppendLine("== zaznaczanie toru, Podziel tor, Połącz – bez wpływu na eksport"); await RunPodzial(w, shot == null ? null : Path.ChangeExtension(shot, null) + "_podzial.png");
                 log.AppendLine("== zakładka Gra (SimRail): mapa obiektów gry, stan przypięć, przypięcie ręczne, bez obiektu gry, Przelicz"); await RunGra(w, shot == null ? null : Path.ChangeExtension(shot, null) + "_gra.png");
+                log.AppendLine("== blokada stacyjna (Ie-104 § 8 pkt 20): bloki, ramki, eksport"); await RunBlokadaStacyjna(w, shot == null ? null : Path.ChangeExtension(shot, null) + "_bs.png");
             }
             catch (Exception ex) { errors++; log.AppendLine("WYJĄTEK " + ex); }
             Finish();
@@ -138,7 +139,7 @@ public static partial class Test
         // --- bez dokumentu
         Ok(w.Doc == null && !w.SaveBtn.IsEnabled && !w.UndoBtn.IsEnabled && w.Tabs.Children.Count == 0 && !w.ToolBtns[ObrTool.Prowadnica].IsEnabled,
             "start bez pliku: puste płótno, Zapisz / Cofnij / narzędzia wyłączone, bez zakładek");
-        Ok(w.Side.SelectedItem == w.TabObraz && w.Side.Items.Count == 4, "prawy panel: cztery zakładki (Właściwości, Do wyjaśnienia, UT, Obraz)");
+        Ok(w.Side.SelectedItem == w.TabObraz && w.Side.Items.Count == 5, "prawy panel: pięć zakładek (Właściwości, Do wyjaśnienia, UT, Obraz, Blokada stacyjna)");
 
         // --- nowe zobrazowanie z UT
         Ok(w.NewFromUt(ut), "Nowy z projektu UT mijanki");

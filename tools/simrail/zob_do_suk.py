@@ -259,6 +259,8 @@ def kod_gry(g):
     return None, None
 
 x_off = 0
+el_suk = {}                                       # id elementu obrazu → zwrotnica / sygnalizator SUK (blokada stacyjna)
+x_obrazu = {}                                     # id obrazu → (przesunięcie x strony, posterunki strony)
 for oi, o in enumerate(zob.get("obrazy", [])):
     if not o.get("wezly"): continue
     m0 = mapa.get("obrazy", {}).get(o["id"], {})
@@ -411,7 +413,7 @@ for oi, o in enumerate(zob.get("obrazy", [])):
         lab = next((d["tekst"] for d in e.get("opisy", []) if d.get("tekst")), e["id"])
         kp = PE(e["id"]); num = unikalna(f"{kp}:{lab}", "zwr"); nw = pref + e["na"]
         wezly[nw]["kind"] = "switch"; wezly[nw]["ref"] = lab
-        switches[num] = {"num": num, "node": nw, "label": lab, "post": kp}
+        switches[num] = {"num": num, "node": nw, "label": lab, "post": kp}; el_suk[e["id"]] = num
         if (dd := next((d.get("d") for d in e.get("opisy", []) if d.get("tekst")), None)): switches[num]["lbl"] = dd   # opis z edytora
         if e.get("styl") == "plusBok": switches[num]["zas"] = "-"
         if m["elementy"].get(e["id"]): mapa_suk.setdefault(m["elementy"][e["id"]], num)
@@ -429,7 +431,7 @@ for oi, o in enumerate(zob.get("obrazy", [])):
             # kierunek na rysunku: kier +1 – od A do B odcinka obrazu
             ax, ay = W[s["a"]]["p"]; bx, by = W[s["b"]]["p"]
             w_prawo = ((bx - ax) >= 0) == (e.get("kier", 1) > 0)
-            signals[nm] = {"name": nm, "node": nw, "_w_prawo": w_prawo, "type": typ, "label": lab, "post": kp}
+            signals[nm] = {"name": nm, "node": nw, "_w_prawo": w_prawo, "type": typ, "label": lab, "post": kp}; el_suk[eid] = nm
             if (dd := next((d.get("d") for d in e.get("opisy", []) if d.get("tekst")), None)): signals[nm]["lbl"] = dd
             if e.get("styl") == "pociagowy": signals[nm]["shunt"] = False
             if e.get("styl") == "wjazdowyBezKonca": bez_konca.append(nm)      # bez trójkąta końca przebiegu wyjazdowego (jak w edytorze)
@@ -475,6 +477,7 @@ for oi, o in enumerate(zob.get("obrazy", [])):
     szer = max([w["p"][0] for w in o["wezly"]] + [o.get("szer", 1920)]) * SKALA_X
     pages.append({"id": f"{POST}{oi + 1}", "name": o.get("nazwa") or NAZWA, "x0": round(x_off - 40), "x1": round(x_off + szer + 40),
                   "posts": [k for k, _ in POSTY if k == POST or k in {PO(s["id"]) for s in o["odcinki"]} | {PE(x) for x in post_el}]})
+    x_obrazu[o["id"]] = x_off
     x_off += szer + ODSTEP
 
 # ------------------------------------------------ stan przypięć do edytora zobrazowania (zakładka Gra)
@@ -796,6 +799,56 @@ if kg and (not os.path.exists(plik_kg) or os.path.getmtime(kg) > os.path.getmtim
     raport.append(f"katalog przebiegów gry skopiowany: {kg} → {plik_kg}")
 elif not kg: raport.append("katalog przebiegów gry (przebiegi_gry.json): brak – pulpit zdalny pobierze go z gry")
 
+# ------------------------------------------------ blokada stacyjna (Ie-104 § 8 pkt 20) z edytora zobrazowania
+# Bloki projektuje człowiek w edytorze (zakładka „Blokada stacyjna”): przy zobrazowaniu bez posterunków w UT nastawnie to posterunki
+# gry (kod SUK), semafory i zwrotnice – elementy obrazów (id elementu → sygnalizator / zwrotnica SUK). Format jak „blokadaStacyjna”
+# z DoSymulatora: klucz „KOD:oznaczenie”, ramki w tej samej sekcji (x – jak węzły strony).
+def blokada_stacyjna():
+    bloki = zob.get("blokiStacyjne") or []
+    if not bloki: return None
+    klucze, sek, ramki = {}, {}, []
+    for b in bloki:
+        baza = f"{b.get('dysp') or 'BS'}:{b.get('label') or 'blok'}"; k = baza; i = 2
+        while k in klucze.values(): k = f"{baza}_{i}"; i += 1
+        klucze[b["id"]] = k
+    for b in bloki:
+        nazwa = b.get("label") or "(bez oznaczenia)"; dysp, wyk = b.get("dysp"), b.get("wyk")
+        if dysp not in KODY or wyk not in KODY:
+            raport.append(f"blok stacyjny {nazwa}: nastawnia {dysp} / {wyk} spoza posterunków zobrazowania {sorted(KODY)} – pominięty"); continue
+        def suk(ids, co):
+            w = []
+            for x in ids or []:
+                if x in el_suk: w.append(el_suk[x])
+                else: raport.append(f"blok stacyjny {nazwa}: {co} (element {x}) nie trafił na pulpit")
+            return w
+        zwr = []
+        for z in b.get("zwrotnice") or []:
+            if len(z) > 1 and z[-1] in "+-" and z[:-1] in el_suk: zwr.append(el_suk[z[:-1]] + z[-1])
+            else: raport.append(f"blok stacyjny {nazwa}: zwrotnica (element {z}) nie trafiła na pulpit")
+        syg = suk(b.get("sygnaly"), "semafor")
+        if not syg: raport.append(f"blok stacyjny {nazwa}: brak semaforów – blok niczego nie uzależnia")
+        uzal = dysp if b.get("rodzaj") == "zgoda" else wyk
+        for x in syg:
+            if signals[x]["post"] != uzal: raport.append(f"blok stacyjny {nazwa}: semafor {x} należy do {signals[x]['post']}, blok uzależnia przebiegi {uzal}")
+        sek[klucze[b["id"]]] = {"rodzaj": b.get("rodzaj") or "nakaz", "label": b.get("label") or "", "dysp": dysp, "wyk": wyk, "sygnaly": syg,
+                                "konce": suk(b.get("konce"), "koniec przebiegu"), "zwrotnice": zwr,
+                                "wymagaZgody": [klucze[z] for z in b.get("wymagaZgody") or [] if z in klucze],
+                                "zwrot": "reczny" if b.get("zwrot") == "reczny" else "samoczynny"}
+    for o in zob.get("obrazy", []):
+        if o["id"] not in x_obrazu: continue
+        for r in o.get("ramkiBs") or []:
+            w = [[klucze[x] for x in row if klucze.get(x) in sek] for row in r.get("wiersze") or []]
+            w = [row for row in w if row]
+            if not w: continue
+            p = r.get("p") or [0, 0]
+            rj = {"x": round(p[0] * SKALA_X + x_obrazu[o["id"]], 1), "y": float(p[1]), "kier": -1 if (r.get("kier") or 1) < 0 else 1, "bloki": w}
+            if r.get("h"): rj["h"] = r["h"]
+            if r.get("post") in KODY: rj["post"] = r["post"]
+            ramki.append(rj)
+    raport.append(f"blokada stacyjna: bloków {len(sek)} z {len(bloki)}, ramek {len(ramki)}")
+    return {"bloki": sek, "ramki": ramki} if sek else None
+bs_sekcja = blokada_stacyjna()
+
 for e in krawedzie: e.pop("_seg", None); e.pop("_kier", None)
 maxx = max(w["x"] for w in wezly.values()) + 40; maxy = max(w["y"] for w in wezly.values()) + 60
 wynik = {"name": f"{' + '.join(n for _, n in POSTY)} (zobrazowanie z SimRail – pulpit zdalny)", "code": POST, "orient": "ab", "sections": sekcje,
@@ -806,6 +859,7 @@ wynik = {"name": f"{' + '.join(n for _, n in POSTY)} (zobrazowanie z SimRail –
          "crossings": crossings, "dashed": [], "ports": {}, "routeRules": [], "bumpers": bumpers,
          # jak na obrazie z edytora: przerwy w torze tylko w tych węzłach (i pod sygnalizatorami), okna PIP, wjazdowe bez trójkąta końca
          "gaps": sorted(przerwy & set(wezly)), "trainFields": train_fields, "noEndMark": bez_konca, "trackLabels": track_labels}
+if bs_sekcja: wynik["blokadaStacyjna"] = bs_sekcja
 # tor bez obwodu w grze (pusty railNetworkName – gra rysuje go kreskami, Łazy 301→301k, 347k, tory 355/356…): linia przerywana.
 # Tylko przy mapie z pulpitu gry (pulpit_do_zob.py) – tam brak ID = gra nie ma obwodu. Mapa utworzona w edytorze („zrodlo”: „edytor”,
 # starsze – opis) ma brak ID = jeszcze nieprzypięty: tor ciągły (uwaga właściciela 2026-11-30: KGA – 202 z 210 torów przerywanych).

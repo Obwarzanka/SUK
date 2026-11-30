@@ -31,6 +31,7 @@
     <Compile Include="..\LcsWidzew\UI\PulpitSymbole.cs" Link="Pulpit\PulpitSymbole.cs" />
     <!-- E5: ten sam kod pulpitu i okno podglądu co w starym edytorze (przed usunięciem starego edytora – E8 – okno podglądu przenieść do wspólnego miejsca) -->
     <Compile Include="..\LcsWidzew\UI\PanelView.cs" Link="Pulpit\PanelView.cs" />
+    <Compile Include="..\LcsWidzew\UI\PanelView.BlokadaStacyjna.cs" Link="Pulpit\PanelView.BlokadaStacyjna.cs" />
     <None Include="..\LcsWidzew\Data\sygnaly_ie1.json" Link="Data\sygnaly_ie1.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

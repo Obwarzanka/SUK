@@ -158,6 +158,7 @@ public partial class KomputerZaleznosci
 
     void UpdateBlocksCore()
     {
+        BlokadaStacyjnaCykl();
         foreach (var (id, bs) in Blocks)
         {
             var b = L.Blocks[id];

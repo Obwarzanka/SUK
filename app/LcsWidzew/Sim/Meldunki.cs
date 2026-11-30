@@ -28,6 +28,8 @@ public class BlockInd
     /// <summary>Opis stanu z zewnętrznego źródła (pulpit zdalny SimRail: stan blokady z gry) – do podpowiedzi.</summary>
     public string Info;
 }
+/// <summary>Blok blokady stacyjnej na pulpicie (Ie-104 § 8 pkt 20): stan pary bloków; NoData – brak danych.</summary>
+public class BlokStInd { public StanBs Stan, Cel; public bool NoData, UzycieZakonczone; }
 /// <summary>
 /// Przejazd kolejowo-drogowy (pulpit zdalny SimRail): Stan – „otwarty”, „zamykanie”, „zamkniety”, „otwieranie”, „uszkodzony”,
 /// null – brak danych z urządzeń przejazdu. Info – opis stanu z gry.
@@ -61,6 +63,8 @@ public class Indication
     public Dictionary<string, SigInd> Sigs = new();
     public Dictionary<string, DerInd> Ders = new();
     public Dictionary<string, BlockInd> Blocks = new();
+    /// <summary>Blokada stacyjna – bloki nakazu i zgody (brak klucza – źródło bez blokady stacyjnej, np. pulpit zdalny SimRail).</summary>
+    public Dictionary<string, BlokStInd> BlokiSt = new();
     /// <summary>Przejazdy (nazwa z <see cref="Station.Crossings"/>) – tylko gdy źródło zna ich stan (pulpit zdalny SimRail).</summary>
     public Dictionary<string, CrossInd> Crossings = new();
     public Dictionary<string, RouteInd> Routes = new();
@@ -112,6 +116,7 @@ public class KzLink
         Sigs = L.Signals.Keys.ToDictionary(k => k, _ => new SigInd { NoData = true }),
         Ders = L.Derailers.Keys.ToDictionary(k => k, _ => new DerInd { On = true }),
         Blocks = L.Blocks.Keys.ToDictionary(k => k, _ => new BlockInd { NoData = true }),
+        BlokiSt = L.BlokiStacyjne.Keys.ToDictionary(k => k, _ => new BlokStInd { NoData = true }),
     };
 }
 
@@ -144,6 +149,7 @@ public partial class Simulator : IPulpitSource
                 AwaitEnd = b.AwaitEnd, StopEnd = (bool[])b.StopEnd.Clone(), NbrStop = b.NbrStop, TrainOn = Trains != null && TrainOnBlock(k),
                 Pwl = (bool[])b.Pwl.Clone(), KoReady = new[] { KoReady(L.Blocks[k], 0), KoReady(L.Blocks[k], 1) }, KTor = KTor(L.Blocks[k]), DKo = (bool[])b.DKo.Clone()
             };
+        foreach (var (k, b) in Kz.BlokiSt) I.BlokiSt[k] = new BlokStInd { Stan = b.Stan, Cel = b.Cel, UzycieZakonczone = b.UzycieZakonczone };
         foreach (var (k, r) in Routes) I.Routes[k] = new RouteInd { Start = r.Start, End = r.End, EndKind = r.EndKind, EndNode = r.EndNode, Type = r.Type, State = r.State, TimeRel = r.TimeRelUntil != null, Edges = new(r.Edges), OverlapEdges = OverlapPath(r) };
         if (Pending != null && (d == null || Pending.Desk == null || Pending.Desk == d.Id))
             I.Pending = new PendingInd { Code = Pending.Code, Arg = Pending.Arg, Line = Pending.Line, Desc = Pending.Desc, Targets = new(Pending.Targets), Notes = new(Pending.Notes), NotBefore = Pending.NotBefore, Until = Pending.Until };

@@ -1,0 +1,179 @@
+<title>Urządzenia SRK SimRail</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;700&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+/* Układ: pasek wyboru posterunku u góry, pod nim karta posterunku – tabele i etykiety w kolorach rodzaju urządzenia */
+:root{
+  --bg:#f3f5f6; --panel:#ffffff; --fg:#1b2328; --muted:#5d6a72; --line:#d6dde1; --chip:#eef2f4;
+  --sig:#b3261e; --tz:#8a3b8f; --tm:#1f5fa8; --zw:#33403f; --iz:#2e7d4f; --pk:#a86400; --blk:#00796b;
+  --f-disp:"IBM Plex Sans Condensed","Arial Narrow",sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12171a; --panel:#1a2125; --fg:#e3e9ec; --muted:#93a1a9; --line:#2c363b; --chip:#222b30;
+  --sig:#ff7a70; --tz:#d58bdb; --tm:#7fb2f0; --zw:#c3cfcd; --iz:#6fd39a; --pk:#f0b35a; --blk:#5fd0c1; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12171a; --panel:#1a2125; --fg:#e3e9ec; --muted:#93a1a9; --line:#2c363b; --chip:#222b30;
+  --sig:#ff7a70; --tz:#d58bdb; --tm:#7fb2f0; --zw:#c3cfcd; --iz:#6fd39a; --pk:#f0b35a; --blk:#5fd0c1; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 48px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:1160px;margin:0 auto;display:grid;gap:24px}
+h1,h2,h3,h4{font-family:var(--f-disp);text-wrap:balance;margin:0}
+h1{font-size:2rem}
+h2{font-size:1.3rem;display:flex;gap:10px;align-items:baseline}
+h2 small,h4 small{font-family:var(--f-mono);font-size:.8rem;color:var(--muted);font-weight:400}
+h4{font-size:.82rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+p{margin:0;max-width:75ch}
+.lead,.meta,section>p{color:var(--muted)}
+.meta{font-family:var(--f-mono);font-size:.8rem}
+section>p{font-size:.9rem}
+header{display:grid;gap:10px}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line)}
+.bar label{font-family:var(--f-disp);font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+select,input{font:inherit;font-family:var(--f-mono);font-size:.9rem;padding:7px 10px;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:4px;min-width:0}
+select{flex:1 1 240px;max-width:360px}
+input{flex:2 1 240px}
+select:focus,input:focus{outline:2px solid var(--tm);outline-offset:1px}
+.stats{display:flex;flex-wrap:wrap;gap:6px 18px;font-family:var(--f-mono);font-size:.85rem}
+.stats b{font-size:1.05rem;font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.8rem;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+section{display:grid;gap:10px}
+.tbl{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:4px}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:.88rem}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--f-disp);font-weight:500;font-size:.76rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);position:sticky;top:0;background:var(--panel)}
+tr:last-child td{border-bottom:0}
+td.r{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+code{font-family:var(--f-mono);font-size:.84rem;user-select:all;overflow-wrap:anywhere}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:14px;display:grid;gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.el{--c:var(--muted);display:inline-flex;gap:6px;align-items:baseline;font-family:var(--f-mono);font-size:.8rem;background:var(--chip);border-left:3px solid var(--c);padding:2px 7px;border-radius:2px;max-width:100%}
+.el b{font-weight:600;color:var(--fg);white-space:nowrap}
+.el code{font-size:.72rem;color:var(--muted)}
+.el i{font-style:normal;color:var(--muted);font-size:.72rem;white-space:nowrap}
+.sw{--c:var(--sig)} .tz{--c:var(--tz)} .tm{--c:var(--tm)} .zw{--c:var(--zw)} .wk{--c:var(--pk)} .iz{--c:var(--iz)} .pk{--c:var(--pk)} .blk{--c:var(--blk)}
+.tag{font-size:.72rem;padding:0 6px;border-radius:99px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.tag.peron{border-color:var(--iz);color:var(--iz)}
+.empty{color:var(--muted);font-size:.9rem}
+.wyniki button{font:inherit;font-size:.85rem;background:none;border:0;color:var(--tm);cursor:pointer;padding:0;text-decoration:underline}
+.wyniki button:focus-visible{outline:2px solid var(--tm)}
+[hidden]{display:none!important}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Urządzenia SRK SimRail</h1>
+  <p class="lead">Sygnalizatory, zwrotnice, wykolejnice, obwody, blokady liniowe, punkty końcowe i przejazdy każdego posterunku, z krótką nazwą i pełnym ID w grze.</p>
+  <p class="meta" id="zrodlo">Wczytuję dane…</p>
+</header>
+
+<div class="bar">
+  <label for="post">Posterunek</label>
+  <select id="post"></select>
+  <input id="szukaj" type="search" placeholder="Filtr albo ID we wszystkich posterunkach, np. 318, Tm4, L91_13" aria-label="Szukaj">
+</div>
+
+<section id="wszedzie" hidden>
+  <h2>Ten tekst w innych posterunkach <small id="wsz-n"></small></h2>
+  <div class="tbl"><table><thead><tr><th>Posterunek</th><th>Rodzaj</th><th>Nazwa</th><th>ID w grze</th></tr></thead><tbody id="wsz"></tbody></table></div>
+</section>
+
+<div id="karta" class="wrap" style="padding:0"></div>
+
+<p class="meta">Przypisanie do posterunku: sygnalizatory, obwody, blokady i punkty końcowe według gry. Zwrotnice i wykolejnice gra liczy bez posterunku, więc są przypisane po prefiksie nastawni w ID (np. z_1952_KG_318a → 1952_KG → Kraków Główny). „poza” = element nastawni tego posterunku, który gra liczy poza nim. Obwody bez posterunku w grze i bez prefiksu nastawni (np. l1_it863, l1_it_kz_ko_1) są w grupie „Szlak — linia N”, a te bez numeru linii (np. Automat z1005, Automat t46080k-2) w „Szlak — bez posterunku i linii”; obwód „Automat …-2” trafia do posterunku swojej pary „-1”. Tory (tNNNNN) gra nie wiąże z obwodem ani posterunkiem; w zrzucie SimRailMost od 0.12.9 tor ma listę swoich obwodów i trafia do posterunku obwodu (tory szlakowe do „Szlak — linia N”). W starszym zrzucie jedyne powiązanie to sąsiedzi zwrotnic. Zwrotnice bez prefiksu (z4749, z92702a) nie należą w grze do żadnej nastawni i są tu tylko policzone. Tor i Kier. to pola NumerToru i Kierunek z gry. Nazwy z rysunku pulpitu nie są w zrzucie logiki: „Nazwa” to ID bez prefiksu nastawni.</p>
+</div>
+
+<script>
+(function(){
+  var D=null, sel=document.getElementById('post'), q=document.getElementById('szukaj'), karta=document.getElementById('karta');
+  var KL={'semafor':'sw','semafor SBL':'sw','tarcza zaporowa':'tz','tarcza manewrowa':'tm'};
+  var KOL={'semafor':0,'semafor SBL':1,'tarcza zaporowa':2,'tarcza manewrowa':3};
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function chip(cls,nazwa,id,extra){
+    var idt=(id&&id!==nazwa)?'<code>'+esc(id)+'</code>':'';
+    return '<span class="el '+cls+'" data-n="'+esc((nazwa+' '+id).toLowerCase())+'" title="ID w grze: '+esc(id)+'"><b>'+esc(nazwa)+'</b>'+idt+(extra||'')+'</span>';
+  }
+  var poza='<i>poza</i>';
+  function render(){
+    var n=sel.value, P=D.posterunki[n]; if(!P)return;
+    try{localStorage.setItem('srk-post',n)}catch(e){}
+    var s=P.syg.slice().sort(function(a,b){return (KOL[a[2]]-KOL[b[2]])||0});
+    var cnt={sem:0,tz:0,tm:0,sbl:0}; s.forEach(function(x){if(x[2]==='semafor')cnt.sem++;else if(x[2]==='semafor SBL')cnt.sbl++;else if(x[2]==='tarcza zaporowa')cnt.tz++;else cnt.tm++});
+    var h='<section><h2>'+esc(n)+'</h2><div class="stats">'+
+      '<span><b>'+cnt.sem+'</b> semaforów</span>'+(cnt.sbl?'<span><b>'+cnt.sbl+'</b> SBL</span>':'')+
+      '<span><b>'+cnt.tz+'</b> tarcz zaporowych</span><span><b>'+cnt.tm+'</b> tarcz manewrowych</span>'+
+      '<span><b>'+P.zw.length+'</b> zwrotnic</span><span><b>'+P.wk.length+'</b> wykolejnic</span>'+
+      '<span><b>'+P.ob.length+'</b> obwodów</span><span><b>'+P.bl.length+'</b> blokad</span>'+
+      '<span><b>'+P.pk.length+'</b> punktów końcowych</span><span><b>'+P.pr.length+'</b> przejazdów</span>'+(P.tr&&P.tr.length?'<span><b>'+P.tr.length+'</b> torów</span>':'')+'</div>'+
+      '<div class="legend"><span style="--c:var(--sig)">semafor</span><span style="--c:var(--tz)">tarcza zaporowa</span><span style="--c:var(--tm)">tarcza manewrowa</span><span style="--c:var(--zw)">zwrotnica</span><span style="--c:var(--iz)">obwód</span><span style="--c:var(--blk)">blokada</span><span style="--c:var(--pk)">koniec przebiegu / wykolejnica</span></div></section>';
+    if(s.length){
+      h+='<section><h2>Sygnalizatory <small>'+s.length+'</small></h2><div class="tbl"><table><thead><tr><th>Nazwa</th><th>ID w grze</th><th>Rodzaj</th><th>Tor</th><th>Kier.</th><th>Przebiegi</th><th></th></tr></thead><tbody>'+
+      s.map(function(x){return '<tr data-n="'+esc((x[1]+' '+x[0]+' '+x[2]).toLowerCase())+'"><td><span class="el '+KL[x[2]]+'"><b>'+esc(x[1])+'</b></span></td><td><code>'+esc(x[0])+'</code></td><td>'+x[2]+'</td><td class="r">'+(x[3]||'—')+'</td><td class="r">'+(x[4]||'—')+'</td><td>'+(x[5]||'—')+'</td><td>'+(x[6]?'<span class="tag">poza</span>':'')+'</td></tr>'}).join('')+
+      '</tbody></table></div></section>';
+    }
+    if(P.bl.length){
+      h+='<section><h2>Blokady liniowe <small>'+P.bl.length+'</small></h2><div class="tbl"><table><thead><tr><th>Nazwa</th><th>ID w grze</th><th>Typ blokady</th><th>Przebiegi</th><th></th></tr></thead><tbody>'+
+      P.bl.map(function(x){return '<tr data-n="'+esc((x[1]+' '+x[0]).toLowerCase())+'"><td><span class="el blk"><b>'+esc(x[1])+'</b></span></td><td><code>'+esc(x[0])+'</code></td><td>'+esc(x[2]||'—')+'</td><td>'+(x[3]==='Oba'?'pociągowe i manewrowe':esc(x[3]||'—'))+'</td><td>'+(x[4]?'<span class="tag">poza</span>':'')+'</td></tr>'}).join('')+
+      '</tbody></table></div></section>';
+    }
+    if(P.zw.length||P.wk.length){
+      h+='<section><h2>Zwrotnice i wykolejnice</h2><p>Rozjazdy krzyżowe zebrane pod jednym numerem, w ID wszystkie ich elementy (a, ab, b, c, cd, d).</p><div class="card">'+
+      (P.zw.length?'<div><h4>Zwrotnice <small>'+P.zw.length+'</small></h4><div class="chips">'+P.zw.map(function(x){return chip('zw',x[1],x[0],x[2]?'<i>'+x[2]+'</i>':'')}).join(' ')+'</div></div>':'')+
+      (P.wk.length?'<div><h4>Wykolejnice <small>'+P.wk.length+'</small></h4><div class="chips">'+P.wk.map(function(x){return chip('wk',x[1],x[0])}).join(' ')+'</div></div>':'')+
+      '</div></section>';
+    }
+    if(P.ob.length){
+      h+='<section><h2>Obwody <small>'+P.ob.length+'</small></h2><p>Długość w metrach z modelu gry.</p><div class="card"><div class="chips">'+
+      P.ob.map(function(x){return chip('iz',x[1],x[0],'<i>'+x[2]+' m</i>'+(x[3]?'<span class="tag peron">peron</span>':'')+(x[4]?poza:''))}).join(' ')+'</div></div></section>';
+    }
+    if(P.pk.length){
+      h+='<section><h2>Punkty końcowe przebiegów <small>'+P.pk.length+'</small></h2><p>EOM = koniec przebiegu manewrowego, EOSR = koniec przebiegu za semaforem.</p><div class="card"><div class="chips">'+
+      P.pk.map(function(x){return chip('pk',x[1],x[0],'<i>'+esc(x[2])+'</i>'+(x[3]?poza:''))}).join(' ')+'</div></div></section>';
+    }
+    if(P.tr&&P.tr.length){
+      var ws=P.tr.filter(function(x){return x[3]==='wstawka'}).length;
+      var zob=P.tr.some(function(x){return x[5]});
+      h+='<section><h2>Tory <small>'+P.tr.length+', w tym '+ws+' wstawek</small></h2><p>Odcinki fizyczne toru (ID tNNNNN z gry). '+(zob?'Tor należy do posterunku swojego obwodu albo styka się z jego zwrotnicą.':'Ten zrzut nie ma obwodów torów (SimRailMost przed 0.12.9), więc widać tylko tory stykające się ze zwrotnicami.')+' Wstawka = tor między dwiema zwrotnicami. Długość w metrach z modelu gry.</p><div class="tbl"><table><thead><tr><th>ID toru</th><th>Obwód</th><th>Rodzaj</th><th>Długość</th><th>Zwrotnice</th></tr></thead><tbody>'+
+      P.tr.map(function(x){return '<tr data-n="'+esc((x[0]+' '+x[3]+' '+x[4]+' '+(x[5]||'')).toLowerCase())+'"><td><code>'+esc(x[0])+'</code></td><td>'+(x[5]?esc(x[5]):'—')+'</td><td>'+(x[3]==='wstawka'?'<span class="tag peron">wstawka</span>':esc(x[3]))+'</td><td class="r">'+x[2]+' m</td><td>'+esc(x[4])+'</td></tr>'}).join('')+
+      '</tbody></table></div></section>';
+    }
+    if(P.pr.length){
+      h+='<section><h2>Przejazdy <small>'+P.pr.length+'</small></h2><div class="card"><div class="chips">'+
+      P.pr.map(function(x){return chip('',x[0],x[0])}).join(' ')+'</div></div></section>';
+    }
+    karta.innerHTML=h; filtr();
+  }
+  function filtr(){
+    var t=q.value.trim().toLowerCase();
+    karta.querySelectorAll('[data-n]').forEach(function(el){el.hidden=!!t&&el.dataset.n.indexOf(t)<0});
+    karta.querySelectorAll('section').forEach(function(sec,i){if(i===0)return;sec.hidden=!!t&&!sec.querySelector('[data-n]:not([hidden])')});
+    var w=document.getElementById('wszedzie'), tb=document.getElementById('wsz');
+    if(t.length<2){w.hidden=true;return}
+    var rows=[], RODZ={syg:'sygnalizator',zw:'zwrotnica',wk:'wykolejnica',ob:'obwód',bl:'blokada',pk:'punkt końcowy',pr:'przejazd',tr:'tor'};
+    for(var n in D.posterunki){ if(n===sel.value)continue; var P=D.posterunki[n];
+      for(var k in RODZ){ (P[k]||[]).forEach(function(x){ var id=x[0], nz=x.length>1?x[1]:x[0];
+        if(id.toLowerCase().indexOf(t)>=0||nz.toLowerCase().indexOf(t)>=0) rows.push([n,k==='syg'?x[2]:RODZ[k],nz,id]); }); } }
+    w.hidden=false; document.getElementById('wsz-n').textContent=rows.length>200?'pierwsze 200 z '+rows.length:rows.length;
+    tb.innerHTML=rows.length?rows.slice(0,200).map(function(r){return '<tr><td><button type="button" data-p="'+esc(r[0])+'">'+esc(r[0])+'</button></td><td>'+esc(r[1])+'</td><td><b>'+esc(r[2])+'</b></td><td><code>'+esc(r[3])+'</code></td></tr>'}).join(''):'<tr><td colspan="4" class="empty">Nic nie pasuje.</td></tr>';
+  }
+  document.getElementById('wsz').addEventListener('click',function(e){var b=e.target.closest('button[data-p]');if(b){sel.value=b.dataset.p;render();window.scrollTo(0,0)}});
+  sel.addEventListener('change',render); q.addEventListener('input',filtr);
+  fetch('srk.json').then(function(r){return r.json()}).then(function(d){
+    D=d; var opt='', grp='';
+    Object.keys(d.posterunki).forEach(function(n){
+      var g=/^(Szlak|Przejazdy)/.test(n)?'Szlaki (obwody torów szlakowych, SBL i przejazdy bez posterunku)':'Posterunki';
+      if(g!==grp){opt+=(grp?'</optgroup>':'')+'<optgroup label="'+g+'">';grp=g}
+      opt+='<option>'+esc(n)+'</option>';
+    });
+    sel.innerHTML=opt+'</optgroup>';
+    var zap=null; try{zap=localStorage.getItem('srk-post')}catch(e){}
+    sel.value=(zap&&d.posterunki[zap])?zap:'Kraków Główny';
+    var b=d.bez_nastawni, ile=Object.keys(d.posterunki).filter(function(n){return !/^(Szlak|Przejazdy)/.test(n)}).length;
+    document.getElementById('zrodlo').textContent='Źródło: '+d.zrodlo+' ('+d.czas+') · '+ile+' posterunków · zwrotnic bez nastawni w grze: '+((b.Switch||0)+(b.SwitchCross||0))+' (elementy pojedyncze i krzyżowe), wykolejnic: '+(b.Derail||0);
+    render();
+  }).catch(function(){document.getElementById('zrodlo').textContent='Nie udało się wczytać srk.json. Odśwież stronę.'});
+})();
+</script>

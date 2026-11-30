@@ -40,7 +40,7 @@ public partial class ObrView : FrameworkElement
     public event Action ViewChanged;
 
     ObrTool tool;
-    public ObrTool Tool { get => tool; set { tool = value; rzadDrag = null; Draft.Clear(); drag = null; rect = null; elDrag = null; opisDrag = null; szkicDrag = null; preview = null; ToolChanged?.Invoke(); InvalidateVisual(); } }
+    public ObrTool Tool { get => tool; set { tool = value; rzadDrag = null; Draft.Clear(); drag = null; rect = null; elDrag = null; opisDrag = null; rozmDrag = null; szkicDrag = null; preview = null; ToolChanged?.Invoke(); InvalidateVisual(); } }
     public event Action ToolChanged;
 
     /// <summary>Zaznaczenie: węzły i odcinki (id).</summary>
@@ -136,7 +136,7 @@ public partial class ObrView : FrameworkElement
             else if (e.ChangedButton == MouseButton.Left) LeftDown(p, Keyboard.Modifiers, e.ClickCount);
             // PPM: przeciągnięcie – przesuwanie widoku, klik bez ruchu – menu / koniec pióra (przy puszczeniu)
             else if (e.ChangedButton == MouseButton.Right) { rightFrom = p; CaptureMouse(); }
-            if (panFrom != null || rzadDrag != null || drag != null || rect != null || elDrag != null || opisDrag != null || szkicDrag != null) CaptureMouse();
+            if (panFrom != null || rzadDrag != null || drag != null || rect != null || elDrag != null || opisDrag != null || rozmDrag != null || szkicDrag != null) CaptureMouse();
             e.Handled = true;
         };
         MouseUp += (s, e) =>
@@ -285,6 +285,7 @@ public partial class ObrView : FrameworkElement
     {
         pressAt = p; ruszono = false;
         if (Obraz == null) { StartPan(p); return; }
+        if ((StawianieRamkiBs || Tool == ObrTool.Wskaz) && RamkaBsDown(p)) return;   // blokada stacyjna – ObrView.BlokadaStacyjna.cs
         switch (Tool)
         {
             case ObrTool.Prowadnica:
@@ -369,6 +370,7 @@ public partial class ObrView : FrameworkElement
     {
         if (rightFrom is Point rf && panFrom == null && (p - rf).Length > 4) StartPan(rf);
         hoverScreen = p;
+        RamkaBsMove(p);
         // obraz przerysowywany tylko, gdy przeciąganie naprawdę coś przesunęło o krok siatki; reszta ruchu – same nakładki
         bool zmiana = false;
         if (panFrom is Point f) { Cursor = Cursors.SizeAll; PanTo(new Point(panOff.X + p.X - f.X, panOff.Y + p.Y - f.Y)); }
@@ -399,7 +401,7 @@ public partial class ObrView : FrameworkElement
         if (Tool == ObrTool.Prowadnica) Cursor = rzadDrag != null || HitRzad(p) != null ? Cursors.SizeNS : Cursors.Cross;
         else if (Tool == ObrTool.Tor) Cursor = Cursors.Pen;
         else if (Tool is ObrTool.Symbol or ObrTool.Klocek or ObrTool.Szkic) Cursor = Cursors.Cross;
-        else if (panFrom == null) Cursor = drag is var (_, _, r2, _, _) && r2 ? Cursors.SizeNS : null;
+        else if (panFrom == null) Cursor = drag is var (_, _, r2, _, _) && r2 ? Cursors.SizeNS : rozmDrag != null || HitUchwyt(p) != null ? Cursors.SizeNWSE : null;
         if (Obraz != null && Tool == ObrTool.Tor) { var q = PenPoint(p).P; CursorPt = (q[0], q[1]); }
         else { var (gx, gy) = Snap(p); CursorPt = (gx, gy); }
         CursorMoved?.Invoke();
@@ -418,6 +420,7 @@ public partial class ObrView : FrameworkElement
         }
         ElementUp();
         SzkicUp();
+        RamkaBsUp();
         if (drag is var (_, nodes, rz, dx, dy))
         {
             drag = null; preview = null; ReleaseMouseCapture();
@@ -554,6 +557,7 @@ public partial class ObrView : FrameworkElement
         DrawSymbolCien(dc, preview ?? Obraz);
         if (!Czysty) DrawKlockiNakladki(dc);
         if (!Czysty) DrawGra(dc);
+        DrawRamkiBs(dc);
         DrawTool(dc);
         if (!Czysty && CursorPt is var (cx, cy) && cx >= 0 && cy >= 0 && cx <= Obraz.Szer && cy <= Obraz.Wys)
         {

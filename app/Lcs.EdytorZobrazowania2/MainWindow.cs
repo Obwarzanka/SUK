@@ -78,6 +78,7 @@ public partial class MainWindow : Window
         InitSymbole();
         InitKlocki();
         InitGra();
+        InitBlokadaStacyjna();
         View.EmptyText = "Nowy… – zobrazowanie do projektu UT (*.ut.json)\nOtwórz… – istniejące zobrazowanie (*.zob.json)";
         GridBox.Click += (s, e) => { View.ShowGrid = GridBox.IsChecked == true; View.InvalidateVisual(); };
         RzedyBox.Click += (s, e) => { View.ShowRzedy = RzedyBox.IsChecked == true; View.InvalidateVisual(); };
@@ -310,6 +311,7 @@ public partial class MainWindow : Window
         if (Side.SelectedItem == TabUt && panelUt == null) { RefreshUt(); panelUt = Obraz; }
         if (Side.SelectedItem == TabWyjasnienia && panelWyj == null) { RefreshWyjasnienia(); panelWyj = Obraz; }
         if (Side.SelectedItem == TabGra) RefreshGra();
+        if (Side.SelectedItem == TabBs) RefreshBs();
     }
     void Refresh()
     {

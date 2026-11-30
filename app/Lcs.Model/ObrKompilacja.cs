@@ -123,11 +123,16 @@ public static class ObrKompilacja
                 Odstepy(ut, o, zo, el, pr[el.Id].Ut, len, uw);
             foreach (var el in o.Elementy.Where(e => e.Typ == ObrSymbole.PolePip && e.P != null && pr.GetValueOrDefault(e.Id)?.Ut != null))
                 (zo.PolaPip ??= new()).Add(new ZobSymbol { Ut = pr[el.Id].Ut, P = el.P.ToArray(), Zasieg = ObrSymbole.Rozmiar(el).ToArray() });
+            // blokada stacyjna: ramki (położenie z obrazu, bez przypięcia – bloki wskazują UT same)
+            if (o.RamkiBs is { Count: > 0 })
+                zo.RamkiBs = o.RamkiBs.Select(r => new ObrRamkaBs { Id = r.Id, P = r.P.ToArray(), Kier = r.Kier, H = r.H, Post = r.Post, Wiersze = r.Wiersze.Select(w => w.ToList()).ToList() }).ToList();
             // „bez przypięcia” wybrane przez człowieka – świadomie poza symulatorem, bez uwagi
             var brak = o.Przypiecia.Where(x => x.Stan == ObrPrzypiecie.Brak).Select(x => x.El).ToHashSet();
             int bezEl = o.Elementy.Count(el => el.Typ is not (ObrSymbole.Zwrotnica or ObrSymbole.Napis or ObrGraf.Skrzyzowanie or ObrGraf.RozjazdKrzyzowy) && pr.GetValueOrDefault(el.Id)?.Ut == null && !brak.Contains(el.Id));
             if (bezEl > 0) uw.Add($"{o.Nazwa}: {bezEl} symboli bez przypięcia – na pulpicie ich nie ma (F8, lista „do wyjaśnienia”)");
         }
+        if (p.BlokiStacyjne is { Count: > 0 })
+            z.BlokiStacyjne = System.Text.Json.JsonSerializer.Deserialize<List<ObrBlokStacyjny>>(System.Text.Json.JsonSerializer.Serialize(p.BlokiStacyjne, UtDocument.Json), UtDocument.Json);
         return new Wynik(z, uw);
     }
 

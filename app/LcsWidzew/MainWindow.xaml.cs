@@ -53,7 +53,7 @@ public partial class MainWindow : Window
         station = layout = Station.Load(App.StationPath);
         BudujDzienniki();
         Panel.SignalClicked += OnSignal; Panel.SwitchClicked += OnSwitch; Panel.SectionClicked += OnSection;
-        Panel.BlockClicked += OnBlock; Panel.TrackEndClicked += OnTrackEnd; Panel.DerailerClicked += OnDerailer;
+        Panel.BlockClicked += OnBlock; Panel.BlokStacyjnyClicked += OnBlokStacyjny; Panel.TrackEndClicked += OnTrackEnd; Panel.DerailerClicked += OnDerailer;
         Panel.PostClicked += OnPost; Panel.EmptyClicked += e => ClearSel();
         Panel.CrossingClicked += OnCrossing;
         Pol.Przygotowano += p => { Panel.Prepared = true; Panel.Targets.Clear(); Panel.InvalidateVisual(); };
@@ -1000,6 +1000,7 @@ public partial class MainWindow : Window
         if (e.ChangedButton == MouseButton.Left && Panel.SelStart != null && Panel.SelEnd == null) { Dest(id); return; }
         ClearSel(); Panel.SelObj = id; Select("blk", id);
     }
+    void OnBlokStacyjny(string id, MouseButtonEventArgs e) { ClearSel(); Panel.SelObj = "bst:" + id; Select("bst", id); }
     void OnTrackEnd(string id, MouseButtonEventArgs e) { if (Panel.SelStart != null) Dest(id); }
     void OnDerailer(string name, MouseButtonEventArgs e) { ClearSel(); Panel.SelObj = name; Select("der", name); }
     void OnPost(string label, MouseButtonEventArgs e) { ClearSel(); Panel.SelObj = "post:" + label; Select("post", label); }
@@ -1014,7 +1015,7 @@ public partial class MainWindow : Window
         var (hdr, list, opis) = selKind switch
         {
             "sig" => SigCmds(selId), "route" => RouteCmds(), "sw" => SwitchCmds(selId), "sec" => SecCmds(selId),
-            "blk" => BlockCmds(selId), "der" => DerCmds(selId), "post" => PostCmds(selId), "prz" => CrossCmds(selId), _ => (null, null, null)
+            "blk" => BlockCmds(selId), "der" => DerCmds(selId), "post" => PostCmds(selId), "prz" => CrossCmds(selId), "bst" => BlokStacyjnyCmds(selId), _ => (null, null, null)
         };
         if (list == null) { ClearSel(); return; }
         Pol.Ustaw(hdr, list, opis);
@@ -1168,6 +1169,46 @@ public partial class MainWindow : Window
             new("OSZ", $"{post} OSZ", true, false, "Odświeżenie stanu komputera zobrazowania"),
         };
         return (label, list, "Nastawnia " + (station.Posts.GetValueOrDefault(post) ?? post));
+    }
+
+    /// <summary>
+    /// Blok blokady stacyjnej (Ie-104 zał. – polecenia pkt 8): nastawnia dysponująca – Dn / oDn / DnSz / oDnSz / zOz / aDn,
+    /// wykonawcza – ZZ / oZZ / aZZ. Przyciski strony, którą steruje stanowisko (lokalnie – obie).
+    /// </summary>
+    (string, List<PolecenieBtn>, string) BlokStacyjnyCmds(string id)
+    {
+        var I = Ind; if (!station.BlokiStacyjne.TryGetValue(id, out var b) || !I.BlokiSt.TryGetValue(id, out var s) || s.NoData) return (null, null, null);
+        bool Moje(string post) => ses.DeskId == null || I.Control.GetValueOrDefault(post ?? "") == ses.DeskId;
+        bool dysp = Moje(b.Dysp), wyk = Moje(b.Wyk);
+        bool brak = s.Stan == StanBs.Brak, dany = s.Stan == StanBs.Dany || (s.Stan == StanBs.Przeblok && s.Cel == StanBs.Dany);
+        bool doZwrotu = s.Stan == StanBs.Awaryjny || (s.Stan == StanBs.Wykorzystany && s.UzycieZakonczone);
+        var list = new List<PolecenieBtn>();
+        if (b.Zgoda)
+        {
+            list.Add(new("ZZ", $"{id} ZZ", wyk && brak, false, "Danie zgody (nastawnia wykonawcza)"));
+            list.Add(new("OZZ", $"{id} oZZ", wyk && (dany || doZwrotu), false, "Odwołanie dania zgody (niewykorzystanej) albo zwrot po wykorzystaniu"));
+            list.Add(new("ZOZ", $"{id} zOz", dysp && dany, false, "Zwrot otrzymanej zgody (niewykorzystanej) – nastawnia dysponująca"));
+            list.Add(new("AZZ", $"{id} aZZ", wyk && !brak && s.Stan != StanBs.Awaryjny, true, "Doraźne cofnięcie zgody – polecenie specjalne (Ie-20 § 19 ust. 5)"));
+        }
+        else if (b.NaSz)
+        {
+            list.Add(new("DNSZ", $"{id} DnSz", dysp && brak, true, "Danie nakazu na sygnał zastępczy – polecenie specjalne"));
+            list.Add(new("ODNSZ", $"{id} oDnSz", dysp && (dany || doZwrotu), false, "Odwołanie dania nakazu na Sz"));
+            list.Add(new("ADN", $"{id} aDn", dysp && !brak && s.Stan != StanBs.Awaryjny, true, "Doraźne cofnięcie nakazu – polecenie specjalne"));
+        }
+        else
+        {
+            list.Add(new("DN", $"{id} Dn", dysp && brak, false, "Danie nakazu (nastawnia dysponująca)"));
+            list.Add(new("ODN", $"{id} oDn", dysp && (dany || doZwrotu), false, "Odwołanie dania nakazu (niewykorzystanego) albo zwrot po wykorzystaniu"));
+            list.Add(new("ADN", $"{id} aDn", dysp && !brak && s.Stan != StanBs.Awaryjny, true, "Doraźne cofnięcie nakazu – polecenie specjalne (Ie-20 § 19 ust. 5)"));
+        }
+        string P(string p) => station.Posts.GetValueOrDefault(p ?? "") ?? p;
+        var stan = s.Stan switch
+        {
+            StanBs.Przeblok => "przeblokowywanie", StanBs.Dany => b.Zgoda ? "zgoda" : "nakaz", StanBs.Wykorzystany => "wykorzystany",
+            StanBs.Awaryjny => "awaryjnie odwołany", _ => "stan podstawowy"
+        };
+        return (b.Label, list, $"Blokada stacyjna {b.Label} ({b.RodzajNazwa}, {P(b.Dajacy)} → {P(b.Otrzymujacy)}): {stan}");
     }
 
     /// <summary>Koniec szlaku po stronie posterunku, którym steruje stanowisko (albo wyświetlanego obrazu).</summary>

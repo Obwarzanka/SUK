@@ -26,6 +26,7 @@ public partial class KomputerZaleznosci
         k.Sigs = Synchronizuj(Sigs, p?.Sigs, Kopiuj);
         k.Ders = Synchronizuj(Ders, p?.Ders, Kopiuj);
         k.Blocks = Synchronizuj(Blocks, p?.Blocks, Kopiuj);
+        k.BlokiSt = Synchronizuj(BlokiSt, p?.BlokiSt, Kopiuj);
         // Routes zmienia skład podczas obliczenia. Ten sam ciąg aktywnych kluczy w Dictionary nie oznacza tej samej
         // kolejności po następnym Add: kontener puli może mieć inne wolne sloty po dawnych Remove.
         // Świeża kopia przywraca bazową kolejność złożonych przebiegów i ich równoczesnych zdarzeń.
@@ -70,6 +71,7 @@ public partial class KomputerZaleznosci
         PrzyjmijSlownik(obliczony.Sigs, Sigs, Kopiuj);
         PrzyjmijSlownik(obliczony.Ders, Ders, Kopiuj);
         PrzyjmijSlownik(obliczony.Blocks, Blocks, Kopiuj);
+        PrzyjmijSlownik(obliczony.BlokiSt, BlokiSt, Kopiuj);
         PrzyjmijSlownik(obliczony.Routes, Routes, Kopiuj);
         Kopiuj(obliczony.Power, Power);
         Zbior(obliczony.SssPosts, SssPosts);
@@ -207,6 +209,11 @@ public partial class KomputerZaleznosci
             d.Req ??= new BlockReq();
             d.Req.Numer = z.Req.Numer; d.Req.EndIdx = z.Req.EndIdx; d.Req.At = z.Req.At; d.Req.Alarmed = z.Req.Alarmed; d.Req.ForTrain = z.Req.ForTrain;
         }
+    }
+
+    static void Kopiuj(BlokStacyjnyStan z, BlokStacyjnyStan d)
+    {
+        d.Id = z.Id; d.Stan = z.Stan; d.Cel = z.Cel; d.PrzeblokDo = z.PrzeblokDo; d.Uzycie = z.Uzycie; d.UzycieZakonczone = z.UzycieZakonczone;
     }
 
     static void Kopiuj(PowerState z, PowerState d)

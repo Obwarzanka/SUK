@@ -126,6 +126,9 @@ public partial class MainWindow
             case Key.D when ctrl: Duplicate(); return true;
             case Key.A when ctrl: SelectAll(); return true;
             case Key.G when ctrl: RozsunRzedy(); return true;
+            // okno numeru pociągu (PIP) / peron: Ctrl + plus / minus – większe / mniejsze o 10 %
+            case Key.OemPlus or Key.Add when ctrl && View.SelEl.Count == 1: SkalujRozmiar(View.SelEl.First(), 1.1); return true;
+            case Key.OemMinus or Key.Subtract when ctrl && View.SelEl.Count == 1: SkalujRozmiar(View.SelEl.First(), 1 / 1.1); return true;
         }
         return false;
     }

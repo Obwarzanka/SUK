@@ -137,6 +137,29 @@ public static partial class Test
            && w.MapaGry.Posterunki.Any(p => p.Kod == "TX" && p.Nazwa == "Testowo Wsch."), "zmiana kodu posterunku – ręczne przypisania idą za kodem");
         if (shot != null) { w.View.Fit(); await Settle(w); Save(w, Path.ChangeExtension(shot, null) + "_posterunki.png"); }
 
+        // blokada stacyjna z posterunków gry (decyzja właściciela 2026-11-30): w UT mniej niż dwa posterunki – nastawnie TT / TX z mapy gry,
+        // semafory – elementy obrazów z posterunkiem z mapy; puste pole nastawni zastąpione napisem
+        var zr = w.ZrodloBs();
+        Ok(zr.Gra && zr.Posty.Select(p => p.Id).SequenceEqual(new[] { "TT", "TX" }), $"blokada stacyjna: nastawnie z posterunków gry ({string.Join(", ", zr.Posty.Select(p => p.Id))})");
+        w.Side.SelectedItem = w.TabBs; await Settle(w);
+        Click(w.BsBtns["nakaz"]); await Settle(w);
+        var bsg = w.Doc.P.BlokiStacyjne?.LastOrDefault();
+        Ok(bsg != null && bsg.Dysp == "TT" && bsg.Wyk == "TX" && ((ComboBox)w.BsPola["dysp"]).Items.Count == 2 && ((ComboBox)w.BsPola["dysp"]).SelectedIndex == 0,
+            "Nowy nakaz – dysponująca TT, wykonawcza TX (lista nastawni z gry)");
+        var sygNr = zr.Semafor(syg.Id)?.Nazwa;
+        if (sygNr == null) Ok(true, "sygnalizator testowy bez numeru – wybór semafora pominięty");
+        else
+        {
+            var cbs = w.BsPola.TryGetValue("syg:" + sygNr, out var c0) ? (CheckBox)c0 : null;
+            Ok(cbs != null && zr.Semafor(syg.Id).Post == "TX", $"semafor {sygNr} (posterunek TX) na liście nastawni wykonawczej");
+            if (cbs != null) { cbs.IsChecked = true; Click(cbs); await Settle(w); }
+            Ok(w.Doc.P.BlokiStacyjne[^1].Sygnaly.SequenceEqual(new[] { syg.Id }) && ObrBlokadaStacyjna.Uwagi(w.ZrodloBs(), w.Doc.P.BlokiStacyjne[^1], w.Doc.P.BlokiStacyjne).Count == 0,
+                "semafor z obrazu w bloku (Id elementu), blok bez uwag");
+        }
+        if (shot != null) Save(w, Path.ChangeExtension(shot, null) + "_blokada_stacyjna.png");
+        Click(w.BsBtns["usun"]); await Settle(w);
+        Ok(w.Doc.P.BlokiStacyjne == null, "blok usunięty");
+
         // Przelicz – konwerter z repozytorium (zob_do_suk.py --tylko-przypiecia); bez Pythona – pominięte
         var wynik = w.PrzeliczGre();
         if (wynik is "brak konwertera" or "brak Pythona 3 (python / py)") Ok(true, $"Przelicz pominięte ({wynik})");

@@ -259,6 +259,7 @@ public static class DoSymulatora
 
         // ---------- zwrotnice ----------
         var switches = new JsonObject();
+        var swKey = new Dictionary<string, string>();      // id rozjazdu UT → zwrotnica symulatora (blokada stacyjna)
         foreach (var z in ut.Turnouts.Where(z => swNode.ContainsKey(z.Id)))
         {
             var key = $"{Kod(z.Track)}:{z.Number}";
@@ -272,7 +273,7 @@ public static class DoSymulatora
             if (typ != null) { o["radius"] = typ.R; o["ratio"] = $"1:{typ.N:0.##}".Replace('.', ','); if (typ.Vbok > 0) o["vbok"] = typ.Vbok; }
             if (z.Zas == "-") o["zas"] = "-";
             if (z.Manual) o["manual"] = true;
-            switches[key] = o;
+            switches[key] = o; swKey[z.Id] = key;
         }
 
         // zwrotnice rozjazdów krzyżowych: koniec ab / cd (Ie-104 § 8 pkt 9), w odcinku rozjazdu
@@ -512,6 +513,8 @@ public static class DoSymulatora
 
         // ---------- zobrazowanie ----------
         var pages = new JsonArray();
+        // blokada stacyjna (Ie-104 § 8 pkt 20): bloki z edytora zobrazowania; ramki – w geometrii pulpitu niżej
+        var (bsSekcja, bsKlucze) = ObrBlokadaStacyjna.Eksport(ut, zob?.BlokiStacyjne, sigKey, swKey, uw);
         JsonObject display = null;
         var posts = new JsonObject();
         foreach (var p in ut.Posts) posts[p.Kod] = p.Nazwa;
@@ -594,6 +597,12 @@ public static class DoSymulatora
                     var tf = pg["trainFields"] as JsonArray ?? (JsonArray)(pg["trainFields"] = new JsonArray());
                     tf.Add(new JsonObject { ["block"] = ln.Numer, ["x"] = s.P[0] + x0, ["y"] = s.P[1], ["w"] = s.Zasieg?[0] ?? 88, ["h"] = s.Zasieg?[1] ?? 68 });
                 }
+                foreach (var rb in ob.RamkiBs ?? new())
+                    if (ObrBlokadaStacyjna.Ramka(ut, rb, bsKlucze, x0) is JsonObject rj)
+                    {
+                        (pg["blokadaStacyjnaRamki"] as JsonArray ?? (JsonArray)(pg["blokadaStacyjnaRamki"] = new JsonArray())).Add(rj);
+                        (main["blokadaStacyjnaRamki"] as JsonArray ?? (JsonArray)(main["blokadaStacyjnaRamki"] = new JsonArray())).Add(rj.DeepClone());
+                    }
                 if (pg["trainFields"] is JsonArray tfa)
                     foreach (var v in tfa) (main["trainFields"] as JsonArray ?? (JsonArray)(main["trainFields"] = new JsonArray())).Add(v.DeepClone());
                 // do geometrii głównej: tory i węzły jeszcze niezajęte, elementy Z4 strony
@@ -635,6 +644,7 @@ public static class DoSymulatora
             ["routeRules"] = new JsonArray(),
         };
         if (noPass.Count > 0) root["noPass"] = noPass;
+        if (bsSekcja != null) root["blokadaStacyjna"] = bsSekcja;
         if (display != null) root["display"] = display;
         if (przebiegi != null) root["przebiegi"] = PrzebiegiJson(przebiegi);
         return new Wynik(root, uw) { Sygnaly = sigKey, Krawedzie = kraw };

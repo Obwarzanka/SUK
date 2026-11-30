@@ -22,6 +22,8 @@ public class ObrProject
     /// Null – jeszcze nie projektowano (symulator wyznacza przebiegi z topologii jak dotąd).
     /// </summary>
     public List<ObrPrzebieg> Przebiegi { get; set; }
+    /// <summary>Blokada stacyjna (Ie-104 § 8 pkt 20) – bloki nakazu i zgody; null – brak.</summary>
+    public List<ObrBlokStacyjny> BlokiStacyjne { get; set; }
 }
 
 /// <summary>
@@ -66,6 +68,8 @@ public class ObrObraz
     public List<ObrElement> Elementy { get; set; } = new();
     /// <summary>Przypięcia elementów rysunku do UT – oddzielone od rysunku (§ 4: zmiana rysunku nie gubi przypięć).</summary>
     public List<ObrPrzypiecie> Przypiecia { get; set; } = new();
+    /// <summary>Ramki blokady stacyjnej na tym obrazie; null – brak.</summary>
+    public List<ObrRamkaBs> RamkiBs { get; set; }
     /// <summary>Szkic na życzenie (plan § 7, etap E7) – propozycja z UT na osobnej warstwie, nie jest częścią obrazu do „Przyjmij”; null – brak.</summary>
     public ObrGraf.Fragment Szkic { get; set; }
 
