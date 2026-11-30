@@ -81,12 +81,14 @@ public partial class MainWindow
 
         // --- wybrane na płótnie
         var (rodzaj, ids) = WybraneGra();
-        GraPanel.Children.Add(Label(ids.Count == 0 ? "Zaznacz na płótnie element (semafor, tarcza, zwrotnica…) albo tor." :
-                                    ids.Count == 1 ? OpisGra(rodzaj, ids[0]) : $"Zaznaczone odcinki toru: {ids.Count}"));
+        if (ids.Count > 0 || WybranePosterunek().Count == 0)
+            GraPanel.Children.Add(Label(ids.Count == 0 ? "Zaznacz na płótnie element (semafor, tarcza, zwrotnica…) albo tor." :
+                                        ids.Count == 1 ? OpisGra(rodzaj, ids[0]) : $"Zaznaczone odcinki toru (izolacja): {ids.Count}"));
         if (ids.Count > 0)
         {
             PolePrzypiecia(GraPanel, GraIdBox, rodzaj, ids);
         }
+        ElementyGraWZaznaczeniu(rodzaj, ids);
         PolePosterunku();
 
         BlokadyGra();
@@ -163,6 +165,50 @@ public partial class MainWindow
         row.Children.Add(new Border { Width = 4 });
         row.Children.Add(Btn("Usuń", (s, e) => PrzypnijGra(null, sel), "Usuń przypięcie z mapy – konwerter znów zaproponuje obiekt (po numerze, położeniu, sąsiadach)"));
         panel.Children.Add(row);
+    }
+
+    /// <summary>Pola ID gry zwrotnic / elementów w zaznaczeniu z torami (id elementu → pole) – dla testu.</summary>
+    public readonly Dictionary<string, ComboBox> GraElBoxy = new();
+
+    /// <summary>
+    /// Zwrotnice i inne elementy z obiektem gry w zaznaczeniu, którego nie obejmuje pole główne (np. łącznik zaznaczony z rozjazdami:
+    /// pole główne – ID izolacji dla odcinków toru, tu – osobne ID sterowania dla każdej zwrotnicy). Każdy element ma własne pole
+    /// i „Przypnij” (Enter), zapis od razu w mapie.
+    /// </summary>
+    void ElementyGraWZaznaczeniu(string rodzaj, List<string> ids)
+    {
+        GraElBoxy.Clear();
+        var o = Obraz;
+        var el = WybranePosterunek().Where(x => x.Rodzaj == ObrMapaGry.Elementy && !(rodzaj == ObrMapaGry.Elementy && ids.Contains(x.Id)))
+                                    .Select(x => x.Id).Distinct().ToList();
+        if (el.Count == 0) return;
+        GraPanel.Children.Add(new TextBlock { Text = $"Zwrotnice i elementy w zaznaczeniu ({el.Count})", TextWrapping = TextWrapping.Wrap,
+                                             FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 10, 0, 2) });
+        GraPanel.Children.Add(Note(rodzaj == ObrMapaGry.Odcinki
+            ? "Pole wyżej – ID izolacji (obwodu) dla zaznaczonych odcinków toru; tu – ID sterowania, każdy element osobno."
+            : "Każdy element ma własne ID gry."));
+        foreach (var id in el.Take(12))
+        {
+            var e = o.Elementy.FirstOrDefault(x => x.Id == id); if (e == null) continue;
+            var (tekst, brak) = StanPrzypiecia(ObrMapaGry.Elementy, id);
+            GraPanel.Children.Add(new TextBlock { Text = $"{OpisGra(ObrMapaGry.Elementy, id)}: {tekst}", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 1),
+                                                 Foreground = brak ? BladFg : Brushes.Black });
+            var box = new ComboBox { IsEditable = true, Width = 200, Margin = new Thickness(0, 0, 4, 0), ToolTip = "ID obiektu gry (railNetworkName) – wpisz albo wybierz. Enter – Przypnij" };
+            var kand = (StanGry?.Stan(o.Id, ObrMapaGry.Elementy, id)?.Kandydaci ?? Array.Empty<string>()).ToList();
+            foreach (var k in kand.Concat(MapaGry.Znane(ObrMapaGry.Elementy, ObrMapaGry.RodzajElementu(e.Typ)).Except(kand))) box.Items.Add(k);
+            var biez = MapaGry.Gra(o.Id, ObrMapaGry.Elementy, id) ?? StanGry?.Stan(o.Id, ObrMapaGry.Elementy, id)?.Gra;
+            box.Text = biez != null && biez != ObrMapaGry.Bez ? biez : kand.FirstOrDefault() ?? "";
+            var sel = (ObrMapaGry.Elementy, new List<string> { id });
+            box.Tag = sel; box.PreviewKeyDown += PrzypnijEnter;
+            GraElBoxy[id] = box;
+            var row = new WrapPanel();
+            row.Children.Add(box);
+            row.Children.Add(Btn("Przypnij", (s, a) => PrzypnijGra(box.Text, sel), "Zapisz w mapie: ten element = ten obiekt gry"));
+            row.Children.Add(new Border { Width = 4 });
+            row.Children.Add(Btn("Bez", (s, a) => PrzypnijGra(ObrMapaGry.Bez, sel), "Świadomie bez obiektu gry"));
+            GraPanel.Children.Add(row);
+        }
+        if (el.Count > 12) GraPanel.Children.Add(Note($"… i {el.Count - 12} dalszych – zaznacz mniej, żeby je przypiąć"));
     }
 
     void PrzypnijEnter(object s, System.Windows.Input.KeyEventArgs e)

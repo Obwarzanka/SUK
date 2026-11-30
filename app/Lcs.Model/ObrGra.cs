@@ -47,6 +47,8 @@ public sealed class ObrMapaGry
         var m = new ObrMapaGry(p, new JsonObject
         {
             ["opis"] = "ID SimRail elementów i odcinków zobrazowania (obraz → id rysunku → railNetworkName). Utworzona w edytorze zobrazowania – nazwy wpisane ręcznie.",
+            // „zrodlo”: „edytor” – brak ID gry przy torze = jeszcze nieprzypięty (konwerter nie rysuje go przerywaną linią jak tor bez obwodu w grze)
+            ["zrodlo"] = "edytor",
             ["posterunek"] = (posterunek ?? "").Trim(), ["kod"] = (kod ?? "").Trim().ToUpperInvariant(),
             ["obrazy"] = new JsonObject(), ["blokady"] = new JsonObject(),
         });

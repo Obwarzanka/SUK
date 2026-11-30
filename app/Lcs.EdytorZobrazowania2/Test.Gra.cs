@@ -101,6 +101,22 @@ public static partial class Test
             "Usuń – przypięcie zdjęte z mapy, reszta mapy (kod, numery) bez zmian");
         Ok(w.Doc.P.Obrazy[0].Elementy.Count == o.Elementy.Count && !w.Doc.Dirty, "zakładka Gra nie zmienia zobrazowania (cofnij / zapis bez zmian)");
 
+        // łącznik z rozjazdem w jednym zaznaczeniu: ID izolacji dla odcinków i osobne ID sterowania zwrotnicy (uwaga właściciela 2026-11-30)
+        var zw = o.Elementy.FirstOrDefault(x => x.Typ == ObrSymbole.Zwrotnica);
+        if (zw != null)
+        {
+            w.View.Select(new[] { zw.Na }, odc); await Settle(w);
+            Ok(w.GraElBoxy.ContainsKey(zw.Id) && All<ComboBox>(w.GraPanel).Contains(w.GraIdBox), "tory i rozjazd zaznaczone – pole ID izolacji i osobne pole ID zwrotnicy");
+            w.GraIdBox.Text = "t_lacz;iz5"; Click(Btn(w.GraPanel, "Przypnij")); await Settle(w);
+            var zb = w.GraElBoxy[zw.Id]; zb.Text = "z_ster5";
+            Click(((Panel)zb.Parent).Children.OfType<Button>().First()); await Settle(w);
+            if (shot != null) Save(w, Path.ChangeExtension(shot, null) + "_izolacja_zwrotnica.png");
+            m = JsonNode.Parse(File.ReadAllText(ObrMapaGry.PlikDla(zob)));
+            Ok(odc.All(id => m["obrazy"][o.Id]["odcinki"][id]?.GetValue<string>() == "t_lacz;iz5") && m["obrazy"][o.Id]["elementy"][zw.Id]?.GetValue<string>() == "z_ster5"
+               && w.View.SelE.SetEquals(odc), "izolacja odcinków i sterowanie zwrotnicy zapisane z jednego zaznaczenia (zaznaczenie zostaje)");
+            w.GraIdBox.Text = "t100;iz1"; Click(Btn(w.GraPanel, "Przypnij")); await Settle(w);     // jak wcześniej – dla „Przelicz” niżej
+        }
+
         // kilka posterunków gry na jednym zobrazowaniu: dodanie, posterunek zaznaczonych ręcznie, zmiana kodu, usunięcie
         Ok(w.MapaGry.Posterunki.Count == 1 && w.MapaGry.Posterunki[0] == new ObrMapaGry.PosterunekGry("Testowo", "TT"), "jeden posterunek z pól „posterunek” / „kod”");
         w.Side.SelectedItem = w.TabGra; await Settle(w);

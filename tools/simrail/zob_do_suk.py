@@ -806,9 +806,12 @@ wynik = {"name": f"{' + '.join(n for _, n in POSTY)} (zobrazowanie z SimRail –
          "crossings": crossings, "dashed": [], "ports": {}, "routeRules": [], "bumpers": bumpers,
          # jak na obrazie z edytora: przerwy w torze tylko w tych węzłach (i pod sygnalizatorami), okna PIP, wjazdowe bez trójkąta końca
          "gaps": sorted(przerwy & set(wezly)), "trainFields": train_fields, "noEndMark": bez_konca, "trackLabels": track_labels}
-# tor bez obwodu w grze (pusty railNetworkName – gra rysuje go kreskami, Łazy 301→301k, 347k, tory 355/356…): linia przerywana
+# tor bez obwodu w grze (pusty railNetworkName – gra rysuje go kreskami, Łazy 301→301k, 347k, tory 355/356…): linia przerywana.
+# Tylko przy mapie z pulpitu gry (pulpit_do_zob.py) – tam brak ID = gra nie ma obwodu. Mapa utworzona w edytorze („zrodlo”: „edytor”,
+# starsze – opis) ma brak ID = jeszcze nieprzypięty: tor ciągły (uwaga właściciela 2026-11-30: KGA – 202 z 210 torów przerywanych).
+MAPA_Z_EDYTORA = mapa.get("zrodlo") == "edytor" or "Utworzona w edytorze" in (mapa.get("opis") or "")
 for e in krawedzie:
-    if bez_obwodu(e["sec"]): e["noDetect"] = True
+    if bez_obwodu(e["sec"]) and not MAPA_Z_EDYTORA: e["noDetect"] = True
 json.dump(wynik, open(wyj, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 plik_m = re.sub(r"\.json$", "", wyj) + ".simrail.json"
 # posterunki gry przypisane do układu (okno „SimRail” w SUK): zachować z poprzedniej mapy, inaczej – posterunek ze zrzutu pulpitu
