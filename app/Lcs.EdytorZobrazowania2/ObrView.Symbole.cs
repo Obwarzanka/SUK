@@ -30,8 +30,26 @@ public partial class ObrView
     /// <summary>PPM na elemencie: punkt [j.], element.</summary>
     public event Action<int[], string> ElementMenuAt;
 
+    /// <summary>Okno numeru pociągu / peron – nowy rozmiar po przeciągnięciu uchwytu: id, szerokość i wysokość [j.].</summary>
+    public event Action<string, int[]> ElementResized;
+
     (string Id, Point Start, double T, int[] P)? elDrag;
     (string Id, int Idx, int[] D0, Point Start, int[] D)? opisDrag;
+    /// <summary>Przeciąganie uchwytu rozmiaru (prawy dolny róg): element, rozmiar na początku, rozmiar w podglądzie.</summary>
+    (string Id, int[] R0, int[] R)? rozmDrag;
+
+    /// <summary>Rozmiar zmieniany uchwytem – prostokąty: okno numeru pociągu (PIP) i peron.</summary>
+    static bool MaUchwyt(ObrElement el) => el.Typ is ObrSymbole.PolePip or ObrSymbole.Peron && el.P != null;
+
+    /// <summary>Jedyny zaznaczony prostokąt (okno PIP / peron) z uchwytem rozmiaru pod punktem ekranu (do 7 px od prawego dolnego rogu).</summary>
+    public ObrElement HitUchwyt(Point s)
+    {
+        if (Obraz == null || Czysty || SelEl.Count != 1 || SelW.Count + SelE.Count > 0) return null;
+        var el = Obraz.Elementy.FirstOrDefault(e => e.Id == SelEl.First());
+        if (el == null || !MaUchwyt(el)) return null;
+        var r = ObrSymbole.Rozmiar(el);
+        return (ToScreen(el.P[0] + r[0], el.P[1] + r[1]) - s).Length <= 7 ? el : null;
+    }
 
     static readonly Typeface Mono = new("Consolas");
     static readonly Brush PipGrey = new SolidColorBrush(Color.FromRgb(0xa0, 0xa0, 0xa0));
@@ -122,6 +140,12 @@ public partial class ObrView
     /// <summary>Wskaż na elemencie albo opisie: zaznaczenie i początek przeciągania; true – obsłużone.</summary>
     bool ElementDown(Point p, bool shift)
     {
+        if (!shift && HitUchwyt(p) is ObrElement uel)
+        {
+            var r0 = ObrSymbole.Rozmiar(uel).ToArray();
+            rozmDrag = (uel.Id, r0, r0);
+            return true;
+        }
         if (HitOpis(p) is var (oel, idx))
         {
             if (!shift && !SelEl.Contains(oel.Id)) Select(null, null, new[] { oel.Id });
@@ -139,8 +163,21 @@ public partial class ObrView
     /// <summary>Przeciąganie elementu albo opisu; true – podgląd się zmienił (kopia obrazu tylko wtedy, nie przy każdym ruchu myszy).</summary>
     bool ElementMove(Point p)
     {
-        if ((opisDrag != null || elDrag != null) && !Ruszone(p)) return false;
+        if ((opisDrag != null || elDrag != null || rozmDrag != null) && !Ruszone(p)) return false;
         bool zmiana = false;
+        if (rozmDrag is var (rid, r0, rPrev))
+        {
+            // prawy dolny róg za kursorem, krok 2 j. (lewy górny róg stoi)
+            var (x0, y0) = ToImage(pressAt); var (x1, y1) = ToImage(p);
+            var r = new[] { Math.Clamp(r0[0] + (int)Math.Round((x1 - x0) / 2) * 2, MinRozm, MaxRozm), Math.Clamp(r0[1] + (int)Math.Round((y1 - y0) / 2) * 2, MinRozm, MaxRozm) };
+            if (r[0] != rPrev[0] || r[1] != rPrev[1])
+            {
+                rozmDrag = (rid, r0, r);
+                preview = Clone(Obraz);
+                preview.Elementy.First(e => e.Id == rid).Rozm = r;
+                zmiana = true;
+            }
+        }
         if (opisDrag is var (oid, idx, d0, st, dPrev))
         {
             // opis – krok 2 j. (drobniej niż siatka torów)
@@ -191,8 +228,16 @@ public partial class ObrView
         return zmiana;
     }
 
+    /// <summary>Granice rozmiaru okna PIP / peronu [j.] (jak pole „Szerokość, wysokość” we Właściwościach).</summary>
+    public const int MinRozm = 8, MaxRozm = 2000;
+
     void ElementUp()
     {
+        if (rozmDrag is var (rid, r0, r))
+        {
+            rozmDrag = null; preview = null; ReleaseMouseCapture();
+            if (r[0] != r0[0] || r[1] != r0[1]) ElementResized?.Invoke(rid, r);
+        }
         if (opisDrag is var (oid, idx, d0, _, d))
         {
             opisDrag = null; preview = null; ReleaseMouseCapture();
@@ -334,6 +379,12 @@ public partial class ObrView
                     var r = Obrys(o, el);
                     if (r != null) dc.DrawRoundedRectangle(null, new Pen(SelSym, 1.5 / Zoom), r.Value, 3, 3);
                 }
+            // uchwyt rozmiaru jedynego zaznaczonego okna PIP / peronu – kwadrat w prawym dolnym rogu (także w czasie przeciągania)
+            if (!Czysty && SelEl.Count == 1 && SelW.Count + SelE.Count == 0 && o.Elementy.FirstOrDefault(e => e.Id == SelEl.First()) is ObrElement uel && MaUchwyt(uel))
+            {
+                var ur = ObrSymbole.Rozmiar(uel); double h = 5 / Zoom;
+                dc.DrawRectangle(Brushes.White, new Pen(SelSym, 1.5 / Zoom), new Rect(uel.P[0] + ur[0] - h, uel.P[1] + ur[1] - h, 2 * h, 2 * h));
+            }
         }
         finally { dc.Pop(); }
     }

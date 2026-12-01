@@ -58,6 +58,11 @@ Widoczna tylko przy zobrazowaniu z mapą gry (`<układ>.simrail.json` obok). Sta
   **Usuń** (konwerter znów zaproponuje).
 - Lista **Do przypięcia** (klik – zaznaczenie na płótnie), **Obiekty gry bez miejsca na rysunku**; na płótnie pomarańczowe znaczniki.
 - Przypięcie zapisuje się od razu w mapie (poprzednia wersja `.bak`); cofnij / ponów zobrazowania go nie dotyczy.
+- **Kilka posterunków na jednym zobrazowaniu** – „Posterunki gry” → „Dodaj posterunek…” (nazwa jak w grze, kod SUK); mapa dostaje
+  `posterunkiGry`. Konwerter przypisuje posterunek każdemu elementowi i odcinkowi: ręcznie (`posterunekEl` – pole „Posterunek
+  zaznaczonych”), z gry (pole `posterunek` zrzutu logiki `zrzut_*.json`, pamięć podręczna `<układ>.stacje_gry.json` obok
+  zobrazowania; kolumna `stacja` w `obiekty_serwer_*.csv`), po prefiksie nastawni w ID (zwrotnice, wykolejnice), po sąsiednich
+  odcinkach, inaczej główny (pierwszy). Rejestr: wszystkie wpisy z tym samym `uklad` są posterunkami tego zobrazowania.
 
 ## Pliki
 

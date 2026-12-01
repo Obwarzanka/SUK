@@ -66,6 +66,30 @@ public static partial class Test
         // okna numeru pociągu
         Click(w.SymBtns[ObrSymbole.PolePip]); w.View.SimClick(S(w, 200, 340)); w.View.SimClick(S(w, 1700, 600)); Key(w, K.Escape);
         Ok(w.Obraz.Elementy.Count(e => e.Typ == ObrSymbole.PolePip) == 2, "dwa okna numeru pociągu");
+        // zmiana rozmiaru okna numeru pociągu: uchwyt w prawym dolnym rogu, przyciski Mniejsze / Większe, Ctrl + plus / minus
+        var pip0 = w.Obraz.Elementy.First(e => e.Typ == ObrSymbole.PolePip);
+        var pp0 = pip0.P.ToArray(); var pr0 = ObrSymbole.Rozmiar(pip0).ToArray();
+        w.Side.SelectedItem = w.TabWlasciwosci;
+        w.View.Select(null, null, new[] { pip0.Id }); await Settle(w);
+        Ok(w.View.HitUchwyt(S(w, pp0[0] + pr0[0], pp0[1] + pr0[1])) != null && w.View.HitUchwyt(S(w, pp0[0], pp0[1])) == null, "okno PIP zaznaczone – uchwyt rozmiaru w prawym dolnym rogu");
+        w.View.SimDrag(S(w, pp0[0] + pr0[0], pp0[1] + pr0[1]), S(w, pp0[0] + pr0[0] + 40, pp0[1] + pr0[1] + 20));
+        int[] PipR() => ObrSymbole.Rozmiar(w.Obraz.Elementy.First(e => e.Id == pip0.Id));
+        Ok(PipR().SequenceEqual(new[] { pr0[0] + 40, pr0[1] + 20 }) && w.Obraz.Elementy.First(e => e.Id == pip0.Id).P.SequenceEqual(pp0) && w.Doc.UndoName == "Rozmiar",
+            $"przeciągnięcie uchwytu: okno PIP {pr0[0]}×{pr0[1]} → {PipR()[0]}×{PipR()[1]}, lewy górny róg stoi");
+        if (shot != null) { var z0 = w.View.Zoom; var o0 = w.View.Off; w.View.SetView(2, new System.Windows.Point(0, 0)); w.View.CenterOn(pp0[0] + 60, pp0[1] + 40); await Settle(w); Save(w, Path.ChangeExtension(shot, null) + "_pip_rozmiar.png"); w.View.SetView(z0, o0); }
+        w.View.SimDrag(S(w, pp0[0] + pr0[0] + 40, pp0[1] + pr0[1] + 20), S(w, pp0[0] - 500, pp0[1] - 500));
+        Ok(PipR().SequenceEqual(new[] { ObrView.MinRozm, ObrView.MinRozm }), $"uchwyt za lewy górny róg – najmniejszy rozmiar ({PipR()[0]}×{PipR()[1]})");
+        // bez Ctrl+Z – cofnięcie podmienia obiekty obrazu, a dalej test trzyma odwołania do elementów (odL, napL…)
+        Type(All<TextBox>(w.PropPanel).Last(), $"{pr0[0]}, {pr0[1]}"); await Settle(w);
+        Ok(PipR().SequenceEqual(pr0), $"pole „Szerokość, wysokość” – znów {pr0[0]}×{pr0[1]}");
+        Click(All<Button>(w.PropPanel).First(b => b.Content as string == "Większe"));
+        var wiek = PipR();
+        Ok(wiek[0] > pr0[0] && wiek[1] > pr0[1] && wiek[0] % 2 == 0, $"Większe: {wiek[0]}×{wiek[1]}");
+        await Settle(w); Click(All<Button>(w.PropPanel).First(b => b.Content as string == "Mniejsze"));
+        Ctrl(w, K.OemMinus);
+        Ok(PipR()[0] < pr0[0] && PipR()[1] < pr0[1], $"Mniejsze i Ctrl + minus: {PipR()[0]}×{PipR()[1]}");
+        w.UstawRozmiar(pip0.Id, pr0); w.View.ClearSelection();
+        Ok(PipR().SequenceEqual(pr0), "okno PIP z powrotem w rozmiarze domyślnym");
 
         // --- F8: szlaki 1A / 2A, numery odstępów i nazwy sąsiadów z UT
         Key(w, K.F8);

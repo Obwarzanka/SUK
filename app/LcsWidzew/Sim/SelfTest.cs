@@ -257,6 +257,96 @@ public static class SelfTest
             }
             else sb.AppendLine("BLOKADA TYPU C: brak szlaku zewnętrznego z wyjazdem i wjazdem – pominięto");
         }
+        Prog("blokada stacyjna");
+        // blokada stacyjna (Ie-20 § 19, Ie-104 § 8 pkt 20 i zał. – polecenia pkt 8): bloki na próbę w pamięci – nastawnia wykonawcza to posterunek
+        // przebiegu z tablicy, dysponująca – inny posterunek układu; stanowiska jak przez LAN (każde steruje swoją nastawnią)
+        {
+            int bOk = 0, bTot = 0;
+            void B(bool c, string m) { bTot++; if (c) bOk++; sb.AppendLine($"bl. stacyjna: {(c ? "OK  " : "BŁĄD")} {m}"); }
+            var wolne = sim.RouteTable.Values.SelectMany(v => v).Where(r => r.Variant == 0 && r.Type == "P" && r.EndKind == "sig" && sim.WhyNot(r).Count == 0).OrderBy(r => r.Id).ToList();
+            var rp = wolne.FirstOrDefault(r => r.Sw.Count > 0);
+            var rq = rp == null ? null : wolne.FirstOrDefault(r => st.Signals[r.Start].Post != st.Signals[rp.Start].Post && !r.Secs.Intersect(rp.Secs).Any());
+            if (rp != null && rq != null)
+            {
+                string wyk = st.Signals[rp.Start].Post, dysp = st.Signals[rq.Start].Post;
+                var (zw, zp) = rp.Sw[0];
+                var nk = new BlokStacyjnyDef { Id = "BS:DnT", Label = "DnT", Rodzaj = "nakaz", Dysp = dysp, Wyk = wyk, Sygnaly = { rp.Start }, Konce = { rp.End }, Zwrotnice = { (zw, zp) } };
+                var zg = new BlokStacyjnyDef { Id = "BS:OzT", Label = "Oz", Rodzaj = "zgoda", Dysp = dysp, Wyk = wyk, Sygnaly = { rq.Start } };
+                var sz = new BlokStacyjnyDef { Id = "BS:DnSzT", Label = "DnSzT", Rodzaj = "nakazSz", Dysp = dysp, Wyk = wyk, Sygnaly = { rp.Start } };
+                sb.AppendLine($"bl. stacyjna: na próbę – dysponująca {dysp}, wykonawcza {wyk}; nakaz {rp.Id} (zwr. {zw}{zp}), zgoda {rq.Id}");
+                Simulator Nowy(bool samoczynny) { nk.ZwrotSamoczynny = samoczynny; return new Simulator(st, options: options) { User = sim.User }; }
+                CmdResult X(Simulator s, string c, bool conf = false) { s.Page = PageOf(rp.Start); var r = s.Exec(c, conf); sb.AppendLine($"bl. stacyjna:   > {c}: {(r.Ok ? "OK" : "ODRZ")} {r.Msg}"); return r; }
+                CmdResult Xd(Simulator s, Desk d, string c) { var r = s.ExecAs(d, c); sb.AppendLine($"bl. stacyjna:   > [{d.Name}] {c}: {(r.Ok ? "OK" : "ODRZ")} {r.Msg}"); return r; }
+                void Czekaj(Simulator s, double sek) { for (double t = 0; t < sek; t += 0.25) s.Tick(0.25); }
+                bool Nastaw(Simulator s, RouteDef r) { X(s, Cmd(r)); for (int k = 0; k < 240 && s.Sigs[r.Start].Aspect != Aspect.Train; k++) s.Tick(0.25); return s.Sigs[r.Start].Aspect == Aspect.Train; }
+                StanBs Stan(Simulator s, string id) => s.Kz.BlokiSt[id].Stan;
+                string inna = zp == "+" ? "-" : "+";
+                foreach (var x in new[] { nk, zg, sz }) st.BlokiStacyjne[x.Id] = x;
+                try
+                {
+                // samoczynny zwrot
+                var s1 = Nowy(true);
+                C0(s1);
+                void C0(Simulator s)
+                {
+                    B(s.WhyNot(rp).Any(x => x.Contains("brak nakazu")), "przebieg nastawni wykonawczej bez nakazu odrzucony");
+                    B(!X(s, "BS:DnT ZZ").Ok, "ZZ na bloku nakazu odrzucone");
+                    if (s.Sws[zw].Pos != zp) { X(s, $"{zw} {(zp == "+" ? "Plus" : "Minus")}"); Czekaj(s, Simulator.Cfg.SwTime + 1); }
+                    B(X(s, "BS:DnT Dn").Ok && Stan(s, nk.Id) == StanBs.Przeblok, "Dn – przeblokowywanie (stan przejściowy)");
+                    B(s.WhyNot(rp).Any(x => x.Contains("brak nakazu")), "w czasie przeblokowywania przebieg dalej zablokowany");
+                    Czekaj(s, Simulator.Cfg.BsPrzeblok + 0.5);
+                    B(Stan(s, nk.Id) == StanBs.Dany, "po przeblokowaniu – nakaz (On)");
+                    B(!X(s, $"{zw} {(inna == "+" ? "Plus" : "Minus")}").Ok, "zwrotnica warunku zamknięta blokiem");
+                    B(Nastaw(s, rp), $"przebieg {rp.Id} po nakazie – sygnał zezwalający");
+                    B(Stan(s, nk.Id) == StanBs.Wykorzystany, "nakaz wykorzystany (czerwony)");
+                    B(!X(s, "BS:DnT Dn").Ok, "ponowny Dn przy wykorzystanym nakazie odrzucony");
+                }
+                X(s1, $"{rp.Start} ZDP", true); Czekaj(s1, 0.5);
+                Czekaj(s1, Simulator.Cfg.BsPrzeblok + 0.5);
+                B(Stan(s1, nk.Id) == StanBs.Brak, "zwrot samoczynny po zwolnieniu przebiegu");
+                B(s1.WhyNot(rp).Any(x => x.Contains("brak nakazu")), "kolejny przebieg znów wymaga nakazu (jednorazowość)");
+                // zwrot ręczny i oDn niewykorzystanego
+                var s2 = Nowy(false);
+                C0(s2);
+                X(s2, $"{rp.Start} ZDP", true); Czekaj(s2, Simulator.Cfg.BsPrzeblok + 1);
+                B(Stan(s2, nk.Id) == StanBs.Wykorzystany && s2.Kz.BlokiSt[nk.Id].UzycieZakonczone, "zwrot ręczny: blok wykorzystany do polecenia");
+                B(X(s2, "BS:DnT oDn").Ok, "oDn – zwrot po zwolnieniu przebiegu");
+                Czekaj(s2, Simulator.Cfg.BsPrzeblok + 0.5);
+                B(Stan(s2, nk.Id) == StanBs.Brak, "blok w stanie podstawowym");
+                X(s2, "BS:DnT Dn"); Czekaj(s2, Simulator.Cfg.BsPrzeblok + 0.5);
+                B(X(s2, "BS:DnT oDn").Ok && Stan(s2, nk.Id) == StanBs.Przeblok, "oDn niewykorzystanego nakazu");
+                Czekaj(s2, Simulator.Cfg.BsPrzeblok + 0.5);
+                B(Stan(s2, nk.Id) == StanBs.Brak, "po odwołaniu – stan podstawowy");
+                // doraźne cofnięcie (aDn) – sygnał zezwalający gaśnie
+                var s3 = Nowy(true);
+                if (s3.Sws[zw].Pos != zp) { X(s3, $"{zw} {(zp == "+" ? "Plus" : "Minus")}"); Czekaj(s3, Simulator.Cfg.SwTime + 1); }
+                X(s3, "BS:DnT Dn"); Czekaj(s3, Simulator.Cfg.BsPrzeblok + 0.5); Nastaw(s3, rp);
+                B(X(s3, "BS:DnT aDn", true).Ok && Stan(s3, nk.Id) == StanBs.Awaryjny, "aDn – nakaz awaryjnie odwołany");
+                Czekaj(s3, 1);
+                B(s3.Sigs[rp.Start].Aspect == Aspect.Stop, "sygnał zezwalający wygaszony po aDn");
+                // nakaz na Sz
+                B(!X(s3, $"{rp.Start} SZ", true).Ok, "SZ bez nakazu na Sz odrzucony");
+                // zgoda: daje nastawnia wykonawcza, wykorzystuje dysponująca; stanowiska z różnymi obszarami sterowania (jak przez LAN)
+                var s4 = Nowy(true);
+                var dW = s4.AddDesk("BSW", "Nastawnia wykonawcza", true); var dD = s4.AddDesk("BSD", "Nastawnia dysponująca", false);
+                dW.User = sim.User; dD.User = sim.User; s4.Control[dysp] = dD.Id; dW.Page = PageOf(rp.Start); dD.Page = PageOf(rq.Start);
+                B(s4.WhyNot(rq).Any(x => x.Contains("brak zgody")), "przebieg nastawni dysponującej bez zgody odrzucony");
+                B(!Xd(s4, dD, "BS:OzT ZZ").Ok, "ZZ ze stanowiska nastawni dysponującej odrzucone");
+                B(!Xd(s4, dW, "BS:DnT Dn").Ok, "Dn ze stanowiska nastawni wykonawczej odrzucony");
+                B(Xd(s4, dW, "BS:OzT ZZ").Ok, "ZZ – nastawnia wykonawcza daje zgodę");
+                Czekaj(s4, Simulator.Cfg.BsPrzeblok + 0.5);
+                B(Stan(s4, zg.Id) == StanBs.Dany && s4.WhyNot(rq).Count == 0, "Oz – zgoda otrzymana, przebieg możliwy");
+                B(Xd(s4, dD, "BS:OzT zOz").Ok, "zOz – zwrot niewykorzystanej zgody przez dysponującą");
+                Czekaj(s4, Simulator.Cfg.BsPrzeblok + 0.5);
+                B(Stan(s4, zg.Id) == StanBs.Brak, "zgoda zwrócona");
+                B(BlokadaStacyjnaJson.Uwagi(st).Count == 0, "kontrola danych blokady stacyjnej bez uwag" + string.Concat(BlokadaStacyjnaJson.Uwagi(st).Select(u => "; " + u)));
+                }
+                finally { foreach (var x in new[] { nk, zg, sz }) st.BlokiStacyjne.Remove(x.Id); }
+            }
+            else sb.AppendLine("bl. stacyjna: brak dwóch wolnych przebiegów pociągowych różnych posterunków – pominięto");
+            sb.AppendLine($"BLOKADA STACYJNA: kontrola {bOk} z {bTot}");
+            Prog("blokada stacyjna – koniec");
+        }
         // manewr na szlak: do W5 (granica przetaczania), bez W5 – tylko do semafora wjazdowego (granica posterunku)
         {
             int wOk = 0, wTot = 0;

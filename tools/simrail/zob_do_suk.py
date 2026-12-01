@@ -20,7 +20,7 @@ tu powstaje tylko to, czego potrzebuje pulpit SUK: tory obrazu z obwodami, zwrot
 Użycie: python -I zob_do_suk.py koluszki.zob.json wynik.json [--zrzuty <katalog UserData/SimRailMost>] [--rejestr posterunki.json]
         python -I zob_do_suk.py koluszki.zob.json --tylko-przypiecia [--zrzuty …]   (tylko stan przypięć, bez pulpitu SUK)
 """
-import json, sys, collections, re, os, shutil, csv, datetime
+import json, sys, collections, re, os, shutil, csv, datetime, glob, unicodedata
 
 sys.stdout.reconfigure(encoding="utf-8")
 def _opcja(n):
@@ -64,9 +64,29 @@ if _rp:
             raport.append(f"uwaga: układ {UKLAD} ma kilka kodów w rejestrze – pulpit dostaje kod pierwszego ({POST})")
     else: raport.append(f"rejestr {os.path.basename(_rp)}: brak układu {UKLAD} – kod i nazwa z mapy ({POST}, {NAZWA})")
 
+# ------------------------------------------------ kilka posterunków gry w jednym zobrazowaniu (LCS, sąsiednie nastawnie)
+# Lista posterunków: rejestr (wszystkie wpisy układu), potem mapa („posterunkiGry”: [{nazwa, kod}] – edytor, zakładka Gra).
+# Pierwszy = główny (POST, NAZWA). Każdy element i odcinek dostaje kod swojego posterunku: ręcznie w mapie („posterunekEl”),
+# z gry (pole „posterunek” zrzutu logiki moda, kolumna „stacja” obiektów serwera), po prefiksie nastawni w ID (zwrotnice
+# i wykolejnice gra liczy bez posterunku: z_2020_KPm_3 → jak 2020_KPm_A), po sąsiednich odcinkach, inaczej – główny.
+# Jeden posterunek – wynik jak dawniej.
+def _klucz(n): return unicodedata.normalize("NFC", (n or "").strip()).casefold()
+POSTY = []                                        # [(kod, nazwa gry)]
+for p in (_wp if _rp and _wp else []): POSTY.append(((p.get("kod") or POST).upper(), p.get("nazwaGry") or NAZWA))
+if not POSTY: POSTY.append((POST, NAZWA))
+for p in mapa.get("posterunkiGry") or []:
+    k = (p.get("kod") or "").strip().upper()
+    if k and k not in {x for x, _ in POSTY}: POSTY.append((k, (p.get("nazwa") or "").strip() or k))
+WIELE = len(POSTY) > 1
+KODY = {k for k, _ in POSTY}
+KOD_NAZWY = {_klucz(n): k for k, n in reversed(POSTY) if n}
+if WIELE: raport.append("posterunki zobrazowania: " + ", ".join(f"{k} ({n})" for k, n in POSTY))
+NAZWY_GRY = list(dict.fromkeys([NAZWA] + POSTERUNKI_REJ + [n for _, n in POSTY if n]))
+def bez_obwodu(sec): return re.match(r"^[^:]+:_", sec) is not None
+
 def krotka(n):
     return re.sub(r"^l\d+_[a-z]+_", "", n) if re.match(r"^l\d+_[a-z]+_i[tz]", n) else n
-def sec_id(n): return f"{POST}:{krotka(n)}"
+def sec_id(n, kod=None): return f"{kod or POST}:{krotka(n)}"
 
 TYP_SUK = {("semafor", "wjazdowy"): "wjazdowy", ("semafor", "wjazdowyBezKonca"): "wjazdowy", ("semafor", "manewrowy"): "wyjazdowy",
            ("semafor", "pociagowy"): "wyjazdowy", ("semafor", None): "wyjazdowy", ("tarcza", None): "tm", ("powtarzacz", "sp"): "sp",
@@ -129,7 +149,7 @@ def zrzuty_pulpitu():
     """Zrzuty pulpitu gry (pulpit_<posterunek>_*.json z moda) – katalogi_szukania(), najnowszy pierwszy."""
     zrzuty = []
     # mod zamienia w nazwie pliku znaki inne niż litery i cyfry na „_” (Łódź Widzew → pulpit_Łódź_Widzew_…)
-    nazwy = {f"pulpit_{n}_" for nz in [NAZWA] + POSTERUNKI_REJ for n in (nz, re.sub(r"[^\w]", "_", nz))}
+    nazwy = {f"pulpit_{n}_" for nz in NAZWY_GRY for n in (nz, re.sub(r"[^\w]", "_", nz))}
     for k in katalogi_szukania():
         if not os.path.isdir(k): continue
         zrzuty += [os.path.join(k, f) for f in os.listdir(k) if any(f.startswith(n) for n in nazwy) and f.endswith(".json")]
@@ -165,7 +185,7 @@ def tory_z_wlasnym_stanem():
             try:
                 with open(os.path.join(kat, f), encoding="utf-8-sig") as p:
                     w = {r["obiekt"] for r in csv.DictReader(p, delimiter=";")
-                         if r.get("stacja") in [NAZWA] + POSTERUNKI_REJ and r.get("klasa") == "EBI300TrackRenderer"}
+                         if r.get("stacja") in NAZWY_GRY and r.get("klasa") == "EBI300TrackRenderer"}
             except (OSError, KeyError, csv.Error): continue
             if w:
                 raport.append(f"tory z własnym stanem w grze (bez przepinania na obwód): {len(w)} z {f}")
@@ -184,7 +204,63 @@ def obwod_gry(n):
     return tor_obwod.get(n, n)
 na_obwod = 0
 
+# posterunek gry obiektu (tylko przy kilku posterunkach): zrzut logiki moda (zrzut_*.json, „logiczne”: klucz → posterunek; plik
+# ma setki MB – czytany wyrażeniem regularnym, wynik w <zobrazowanie>.stacje_gry.json, od nowa przy nowszym zrzucie) i kolumna
+# „stacja” najnowszych obiektów serwera. Zwrotnice i wykolejnice gra liczy bez posterunku – posterunek po prefiksie nastawni w ID.
+_RE_LOG = re.compile(r'"klucz":\s*"((?:[^"\\]|\\.)*)",\s*"posterunek":\s*"((?:[^"\\]|\\.)*)"')
+_RE_PREF = re.compile(r"^(?:[a-z]_)?(\d+_[A-Za-z]+)_")
+def stacje_gry():
+    if not WIELE: return {}
+    plik_c = (zob_plik[:-len(".zob.json")] if zob_plik.endswith(".zob.json") else zob_plik) + ".stacje_gry.json"
+    try: cache = json.load(open(plik_c, encoding="utf-8"))
+    except (OSError, ValueError): cache = {}
+    zrz = sorted({z for k in katalogi_szukania() for z in glob.glob(os.path.join(k, "zrzut_*.json"))}, key=os.path.getmtime, reverse=True)
+    if zrz and (cache.get("zrodlo") != os.path.basename(zrz[0]) or cache.get("czas", 0) < os.path.getmtime(zrz[0])):
+        st = {}
+        for z in zrz[:3]:                     # najnowszy z logiką (zrzut bez „logiczne” – następny)
+            try: tekst = open(z, encoding="utf-8").read()
+            except (OSError, UnicodeError): continue
+            for m_ in _RE_LOG.finditer(tekst):
+                if m_.group(2): st[json.loads(f'"{m_.group(1)}"')] = json.loads(f'"{m_.group(2)}"')
+            del tekst
+            if st:
+                cache = {"opis": "ID obiektu gry → posterunek gry (zrzut logiki moda SimRailMost). Pamięć podręczna zob_do_suk.py – można usunąć.",
+                         "zrodlo": os.path.basename(z), "czas": os.path.getmtime(z), "stacje": dict(sorted(st.items()))}
+                try: json.dump(cache, open(plik_c, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+                except OSError: pass
+                raport.append(f"posterunki obiektów gry ze zrzutu logiki {os.path.basename(z)}: {len(st)}")
+                break
+    st = dict(cache.get("stacje") or {})
+    for k in katalogi_szukania():
+        for f in sorted(glob.glob(os.path.join(k, "obiekty_serwer_*.csv")), reverse=True)[:1]:
+            try:
+                with open(f, encoding="utf-8-sig") as p:
+                    for r in csv.DictReader(p, delimiter=";"):
+                        if r.get("stacja") and r.get("obiekt"): st.setdefault(r["obiekt"], r["stacja"])
+            except (OSError, KeyError, csv.Error): pass
+    if not st: raport.append("posterunki obiektów gry: brak zrzutu logiki (zrzut_*.json) ani obiektów serwera – posterunek z mapy, sąsiadów albo główny")
+    return st
+STACJE_GRY = stacje_gry()
+_pref_st = collections.defaultdict(collections.Counter)
+for _g, _s in STACJE_GRY.items():
+    if (_m := _RE_PREF.match(_g)): _pref_st[_m.group(1)][_s] += 1
+spoza_ukladu = collections.Counter()
+def kod_gry(g):
+    """Kod SUK posterunku obiektu gry i skąd („gra”, „prefiks”); (None, None) – nieznany albo posterunek spoza zobrazowania."""
+    if not WIELE or not g or g == BEZ: return None, None
+    for n in [x.strip() for x in g.split(";")][::-1]:      # „tor;obwód” – najpierw obwód
+        for st, skad in ((STACJE_GRY.get(n), "gra"),
+                         ((_pref_st[m_.group(1)].most_common(1)[0][0] if (m_ := _RE_PREF.match(n)) and _pref_st.get(m_.group(1)) else None), "prefiks")):
+            if not st: continue
+            k = KOD_NAZWY.get(_klucz(st))
+            if k: return k, skad
+            spoza_ukladu[st] += 1
+            return None, None
+    return None, None
+
 x_off = 0
+el_suk = {}                                       # id elementu obrazu → zwrotnica / sygnalizator SUK (blokada stacyjna)
+x_obrazu = {}                                     # id obrazu → (przesunięcie x strony, posterunki strony)
 for oi, o in enumerate(zob.get("obrazy", [])):
     if not o.get("wezly"): continue
     m0 = mapa.get("obrazy", {}).get(o["id"], {})
@@ -247,10 +323,48 @@ for oi, o in enumerate(zob.get("obrazy", [])):
     uzyte_gry.update(m["elementy"].values()); uzyte_gry.update(m["odcinki"].values())
     for k, g in list(m0.get("elementy", {}).items()) + list(m0.get("odcinki", {}).items()):
         if g and g != BEZ and k not in ids_el and k not in ids_odc: nieumieszczone.add(g)
+    # posterunek odcinków i elementów (kilka posterunków): ręcznie z mapy → z gry / prefiksu → sąsiedzi → element na odcinku → główny
+    post_odc, post_el = {}, {}
+    if WIELE:
+        rp = m0.get("posterunekEl") or {}
+        for s in o["odcinki"]:
+            k = (rp.get("odcinki") or {}).get(s["id"], "").upper()
+            post_odc[s["id"]] = (k, "reczny") if k in KODY else kod_gry(m["odcinki"].get(s["id"]))
+        for e in o["elementy"]:
+            if e["typ"] not in RODZ_EL and e["typ"] != "strzalkaBlokady": continue
+            k = (rp.get("elementy") or {}).get(e["id"], "").upper()
+            post_el[e["id"]] = (k, "reczny") if k in KODY else kod_gry(m["elementy"].get(e["id"]))
+        zw_w = {e["na"]: post_el[e["id"]][0] for e in o["elementy"] if e["typ"] == "zwrotnica" and e.get("na") and post_el.get(e["id"], (None,))[0]}
+        # fala od odcinków z posterunkiem z gry, wszystkie naraz (fronty dwóch posterunków spotykają się w połowie); sprzeczny – główny.
+        # Ręczny wybór dotyczy tylko zaznaczonych – nie rozchodzi się po sąsiadach.
+        while True:
+            fala = {}
+            for s in o["odcinki"]:
+                if post_odc[s["id"]][0]: continue
+                kand = {post_odc[x][0] for w_ in (s["a"], s["b"]) for x in przy_w[w_] if x != s["id"] and post_odc[x][0] and post_odc[x][1] != "reczny"}
+                kand |= {zw_w[w_] for w_ in (s["a"], s["b"]) if w_ in zw_w}
+                if len(kand) == 1: fala[s["id"]] = (next(iter(kand)), "sasiedzi")
+            if not fala: break
+            post_odc.update(fala)
+        for s in o["odcinki"]:
+            if not post_odc[s["id"]][0]: post_odc[s["id"]] = (POST, "glowny")
+        for e in o["elementy"]:
+            if e["id"] in post_el and not post_el[e["id"]][0]:
+                post_el[e["id"]] = (post_odc[e["na"]][0], "tor") if e.get("na") in post_odc else (POST, "glowny")
+        for sid, (k, z) in post_odc.items():
+            if sid in st_odc: st_odc[sid].update(post=k, postZ=z)
+        for eid, (k, z) in post_el.items():
+            if eid in st_el: st_el[eid].update(post=k, postZ=z)
+    def PO(sid): return post_odc[sid][0] if sid in post_odc else POST
+    def PE(eid, sid=None): return post_el[eid][0] if eid in post_el else PO(sid) if sid else POST
+    post_w = {}
+    for e in o["elementy"]:
+        if e["typ"] == "zwrotnica" and e.get("na"): post_w[e["na"]] = PE(e["id"])
+    for s in o["odcinki"]: post_w.setdefault(s["a"], PO(s["id"])); post_w.setdefault(s["b"], PO(s["id"]))
     pref = f"{POST}:o{oi + 1}_"
     def P(p): return (round(p[0] * SKALA_X + x_off, 1), float(p[1]))
     W = {w["id"]: w for w in o["wezly"]}
-    for w in o["wezly"]: wezly[pref + w["id"]] = {"x": P(w["p"])[0], "y": P(w["p"])[1], "kind": "", "ref": "", "post": POST}
+    for w in o["wezly"]: wezly[pref + w["id"]] = {"x": P(w["p"])[0], "y": P(w["p"])[1], "kind": "", "ref": "", "post": post_w.get(w["id"], POST)}
     # rozciągnięcie ×SKALA_X psuje krótkie ukosy 45° (końcówki łączników „]”, narożniki): 8×8 → 12×8, końcówka wystaje
     # poza przerwę rozjazdu („∫” zamiast „]”). Węzeł po stronie poziomej przesuwa się tak, żeby ukos znów był 45° –
     # pion zostaje na swoim miejscu, rozjazd / początek narożnika przesuwa się wzdłuż toru o kilka j.
@@ -274,7 +388,7 @@ for oi, o in enumerate(zob.get("obrazy", [])):
     for s in o["odcinki"]:
         obw0 = m["odcinki"].get(s["id"]); obw = obwod_gry(obw0)
         if obw != (obw0 or "").split(";", 1)[0].strip(): na_obwod += 1
-        sec = sec_id(obw) if obw else f"{POST}:_{s['id']}"
+        sec = sec_id(obw, PO(s["id"])) if obw else f"{PO(s['id'])}:_{s['id']}"
         if obw: mapa_suk.setdefault(obw, sec)
         a, b = pref + s["a"], pref + s["b"]
         pa, pb = (wezly[a]["x"], wezly[a]["y"]), (wezly[b]["x"], wezly[b]["y"])
@@ -284,7 +398,7 @@ for oi, o in enumerate(zob.get("obrazy", [])):
             if t <= 0.001: el_wezel[e["id"]] = (a, s, e); continue
             if t >= 0.999: el_wezel[e["id"]] = (b, s, e); continue
             nidw = f"{pref}e{e['id']}"
-            wezly[nidw] = {"x": round(pa[0] + (pb[0] - pa[0]) * t, 1), "y": round(pa[1] + (pb[1] - pa[1]) * t, 1), "kind": "", "ref": "", "post": POST}
+            wezly[nidw] = {"x": round(pa[0] + (pb[0] - pa[0]) * t, 1), "y": round(pa[1] + (pb[1] - pa[1]) * t, 1), "kind": "", "ref": "", "post": PE(e["id"], s["id"])}
             punkty.append((t, nidw)); el_wezel[e["id"]] = (nidw, s, e)
         punkty.append((1.0, b))
         for (t0, u), (t1, v) in zip(punkty, punkty[1:]):
@@ -297,9 +411,9 @@ for oi, o in enumerate(zob.get("obrazy", [])):
     for e in o["elementy"]:
         if e["typ"] != "zwrotnica" or not e.get("na"): continue
         lab = next((d["tekst"] for d in e.get("opisy", []) if d.get("tekst")), e["id"])
-        num = unikalna(f"{POST}:{lab}", "zwr"); nw = pref + e["na"]
+        kp = PE(e["id"]); num = unikalna(f"{kp}:{lab}", "zwr"); nw = pref + e["na"]
         wezly[nw]["kind"] = "switch"; wezly[nw]["ref"] = lab
-        switches[num] = {"num": num, "node": nw, "label": lab, "post": POST}
+        switches[num] = {"num": num, "node": nw, "label": lab, "post": kp}; el_suk[e["id"]] = num
         if (dd := next((d.get("d") for d in e.get("opisy", []) if d.get("tekst")), None)): switches[num]["lbl"] = dd   # opis z edytora
         if e.get("styl") == "plusBok": switches[num]["zas"] = "-"
         if m["elementy"].get(e["id"]): mapa_suk.setdefault(m["elementy"][e["id"]], num)
@@ -309,15 +423,15 @@ for oi, o in enumerate(zob.get("obrazy", [])):
         # przerwa izolacyjna z edytora: pulpit rysuje przerwę w torze tylko tam (lista „gaps”), jak edytor; inne granice obwodów – ciągle
         if e["typ"] == "przerwa": przerwy.add(nw); continue
         if e["typ"] == "wykolejnica":
-            nm = unikalna(f"{POST}:{lab or eid}", "wyk"); wezly[nw]["kind"] = "derail"; wezly[nw]["ref"] = lab
-            derailers[nm] = {"name": nm, "node": nw, "label": lab, "post": POST}
+            kp = PE(eid, s["id"]); nm = unikalna(f"{kp}:{lab or eid}", "wyk"); wezly[nw]["kind"] = "derail"; wezly[nw]["ref"] = lab
+            derailers[nm] = {"name": nm, "node": nw, "label": lab, "post": kp}
         else:
-            nm = unikalna(f"{POST}:{lab or eid}", "syg")
+            kp = PE(eid, s["id"]); nm = unikalna(f"{kp}:{lab or eid}", "syg")
             typ = TYP_SUK.get((e["typ"], e.get("styl")), TYP_SUK.get((e["typ"], None), "tm"))
             # kierunek na rysunku: kier +1 – od A do B odcinka obrazu
             ax, ay = W[s["a"]]["p"]; bx, by = W[s["b"]]["p"]
             w_prawo = ((bx - ax) >= 0) == (e.get("kier", 1) > 0)
-            signals[nm] = {"name": nm, "node": nw, "_w_prawo": w_prawo, "type": typ, "label": lab, "post": POST}
+            signals[nm] = {"name": nm, "node": nw, "_w_prawo": w_prawo, "type": typ, "label": lab, "post": kp}; el_suk[eid] = nm
             if (dd := next((d.get("d") for d in e.get("opisy", []) if d.get("tekst")), None)): signals[nm]["lbl"] = dd
             if e.get("styl") == "pociagowy": signals[nm]["shunt"] = False
             if e.get("styl") == "wjazdowyBezKonca": bez_konca.append(nm)      # bez trójkąta końca przebiegu wyjazdowego (jak w edytorze)
@@ -361,10 +475,18 @@ for oi, o in enumerate(zob.get("obrazy", [])):
                         if k2["sec"] == k["sec"]: k2["track"] = tekst
                     break
     szer = max([w["p"][0] for w in o["wezly"]] + [o.get("szer", 1920)]) * SKALA_X
-    pages.append({"id": f"{POST}{oi + 1}", "name": o.get("nazwa") or NAZWA, "x0": round(x_off - 40), "x1": round(x_off + szer + 40), "posts": [POST]})
+    pages.append({"id": f"{POST}{oi + 1}", "name": o.get("nazwa") or NAZWA, "x0": round(x_off - 40), "x1": round(x_off + szer + 40),
+                  "posts": [k for k, _ in POSTY if k == POST or k in {PO(s["id"]) for s in o["odcinki"]} | {PE(x) for x in post_el}]})
+    x_obrazu[o["id"]] = x_off
     x_off += szer + ODSTEP
 
 # ------------------------------------------------ stan przypięć do edytora zobrazowania (zakładka Gra)
+if WIELE:
+    lp = collections.Counter(v.get("post") for o in przypiecia_gry.values() for d_ in o.values() for v in d_.values() if v.get("post"))
+    raport.append("posterunki elementów i odcinków: " + ", ".join(f"{k} {lp[k]}" for k, _ in POSTY))
+    for st, n in spoza_ukladu.most_common():
+        raport.append(f"uwaga: {n} obiektów gry z posterunku „{st}” spoza zobrazowania – dostały posterunek sąsiadów albo główny "
+                      f"(dodaj ten posterunek w edytorze, zakładka Gra)")
 nieumieszczone -= uzyte_gry
 plik_p = zob_plik[:-len(".zob.json")] + ".przypiecia_gry.json" if zob_plik.endswith(".zob.json") else zob_plik + ".przypiecia_gry.json"
 licz = collections.Counter(v["stan"] for o in przypiecia_gry.values() for d_ in o.values() for v in d_.values())
@@ -372,6 +494,7 @@ json.dump({"opis": "Stan przypięć elementów i odcinków zobrazowania do obiek
                    "numer – po numerze z opisu, polozenie – leży na odcinku z gry, sasiedzi – obwód sąsiadów, bez – świadomie bez "
                    "obiektu gry, brak / niejednoznaczny – do przypięcia. Plik tylko do odczytu – przypięcia zapisuje się w mapie.",
            "utworzono": datetime.datetime.now().isoformat(timespec="seconds"), "kod": POST, "posterunek": NAZWA,
+           **({"posterunki": [{"kod": k, "nazwa": n} for k, n in POSTY]} if WIELE else {}),
            "liczby": dict(sorted(licz.items())), "obrazy": przypiecia_gry, "nieumieszczone": sorted(nieumieszczone)},
           open(plik_p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 if TYLKO_PRZYP:
@@ -591,7 +714,7 @@ for nm, s in signals.items():
             if not kand: break
             m = min(kand)[1]; dalsza = krawedzie[przy[m][0]]
             for j in lan:          # kikut bez obwodu gry przed przerwą należy do pierwszego odstępu za nią
-                if krawedzie[j]["sec"].startswith(f"{POST}:_"): krawedzie[j]["sec"] = dalsza["sec"]
+                if bez_obwodu(krawedzie[j]["sec"]): krawedzie[j]["sec"] = dalsza["sec"]
             pn, pm = [wezly[n]["x"], wezly[n]["y"]], [wezly[m]["x"], wezly[m]["y"]]
             krawedzie.append({"a": n, "b": m, "pts": [pn, pm], "sec": dalsza["sec"], "len": round(max(5.0, abs(pm[0] - pn[0]) / 2), 1),
                               "track": "", "line": "", "id": f"e{len(krawedzie)}", "_seg": dalsza.get("_seg"), "_kier": (pm[0] - pn[0], 0.0)})
@@ -607,13 +730,14 @@ for nm, s in signals.items():
     w_lewo = wezly[n]["x"] < wezly[n0]["x"]
     # PK blokady bez nazwy (224): szlak nazwany jak blokada w grze – „sz224ŁA”
     bid = f"sz{s['label'] or (nazwa_bl.get((gra_syg.get(nm) or '').lower()) or nm).split(':')[-1]}"
+    if WIELE and bid in blocks: bid = f"{bid}~{s['post']}"        # ta sama nazwa szlaku na dwóch posterunkach
     lbt = typ_bl.get((gra_syg.get(nm) or "").lower() + "bl") or typ_bl.get(z_strzalek.get(nm, ("",))[0].lower())
     typ = TYPY_BLOKAD.get((lbt or "").lower(), "sbl")
     if typ_bl and not lbt: raport.append(f"szlak {bid}: brak blokady {gra_syg.get(nm)}bl w grze – SBL")
     elif lbt and lbt.lower() not in TYPY_BLOKAD: raport.append(f"szlak {bid}: nieznany rodzaj blokady {lbt} – SBL")
     nazwa_szl = nazwa_bl.get((gra_syg.get(nm) or "").lower() + "bl") or nazwa_bl.get(z_strzalek.get(nm, ("",))[0].lower())
     blocks[bid] = {"id": bid, "type": typ, "nbr": "sąsiad", "internal": False,
-                   "ends": [{"boundary": n0, "outward": 1 if krawedzie[lan[0]]["a"] == n0 else -1, "entrySig": nm, "post": POST,
+                   "ends": [{"boundary": n0, "outward": 1 if krawedzie[lan[0]]["a"] == n0 else -1, "entrySig": nm, "post": s["post"],
                              **({"label": nazwa_szl} if nazwa_szl else {})}],
                    "far": n, "secsWE": secs[::-1] if w_lewo else secs, "defDir": (-1 if w_lewo else 1) * (-1 if (lbt or "").lower().endswith("wj") else 1),
                    "tor": "1", "line": "", "label": bid}
@@ -675,24 +799,79 @@ if kg and (not os.path.exists(plik_kg) or os.path.getmtime(kg) > os.path.getmtim
     raport.append(f"katalog przebiegów gry skopiowany: {kg} → {plik_kg}")
 elif not kg: raport.append("katalog przebiegów gry (przebiegi_gry.json): brak – pulpit zdalny pobierze go z gry")
 
+# ------------------------------------------------ blokada stacyjna (Ie-104 § 8 pkt 20) z edytora zobrazowania
+# Bloki projektuje człowiek w edytorze (zakładka „Blokada stacyjna”): przy zobrazowaniu bez posterunków w UT nastawnie to posterunki
+# gry (kod SUK), semafory i zwrotnice – elementy obrazów (id elementu → sygnalizator / zwrotnica SUK). Format jak „blokadaStacyjna”
+# z DoSymulatora: klucz „KOD:oznaczenie”, ramki w tej samej sekcji (x – jak węzły strony).
+def blokada_stacyjna():
+    bloki = zob.get("blokiStacyjne") or []
+    if not bloki: return None
+    klucze, sek, ramki = {}, {}, []
+    for b in bloki:
+        baza = f"{b.get('dysp') or 'BS'}:{b.get('label') or 'blok'}"; k = baza; i = 2
+        while k in klucze.values(): k = f"{baza}_{i}"; i += 1
+        klucze[b["id"]] = k
+    for b in bloki:
+        nazwa = b.get("label") or "(bez oznaczenia)"; dysp, wyk = b.get("dysp"), b.get("wyk")
+        if dysp not in KODY or wyk not in KODY:
+            raport.append(f"blok stacyjny {nazwa}: nastawnia {dysp} / {wyk} spoza posterunków zobrazowania {sorted(KODY)} – pominięty"); continue
+        def suk(ids, co):
+            w = []
+            for x in ids or []:
+                if x in el_suk: w.append(el_suk[x])
+                else: raport.append(f"blok stacyjny {nazwa}: {co} (element {x}) nie trafił na pulpit")
+            return w
+        zwr = []
+        for z in b.get("zwrotnice") or []:
+            if len(z) > 1 and z[-1] in "+-" and z[:-1] in el_suk: zwr.append(el_suk[z[:-1]] + z[-1])
+            else: raport.append(f"blok stacyjny {nazwa}: zwrotnica (element {z}) nie trafiła na pulpit")
+        syg = suk(b.get("sygnaly"), "semafor")
+        if not syg: raport.append(f"blok stacyjny {nazwa}: brak semaforów – blok niczego nie uzależnia")
+        uzal = dysp if b.get("rodzaj") == "zgoda" else wyk
+        for x in syg:
+            if signals[x]["post"] != uzal: raport.append(f"blok stacyjny {nazwa}: semafor {x} należy do {signals[x]['post']}, blok uzależnia przebiegi {uzal}")
+        sek[klucze[b["id"]]] = {"rodzaj": b.get("rodzaj") or "nakaz", "label": b.get("label") or "", "dysp": dysp, "wyk": wyk, "sygnaly": syg,
+                                "konce": suk(b.get("konce"), "koniec przebiegu"), "zwrotnice": zwr,
+                                "wymagaZgody": [klucze[z] for z in b.get("wymagaZgody") or [] if z in klucze],
+                                "zwrot": "reczny" if b.get("zwrot") == "reczny" else "samoczynny"}
+    for o in zob.get("obrazy", []):
+        if o["id"] not in x_obrazu: continue
+        for r in o.get("ramkiBs") or []:
+            w = [[klucze[x] for x in row if klucze.get(x) in sek] for row in r.get("wiersze") or []]
+            w = [row for row in w if row]
+            if not w: continue
+            p = r.get("p") or [0, 0]
+            rj = {"x": round(p[0] * SKALA_X + x_obrazu[o["id"]], 1), "y": float(p[1]), "kier": -1 if (r.get("kier") or 1) < 0 else 1, "bloki": w}
+            if r.get("h"): rj["h"] = r["h"]
+            if r.get("post") in KODY: rj["post"] = r["post"]
+            ramki.append(rj)
+    raport.append(f"blokada stacyjna: bloków {len(sek)} z {len(bloki)}, ramek {len(ramki)}")
+    return {"bloki": sek, "ramki": ramki} if sek else None
+bs_sekcja = blokada_stacyjna()
+
 for e in krawedzie: e.pop("_seg", None); e.pop("_kier", None)
 maxx = max(w["x"] for w in wezly.values()) + 40; maxy = max(w["y"] for w in wezly.values()) + 60
-wynik = {"name": f"{NAZWA} (zobrazowanie z SimRail – pulpit zdalny)", "code": POST, "orient": "ab", "sections": sekcje,
-         "width": round(maxx), "height": round(maxy), "pages": pages, "posts": {POST: NAZWA},
+wynik = {"name": f"{' + '.join(n for _, n in POSTY)} (zobrazowanie z SimRail – pulpit zdalny)", "code": POST, "orient": "ab", "sections": sekcje,
+         "width": round(maxx), "height": round(maxy), "pages": pages, "posts": {k: n for k, n in POSTY},
          "source": f"zob_do_suk.py z {os.path.basename(zob_plik)} – rysunek z edytora zobrazowania, topologia i zależności w grze",
          "nodes": wezly, "edges": krawedzie, "switches": switches, "signals": signals, "derailers": derailers,
          "blocks": blocks, "boundaries": boundaries, "farEnds": farends, "trackEnds": {}, "platforms": platforms, "labels": labels,
          "crossings": crossings, "dashed": [], "ports": {}, "routeRules": [], "bumpers": bumpers,
          # jak na obrazie z edytora: przerwy w torze tylko w tych węzłach (i pod sygnalizatorami), okna PIP, wjazdowe bez trójkąta końca
          "gaps": sorted(przerwy & set(wezly)), "trainFields": train_fields, "noEndMark": bez_konca, "trackLabels": track_labels}
-# tor bez obwodu w grze (pusty railNetworkName – gra rysuje go kreskami, Łazy 301→301k, 347k, tory 355/356…): linia przerywana
+if bs_sekcja: wynik["blokadaStacyjna"] = bs_sekcja
+# tor bez obwodu w grze (pusty railNetworkName – gra rysuje go kreskami, Łazy 301→301k, 347k, tory 355/356…): linia przerywana.
+# Tylko przy mapie z pulpitu gry (pulpit_do_zob.py) – tam brak ID = gra nie ma obwodu. Mapa utworzona w edytorze („zrodlo”: „edytor”,
+# starsze – opis) ma brak ID = jeszcze nieprzypięty: tor ciągły (uwaga właściciela 2026-11-30: KGA – 202 z 210 torów przerywanych).
+MAPA_Z_EDYTORA = mapa.get("zrodlo") == "edytor" or "Utworzona w edytorze" in (mapa.get("opis") or "")
 for e in krawedzie:
-    if e["sec"].startswith(f"{POST}:_"): e["noDetect"] = True
+    if bez_obwodu(e["sec"]) and not MAPA_Z_EDYTORA: e["noDetect"] = True
 json.dump(wynik, open(wyj, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 plik_m = re.sub(r"\.json$", "", wyj) + ".simrail.json"
 # posterunki gry przypisane do układu (okno „SimRail” w SUK): zachować z poprzedniej mapy, inaczej – posterunek ze zrzutu pulpitu
 posterunki = [NAZWA] if mapa.get("posterunek") else []
-if POSTERUNKI_REJ: posterunki = POSTERUNKI_REJ        # rejestr posterunków ma pierwszeństwo
+if WIELE: posterunki = list(dict.fromkeys(POSTERUNKI_REJ + [n for _, n in POSTY if n]))   # wszystkie posterunki zobrazowania
+elif POSTERUNKI_REJ: posterunki = POSTERUNKI_REJ      # rejestr posterunków ma pierwszeństwo
 elif os.path.exists(plik_m):
     try: posterunki = json.load(open(plik_m, encoding="utf-8")).get("posterunki") or posterunki
     except (OSError, ValueError): pass

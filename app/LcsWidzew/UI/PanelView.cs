@@ -11,7 +11,7 @@ namespace LcsWidzew.UI;
 /// Obraz szczegółowy posterunku wg Ie-104 (Rozdział 2, § 4–8). Rysowany w OnRender.
 /// Kółko myszy – powiększenie, przeciąganie LPM w pustym miejscu – przesuwanie.
 /// </summary>
-public class PanelView : FrameworkElement
+public partial class PanelView : FrameworkElement
 {
     /// <summary>Klucz drogi zajętości z SimRail w <c>Ind.Routes</c> – ta sama wartość co <c>SimRailSession.ZajetoscKlucz</c>; stała tutaj, bo PanelView.cs
     /// jest dołączany też do edytora zobrazowania, który nie ma <c>LcsWidzew.Net</c>.</summary>
@@ -184,6 +184,7 @@ public class PanelView : FrameworkElement
             case "sw": SwitchClicked?.Invoke(id, e); break;
             case "sec": SectionClicked?.Invoke(id, e); break;
             case "blk": BlockClicked?.Invoke(id, e); break;
+            case "bst": BlokStacyjnyClicked?.Invoke(id, e); break;
             case "te": TrackEndClicked?.Invoke(id, e); break;
             case "der": DerailerClicked?.Invoke(id, e); break;
             case "link": LinkClicked?.Invoke(id, e); break;
@@ -208,6 +209,7 @@ public class PanelView : FrameworkElement
             if (MidBlock(b)) { if (MidRect(b).Contains(w)) return ("blk", b.Id); continue; }
             for (int i = 0; i < b.Ends.Count; i++) if (OnPageNode(b.Ends[i].Boundary) && BlockRect(b, i).Contains(w)) return ("blk", b.Id);
         }
+        if (TrafBlokStacyjny(w) is string bst) return ("bst", bst);
         foreach (var (nid, te) in L.TrackEnds) { var n = L.Nodes[nid]; if (L.HiddenSyms.Contains(nid)) continue; if (Math.Abs(w.X - n.X) < 14 && Math.Abs(w.Y - n.Y) < 16) return ("te", te.Id); }
         // ikona nastawni (polecenia stacji: SSS, OSSS, ZSS, OZSS, OSZ)
         foreach (var l in L.Labels) if (l.Anchor == "nastawnia" && OnPage(l.X) && Math.Abs(w.X - l.X) < 16 && w.Y > l.Y - 25 && w.Y < l.Y + 10) return ("post", l.Text);
@@ -272,6 +274,7 @@ public class PanelView : FrameworkElement
                           + (bs.Info != null ? $" [{bs.Info}]" : "");
                 return $"Szlak {id} – {b.TypeName} (LK{b.Line}, tor {b.Tor}, {b.Nbr}): {(b.NoBlock ? "bez blokady" : bs.Dir == 0 ? "stan neutralny" : bs.Dir == b.Ends[e].Outward ? "kierunek WYJAZD" : "kierunek PRZYJAZD")}{req}{(bs.AwaitEnd != null ? ", ZABLOKOWANY – brak bloku końcowego" : "")}{(bs.StopEnd[e] ? ", wyjazd zamknięty" : "")}   ·  LPM: koniec przebiegu albo polecenia w panelu";
             }
+            case "bst": return OpisBlokuStacyjnego(id);
             case "te": return $"Znacznik końca przebiegu manewrowego {Station.Lbl(id)}";
             case "der": return $"Wykolejnica {L.Derailers[id].Label}: {(S.Ders[id].On ? "założona" : "zdjęta")}";
             case "prz":
@@ -721,6 +724,7 @@ public class PanelView : FrameworkElement
             for (int i = 0; i < b.Ends.Count; i++) if (OnPageNode(b.Ends[i].Boundary)) DrawBlock(dc, b, i, dpi);
         }
         foreach (var tf in L.TrainFields.Where(t => OnPage(t.X))) DrawTrainField(dc, tf, dpi);
+        RysujBlokadeStacyjna(dc, dpi);
 
         if (Overview)
         {

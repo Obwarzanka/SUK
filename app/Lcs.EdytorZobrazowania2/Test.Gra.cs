@@ -101,6 +101,65 @@ public static partial class Test
             "Usuń – przypięcie zdjęte z mapy, reszta mapy (kod, numery) bez zmian");
         Ok(w.Doc.P.Obrazy[0].Elementy.Count == o.Elementy.Count && !w.Doc.Dirty, "zakładka Gra nie zmienia zobrazowania (cofnij / zapis bez zmian)");
 
+        // łącznik z rozjazdem w jednym zaznaczeniu: ID izolacji dla odcinków i osobne ID sterowania zwrotnicy (uwaga właściciela 2026-11-30)
+        var zw = o.Elementy.FirstOrDefault(x => x.Typ == ObrSymbole.Zwrotnica);
+        if (zw != null)
+        {
+            w.View.Select(new[] { zw.Na }, odc); await Settle(w);
+            Ok(w.GraElBoxy.ContainsKey(zw.Id) && All<ComboBox>(w.GraPanel).Contains(w.GraIdBox), "tory i rozjazd zaznaczone – pole ID izolacji i osobne pole ID zwrotnicy");
+            w.GraIdBox.Text = "t_lacz;iz5"; Click(Btn(w.GraPanel, "Przypnij")); await Settle(w);
+            var zb = w.GraElBoxy[zw.Id]; zb.Text = "z_ster5";
+            Click(((Panel)zb.Parent).Children.OfType<Button>().First()); await Settle(w);
+            if (shot != null) Save(w, Path.ChangeExtension(shot, null) + "_izolacja_zwrotnica.png");
+            m = JsonNode.Parse(File.ReadAllText(ObrMapaGry.PlikDla(zob)));
+            Ok(odc.All(id => m["obrazy"][o.Id]["odcinki"][id]?.GetValue<string>() == "t_lacz;iz5") && m["obrazy"][o.Id]["elementy"][zw.Id]?.GetValue<string>() == "z_ster5"
+               && w.View.SelE.SetEquals(odc), "izolacja odcinków i sterowanie zwrotnicy zapisane z jednego zaznaczenia (zaznaczenie zostaje)");
+            w.GraIdBox.Text = "t100;iz1"; Click(Btn(w.GraPanel, "Przypnij")); await Settle(w);     // jak wcześniej – dla „Przelicz” niżej
+        }
+
+        // kilka posterunków gry na jednym zobrazowaniu: dodanie, posterunek zaznaczonych ręcznie, zmiana kodu, usunięcie
+        Ok(w.MapaGry.Posterunki.Count == 1 && w.MapaGry.Posterunki[0] == new ObrMapaGry.PosterunekGry("Testowo", "TT"), "jeden posterunek z pól „posterunek” / „kod”");
+        w.Side.SelectedItem = w.TabGra; await Settle(w);
+        Ok(Btn(w.GraPanel, "Dodaj posterunek") != null, "zakładka Gra – „Dodaj posterunek…”");
+        Ok(w.DodajPosterunekGry("Testowo Wschodnie", "tw") && !w.DodajPosterunekGry("Inne", "TW") && !w.DodajPosterunekGry("Złe", "A:B"),
+            "drugi posterunek dodany; ten sam kod i kod z „:” – odrzucone");
+        m = JsonNode.Parse(File.ReadAllText(ObrMapaGry.PlikDla(zob)));
+        Ok(m["kod"]?.GetValue<string>() == "TT" && m["posterunkiGry"] is JsonArray pg && pg.Count == 2 && pg[1]["kod"]?.GetValue<string>() == "TW"
+           && pg[1]["nazwa"]?.GetValue<string>() == "Testowo Wschodnie", "mapa: główny TT bez zmian, „posterunkiGry” z dwoma posterunkami");
+        w.View.Select(null, odc, new[] { syg.Id }); await Settle(w);
+        Ok(w.WybranePosterunek().Count == 3 && All<TextBlock>(w.GraPanel).Any(t => t.Text == "Posterunek zaznaczonych (3)") && Btn(w.GraPanel, "TW") != null,
+            "zaznaczone 2 odcinki i sygnalizator – pole „Posterunek zaznaczonych”, przyciski posterunków");
+        Click(Btn(w.GraPanel, "TW")); await Settle(w);
+        m = JsonNode.Parse(File.ReadAllText(ObrMapaGry.PlikDla(zob)));
+        Ok(m["obrazy"][o.Id]["posterunekEl"]?["odcinki"]?[odc[0]]?.GetValue<string>() == "TW" && m["obrazy"][o.Id]["posterunekEl"]?["elementy"]?[syg.Id]?.GetValue<string>() == "TW"
+           && w.StanGry.Stan(o.Id, ObrMapaGry.Odcinki, odc[1])?.Post == "TW", "posterunek TW zaznaczonych – zapis w mapie („posterunekEl”) i w stanie");
+        Ok(w.EdytujPosterunekGry("TW", "Testowo Wsch.", "tx") && w.MapaGry.PosterunekEl(o.Id, ObrMapaGry.Odcinki, odc[0]) == "TX"
+           && w.MapaGry.Posterunki.Any(p => p.Kod == "TX" && p.Nazwa == "Testowo Wsch."), "zmiana kodu posterunku – ręczne przypisania idą za kodem");
+        if (shot != null) { w.View.Fit(); await Settle(w); Save(w, Path.ChangeExtension(shot, null) + "_posterunki.png"); }
+
+        // blokada stacyjna z posterunków gry (decyzja właściciela 2026-11-30): w UT mniej niż dwa posterunki – nastawnie TT / TX z mapy gry,
+        // semafory – elementy obrazów z posterunkiem z mapy; puste pole nastawni zastąpione napisem
+        var zr = w.ZrodloBs();
+        Ok(zr.Gra && zr.Posty.Select(p => p.Id).SequenceEqual(new[] { "TT", "TX" }), $"blokada stacyjna: nastawnie z posterunków gry ({string.Join(", ", zr.Posty.Select(p => p.Id))})");
+        w.Side.SelectedItem = w.TabBs; await Settle(w);
+        Click(w.BsBtns["nakaz"]); await Settle(w);
+        var bsg = w.Doc.P.BlokiStacyjne?.LastOrDefault();
+        Ok(bsg != null && bsg.Dysp == "TT" && bsg.Wyk == "TX" && ((ComboBox)w.BsPola["dysp"]).Items.Count == 2 && ((ComboBox)w.BsPola["dysp"]).SelectedIndex == 0,
+            "Nowy nakaz – dysponująca TT, wykonawcza TX (lista nastawni z gry)");
+        var sygNr = zr.Semafor(syg.Id)?.Nazwa;
+        if (sygNr == null) Ok(true, "sygnalizator testowy bez numeru – wybór semafora pominięty");
+        else
+        {
+            var cbs = w.BsPola.TryGetValue("syg:" + sygNr, out var c0) ? (CheckBox)c0 : null;
+            Ok(cbs != null && zr.Semafor(syg.Id).Post == "TX", $"semafor {sygNr} (posterunek TX) na liście nastawni wykonawczej");
+            if (cbs != null) { cbs.IsChecked = true; Click(cbs); await Settle(w); }
+            Ok(w.Doc.P.BlokiStacyjne[^1].Sygnaly.SequenceEqual(new[] { syg.Id }) && ObrBlokadaStacyjna.Uwagi(w.ZrodloBs(), w.Doc.P.BlokiStacyjne[^1], w.Doc.P.BlokiStacyjne).Count == 0,
+                "semafor z obrazu w bloku (Id elementu), blok bez uwag");
+        }
+        if (shot != null) Save(w, Path.ChangeExtension(shot, null) + "_blokada_stacyjna.png");
+        Click(w.BsBtns["usun"]); await Settle(w);
+        Ok(w.Doc.P.BlokiStacyjne == null, "blok usunięty");
+
         // Przelicz – konwerter z repozytorium (zob_do_suk.py --tylko-przypiecia); bez Pythona – pominięte
         var wynik = w.PrzeliczGre();
         if (wynik is "brak konwertera" or "brak Pythona 3 (python / py)") Ok(true, $"Przelicz pominięte ({wynik})");
@@ -109,7 +168,12 @@ public static partial class Test
             var st = w.StanGry;
             Ok(wynik == null && st != null && st.Stan(o.Id, ObrMapaGry.Odcinki, odc[1])?.Gra == "t100;iz1" && st.Stan(o.Id, ObrMapaGry.Odcinki, odc[0])?.Stan == ObrStanGry.Mapa,
                 $"Przelicz (zob_do_suk.py): przypięcia z mapy w stanie ({wynik ?? "OK"})");
+            var p0 = st?.Stan(o.Id, ObrMapaGry.Odcinki, odc[0]); var reszta = o.Odcinki.Select(e => st?.Stan(o.Id, ObrMapaGry.Odcinki, e.Id)?.Post).Where(x => x != null).Distinct().ToList();
+            Ok(p0?.Post == "TX" && p0.PostZ == "reczny" && reszta.Contains("TT"), $"Przelicz: posterunek ręczny TX w stanie, pozostałe odcinki z posterunkami ({string.Join(", ", reszta)})");
         }
+        Ok(w.UsunPosterunekGry("TX") && w.MapaGry.Posterunki.Count == 1 && w.MapaGry.PosterunekEl(o.Id, ObrMapaGry.Odcinki, odc[0]) == null
+           && JsonNode.Parse(File.ReadAllText(ObrMapaGry.PlikDla(zob)))["posterunkiGry"] == null && !w.UsunPosterunekGry("TT"),
+            "usunięcie posterunku – przypisania znikają, mapa znów z jednym posterunkiem; ostatniego nie da się usunąć");
         if (shot != null) { w.View.Fit(); await Settle(w); Save(w, shot); }
     }
 }

@@ -52,7 +52,11 @@ public static class ObrKompilacja
                         cur.Pkt.Add(Pkt(o, l.Wezly[i]));
                         zo.Tory.Add(cur);
                     }
-                    cur.Pkt.Add(Pkt(o, l.Wezly[i + 1]));
+                    // podział odcinka na prostej (Podziel tor, obraz z gry) to sprawa edytora – na pulpicie bez śladu (uwaga właściciela 2026-11-30):
+                    // punkt w środku prostej wypada, łamana jest taka jak przed podziałem
+                    var nast = Pkt(o, l.Wezly[i + 1]);
+                    if (cur.Pkt.Count >= 2 && NaProstej(cur.Pkt[^2], cur.Pkt[^1], nast)) cur.Pkt[^1] = nast;
+                    else cur.Pkt.Add(nast);
                     cur.Ut.S1 = KmRozjazdu(l.Wezly[i + 1], q.Tor.Tor) ?? k1;
                     lastKm = k1;
                 }
@@ -119,15 +123,23 @@ public static class ObrKompilacja
                 Odstepy(ut, o, zo, el, pr[el.Id].Ut, len, uw);
             foreach (var el in o.Elementy.Where(e => e.Typ == ObrSymbole.PolePip && e.P != null && pr.GetValueOrDefault(e.Id)?.Ut != null))
                 (zo.PolaPip ??= new()).Add(new ZobSymbol { Ut = pr[el.Id].Ut, P = el.P.ToArray(), Zasieg = ObrSymbole.Rozmiar(el).ToArray() });
+            // blokada stacyjna: ramki (położenie z obrazu, bez przypięcia – bloki wskazują UT same)
+            if (o.RamkiBs is { Count: > 0 })
+                zo.RamkiBs = o.RamkiBs.Select(r => new ObrRamkaBs { Id = r.Id, P = r.P.ToArray(), Kier = r.Kier, H = r.H, Post = r.Post, Wiersze = r.Wiersze.Select(w => w.ToList()).ToList() }).ToList();
             // „bez przypięcia” wybrane przez człowieka – świadomie poza symulatorem, bez uwagi
             var brak = o.Przypiecia.Where(x => x.Stan == ObrPrzypiecie.Brak).Select(x => x.El).ToHashSet();
             int bezEl = o.Elementy.Count(el => el.Typ is not (ObrSymbole.Zwrotnica or ObrSymbole.Napis or ObrGraf.Skrzyzowanie or ObrGraf.RozjazdKrzyzowy) && pr.GetValueOrDefault(el.Id)?.Ut == null && !brak.Contains(el.Id));
             if (bezEl > 0) uw.Add($"{o.Nazwa}: {bezEl} symboli bez przypięcia – na pulpicie ich nie ma (F8, lista „do wyjaśnienia”)");
         }
+        if (p.BlokiStacyjne is { Count: > 0 })
+            z.BlokiStacyjne = System.Text.Json.JsonSerializer.Deserialize<List<ObrBlokStacyjny>>(System.Text.Json.JsonSerializer.Serialize(p.BlokiStacyjne, UtDocument.Json), UtDocument.Json);
         return new Wynik(z, uw);
     }
 
     static int[] Pkt(ObrObraz o, string wezel) => ObrGraf.Wezel(o, wezel).P.ToArray();
+    /// <summary>b leży między a i c na jednej prostej (ten sam kierunek po obu stronach).</summary>
+    static bool NaProstej(int[] a, int[] b, int[] c) =>
+        (long)(b[0] - a[0]) * (c[1] - b[1]) == (long)(b[1] - a[1]) * (c[0] - b[0]) && (long)(b[0] - a[0]) * (c[0] - b[0]) + (long)(b[1] - a[1]) * (c[1] - b[1]) > 0;
     static int[] R(double x, double y) => new[] { (int)Math.Round(x), (int)Math.Round(y) };
 
     /// <summary>

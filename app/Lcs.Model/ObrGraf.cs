@@ -111,6 +111,7 @@ public static class ObrGraf
         var e2 = new ObrOdcinek { A = w.Id, B = e.B, Styl = e.Styl };
         e.B = w.Id;
         o.Odcinki.Insert(o.Odcinki.IndexOf(e) + 1, e2);
+        o.Podzialy.Add((e.Id, e2.Id));
         foreach (var el in o.Elementy.Where(x => x.Na == e.Id))
             if (el.T > r) { el.Na = e2.Id; el.T = r >= 1 ? 0 : (el.T - r) / (1 - r); }
             else el.T = r <= 0 ? 0 : el.T / r;
@@ -216,6 +217,15 @@ public static class ObrGraf
     /// </summary>
     public static string Polacz(ObrObraz o, string wezel)
     {
+        if (NiePolaczy(o, wezel) is string why) return why;
+        var przy = Przy(o, wezel);
+        Polacz(o, Wezel(o, wezel), przy[0], przy[1]);
+        return null;
+    }
+
+    /// <summary>Powód, dla którego tor w węźle nie da się połączyć w jeden odcinek; null – da się.</summary>
+    public static string NiePolaczy(ObrObraz o, string wezel)
+    {
         var w = Wezel(o, wezel); if (w == null) return "brak węzła";
         var przy = Przy(o, wezel);
         if (przy.Count != 2) return przy.Count == 1 ? "to koniec toru – połącz go z innym końcem" : "w rozjeździe i skrzyżowaniu tory się nie łączą";
@@ -224,8 +234,45 @@ public static class ObrGraf
         var k1 = Kier(o, przy[0], wezel); var k2 = Kier(o, przy[1], wezel);
         if (!NaLinii(p1, p2, w.P) || k1.X != -k2.X || k1.Y != -k2.Y) return "tor się tu załamuje – po połączeniu nie biegłby co 45°";
         if (przy[0].Styl != przy[1].Styl) return "jeden kawałek jest z kontrolą niezajętości, drugi bez – ustaw ten sam styl";
-        Polacz(o, w, przy[0], przy[1]);
         return null;
+    }
+
+    /// <summary>Podział toru na prostej: węzeł z dwoma odcinkami w jednej linii (załamania nie) – na płótnie znacznik, do „Połącz”.</summary>
+    public static bool PodzialNaProstej(ObrObraz o, string wezel)
+    {
+        var w = Wezel(o, wezel); var przy = Przy(o, wezel);
+        if (w == null || przy.Count != 2) return false;
+        var k1 = Kier(o, przy[0], wezel); var k2 = Kier(o, przy[1], wezel);
+        return k1.X == -k2.X && k1.Y == -k2.Y;
+    }
+
+    /// <summary>
+    /// Połączenie hurtem: wszystkie podziały na prostej wewnątrz odcinków <paramref name="odcinki"/> (oba odcinki przy węźle wśród nich),
+    /// które <see cref="NiePolaczy"/> dopuszcza i <paramref name="wolno"/> (np. ten sam obiekt gry po obu stronach) zgadza się.
+    /// Zwraca liczbę połączonych i pominiętych (z powodem pierwszego pominięcia).
+    /// </summary>
+    public static (int Polaczone, int Pominiete, string Powod) PolaczWszystkie(ObrObraz o, IEnumerable<string> odcinki, Func<ObrOdcinek, ObrOdcinek, string> wolno = null)
+    {
+        var se = odcinki.ToHashSet();
+        int ok = 0, skip = 0; string powod = null;
+        var zbadane = new HashSet<string>();
+        while (true)
+        {
+            var kand = o.Wezly.Where(w => !zbadane.Contains(w.Id)).Select(w => (w, przy: Przy(o, w.Id)))
+                .FirstOrDefault(z => z.przy.Count == 2 && z.przy.All(e => se.Contains(e.Id)));
+            if (kand.w == null) break;
+            zbadane.Add(kand.w.Id);
+            var why = NiePolaczy(o, kand.w.Id) ?? wolno?.Invoke(kand.przy[0], kand.przy[1]);
+            if (why != null)
+            {
+                // załamanie to nie podział – nie liczy się jako pominięte
+                if (PodzialNaProstej(o, kand.w.Id)) { skip++; powod ??= why; }
+                continue;
+            }
+            Polacz(o, kand.w, kand.przy[0], kand.przy[1]);
+            ok++;
+        }
+        return (ok, skip, powod);
     }
 
     /// <summary>Połączenie dwóch końców torów odcinkiem (co 45°) i scalenie na prostej; null – połączone, inaczej powód.</summary>
@@ -324,6 +371,7 @@ public static class ObrGraf
         foreach (var el in o.Elementy.Where(x => x.Na == e2.Id)) { el.Na = e1.Id; el.T = r + el.T * (1 - r); }
         e1.B = e2.B;
         o.Odcinki.Remove(e2);
+        o.Polaczenia.Add((e1.Id, e2.Id));
         o.Przypiecia.RemoveAll(p => p.El == e2.Id);
         o.Wezly.Remove(w);
     }

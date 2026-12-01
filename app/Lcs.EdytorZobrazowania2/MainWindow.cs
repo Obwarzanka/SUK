@@ -78,6 +78,7 @@ public partial class MainWindow : Window
         InitSymbole();
         InitKlocki();
         InitGra();
+        InitBlokadaStacyjna();
         View.EmptyText = "Nowy… – zobrazowanie do projektu UT (*.ut.json)\nOtwórz… – istniejące zobrazowanie (*.zob.json)";
         GridBox.Click += (s, e) => { View.ShowGrid = GridBox.IsChecked == true; View.InvalidateVisual(); };
         RzedyBox.Click += (s, e) => { View.ShowRzedy = RzedyBox.IsChecked == true; View.InvalidateVisual(); };
@@ -310,6 +311,7 @@ public partial class MainWindow : Window
         if (Side.SelectedItem == TabUt && panelUt == null) { RefreshUt(); panelUt = Obraz; }
         if (Side.SelectedItem == TabWyjasnienia && panelWyj == null) { RefreshWyjasnienia(); panelWyj = Obraz; }
         if (Side.SelectedItem == TabGra) RefreshGra();
+        if (Side.SelectedItem == TabBs) RefreshBs();
     }
     void Refresh()
     {
@@ -445,7 +447,39 @@ public partial class MainWindow : Window
     void Ch(string what, Action<ObrObraz> act)
     {
         var id = Current;
-        Doc.Change(what, p => { var o = p.Obrazy.FirstOrDefault(x => x.Id == id); if (o != null) act(o); });
+        ObrObraz zm = null;
+        Doc.Change(what, p => { var o = p.Obrazy.FirstOrDefault(x => x.Id == id); if (o != null) { o.Podzialy.Clear(); o.Polaczenia.Clear(); act(o); zm = o; } });
+        if (zm != null) { PodzialyDoMapyGry(zm); zm.Podzialy.Clear(); zm.Polaczenia.Clear(); }
+    }
+
+    /// <summary>
+    /// Podział / połączenie odcinka nie zmienia obiektu gry (uwaga właściciela 2026-11-30: dzielenie i łączenie w edytorze bez wpływu na eksport):
+    /// nowa część dostaje obiekt gry dzielonego odcinka, połączony odcinek bez obiektu – obiekt części włączonej.
+    /// </summary>
+    void PodzialyDoMapyGry(ObrObraz o)
+    {
+        if (MapaGry == null || o.Podzialy.Count + o.Polaczenia.Count == 0) return;
+        bool zapis = false;
+        foreach (var (z, nowy) in o.Podzialy)
+            if (MapaGry.Gra(o.Id, ObrMapaGry.Odcinki, z) is string g && MapaGry.Gra(o.Id, ObrMapaGry.Odcinki, nowy) == null)
+            {
+                MapaGry.Ustaw(o.Id, ObrMapaGry.Odcinki, nowy, g); StanGry?.Ustaw(o.Id, ObrMapaGry.Odcinki, nowy, g); zapis = true;
+                if (MapaGry.PosterunekEl(o.Id, ObrMapaGry.Odcinki, z) is string k) MapaGry.UstawPosterunekEl(o.Id, ObrMapaGry.Odcinki, nowy, k);
+            }
+        foreach (var (zostaje, znika) in o.Polaczenia)
+            if (MapaGry.Gra(o.Id, ObrMapaGry.Odcinki, zostaje) == null && MapaGry.Gra(o.Id, ObrMapaGry.Odcinki, znika) is string g)
+            { MapaGry.Ustaw(o.Id, ObrMapaGry.Odcinki, zostaje, g); StanGry?.Ustaw(o.Id, ObrMapaGry.Odcinki, zostaje, g); zapis = true; }
+        if (!zapis) return;
+        try { MapaGry.Zapisz(); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Message("Nie można zapisać mapy gry: " + ex.Message); }
+    }
+
+    /// <summary>Sprzeciw mapy gry wobec połączenia dwóch odcinków: różne obiekty gry – po połączeniu jeden by zniknął z pulpitu.</summary>
+    string SprzeciwGry(ObrOdcinek e1, ObrOdcinek e2)
+    {
+        if (MapaGry == null || Obraz == null) return null;
+        string g1 = MapaGry.Gra(Obraz.Id, ObrMapaGry.Odcinki, e1.Id), g2 = MapaGry.Gra(Obraz.Id, ObrMapaGry.Odcinki, e2.Id);
+        return g1 != null && g2 != null && g1 != g2 ? $"kawałki to różne obiekty gry ({g1} i {g2}) – po połączeniu jeden zniknąłby z pulpitu" : null;
     }
 
     /// <summary>Obraz, którego nazwę pokazuje pole nazwy.</summary>

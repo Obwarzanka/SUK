@@ -102,6 +102,7 @@ public partial class KomputerZaleznosci
         }
         if (rt.EndKind is "szlak" or "szlakM" && !BlockAllowsExit(rt.End, L.Signals[rt.Start].Dir)) why.Add($"blokada liniowa {rt.End}: brak kierunku WYJAZD, szlak zamknięty lub pierwszy odstęp zajęty");
         if (forSetting && rt.Type == "P" && WjazdBezBlokuKoncowego(rt.Start) is string bk) why.Add(bk);
+        BlokadaStacyjnaPrzeszkody(rt, forSetting, why);
         if (forSetting && rt.EndKind == "szlak" && PwlBlocks(rt.End, L.Signals[rt.Start].Dir)) why.Add($"blokada półsamoczynna {rt.End}: przeciwwtórność liniowa (Pwl) – sygnał zezwalający już był podany, najpierw blok początkowy ({rt.End} Po)");
         if (rt.Type == "M" && L.Signals[rt.Start].Type == "wjazdowy" && !rt.Passed)
         {
@@ -216,6 +217,7 @@ public partial class KomputerZaleznosci
         }
         Routes[r.Uid] = r;
         Sigs[r.Start].Route = r.Uid;
+        BlokadaStacyjnaWykorzystaj(r);
         if (r.EndKind == "sig") Sigs[r.End].RouteEnd = r.Uid;
         return (true, null, r);
     }

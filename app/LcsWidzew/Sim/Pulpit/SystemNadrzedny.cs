@@ -107,6 +107,16 @@ public class SystemNadrzedny
         ["ZKB"] = new("ZKB", "zmiana kierunku blokady", false),
         ["OZKB"] = new("oZKB", "odwołanie zmiany kierunku blokady", false),
         ["PZM"] = new("PZM", "pozwolenie na zmianę kierunku blokady", false),
+        // blokada stacyjna (Ie-104 zał. – polecenia pkt 8; aDn / aZZ – doraźne cofnięcie, Ie-20 § 19 ust. 5, skróty uzgodnione z właścicielem)
+        ["DN"] = new("Dn", "blokada stacyjna: danie nakazu (nastawnia dysponująca)", false),
+        ["ODN"] = new("oDn", "blokada stacyjna: odwołanie dania nakazu (niewykorzystanego)", false),
+        ["ZOZ"] = new("zOz", "blokada stacyjna: zwrot otrzymanej zgody (niewykorzystanej)", false),
+        ["DNSZ"] = new("DnSz", "blokada stacyjna: danie nakazu na sygnał zastępczy", true),
+        ["ODNSZ"] = new("oDnSz", "blokada stacyjna: odwołanie dania nakazu na sygnał zastępczy", false),
+        ["ZZ"] = new("ZZ", "blokada stacyjna: danie zgody (nastawnia wykonawcza)", false),
+        ["OZZ"] = new("oZZ", "blokada stacyjna: odwołanie dania zgody", false),
+        ["ADN"] = new("aDn", "blokada stacyjna: doraźne (awaryjne) cofnięcie nakazu", true),
+        ["AZZ"] = new("aZZ", "blokada stacyjna: doraźne (awaryjne) cofnięcie zgody", true),
         ["NN"] = new("NN", "załączenie napięcia nastawczego", true),
         ["ONN"] = new("oNN", "odłączenie napięcia nastawczego", false),
         ["AGR"] = new("AGR", "ręczne uruchomienie agregatu (polecenie dodatkowe)", false),
@@ -120,6 +130,13 @@ public class SystemNadrzedny
         ["ZP"] = "ZCZ", ["DZ"] = "ZDP", ["RK"] = "KSR", ["ZER"] = "ZEROLO", ["ZLO"] = "ZEROLO", ["ZT"] = "ZMK", ["OT"] = "OZMK",
         ["WZ"] = "PLUS", ["WD"] = "MINUS", ["MINUSBZ"] = "MINBZ", ["BKA"] = "AZK", ["NN1"] = "NN", ["NN0"] = "ONN",
         ["POCIAG"] = "POCIAG", ["MANEWR"] = "MANEWR", ["KO"] = "BKON", ["BKON"] = "BKON"
+    };
+
+    /// <summary>Polecenia blokady stacyjnej i strona, która je wydaje (true – nastawnia dysponująca, false – wykonawcza).</summary>
+    public static readonly Dictionary<string, bool> BsCodes = new()
+    {
+        ["DN"] = true, ["ODN"] = true, ["ZOZ"] = true, ["DNSZ"] = true, ["ODNSZ"] = true, ["ADN"] = true,
+        ["ZZ"] = false, ["OZZ"] = false, ["AZZ"] = false,
     };
 
     static readonly HashSet<string> BlockCodes = new() { "WBL", "BKON", "PO", "POZ", "DPO", "DKO", "OWBL", "PZK", "ZWBL", "AZK", "ZKB", "OZKB", "PZM" };
@@ -210,6 +227,8 @@ public class SystemNadrzedny
                 "der" => L.Derailers.Values.Select(d => (d.Name, d.Post, d.Label)),
                 "blk" => L.Blocks.Values.SelectMany(b => new[] { (b.Id, "", b.Id) }.Concat(b.Ends.Where(x => !string.IsNullOrEmpty(x.Label)).Select(x => (b.Id, x.Post ?? "", x.Label)))),
                 "end" => L.TrackEnds.Values.Select(t => (t.Id, Station.PostOf(t.Id), t.Disp)),
+                // blok stacyjny: oznaczenie (DnX1) albo bez przedrostka (X1); posterunek – obie nastawnie, więc wybór po obrazie
+                "bs" => L.BlokiStacyjne.Values.SelectMany(b => new[] { (b.Id, b.Dysp ?? "", b.Label), (b.Id, b.Wyk ?? "", b.Label), (b.Id, b.Dysp ?? "", BezPrzedrostka(b.Label)), (b.Id, b.Wyk ?? "", BezPrzedrostka(b.Label)) }),
                 _ => Enumerable.Empty<(string, string, string)>()
             };
             var list = candidates.ToList();
@@ -227,6 +246,8 @@ public class SystemNadrzedny
         }
         return null;
     }
+
+    static string BezPrzedrostka(string l) => l == null ? "" : l.StartsWith("DnSz", StringComparison.OrdinalIgnoreCase) && l.Length > 4 ? l[4..] : l.StartsWith("Dn", StringComparison.OrdinalIgnoreCase) && l.Length > 2 ? l[2..] : l;
 
     /// <summary>Nazwy obiektów ze spacją (np. szlak „W 101”, odcinek „W 101-1”) – po złożeniu wielkimi literami.</summary>
     HashSet<string> MultiWordNames()
@@ -342,6 +363,11 @@ public class SystemNadrzedny
                 return sc == null ? (null, $"Nieznany odcinek „{a0}”") : (P(sc), null);
             }
         }
+        if (BsCodes.ContainsKey(code))
+        {
+            var k = Resolve(c, a0, "bs");
+            return k == null ? (null, $"Nieznany blok blokady stacyjnej „{a0}” (np. DnX1, Oz)") : (P(k), null);
+        }
         if (BlockCodes.Contains(code))
         {
             var b = Resolve(c, a0, "blk");
@@ -430,6 +456,7 @@ public class SystemNadrzedny
         if (a == null) return ("Polecenie", "");
         if (code is "POCIAG" or "MANEWR" && args.Count > 1) return ("Przebieg", string.Join("|", args.Select(x => Resolve(c, x, "sig", "end", "sec") ?? x)));
         if (BlockCodes.Contains(code)) return ("Blokada liniowa", Resolve(c, a, "blk") ?? a);
+        if (BsCodes.ContainsKey(code)) return ("Blokada stacyjna", Resolve(c, a, "bs") ?? a);
         string[] kinds = code switch
         {
             "PLUS" or "MINUS" or "PLUSBZ" or "MINBZ" or "KSR" => new[] { "sw", "der" },
@@ -525,6 +552,16 @@ public class SystemNadrzedny
                 key = Resolve(c, a0, "blk"); if (key == null) return ($"Nieznana blokada „{a0}”", null, null); break;
             case "NN":
                 key = null; break;
+            case "DNSZ":
+            case "ADN":
+            case "AZZ":
+            {
+                key = Resolve(c, a0, "bs"); if (key == null) return ($"Nieznany blok blokady stacyjnej „{a0}”", null, null);
+                var b = L.BlokiStacyjne[key];
+                if (code == "DNSZ" && !b.NaSz) return ($"{b.Label} nie jest nakazem na sygnał zastępczy", null, null);
+                if (code != "DNSZ" && S.Kz.BlokiSt[key].Stan == StanBs.Brak) return ($"Blok {b.Label} w stanie podstawowym – nie ma czego cofnąć", null, null);
+                return (null, key, new() { key });
+            }
             default:
                 return (null, a0, new());
         }
@@ -542,6 +579,8 @@ public class SystemNadrzedny
         "PLUSBZ" or "MINBZ" => new() { "Przekonaj się, że zwrotnica nie jest zajęta i nic się do niej nie zbliża (§15 ust. 3).", "Wymagany zapis w książce kontroli urządzeń i powiadomienie automatyka." },
         "KSR" => new() { "Sprawdź w terenie iglice, zamknięcia nastawcze, pręt nastawczy i pręty kontrolne (§22 ust. 3 pkt 1).", "Zamknij iglicę odlegającą zamkiem zapasowym; jazdy pociągowe max 40 km/h (§22 ust. 3 pkt 3, 7)." },
         "ZEROLO" => new() { "Stwierdź, że na odcinku nie ma pojazdu kolejowego.", "Po zerowaniu odcinek oczekuje na pierwszy przejazd – jazda na sygnał zastępczy lub rozkaz pisemny." },
+        "DNSZ" => new() { "Nakaz na sygnał zastępczy – tylko po sprawdzeniu przyczyny braku sygnału zezwalającego (Ie-20 § 19).", "Odnotuj w książce przebiegów." },
+        "ADN" or "AZZ" => new() { "Doraźne cofnięcie tylko w razie potrzeby (Ie-20 § 19 ust. 5); bez zezwolenia dyżurnego – wyłącznie przy zagrożeniu bezpieczeństwa (ust. 6).", "Wymagany zapis w książce kontroli urządzeń z podaniem przyczyny." },
         "NN" => new() { "Upewnij się, że pracownicy utrzymania nie pracują przy napędach zwrotnicowych (§13 ust. 10)." },
         "AZK" => new() { "Normalna zmiana kierunku jest niemożliwa (§20 ust. 5 pkt 1).", "Szlak pomiędzy posterunkami jest wolny od pojazdów (§20 ust. 5 pkt 2).", "AZK wydaje posterunek, który będzie przyjmował pociągi (kierunek PRZYJAZD)." },
         _ => new()
@@ -584,6 +623,17 @@ public class SystemNadrzedny
         // polecenia stacji (ISDR): adresem jest posterunek – stanowisko musi nim sterować
         if (code is "SSS" or "OSSS" or "ZSS" or "OZSS" && ResolvePost(args.FirstOrDefault()) is string ps && !Controls(c, ps))
             return $"Posterunek {PostName(ps)} nie należy do obszaru sterowania tego stanowiska – steruje nim {DeskName(Control.GetValueOrDefault(ps))}";
+        // blokada stacyjna: Dn / zOz / aDn wydaje nastawnia dysponująca, ZZ / oZZ / aZZ – wykonawcza (Ie-20 § 19)
+        if (BsCodes.TryGetValue(code, out var dysp))
+        {
+            var k = Resolve(c, args.FirstOrDefault(), "bs"); if (k == null) return null;
+            var b = L.BlokiStacyjne[k]; var post = dysp ? b.Dysp : b.Wyk;
+            return Controls(c, post) ? null : $"Polecenie {Codes[code].Code} wydaje nastawnia {(dysp ? "dysponująca" : "wykonawcza")} {PostName(post)} – steruje nią {DeskName(Control.GetValueOrDefault(post ?? ""))}";
+        }
+        // nastawnia dająca nakaz może nastawić „Stój” na semaforze, którego nakaz dotyczy (KOMPUTERY.pdf Tabela 26)
+        if (code == "STOJ" && Resolve(c, args.FirstOrDefault(), "sig") is string sg
+            && L.BlokiStacyjne.Values.Any(b => b.Nakaz && b.Sygnaly.Contains(sg) && Controls(c, b.Dysp) && S.Kz.BlokiSt[b.Id].Stan != StanBs.Brak))
+            return null;
         foreach (var a in args)
         {
             var k = Resolve(c, a); if (k == null) continue;

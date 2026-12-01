@@ -79,6 +79,26 @@ public class BlockState
     public bool Busy => ReleaseUntil != null || AzkUntil != null;
 }
 
+/// <summary>Stan logiczny pary bloków blokady stacyjnej (Ie-104 § 8 pkt 20 ust. 1 lit. d–e).</summary>
+public enum StanBs { Brak, Przeblok, Dany, Wykorzystany, Awaryjny }
+
+/// <summary>
+/// Blok blokady stacyjnej w komputerze zależności. Przeblok – przekazanie do drugiej nastawni (stan przejściowy, żółty migający):
+/// po <see cref="PrzeblokDo"/> blok przechodzi w <see cref="Cel"/>. To jedyne miejsce wymiany między stronami bloku – przy łączu KZ–KZ
+/// (osobne serwery nastawni) zastąpi je telegram sąsiedniego KZ.
+/// </summary>
+public class BlokStacyjnyStan
+{
+    public string Id;
+    public StanBs Stan;
+    public StanBs Cel;
+    public double PrzeblokDo;
+    /// <summary>Przebieg, który wykorzystał blok (uid), albo sygnalizator z sygnałem zastępczym („Sz:” + nazwa).</summary>
+    public string Uzycie;
+    /// <summary>Przebieg zwolniony – blok wykorzystany czeka na zwrot poleceniem (zwrot ręczny).</summary>
+    public bool UzycieZakonczone;
+}
+
 /// <summary>Zasilanie wg statusu karty <see cref="Zasilanie"/> (kopia w komputerze zależności).</summary>
 public class PowerState
 {

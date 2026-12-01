@@ -68,8 +68,8 @@ public partial class MainWindow
         GraPanel.Children.Add(Note($"Posterunek gry: {MapaGry.Posterunek} ({MapaGry.Kod}). Mapa: {Path.GetFileName(MapaGry.Plik)} – przypięcie zapisuje się od razu."));
         var bp = new WrapPanel { Margin = new Thickness(0, 0, 0, 6) };
         bp.Children.Add(Btn("Przelicz (F5)", (s, e) => PrzeliczGre(), "Stan przypięć z konwertera (zob_do_suk.py --tylko-przypiecia): po numerze, położeniu, sąsiadach. Zobrazowanie zapisuje się najpierw."));
-        bp.Children.Add(Btn("Zmień posterunek…", (s, e) => ZmienPosterunekGry(), "Nazwa posterunku w grze i kod SUK w mapie gry (np. poprawka literówki); przypięcia zostają"));
         GraPanel.Children.Add(bp);
+        PosterunkiGra();
         if (StanGry == null) GraPanel.Children.Add(Note("Brak stanu przypięć – „Przelicz” (albo posterunek.cmd przypiecia <układ>)."));
         else
         {
@@ -81,12 +81,15 @@ public partial class MainWindow
 
         // --- wybrane na płótnie
         var (rodzaj, ids) = WybraneGra();
-        GraPanel.Children.Add(Label(ids.Count == 0 ? "Zaznacz na płótnie element (semafor, tarcza, zwrotnica…) albo tor." :
-                                    ids.Count == 1 ? OpisGra(rodzaj, ids[0]) : $"Zaznaczone odcinki toru: {ids.Count}"));
+        if (ids.Count > 0 || WybranePosterunek().Count == 0)
+            GraPanel.Children.Add(Label(ids.Count == 0 ? "Zaznacz na płótnie element (semafor, tarcza, zwrotnica…) albo tor." :
+                                        ids.Count == 1 ? OpisGra(rodzaj, ids[0]) : $"Zaznaczone odcinki toru (izolacja): {ids.Count}"));
         if (ids.Count > 0)
         {
             PolePrzypiecia(GraPanel, GraIdBox, rodzaj, ids);
         }
+        ElementyGraWZaznaczeniu(rodzaj, ids);
+        PolePosterunku();
 
         BlokadyGra();
 
@@ -164,6 +167,50 @@ public partial class MainWindow
         panel.Children.Add(row);
     }
 
+    /// <summary>Pola ID gry zwrotnic / elementów w zaznaczeniu z torami (id elementu → pole) – dla testu.</summary>
+    public readonly Dictionary<string, ComboBox> GraElBoxy = new();
+
+    /// <summary>
+    /// Zwrotnice i inne elementy z obiektem gry w zaznaczeniu, którego nie obejmuje pole główne (np. łącznik zaznaczony z rozjazdami:
+    /// pole główne – ID izolacji dla odcinków toru, tu – osobne ID sterowania dla każdej zwrotnicy). Każdy element ma własne pole
+    /// i „Przypnij” (Enter), zapis od razu w mapie.
+    /// </summary>
+    void ElementyGraWZaznaczeniu(string rodzaj, List<string> ids)
+    {
+        GraElBoxy.Clear();
+        var o = Obraz;
+        var el = WybranePosterunek().Where(x => x.Rodzaj == ObrMapaGry.Elementy && !(rodzaj == ObrMapaGry.Elementy && ids.Contains(x.Id)))
+                                    .Select(x => x.Id).Distinct().ToList();
+        if (el.Count == 0) return;
+        GraPanel.Children.Add(new TextBlock { Text = $"Zwrotnice i elementy w zaznaczeniu ({el.Count})", TextWrapping = TextWrapping.Wrap,
+                                             FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 10, 0, 2) });
+        GraPanel.Children.Add(Note(rodzaj == ObrMapaGry.Odcinki
+            ? "Pole wyżej – ID izolacji (obwodu) dla zaznaczonych odcinków toru; tu – ID sterowania, każdy element osobno."
+            : "Każdy element ma własne ID gry."));
+        foreach (var id in el.Take(12))
+        {
+            var e = o.Elementy.FirstOrDefault(x => x.Id == id); if (e == null) continue;
+            var (tekst, brak) = StanPrzypiecia(ObrMapaGry.Elementy, id);
+            GraPanel.Children.Add(new TextBlock { Text = $"{OpisGra(ObrMapaGry.Elementy, id)}: {tekst}", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 1),
+                                                 Foreground = brak ? BladFg : Brushes.Black });
+            var box = new ComboBox { IsEditable = true, Width = 200, Margin = new Thickness(0, 0, 4, 0), ToolTip = "ID obiektu gry (railNetworkName) – wpisz albo wybierz. Enter – Przypnij" };
+            var kand = (StanGry?.Stan(o.Id, ObrMapaGry.Elementy, id)?.Kandydaci ?? Array.Empty<string>()).ToList();
+            foreach (var k in kand.Concat(MapaGry.Znane(ObrMapaGry.Elementy, ObrMapaGry.RodzajElementu(e.Typ)).Except(kand))) box.Items.Add(k);
+            var biez = MapaGry.Gra(o.Id, ObrMapaGry.Elementy, id) ?? StanGry?.Stan(o.Id, ObrMapaGry.Elementy, id)?.Gra;
+            box.Text = biez != null && biez != ObrMapaGry.Bez ? biez : kand.FirstOrDefault() ?? "";
+            var sel = (ObrMapaGry.Elementy, new List<string> { id });
+            box.Tag = sel; box.PreviewKeyDown += PrzypnijEnter;
+            GraElBoxy[id] = box;
+            var row = new WrapPanel();
+            row.Children.Add(box);
+            row.Children.Add(Btn("Przypnij", (s, a) => PrzypnijGra(box.Text, sel), "Zapisz w mapie: ten element = ten obiekt gry"));
+            row.Children.Add(new Border { Width = 4 });
+            row.Children.Add(Btn("Bez", (s, a) => PrzypnijGra(ObrMapaGry.Bez, sel), "Świadomie bez obiektu gry"));
+            GraPanel.Children.Add(row);
+        }
+        if (el.Count > 12) GraPanel.Children.Add(Note($"… i {el.Count - 12} dalszych – zaznacz mniej, żeby je przypiąć"));
+    }
+
     void PrzypnijEnter(object s, System.Windows.Input.KeyEventArgs e)
     {
         if (e.Key != System.Windows.Input.Key.Enter || s is not ComboBox { Tag: ValueTuple<string, List<string>> sel } box) return;
@@ -187,6 +234,11 @@ public partial class MainWindow
             return;
         }
         PolePrzypiecia(PropPanel, WlGraIdBox, rodzaj, new List<string> { id });
+        if (MapaGry.Posterunki.Count > 1)
+        {
+            var (k, opis) = PosterunekPozycji(rodzaj, id);
+            PropPanel.Children.Add(Label($"Posterunek: {k ?? "?"} – {opis} (zmiana – zakładka Gra)"));
+        }
     }
 
     /// <summary>Nowa mapa gry dla zobrazowania bez pulpitu SimRail (zapisanego – mapa leży obok pliku). Bez podanych wartości – pyta.</summary>
@@ -208,6 +260,136 @@ public partial class MainWindow
         if (MapaGry == null) return false;
         Message($"Gra: utworzono mapę {Path.GetFileName(MapaGry.Plik)} ({MapaGry.Posterunek}, {MapaGry.Kod}) – wpisz ID obiektów gry we Właściwościach albo w zakładce Gra");
         RefreshWlasciwosci();
+        return true;
+    }
+
+    /// <summary>
+    /// Posterunki gry zobrazowania (LCS, sąsiednie nastawnie na jednym rysunku): lista z „Zmień…” / „Usuń”, „Dodaj posterunek…”.
+    /// Pierwszy – główny (kod układu SUK). Posterunek elementu / odcinka przypisuje konwerter (z gry, po prefiksie nastawni w ID, po sąsiadach);
+    /// ręcznie – <see cref="PolePosterunku"/>.
+    /// </summary>
+    void PosterunkiGra()
+    {
+        var l = MapaGry.Posterunki;
+        GraPanel.Children.Add(new TextBlock { Text = $"Posterunki gry ({l.Count})", FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 4, 0, 2) });
+        if (l.Count > 1) GraPanel.Children.Add(Note("Pierwszy – główny. Elementy i odcinki dostają posterunek z gry, po prefiksie nastawni w ID albo po sąsiednich odcinkach (Przelicz). Inaczej – zaznacz i wybierz posterunek niżej."));
+        foreach (var (p, i) in l.Select((p, i) => (p, i)))
+        {
+            var row = new DockPanel { Margin = new Thickness(0, 1, 0, 1) };
+            var bt = new StackPanel { Orientation = Orientation.Horizontal };
+            var kod = p.Kod;
+            bt.Children.Add(Btn("Zmień…", (s, e) => EdytujPosterunekGry(kod), "Nazwa posterunku w grze i kod SUK (np. poprawka literówki); przypięcia zostają"));
+            if (l.Count > 1) { bt.Children.Add(new Border { Width = 4 }); bt.Children.Add(Btn("Usuń", (s, e) => UsunPosterunekGry(kod), "Usuń posterunek z zobrazowania (ręczne przypisania do niego znikają)")); }
+            DockPanel.SetDock(bt, System.Windows.Controls.Dock.Right); row.Children.Add(bt);
+            row.Children.Add(new TextBlock { Text = $"{p.Kod} – {p.Nazwa}" + (i == 0 && l.Count > 1 ? "  (główny)" : ""), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
+            GraPanel.Children.Add(row);
+        }
+        GraPanel.Children.Add(new WrapPanel { Margin = new Thickness(0, 2, 0, 6), Children = { Btn("Dodaj posterunek…", (s, e) => DodajPosterunekGry(),
+            "Drugi (kolejny) posterunek gry na tym zobrazowaniu: nazwa jak w grze (np. Kraków Główny) i kod SUK (np. KG)") } });
+    }
+
+    public bool DodajPosterunekGry(string nazwa = null, string kod = null)
+    {
+        if (MapaGry == null) return false;
+        nazwa ??= NoPrompt ? null : Zapytaj("Nazwa posterunku w grze (SimRail) – jak w grze, np. Kraków Główny", "");
+        if (string.IsNullOrWhiteSpace(nazwa)) return false;
+        kod ??= NoPrompt ? null : Zapytaj("Kod posterunku SUK (np. KG) – prefiks obiektów na pulpicie", "");
+        if (string.IsNullOrWhiteSpace(kod)) return false;
+        return ZmianaPosterunkow(() => MapaGry.DodajPosterunek(nazwa, kod), $"dodano posterunek {kod.Trim().ToUpperInvariant()} ({nazwa.Trim()}) – Przelicz (F5) przypisze mu elementy");
+    }
+
+    public bool EdytujPosterunekGry(string kodByl, string nazwa = null, string kod = null)
+    {
+        var p = MapaGry?.Posterunki.FirstOrDefault(x => x.Kod == kodByl);
+        if (p == null) return false;
+        nazwa ??= NoPrompt ? null : Zapytaj("Nazwa posterunku w grze (SimRail)", p.Nazwa);
+        if (string.IsNullOrWhiteSpace(nazwa)) return false;
+        kod ??= NoPrompt ? null : Zapytaj("Kod posterunku SUK", p.Kod);
+        if (string.IsNullOrWhiteSpace(kod)) return false;
+        return ZmianaPosterunkow(() => MapaGry.ZmienPosterunek(kodByl, nazwa, kod), $"posterunek {kod.Trim().ToUpperInvariant()} ({nazwa.Trim()}) – zapisano w mapie");
+    }
+
+    public bool UsunPosterunekGry(string kod)
+    {
+        if (MapaGry == null) return false;
+        if (!NoPrompt && MessageBox.Show(this, $"Usunąć posterunek {kod} z zobrazowania? Ręczne przypisania elementów do niego znikną (Przelicz przypisze je od nowa).",
+                                         "Posterunki gry", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return false;
+        return ZmianaPosterunkow(() => MapaGry.UsunPosterunek(kod), $"usunięto posterunek {kod} – Przelicz (F5) przypisze elementy od nowa");
+    }
+
+    bool ZmianaPosterunkow(Func<string> zmiana, string ok)
+    {
+        string blad;
+        try { blad = zmiana(); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { blad = "nie można zapisać mapy gry: " + ex.Message; }
+        Message("Gra: " + (blad ?? ok));
+        RefreshGra();
+        return blad == null;
+    }
+
+    /// <summary>Zaznaczone do wyboru posterunku: odcinki toru, elementy z obiektem gry, zwrotnice zaznaczonych rozjazdów.</summary>
+    public List<(string Rodzaj, string Id)> WybranePosterunek()
+    {
+        var o = Obraz; var l = new List<(string Rodzaj, string Id)>();
+        if (o == null) return l;
+        foreach (var id in View.SelE) l.Add((ObrMapaGry.Odcinki, id));
+        foreach (var el in o.Elementy.Where(e => View.SelEl.Contains(e.Id) && ObrMapaGry.RodzajElementu(e.Typ) != null)) l.Add((ObrMapaGry.Elementy, el.Id));
+        foreach (var w in View.SelW)
+            if (ObrSymbole.ZwrotnicaW(o, w) is { } z && !l.Contains((ObrMapaGry.Elementy, z.Id))) l.Add((ObrMapaGry.Elementy, z.Id));
+        return l;
+    }
+
+    /// <summary>Posterunek elementu / odcinka: kod i skąd (ręcznie z mapy, inaczej ze stanu konwertera).</summary>
+    (string Kod, string Opis) PosterunekPozycji(string rodzaj, string id)
+    {
+        var o = Obraz;
+        if (MapaGry.PosterunekEl(o.Id, rodzaj, id) is string k) return (k, ObrStanGry.OpisPost("reczny"));
+        var p = StanGry?.Stan(o.Id, rodzaj, id);
+        return (p?.Post, ObrStanGry.OpisPost(p?.Post == null ? null : p.PostZ));
+    }
+
+    /// <summary>
+    /// Posterunek zaznaczonych (tylko przy kilku posterunkach): stan każdej pozycji i przyciski – „Automatycznie” albo kod posterunku.
+    /// Działa na całe zaznaczenie (prostokąt wokół stacji – wszystkie jej tory i elementy naraz). Zapis od razu w mapie.
+    /// </summary>
+    void PolePosterunku()
+    {
+        var posty = MapaGry.Posterunki; var sel = WybranePosterunek();
+        if (posty.Count < 2 || sel.Count == 0) return;
+        GraPanel.Children.Add(new TextBlock { Text = sel.Count == 1 ? "Posterunek" : $"Posterunek zaznaczonych ({sel.Count})", FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 10, 0, 2) });
+        var stany = sel.Select(x => PosterunekPozycji(x.Rodzaj, x.Id)).ToList();
+        if (sel.Count == 1) GraPanel.Children.Add(Label($"{stany[0].Kod ?? "?"} – {stany[0].Opis}"));
+        else
+        {
+            var licz = stany.GroupBy(x => x.Kod ?? "?").OrderByDescending(g => g.Count()).Select(g => $"{g.Key} {g.Count()}");
+            GraPanel.Children.Add(Label(string.Join(", ", licz) + (sel.Any(x => MapaGry.PosterunekEl(Obraz.Id, x.Rodzaj, x.Id) != null) ? " (część wybrana ręcznie)" : "")));
+        }
+        var row = new WrapPanel { Margin = new Thickness(0, 2, 0, 6) };
+        row.Children.Add(Btn("Automatycznie", (s, e) => UstawPosterunekGra(null, sel), "Posterunek z gry, po prefiksie nastawni w ID albo po sąsiadach (Przelicz)"));
+        foreach (var p in posty)
+        {
+            var k = p.Kod; row.Children.Add(new Border { Width = 4 });
+            var b = Btn(k, (s, e) => UstawPosterunekGra(k, sel), $"Zaznaczone należą do posterunku {p.Nazwa} ({k})");
+            if (stany.All(x => x.Kod == k)) b.FontWeight = FontWeights.Bold;
+            row.Children.Add(b);
+        }
+        GraPanel.Children.Add(row);
+    }
+
+    /// <summary>Ręczny posterunek zaznaczonych (kod) albo automatycznie (null). Zapis od razu w mapie.</summary>
+    public bool UstawPosterunekGra(string kod) => UstawPosterunekGra(kod, WybranePosterunek());
+
+    public bool UstawPosterunekGra(string kod, List<(string Rodzaj, string Id)> sel)
+    {
+        var o = Obraz;
+        if (MapaGry == null || o == null || sel.Count == 0) return false;
+        if (kod != null && !MapaGry.Posterunki.Any(p => p.Kod == kod)) { Message($"Gra: nie ma posterunku {kod}"); return false; }
+        foreach (var (r, id) in sel) { MapaGry.UstawPosterunekEl(o.Id, r, id, kod); StanGry?.UstawPost(o.Id, r, id, kod); }
+        try { MapaGry.Zapisz(); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Message("Nie można zapisać mapy gry: " + ex.Message); return false; }
+        Message($"Gra: {(sel.Count == 1 ? OpisGra(sel[0].Rodzaj, sel[0].Id) : $"{sel.Count} pozycji")} → {(kod == null ? "posterunek automatycznie (Przelicz)" : $"posterunek {kod}")} (zapisane w {Path.GetFileName(MapaGry.Plik)})");
+        RefreshWlasciwosci();
+        if (Side.SelectedItem == TabGra || graZbudowana) RefreshGra();
         return true;
     }
 

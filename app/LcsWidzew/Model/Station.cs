@@ -263,6 +263,9 @@ public class Station
     public Dictionary<string, SignalDef> Signals = new();
     public Dictionary<string, DerailerDef> Derailers = new();
     public Dictionary<string, BlockDef> Blocks = new();
+    /// <summary>Blokada stacyjna (Ie-104 § 8 pkt 20): bloki nakazu i zgody między nastawniami (posterunkami) oraz ich ramki na obrazie.</summary>
+    public Dictionary<string, BlokStacyjnyDef> BlokiStacyjne = new();
+    public List<RamkaBsDef> RamkiBs = new();
     public Dictionary<string, string> Boundaries = new();
     public Dictionary<string, (string Szlak, string Nbr)> FarEnds = new();
     public Dictionary<string, TrackEndDef> TrackEnds = new();
@@ -482,6 +485,12 @@ public class Station
             foreach (var x in bm.OfType<System.Text.Json.Nodes.JsonObject>())
                 if ((string)x["block"] is string bid && d.Blocks.TryGetValue(bid, out var db) && x["end"]?.GetValue<int>() is int ei && ei >= 0 && ei < db.Ends.Count)
                 { db.Ends[ei].MarkX = x["x"].GetValue<double>(); db.Ends[ei].MarkY = x["y"].GetValue<double>(); }
+        // ramki blokady stacyjnej narysowane na zobrazowaniu (brak – te same co w sekcji „blokadaStacyjna”)
+        if (disp["blokadaStacyjnaRamki"] is System.Text.Json.Nodes.JsonArray bsr)
+        {
+            using var rd = JsonDocument.Parse(new System.Text.Json.Nodes.JsonObject { ["ramki"] = bsr.DeepClone() }.ToJsonString());
+            d.RamkiBs = BlokadaStacyjnaJson.Ramki(rd.RootElement);
+        }
         if (disp["szlakGaps"] is System.Text.Json.Nodes.JsonArray sga)
             d.SzlakGaps = new(sga.Select(x => x?.GetValue<string>()).Where(x => x != null));
         if (disp["noEndMark"] is System.Text.Json.Nodes.JsonArray nem)
@@ -649,6 +658,7 @@ public class Station
             st.Przebiegi = pz.EnumerateArray().Select(p => new RouteRule { Start = S(p, "start"), End = S(p, "end"), Type = S(p, "type", "P"), Sw = S(p, "sw", ""), Basic = p.TryGetProperty("basic", out var bs) && bs.GetBoolean(),
                     VMax = p.TryGetProperty("v", out var pv) && pv.ValueKind == JsonValueKind.Number ? pv.GetDouble() : 0 })
                 .Where(p => p.Start != null && p.End != null).ToList();
+        BlokadaStacyjnaJson.Wczytaj(r, st);
         if (st.Pages.Count == 0) st.Pages.Add(new PageDef { Id = "ALL", Name = st.Name, X0 = -1e9, X1 = 1e9 });
         st.Sanitize();
         st.Finalize();

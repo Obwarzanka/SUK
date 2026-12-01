@@ -22,6 +22,7 @@ public partial class KomputerZaleznosci
                 var s = key;
                 if (code == "NSZ" && !WyjazdPodPrad(s)) return ($"Z {Station.Lbl(s)} nie ma wyjazdu na tor szlaku w kierunku przeciwnym do zasadniczego – NSZ niemożliwe (Ie-104 § 12)", null, null);
                 if (!L.Signals[s].IsTrain) return ("Sygnał zastępczy możliwy tylko na semaforze", null, null);
+                if (SzBezNakazu(s) is string bn) return (bn, null, null);
                 if (Sigs[s].Aspect == Aspect.Train) return ("Semafor wyświetla sygnał zezwalający", null, null);
                 if (Sigs[s].Flank.Count > 0) return ($"Semafor utwierdzony w ochronie bocznej przebiegu {FlankOwner(Sigs[s].Flank, null)}", null, null);
                 return (null, s, new() { s });
@@ -39,6 +40,7 @@ public partial class KomputerZaleznosci
                 if (Sws[w].Lock != null) return ("Zwrotnica utwierdzona w przebiegu", null, null);
                 if (Sws[w].Flank.Count > 0) return ($"Zwrotnica utwierdzona w ochronie bocznej przebiegu {FlankOwner(Sws[w].Flank, null)}", null, null);
                 if (Sws[w].Ov.Count > 0) return ($"Zwrotnica utwierdzona w drodze ochronnej przebiegu {FlankOwner(Sws[w].Ov, null)}", null, null);
+                if (ZwrotnicaTrzymana(w, code == "PLUSBZ" ? "+" : "-") is string bsz) return ($"Zwrotnica zamknięta blokiem stacyjnym {L.BlokiStacyjne[bsz].Label}", null, null);
                 if (Sws[w].Stopped) return ("Zwrotnica zastopowana", null, null);
                 return (null, w, new() { w, L.Switches[w].Sec });
             }
@@ -217,6 +219,7 @@ public partial class KomputerZaleznosci
                 if (!Power.NN) return new(false, "Napięcie nastawcze wyłączone");
                 if (SecOcc(L.Switches[k].Sec)) return new(false, "Odcinek zwrotnicowy zajęty – tylko PlusBZ/MinBZ (Ie-20 §15 ust. 3)");
                 if (w.Moving == null && w.Pos == pos) return new(false, $"Zwrotnica już w położeniu „{pos}”");
+                if (ZwrotnicaTrzymana(k, pos) is string bsz) return new(false, $"Zwrotnica zamknięta blokiem stacyjnym {L.BlokiStacyjne[bsz].Label} (Ie-20 § 19) – najpierw zwrot bloku");
                 MoveSwitch(k, pos); return new(true, "");
             }
             case "ZMK":
@@ -239,6 +242,8 @@ public partial class KomputerZaleznosci
             {
                 return BlockCmd(code, k0, p.Koniec);
             }
+            case "DN": case "ODN": case "DNSZ": case "ODNSZ": case "ZZ": case "OZZ": case "ZOZ": case "ADN": case "AZZ":
+                return BlokadaStacyjnaPolecenie(code, k0);
             case "ONN": Efekt(RodzajEfektu.NapiecieNastawcze, Zasilanie.Id, "0"); return new(true, "napięcie nastawcze odłączone");
             case "NN": Efekt(RodzajEfektu.NapiecieNastawcze, Zasilanie.Id, "1"); return new(true, "napięcie nastawcze załączone");
             case "AGR":
@@ -249,7 +254,9 @@ public partial class KomputerZaleznosci
             case "SZ":
             {
                 var s = k0;
+                if (SzBezNakazu(s) is string bn) return new(false, bn);
                 var st = Sigs[s]; st.Aspect = Aspect.Sz; st.SzUntil = T + Cfg.SzTime; st.FailAlarm = false;
+                BlokadaStacyjnaSz(s);
                 CheckSzPractice(s);
                 return new(true, $"sygnał zastępczy ({Cfg.SzTime:0} s)");
             }
@@ -258,6 +265,8 @@ public partial class KomputerZaleznosci
                 // sygnał zastępczy przy wyjeździe na tor szlaku w kierunku przeciwnym do zasadniczego: Sz razem z W24 (Ie-1, W24 lit. c)
                 var s = k0;
                 if (!WyjazdPodPrad(s)) return new(false, $"Z {Station.Lbl(s)} nie ma wyjazdu na tor szlaku w kierunku przeciwnym do zasadniczego");
+                if (SzBezNakazu(s) is string bn) return new(false, bn);
+                BlokadaStacyjnaSz(s);
                 var st = Sigs[s]; st.Aspect = Aspect.Sz; st.SzUntil = T + Cfg.SzTime; st.FailAlarm = false; st.W24 = true;
                 CheckSzPractice(s);
                 return new(true, $"sygnał zastępczy z W24 ({Cfg.SzTime:0} s)");

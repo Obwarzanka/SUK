@@ -259,6 +259,7 @@ public partial class MainWindow
             else Message($"Wstawiono: {ObrSymbole.NazwaTypu(typ)}");
         };
         View.ElementMoved += (id, t, p) => Ch("Przesunięcie symbolu", o => { var el = o.Elementy.FirstOrDefault(x => x.Id == id); if (el == null) return; if (p != null) el.P = p; else el.T = t; });
+        View.ElementResized += UstawRozmiar;
         View.OpisMoved += (id, idx, d) => Ch("Przesunięcie opisu", o => { var el = o.Elementy.FirstOrDefault(x => x.Id == id); if (el != null && idx < el.Opisy.Count) el.Opisy[idx].D = d; });
         View.ElementMenuAt += (p, id) =>
         {
@@ -474,6 +475,21 @@ public partial class MainWindow
             }));
     }
 
+    /// <summary>Nowy rozmiar okna PIP / peronu / zasięgu przejazdu [j.] (peron – opisy wracają na środek).</summary>
+    public void UstawRozmiar(string id, int[] v) =>
+        Ch("Rozmiar", q => { var e = q.Elementy.First(x => x.Id == id); e.Rozm = v; if (e.Typ == ObrSymbole.Peron) foreach (var d in e.Opisy) d.D = ObrSymbole.OpisDomyslny(q, e); });
+
+    /// <summary>Okno PIP / peron mniejsze albo większe o współczynnik (krok co najmniej 2 j., w granicach <see cref="ObrView.MinRozm"/>…<see cref="ObrView.MaxRozm"/>).</summary>
+    public void SkalujRozmiar(string id, double k)
+    {
+        if (Obraz?.Elementy.FirstOrDefault(x => x.Id == id) is not ObrElement el || el.Typ is not (ObrSymbole.PolePip or ObrSymbole.Peron)) return;
+        var r = ObrSymbole.Rozmiar(el);
+        int Nowy(int a) { int n = (int)Math.Round(a * k / 2) * 2; if (n == a) n += k > 1 ? 2 : -2; return Math.Clamp(n, ObrView.MinRozm, ObrView.MaxRozm); }
+        var v = new[] { Nowy(r[0]), Nowy(r[1]) };
+        if (v[0] == r[0] && v[1] == r[1]) { Message(k > 1 ? "Największy rozmiar" : "Najmniejszy rozmiar"); return; }
+        UstawRozmiar(id, v);
+    }
+
     /// <summary>Zakładka Właściwości – zaznaczony element.</summary>
     void ElementWlasciwosci(ObrElement el)
     {
@@ -509,12 +525,20 @@ public partial class MainWindow
             void Commit()
             {
                 var v = box.Text.Split(new[] { ',', ' ', ';' }, StringSplitOptions.RemoveEmptyEntries).Select(x => int.TryParse(x, out var n) ? n : -1).ToArray();
-                if (v.Length != 2 || v.Any(x => x < 8 || x > 2000)) { Message("Dwie liczby od 8 do 2000 j."); return; }
-                Ch("Rozmiar", q => { var e = q.Elementy.First(x => x.Id == el.Id); e.Rozm = v; if (e.Typ == ObrSymbole.Peron) foreach (var d in e.Opisy) d.D = ObrSymbole.OpisDomyslny(q, e); });
+                if (v.Length != 2 || v.Any(x => x < ObrView.MinRozm || x > ObrView.MaxRozm)) { Message($"Dwie liczby od {ObrView.MinRozm} do {ObrView.MaxRozm} j."); return; }
+                if (v[0] != r[0] || v[1] != r[1]) UstawRozmiar(el.Id, v);
             }
             box.LostFocus += (s, e) => Commit();
             box.KeyDown += (s, e) => { if (e.Key == Key.Enter) Commit(); };
             PropPanel.Children.Add(box);
+            if (el.Typ != ObrSymbole.Przejazd)
+            {
+                // okno PIP / peron: mniejsze / większe o 10 % w obu kierunkach (proporcje zostają); dokładnie – uchwyt w prawym dolnym rogu
+                var rr = new WrapPanel();
+                rr.Children.Add(Btn("Mniejsze", (s, e) => SkalujRozmiar(el.Id, 1 / 1.1), "Zmniejsz o 10 % (Ctrl + −); rozmiar dowolny – przeciągnij kwadrat w prawym dolnym rogu"));
+                rr.Children.Add(Btn("Większe", (s, e) => SkalujRozmiar(el.Id, 1.1), "Powiększ o 10 % (Ctrl + +); rozmiar dowolny – przeciągnij kwadrat w prawym dolnym rogu"));
+                PropPanel.Children.Add(rr);
+            }
         }
         var row = new WrapPanel();
         if (ObrSymbole.Kierunkowy(el.Typ)) row.Children.Add(Btn("Obróć", (s, e) => Obroc(), "Ostrze w drugą stronę (Spacja)"));

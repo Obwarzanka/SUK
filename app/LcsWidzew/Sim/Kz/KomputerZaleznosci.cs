@@ -39,6 +39,7 @@ public partial class KomputerZaleznosci
         foreach (var s in L.Signals.Keys) Sigs[s] = new SigState { Name = s };
         foreach (var s in L.Derailers.Keys) Ders[s] = new DerState { Name = s };
         foreach (var b in L.Blocks.Values) Blocks[b.Id] = new BlockState { Id = b.Id, Dir = b.DefDir };
+        InitBlokadaStacyjna();
     }
 
     /// <summary>Następny tor wg położenia zwrotnic znanego komputerowi zależności.</summary>
