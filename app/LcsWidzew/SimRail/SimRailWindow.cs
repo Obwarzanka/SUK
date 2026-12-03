@@ -67,6 +67,12 @@ public class SimRailWindow : DarkWindow
     readonly CheckBox tylkoOdcinki = new() { Content = "tylko odcinki", Foreground = Brushes.LightGray, Margin = new Thickness(0, 6, 10, 0) };
     readonly CheckBox tylkoBezMapy = new() { Content = "tylko bez przypisania w SUK", Foreground = Brushes.LightGray, Margin = new Thickness(0, 6, 10, 0) };
     readonly Button btnStart;
+    readonly TextBox srkAdres = Box(WczytajAdresSrk());
+    Button btnSrk;
+
+    /// <summary>Adres serwera SRK gry (SimRailLAN / PortSrk), zapamiętany w %LocalAppData%\SUK\LcsWidzew\srk_adres.txt.</summary>
+    static string PlikAdresuSrk => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SUK", "LcsWidzew", "srk_adres.txt");
+    static string WczytajAdresSrk() { try { if (File.Exists(PlikAdresuSrk)) return File.ReadAllText(PlikAdresuSrk).Trim(); } catch { } return SrkKlient.DomyslnyAdres; }
 
     public SimRailWindow(Station station) : base("SimRail – podgląd stanów (etap 1)", 1150, 680)
     {
@@ -119,6 +125,13 @@ public class SimRailWindow : DarkWindow
         pasek1.Children.Add(Btn("Pulpit zdalny SimRail", (a, b) => { if (mapaZmieniona) ZapiszMape(); var w = (Owner as MainWindow)?.JoinSimRail(); if (w != null) MessageBox.Show(this, w, "Pulpit zdalny"); },
             new SolidColorBrush(Color.FromRgb(0x1f, 0x4a, 0x7a))));
         pasek1.Children.Add(Btn("Wczytaj mapę ponownie", (a, b) => { WczytajMape(); OdswiezMapeWierszy(); }));
+        // serwer SRK gry bezpośrednio (bez moda SimRailMost w grze): SimRailLAN ≥ 0.8.21 na serwerze LAN albo PortSrk w grze jednoosobowej
+        var paskSrk = new WrapPanel();
+        paskSrk.Children.Add(Etykieta("albo serwer SRK gry (bez moda):"));
+        srkAdres.Width = 230; srkAdres.Margin = new Thickness(4, 4, 8, 4);
+        paskSrk.Children.Add(srkAdres);
+        btnSrk = Btn(odb.Srk != null ? "Rozłącz SRK" : "Połącz z SRK", (a, b) => PrzelaczSrk());
+        paskSrk.Children.Add(btnSrk);
         // posterunki SimRail tego układu (każdy posterunek gry – własny układ i własna mapa)
         var pasek3 = new WrapPanel();
         pasek3.Children.Add(Etykieta("Posterunki SimRail tego układu:"));
@@ -133,7 +146,7 @@ public class SimRailWindow : DarkWindow
         var head = new StackPanel(); DockPanel.SetDock(head, Dock.Top);
         head.Children.Add(T("Stany posterunku z gry SimRail (mod SimRailMost, UDP na localhost). Tylko podgląd – dane nie trafiają do komputera zależności. " +
                             "Kolumnę „Odcinek SUK” wypełnia właściciel (przypisanie projektowe), np. POST:nazwa.", 11, Brushes.Gray));
-        head.Children.Add(pasek1); head.Children.Add(pasek3); head.Children.Add(pasek2); head.Children.Add(status); head.Children.Add(ostrzezenie); head.Children.Add(infoMapy);
+        head.Children.Add(pasek1); head.Children.Add(paskSrk); head.Children.Add(pasek3); head.Children.Add(pasek2); head.Children.Add(status); head.Children.Add(ostrzezenie); head.Children.Add(infoMapy);
 
         var tabs = new TabControl { Background = Brushes.Black };
         tabs.Items.Add(new TabItem { Header = "Obiekty", Content = gObiekty, Foreground = Brushes.Black });
@@ -174,8 +187,78 @@ public class SimRailWindow : DarkWindow
         return s;
     }
 
+    /// <summary>Połączenie z serwerem SRK: obiekty z mapy układu, rodzaj wg układu SUK, posterunek – pierwszy z mapy.</summary>
+    void PrzelaczSrk()
+    {
+        if (odb.Srk != null)
+        {
+            if (SimRailSession.Aktywna) { status.Text = "SRK jest używany przez pulpit zdalny SimRail – najpierw rozłącz pulpit."; return; }
+            odb.Stop(); btnSrk.Content = "Połącz z SRK"; btnStart.Content = "Nasłuchuj"; return;
+        }
+        if (mapaZmieniona) ZapiszMape();
+        if (mapa.Mapa.Count == 0) { status.Text = "Mapa SimRail → SUK jest pusta – SRK nie wie, które obiekty zbierać."; return; }
+        var adr = srkAdres.Text.Trim();
+        if (!adr.StartsWith("tcp://", StringComparison.OrdinalIgnoreCase)) adr = "tcp://" + adr;
+        if (!adr[6..].Contains(':')) adr += ":51528";
+        srkAdres.Text = adr;
+        try { Directory.CreateDirectory(Path.GetDirectoryName(PlikAdresuSrk)); File.WriteAllText(PlikAdresuSrk, adr); } catch { }
+        var v = station?.View;
+        // Obiekty blokad liniowych gry („1803_ko_t” → „1803_ko_tbl”) nie trafiają do mapy układu, a SRK podaje stan tylko
+        // obiektów, o które się zapyta – bez nich pulpit zdalny nie zna blokady i odrzuca Wbl/Pzk („brak blokady w stanach z gry”).
+        // Dopisujemy więc „<semafor wjazdowy szlaku>bl” dla każdego szlaku układu, którego semafor jest w mapie.
+        var blokadySrk = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (v != null)
+            foreach (var b in v.Blocks.Values)
+                foreach (var en in b.Ends)
+                {
+                    if (string.IsNullOrEmpty(en.EntrySig)) continue;
+                    foreach (var kv in mapa.Mapa)
+                    {
+                        var i = kv.Value.IndexOf('~');
+                        if ((i > 0 ? kv.Value[..i] : kv.Value) == en.EntrySig && !mapa.Mapa.ContainsKey(kv.Key + "bl")) blokadySrk.Add(kv.Key + "bl");
+                    }
+                }
+        // nazwy przychodzą w pisowni SRK (inna wielkość liter niż w mapie) – słownik bez rozróżniania wielkości liter
+        var mapaBezWielkosci = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var kv in mapa.Mapa) mapaBezWielkosci.TryAdd(kv.Key, kv.Value);
+        string Rodzaj(string nazwaGry)
+        {
+            if (blokadySrk.Contains(nazwaGry)) return "blokada";
+            if (v == null || !mapaBezWielkosci.TryGetValue(nazwaGry, out var id)) return "odcinek";
+            var i = id.IndexOf('~'); if (i > 0) id = id[..i];
+            return v.Switches.ContainsKey(id) ? "zwrotnica" : v.Signals.ContainsKey(id) ? "sygnalizator" : v.Blocks.ContainsKey(id) ? "blokada"
+                 : v.Derailers.ContainsKey(id) ? "wykolejnica" : "odcinek";
+        }
+        // Posterunek obiektu (pulpit LCS z kilku stacji): kod z identyfikatora SUK („PS:12” → PS) → nazwa z „posts” układu
+        // → ta sama nazwa z listy posterunków mapy (pisownia gry). Blokada „<semafor>bl” – posterunek semafora.
+        var postyUkladu = station?.Posts ?? new Dictionary<string, string>();
+        string Posterunek(string nazwaGry)
+        {
+            if (mapa.Posterunki.Count <= 1) return mapa.Posterunki.FirstOrDefault();
+            if (string.IsNullOrEmpty(nazwaGry)) return null;
+            // blokada „<semafor>bl” i koniec na szlak „<semafor>kps” – posterunek semafora (wp_tbl w mapie LCS wskazuje
+            // powtarzacz WY na pulpicie Knapówki, a blokada należy do Włoszczowej, jak semafor wp_t)
+            string id = null;
+            foreach (var k in new[] { "bl", "kps" })
+                if (id == null && nazwaGry.Length > k.Length && nazwaGry.EndsWith(k, StringComparison.OrdinalIgnoreCase)) mapaBezWielkosci.TryGetValue(nazwaGry[..^k.Length], out id);
+            if (id == null && !mapaBezWielkosci.TryGetValue(nazwaGry, out id)) return null;
+            var i = id.IndexOf(':');
+            if (i <= 0 || !postyUkladu.TryGetValue(id[..i], out var nazwa)) return null;
+            return mapa.Posterunki.FirstOrDefault(p => SimRailMapa.Klucz(p) == SimRailMapa.Klucz(nazwa));
+        }
+        try
+        {
+            odb.Wyczysc();
+            odb.UzyjSrk(adr, mapa.Mapa.Keys.Concat(blokadySrk), Rodzaj, mapa.Posterunki, Posterunek);
+            btnSrk.Content = "Rozłącz SRK"; btnStart.Content = "Nasłuchuj";
+            status.Text = $"Łączenie z serwerem SRK {adr} ({mapa.Mapa.Count} obiektów z mapy, {blokadySrk.Count} blokad liniowych)…";
+        }
+        catch (Exception ex) { status.Text = "SRK: " + ex.Message; }
+    }
+
     void PrzelaczOdbior()
     {
+        if (odb.Srk != null) { status.Text = "Teraz stany idą z serwera SRK – „Rozłącz SRK”, żeby słuchać moda."; return; }
         if (odb.Dziala) { if (SimRailSession.Aktywna) { status.Text = "Odbiór jest używany przez pulpit zdalny SimRail."; return; } odb.Stop(); btnStart.Content = "Nasłuchuj"; return; }
         if (!int.TryParse(port.Text.Trim(), out var p) || p < 1 || p > 65535) { status.Text = "Nieprawidłowy port."; return; }
         try { odb.Start(p); btnStart.Content = "Zatrzymaj"; }
@@ -227,7 +310,8 @@ public class SimRailWindow : DarkWindow
 
         var wiek = odb.OstatniPakiet == default ? "brak danych" : $"ostatni pakiet {(DateTime.Now - odb.OstatniPakiet).TotalSeconds:0} s temu";
         int zajete = wiersze.Values.Count(r => r.Zajety);
-        status.Text = (odb.Dziala ? $"Nasłuch UDP 127.0.0.1:{odb.Port}" : "Nasłuch zatrzymany") +
+        status.Text = (odb.Srk is { } srk ? $"SRK {srk.Adres}: {(srk.Polaczony ? $"połączony, wiadomości {srk.Odebrane}, pisownia SRK {srk.ZnanePisownie}/{mapa.Mapa.Count}" : "brak połączenia z serwerem SRK")}{(srk.OstatniBlad.Length > 0 ? $" ({srk.OstatniBlad})" : "")}"
+                       : odb.Dziala ? $"Nasłuch UDP 127.0.0.1:{odb.Port}" : "Nasłuch zatrzymany") +
                       $" · {wiek} · posterunek: {(odb.PosterunkiGry() is { Count: > 0 } pg ? string.Join(", ", pg) : "–")} · źródło: {(odb.Zrodlo.Length > 0 ? odb.Zrodlo : "–")}" +
                       $" · czas gry: {(odb.CzasGry.Length > 0 ? odb.CzasGry : "–")} · obiektów: {wiersze.Count}, zajętych: {zajete}" +
                       $" · pakietów: {odb.Pakiety}" + (odb.Bledy > 0 ? $", błędnych: {odb.Bledy} ({odb.OstatniBlad})" : "");

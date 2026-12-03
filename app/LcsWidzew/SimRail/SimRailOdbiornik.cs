@@ -44,7 +44,9 @@ public sealed class SimRailOdbiornik : IDisposable
     volatile bool _praca;
 
     public int Port { get; private set; }
-    public bool Dziala => _praca;
+    public bool Dziala => _praca || Srk != null;
+    /// <summary>Źródło stanów: serwer SRK gry bezpośrednio (bez moda SimRailMost) – <see cref="UzyjSrk"/>; null = mod (UDP).</summary>
+    public SrkKlient Srk { get; private set; }
     public long Pakiety { get; private set; }
     public long Bledy { get; private set; }
     public DateTime OstatniPakiet { get; private set; }
@@ -63,8 +65,44 @@ public sealed class SimRailOdbiornik : IDisposable
         _watek.Start();
     }
 
+    /// <summary>Stany i polecenia przez serwer SRK gry (SimRailLAN ≥ 0.8.21 / PortSrk) zamiast moda SimRailMost.</summary>
+    /// <param name="stacje">posterunki gry układu (pulpit LCS – kilka)</param>
+    /// <param name="stacjaDla">posterunek obiektu gry (polecenia pojedyncze idą z nazwą jego posterunku)</param>
+    public void UzyjSrk(string adres, IEnumerable<string> nazwy, Func<string, string> rodzajDla, IEnumerable<string> stacje, Func<string, string> stacjaDla = null)
+    {
+        Stop();
+        Srk = new SrkKlient(this, adres, nazwy, rodzajDla, stacje, stacjaDla);
+        Zrodlo = "SRK " + adres;
+        Srk.Start();
+    }
+
+    /// <summary>Stan obiektu z serwera SRK (wątek klienta SRK).</summary>
+    internal void WstrzyknijSrk(Obiekt o, string czasGry)
+    {
+        lock (_blokada)
+        {
+            Pakiety++; OstatniPakiet = DateTime.Now;
+            if (czasGry.Length > 0) CzasGry = czasGry;
+            if (o.Stacja.Length > 0) Stacja = o.Stacja;
+            if (_obiekty.TryGetValue(o.Nazwa, out var stary) && stary.Zajety != o.Zajety)
+            {
+                _zdarzenia.Enqueue(new Zdarzenie(DateTime.Now, CzasGry, o.Stacja, o.Nazwa, o.Rodzaj, o.Zajety, o.Pociagi));
+                while (_zdarzenia.Count > 5000) _zdarzenia.Dequeue();
+            }
+            _obiekty[o.Nazwa] = o;
+        }
+    }
+
+    /// <summary>Serwer SRK odpowiada (dowolna wiadomość) – pulpit nie przechodzi w „brak danych”, gdy nic się nie zmienia.</summary>
+    internal void ZyjeSrk(string czasGry)
+    {
+        lock (_blokada) { OstatniPakiet = DateTime.Now; if (czasGry.Length > 0) CzasGry = czasGry; }
+    }
+
     public void Stop()
     {
+        try { Srk?.Dispose(); } catch { }
+        Srk = null;
         _praca = false;
         try { _udp?.Dispose(); } catch { }
         _udp = null;
@@ -186,6 +224,7 @@ public sealed class SimRailOdbiornik : IDisposable
 
     (bool Ok, string Msg) Wyslij(Dictionary<string, object> pola, int port)
     {
+        if (Srk != null) return Srk.Polecenie(pola);
         var id = Interlocked.Increment(ref _nrPolecenia);
         var tcs = new TaskCompletionSource<(bool, string)>();
         lock (_blokada) _odpowiedzi[id] = tcs;

@@ -38,4 +38,8 @@
     </None>
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="NetMQ" />
+  </ItemGroup>
+
 </Project>

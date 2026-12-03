@@ -375,7 +375,8 @@ public partial class PanelView : FrameworkElement
         if (arrowDir == 0) { var nc = bs.NoData ? White : Grey; dc.DrawLine(new Pen(nc, 6), P(-7), P(7)); Head(16, 1, nc); Head(-16, -1, nc); }
         else if (arrowDir > 0) { dc.DrawLine(shaft, P(-16), P(7)); Head(16, 1, sa); }
         else { dc.DrawLine(shaft, P(-7), P(16)); Head(-16, -1, sa); }
-        Text(dc, b.Id, mp.X, mp.Y - 14, 10, SigName, true, dpi, Mono);
+        // pulpit LCS (lcs_polacz.py): szlak „WPN:szB” – na rysunku sam napis szlaku („szB”)
+        Text(dc, string.IsNullOrEmpty(b.Label) ? Station.Lbl(b.Id) : b.Label, mp.X, mp.Y - 14, 10, SigName, true, dpi, Mono);
         if (FreeBar(b)) dc.DrawRectangle(Green, null, new Rect(mp.X - 6, mp.Y - 25, 12, 3));
         if (closed && BlinkOn) { dc.DrawRectangle(Red, null, new Rect(mp.X + 16, mp.Y + 8, 24, 9)); Text(dc, "STOP", mp.X + 28, mp.Y + 12.5, 6.5, White, true, dpi, MonoB); }
         var rc = MidRect(b);
@@ -801,8 +802,9 @@ public partial class PanelView : FrameworkElement
         else { dc.DrawLine(shaft, P(d0 + 9), P(d1)); Head(d0, -1, sa); }
         // oznaczenie szlaku (jedno, gdy oba końce szlaku wewnętrznego są tuż obok siebie)
         var lp = P((d0 + d1) / 2);
-        var name = string.IsNullOrEmpty(en.Label) ? b.Id : en.Label;
-        bool dup = ei == 1 && b.Ends.Count == 2 && (b.Ends[0].Label ?? b.Id) == name && (new Point(Lay.Nodes[b.Ends[0].Boundary].X, Lay.Nodes[b.Ends[0].Boundary].Y) - new Point(bn.X, bn.Y)).Length < 110;
+        var nazwaSzlaku = string.IsNullOrEmpty(b.Label) ? Station.Lbl(b.Id) : b.Label;   // LCS: „WPN:szB” → „szB”
+        var name = string.IsNullOrEmpty(en.Label) ? nazwaSzlaku : en.Label;
+        bool dup = ei == 1 && b.Ends.Count == 2 && (b.Ends[0].Label ?? nazwaSzlaku) == name && (new Point(Lay.Nodes[b.Ends[0].Boundary].X, Lay.Nodes[b.Ends[0].Boundary].Y) - new Point(bn.X, bn.Y)).Length < 110;
         if (!dup) Text(dc, name, lp.X + (en.Lbl?[0] ?? 0), lp.Y + (en.Lbl?[1] ?? -14), 10, SigName, true, dpi, Mono);     // położenie z edytora (Lbl)
         // lampki TOR / STOP – małe, obok oznaczenia
         double lx = lp.X + (en.VOut > 0 ? 18 : -42);
