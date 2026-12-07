@@ -25,7 +25,16 @@ public sealed class SimRailSession : ILcsSession, IDisposable
     readonly SimRailOdbiornik odb = SimRailOdbiornik.Wspolny;
     readonly Station uklad;
     readonly Dictionary<string, List<string>> doSimRail = new(StringComparer.Ordinal);   // id SUK → nazwy SimRail
-    readonly Dictionary<string, string> doSuk = new(StringComparer.OrdinalIgnoreCase);     // nazwa SimRail → id SUK
+    /// <summary>
+    /// Nazwa SimRail → id SUK. Nazwy gry bez względu na wielkość liter (jak w SRK), a jeden obiekt gry może mieć kilka obiektów SUK:
+    /// semafor wjazdowy stacji i jego powtarzacz WJ na pulpicie sąsiedniej stacji tego samego LCS (gra pisze go małymi literami:
+    /// „924_G_S” → GA:S, „924_g_s” → KO:WJ). Wcześniej drugi wpis nadpisywał pierwszy i semafor zostawał bez danych (biały).
+    /// </summary>
+    readonly Dictionary<string, List<(string Nazwa, string Id)>> doSuk = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>Wszystkie obiekty SUK obiektu gry.</summary>
+    IEnumerable<string> SukWszystkie(string n) => n != null && doSuk.TryGetValue(n, out var l) ? l.Select(x => x.Id) : Enumerable.Empty<string>();
+    /// <summary>Jeden obiekt SUK obiektu gry – najpierw wpis mapy o tej samej pisowni; null – brak w mapie.</summary>
+    string SukJeden(string n) => n != null && doSuk.TryGetValue(n, out var l) ? (l.FirstOrDefault(x => x.Nazwa == n).Id ?? l[0].Id) : null;
     readonly Dictionary<string, bool> poprzZaj = new(StringComparer.OrdinalIgnoreCase);
     /// <summary>Zwrotnice gry, które choć raz podały położenie (Wprost/Bok). Tylko dla nich „NoDir” znaczy przekładanie –
     /// pulpit Domino podaje zawsze NoDir i jego zwrotnice nie migałyby bez końca.</summary>
@@ -60,7 +69,8 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         var mapa = SimRailMapa.Wczytaj(SimRailMapa.PlikDla(uklad.SourcePath));
         foreach (var (sr, suk) in mapa.Mapa)
         {
-            doSuk[sr] = suk;
+            if (!doSuk.TryGetValue(sr, out var ids)) doSuk[sr] = ids = new();
+            if (!ids.Any(x => x.Id == suk)) ids.Add((sr, suk));
             if (!doSimRail.TryGetValue(suk, out var l)) doSimRail[suk] = l = new();
             l.Add(sr);
         }
@@ -119,8 +129,8 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         var obiekty = odb.Obiekty().Where(o => o.Stacja.Length == 0 || posterunkiUkladu.Posterunki.Count == 0 || posterunkiUkladu.Obejmuje(o.Stacja)).ToList();
         var zeStanem = new HashSet<string>(StringComparer.Ordinal);
         foreach (var o in obiekty)
+        foreach (var id in SukWszystkie(o.Nazwa))
         {
-            if (!doSuk.TryGetValue(o.Nazwa, out var id)) continue;
             zeStanem.Add(id);
             // serwer SRK: flagi BasicState / BlockingState / BreakableCode wprost (Ie-104 § 8 pkt 1, 8, 9)
             bool sb = srk && o.Bs >= 0;
@@ -246,7 +256,7 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         I.Pending = pending;
         foreach (var o in obiekty)
         {
-            if (poprzZaj.TryGetValue(o.Nazwa, out var b) && b != o.Zajety && doSuk.TryGetValue(o.Nazwa, out var id) && L.Sections.ContainsKey(id))
+            if (poprzZaj.TryGetValue(o.Nazwa, out var b) && b != o.Zajety && SukWszystkie(o.Nazwa).FirstOrDefault(L.Sections.ContainsKey) is string id)
                 Zdarz("Zdarzenie", Station.Lbl(id), (o.Zajety ? "zajęcie odcinka" : "zwolnienie odcinka") + (o.Pociagi.Length > 0 ? $" – pociąg {o.Pociagi}" : ""));
             poprzZaj[o.Nazwa] = o.Zajety;
         }
@@ -834,8 +844,8 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         string Suk(string n)
         {
             if (string.IsNullOrEmpty(n)) return null;
-            if (doSuk.TryGetValue(n, out var id)) return id;
-            foreach (var a in aliasy.GetValueOrDefault(n) ?? new()) if (doSuk.TryGetValue(a, out id)) return id;
+            if (SukJeden(n) is string id) return id;
+            foreach (var a in aliasy.GetValueOrDefault(n) ?? new()) if (SukJeden(a) is string ida) return ida;
             return null;
         }
         int wszystkie = 0, dodane = 0; var bezMapy = new SortedSet<string>(StringComparer.Ordinal); var raport = new List<string>();
