@@ -20,6 +20,11 @@ public sealed class SimRailMapa
     /// <summary>Posterunki SimRail (nazwy jak w grze), które obsługuje układ tej mapy.</summary>
     public List<string> Posterunki { get; set; } = new();
     public SortedDictionary<string, string> Mapa { get; set; } = new(StringComparer.Ordinal);
+    /// <summary>Dalsze obiekty SUK tego samego obiektu gry (narysowany na kilku obrazach / powtarzacz) – z konwertera zob_do_suk.py.</summary>
+    public SortedDictionary<string, List<string>> Dodatkowe { get; set; } = new(StringComparer.Ordinal);
+
+    /// <summary>Wszystkie pary obiekt gry → obiekt SUK: najpierw mapa, potem dalsze wystąpienia.</summary>
+    public IEnumerable<(string Gra, string Suk)> Pary => Mapa.Select(kv => (kv.Key, kv.Value)).Concat(Dodatkowe.SelectMany(kv => (kv.Value ?? new()).Select(v => (kv.Key, v))));
 
     /// <summary>Czy układ obsługuje posterunek gry <paramref name="stacja"/> (bez rozróżniania wielkości liter, polskich znaków i odstępów).</summary>
     public bool Obejmuje(string stacja) => !string.IsNullOrWhiteSpace(stacja) && Posterunki.Any(p => Klucz(p) == Klucz(stacja));
@@ -67,6 +72,7 @@ public sealed class SimRailMapa
         if (plik == null || !File.Exists(plik)) return new SimRailMapa();
         var m = JsonSerializer.Deserialize<SimRailMapa>(File.ReadAllText(plik), Opcje) ?? new SimRailMapa();
         m.Mapa = new SortedDictionary<string, string>(m.Mapa ?? new(), StringComparer.Ordinal);
+        m.Dodatkowe = new SortedDictionary<string, List<string>>(m.Dodatkowe ?? new(), StringComparer.Ordinal);
         m.Posterunki = (m.Posterunki ?? new()).Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         return m;
     }

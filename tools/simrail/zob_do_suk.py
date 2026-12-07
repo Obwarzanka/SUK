@@ -107,6 +107,11 @@ miejsce_bl = {}                                   # blokada gry → (x, y środk
 strzalki_bl = []                                  # (prefiks obrazu, odcinek obrazu) strzałek blokady liniowej
 przerwy, okna_pip, bez_konca = set(), [], []    # węzły przerw z edytora, okna numeru pociągu (PIP), wjazdowe bez trójkąta końca
 mapa_suk = {}                      # ID gry → id SUK (pierwsze wystąpienie)
+# ten sam obiekt gry narysowany drugi raz (A Andrzejowa: powtarzacz WJ na obrazie Widzewa i A na obrazie Gałkówka) – dalsze
+# obiekty SUK do pola „dodatkowe” mapy; dawniej zostawały bez stanu z gry (białe, choć podpisane)
+mapa_dod = collections.defaultdict(list)
+def przypnij(g, suk):
+    if mapa_suk.setdefault(g, suk) != suk and suk not in mapa_dod[g]: mapa_dod[g].append(suk)
 uzyte_nazwy = collections.Counter()
 def unikalna(baza, rodzaj):
     """Nazwa w słowniku danego rodzaju (zwrotnice, sygnalizatory, wykolejnice osobno); powtórka = ten sam obiekt na drugim obrazie."""
@@ -463,7 +468,7 @@ for oi, o in enumerate(zob.get("obrazy", [])):
         switches[num] = {"num": num, "node": nw, "label": lab, "post": kp}; el_suk[e["id"]] = num
         if (dd := next((d.get("d") for d in e.get("opisy", []) if d.get("tekst")), None)): switches[num]["lbl"] = dd   # opis z edytora
         if e.get("styl") == "plusBok": switches[num]["zas"] = "-"
-        if m["elementy"].get(e["id"]): mapa_suk.setdefault(m["elementy"][e["id"]], num)
+        if m["elementy"].get(e["id"]): przypnij(m["elementy"][e["id"]], num)
     # sygnalizatory, wykolejnice
     for eid, (nw, s, e) in el_wezel.items():
         lab = next((d["tekst"] for d in e.get("opisy", []) if d.get("tekst")), "")
@@ -482,7 +487,7 @@ for oi, o in enumerate(zob.get("obrazy", [])):
             if (dd := next((d.get("d") for d in e.get("opisy", []) if d.get("tekst")), None)): signals[nm]["lbl"] = dd
             if e.get("styl") == "pociagowy": signals[nm]["shunt"] = False
             if e.get("styl") == "wjazdowyBezKonca": bez_konca.append(nm)      # bez trójkąta końca przebiegu wyjazdowego (jak w edytorze)
-        if m["elementy"].get(eid): mapa_suk.setdefault(m["elementy"][eid], nm)
+        if m["elementy"].get(eid): przypnij(m["elementy"][eid], nm)
     for e in o["elementy"]:
         if e["typ"] == "strzalkaBlokady" and e.get("na"):
             strzalki_bl.append((pref, e["na"], m["elementy"].get(e["id"]) or "", opis_el(e)))
@@ -992,10 +997,10 @@ elif os.path.exists(plik_m):
     try: posterunki = json.load(open(plik_m, encoding="utf-8")).get("posterunki") or posterunki
     except (OSError, ValueError): pass
 json.dump({"opis": f"Mapa ID gry → SUK z zobrazowania {os.path.basename(zob_plik)}.", "posterunki": posterunki,
-           "mapa": dict(sorted(mapa_suk.items()))},
+           "mapa": dict(sorted(mapa_suk.items())), **({"dodatkowe": dict(sorted(mapa_dod.items()))} if mapa_dod else {})},
           open(plik_m, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 print(f"{NAZWA}: obrazów {len(pages)}, węzłów {len(wezly)}, torów {len(krawedzie)}, zwrotnic {len(switches)}, sygnalizatorów {len(signals)}, "
-      f"szlaków {len(blocks)}, mapa {len(mapa_suk)} ID gry → {plik_m}")
+      f"szlaków {len(blocks)}, mapa {len(mapa_suk)} ID gry (+{sum(map(len, mapa_dod.values()))} dalszych wystąpień) → {plik_m}")
 raport.append(f"przypisane po numerze: {len(przyp_numer)}, obwód z położenia/sąsiadów: {przyp_obwod}, nieprzypisane: {len(nieprzypisane)}")
 for r in przyp_numer: raport.append("  po numerze: " + r)
 plik_n = re.sub(r"\.json$", "", wyj) + ".nieprzypisane.txt"

@@ -67,7 +67,7 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         // własnej tablicy zależności, bo jest tylko interfejsem nastawnicy (2026-12-07, Ie-104)
         try { RouteTable = odb.Srk != null ? new() : new Simulator(uklad).RouteTable; } catch { RouteTable = new(); }
         var mapa = SimRailMapa.Wczytaj(SimRailMapa.PlikDla(uklad.SourcePath));
-        foreach (var (sr, suk) in mapa.Mapa)
+        foreach (var (sr, suk) in mapa.Pary)
         {
             if (!doSuk.TryGetValue(sr, out var ids)) doSuk[sr] = ids = new();
             if (!ids.Any(x => x.Id == suk)) ids.Add((sr, suk));
@@ -126,7 +126,10 @@ public sealed class SimRailSession : ILcsSession, IDisposable
 
         // mod ≥ 0.10.2 podaje posterunek obiektu – obiekty posterunków spoza układu pomijane (starszy mod: pusty, bez filtra)
         var wPrzebiegu = new Dictionary<string, (string Typ, bool Czasowe)>(StringComparer.Ordinal);
-        var obiekty = odb.Obiekty().Where(o => o.Stacja.Length == 0 || posterunkiUkladu.Posterunki.Count == 0 || posterunkiUkladu.Obejmuje(o.Stacja)).ToList();
+        // serwer SRK: obiekt przypięty w mapie bierze się bez względu na stację gry – A, G, H Andrzejowa (2422_LA_…) mają w SRK stację
+        // „Łódź Andrzejów”, powtarzacze Żabieńca na obrazie ŁK – „Łódź Żabieniec”; spoza posterunków układu zostawały białe
+        var obiekty = odb.Obiekty().Where(o => o.Stacja.Length == 0 || posterunkiUkladu.Posterunki.Count == 0 || posterunkiUkladu.Obejmuje(o.Stacja)
+                                               || odb.Srk != null && doSuk.ContainsKey(o.Nazwa)).ToList();
         var zeStanem = new HashSet<string>(StringComparer.Ordinal);
         foreach (var o in obiekty)
         foreach (var id in SukWszystkie(o.Nazwa))
