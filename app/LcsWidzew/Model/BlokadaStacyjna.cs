@@ -10,6 +10,8 @@ namespace LcsWidzew.Model;
 /// <item>„nakazSz” – DnSz → OnSz: sygnał zastępczy na <see cref="Sygnaly"/> dopiero po nakazie na Sz;</item>
 /// <item>„zgoda” – Dz (wykonawcza) → Oz (dysponująca): przebieg pociągowy dysponującej od <see cref="Sygnaly"/> dopiero po zgodzie.</item>
 /// </list>
+/// Między dwiema nastawniami dysponującymi tylko zgody (Ie-20 § 19 ust. 2): para Dz-Oz w każdą stronę – blok „zgoda” A → B i B → A
+/// powiązane polem <see cref="Przeciwne"/>; wtedy <see cref="Dysp"/> to nastawnia otrzymująca zgodę (Oz), <see cref="Wyk"/> – dająca (Dz).
 /// Bloki projektuje człowiek (station.json, sekcja „blokadaStacyjna”) – program ich nie generuje.
 /// </summary>
 public class BlokStacyjnyDef
@@ -30,6 +32,12 @@ public class BlokStacyjnyDef
     public List<(string Zwr, string Pol)> Zwrotnice = new();
     /// <summary>Ie-104 pkt 20 ust. 3 lit. g: nakaz wymaga dodatkowej zgody (bloki „zgoda” od innej nastawni wykonawczej) – Oz w ramce nakazów.</summary>
     public List<string> WymagaZgody = new();
+    /// <summary>
+    /// Zgody przeciwne (dwie nastawnie dysponujące, Ie-20 § 19 ust. 2): bloki „zgoda” w drugą stronę między tymi samymi posterunkami.
+    /// Czynna zgoda wyklucza danie przeciwnej – nastawnia, która dała zgodę, nie dostanie zgody w drugą stronę do jej zwrotu (i odwrotnie).
+    /// Relacja symetryczna – wystarczy wpis w jednym z bloków.
+    /// </summary>
+    public List<string> Przeciwne = new();
     /// <summary>Zwrot po wykorzystaniu: true – samoczynnie po zwolnieniu przebiegu (domyślnie), false – poleceniem obsługi (decyzja właściciela 2026-11-29: do ustawienia w bloku).</summary>
     public bool ZwrotSamoczynny = true;
 
@@ -69,7 +77,7 @@ public static class BlokadaStacyjnaJson
         e.TryGetProperty(n, out var v) && v.ValueKind == JsonValueKind.Array ? v.EnumerateArray().Where(x => x.ValueKind == JsonValueKind.String).Select(x => x.GetString()).ToList() : new();
 
     /// <summary>
-    /// Sekcja „blokadaStacyjna”: { "bloki": { id: { rodzaj, label, dysp, wyk, sygnaly[], konce[], zwrotnice["LW:13+"], wymagaZgody[], zwrot: "samoczynny"|"reczny" } },
+    /// Sekcja „blokadaStacyjna”: { "bloki": { id: { rodzaj, label, dysp, wyk, sygnaly[], konce[], zwrotnice["LW:13+"], wymagaZgody[], przeciwne[], zwrot: "samoczynny"|"reczny" } },
     /// "ramki": [ { x, y, kier, h, post, bloki: [id…] albo [[id…],[id…]] } ] }.
     /// </summary>
     public static void Wczytaj(JsonElement r, Station st)
@@ -82,7 +90,7 @@ public static class BlokadaStacyjnaJson
                 var b = new BlokStacyjnyDef
                 {
                     Id = p.Name, Label = S(v, "label", Station.Lbl(p.Name)), Rodzaj = S(v, "rodzaj", "nakaz"), Dysp = S(v, "dysp"), Wyk = S(v, "wyk"),
-                    Sygnaly = Lista(v, "sygnaly"), Konce = Lista(v, "konce"), WymagaZgody = Lista(v, "wymagaZgody"),
+                    Sygnaly = Lista(v, "sygnaly"), Konce = Lista(v, "konce"), WymagaZgody = Lista(v, "wymagaZgody"), Przeciwne = Lista(v, "przeciwne"),
                     ZwrotSamoczynny = S(v, "zwrot", "samoczynny") != "reczny"
                 };
                 if (b.Rodzaj is not ("nakaz" or "nakazSz" or "zgoda")) b.Rodzaj = "nakaz";
@@ -119,6 +127,17 @@ public static class BlokadaStacyjnaJson
         return res;
     }
 
+    /// <summary>Zgody przeciwne bloku <paramref name="b"/> – z jego pola i z pól innych bloków (relacja symetryczna).</summary>
+    public static IEnumerable<BlokStacyjnyDef> Przeciwne(Station st, BlokStacyjnyDef b) =>
+        st.BlokiStacyjne.Values.Where(o => o.Id != b.Id && o.Zgoda && b.Zgoda && (b.Przeciwne.Contains(o.Id) || o.Przeciwne.Contains(b.Id)));
+
+    /// <summary>
+    /// Dwie nastawnie dysponujące (Ie-20 § 19 ust. 2): posterunki, między którymi są zgody w obie strony – wtedy blokada stacyjna
+    /// to tylko zgody (para Dz-Oz w każdą stronę), bez nakazów.
+    /// </summary>
+    public static bool DwieDysponujace(Station st, string a, string b) =>
+        a != null && b != null && a != b && st.BlokiStacyjne.Values.Any(x => x.Zgoda && x.Wyk == a && x.Dysp == b) && st.BlokiStacyjne.Values.Any(x => x.Zgoda && x.Wyk == b && x.Dysp == a);
+
     /// <summary>Kontrola danych (uwagi dla projektanta, nie poprawia pliku).</summary>
     public static List<string> Uwagi(Station st)
     {
@@ -136,6 +155,11 @@ public static class BlokadaStacyjnaJson
             foreach (var z in b.WymagaZgody)
                 if (!st.BlokiStacyjne.TryGetValue(z, out var zb) || !zb.Zgoda) u.Add($"blok {b.Id}: wymagaZgody – {z} nie jest blokiem zgody");
                 else if (!b.Nakaz || zb.Dysp != b.Dysp) u.Add($"blok {b.Id}: wymagaZgody {z} – zgoda dla innej nastawni dysponującej");
+            foreach (var z in b.Przeciwne)
+                if (!st.BlokiStacyjne.TryGetValue(z, out var zb) || !zb.Zgoda || !b.Zgoda) u.Add($"blok {b.Id}: przeciwne – {z} {(b.Zgoda ? "nie jest blokiem zgody" : "dotyczy tylko bloków zgody")}");
+                else if (zb.Dysp != b.Wyk || zb.Wyk != b.Dysp) u.Add($"blok {b.Id}: przeciwne {z} – zgoda przeciwna musi iść w drugą stronę ({b.Dysp} → {b.Wyk})");
+            if (b.Nakaz && DwieDysponujace(st, b.Dysp, b.Wyk))
+                u.Add($"blok {b.Id}: nakaz między dwiema nastawniami dysponującymi {b.Dysp} i {b.Wyk} (zgody w obie strony) – Ie-20 § 19 ust. 2: tylko zgody");
         }
         foreach (var r in st.RamkiBs) foreach (var id in r.Bloki) if (!st.BlokiStacyjne.ContainsKey(id)) u.Add($"ramka ({r.X:0}, {r.Y:0}): nieznany blok {id}");
         return u;

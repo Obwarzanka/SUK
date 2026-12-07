@@ -1,0 +1,43 @@
+{
+  "opis": "Mapa ID gry → SUK z zobrazowania Chociszew_z_gry_nowy.zob.json.",
+  "posterunki": [
+    "Chociszew"
+  ],
+  "mapa": {
+    "477_Ch_A": "GEN:A",
+    "477_Ch_C1": "GEN:C1",
+    "477_Ch_C2": "GEN:C2",
+    "477_Ch_C3": "GEN:C3",
+    "477_Ch_D1": "GEN:D1",
+    "477_Ch_D2": "GEN:D2",
+    "477_Ch_D3": "GEN:D3",
+    "477_Ch_F": "GEN:F",
+    "477_ch_it1": "GEN:477_ch_it1",
+    "477_ch_it2": "GEN:477_ch_it2",
+    "477_ch_it3": "GEN:477_ch_it3",
+    "477_ch_itf": "GEN:477_ch_itf",
+    "477_ch_iz1/2": "GEN:477_ch_iz1/2",
+    "477_ch_iz10/11": "GEN:477_ch_iz10/11",
+    "l16_it_ch_oz_1": "GEN:l16_it_ch_oz_1",
+    "l16_it_zk_ch_1": "GEN:l16_it_zk_ch_1",
+    "t61398": "GEN:t61398",
+    "t61399": "GEN:t61399",
+    "t61400": "GEN:t61400",
+    "t61401": "GEN:t61401",
+    "t61403": "GEN:t61403",
+    "t61404": "GEN:t61404",
+    "t62276": "GEN:t62276",
+    "t62277": "GEN:t62277",
+    "t62278": "GEN:t62278",
+    "t62279": "GEN:t62279",
+    "t62280": "GEN:t62280",
+    "t62281": "GEN:t62281",
+    "t62283": "GEN:t62283",
+    "t62285": "GEN:t62285",
+    "t62301": "GEN:t62301",
+    "z4044": "GEN:1",
+    "z4045": "GEN:2",
+    "z4052": "GEN:3",
+    "z4053": "GEN:4"
+  }
+}

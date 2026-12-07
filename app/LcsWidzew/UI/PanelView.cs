@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -110,6 +110,17 @@ public partial class PanelView : FrameworkElement
         InvalidateVisual();
     }
 
+    /// <summary>Najmniejsza skala: 0,2 albo mniej, gdy obraz (np. pulpit gry na kilka monitorów) nie mieści się w widoku przy 0,2 –
+    /// zawsze da się pomniejszyć tak, żeby był widoczny cały obraz z zapasem.</summary>
+    double MinSkala()
+    {
+        if (Page == null || ActualWidth < 10 || ActualHeight < 10) return 0.2;
+        var ys = Lay?.Nodes.Values.Where(n => n.X >= Page.X0 && n.X < Page.X1).Select(n => n.Y).ToList();
+        double h = ys is { Count: > 0 } ? Math.Max(ys.Max() + 70, 70) - Math.Min(70, ys.Min() - 60) : 1000;
+        double cal = Math.Min(ActualWidth / Math.Max(1, Page.X1 - Page.X0), ActualHeight / Math.Max(1, h));
+        return Math.Clamp(cal * 0.8, 0.02, 0.2);
+    }
+
     Point S2W(Point p) => new((p.X - offX) / scale, (p.Y - offY) / scale);
     /// <summary>Widoczny fragment obrazu we współrzędnych układu.</summary>
     public Rect ViewWorld => new(S2W(new Point(0, 0)), S2W(new Point(ActualWidth, ActualHeight)));
@@ -122,7 +133,7 @@ public partial class PanelView : FrameworkElement
     void OnWheel(object s, MouseWheelEventArgs e)
     {
         var p = e.GetPosition(this); var w = S2W(p);
-        scale = Math.Clamp(scale * (e.Delta > 0 ? 1.15 : 1 / 1.15), 0.2, 6);
+        scale = Math.Clamp(scale * (e.Delta > 0 ? 1.15 : 1 / 1.15), MinSkala(), 6);
         offX = p.X - w.X * scale; offY = p.Y - w.Y * scale;
         InvalidateVisual();
     }
@@ -448,6 +459,29 @@ public partial class PanelView : FrameworkElement
 
     bool BlinkOn => (Environment.TickCount64 / 500) % 2 == 0;
 
+    /// <summary>Stanowisko, na którym rysowany jest obraz (status obsługi posterunku).</summary>
+    public string DeskId;
+
+    /// <summary>
+    /// Status obsługi posterunku – barwa nazwy (Ie-104 § 8 ust. 22): brak informacji – biały, nieobsadzony – czerwony migający,
+    /// obsługiwany przez inne stanowisko – szary (po ZPO – szary migający), obsługiwany z tego stanowiska – żółty
+    /// (żądanie przejęcia innego stanowiska – żółty migający). Bez obszarów sterowania (pulpit zdalny SimRail) – jak dotąd.
+    /// </summary>
+    Brush StatusObslugi(string etykieta)
+    {
+        var I = Ind; var L = sim?.L;
+        if (I == null || L == null || Geometry != null || I.Control.Count == 0) return Dim2;
+        var f = SystemNadrzedny.Fold(etykieta ?? "");
+        var post = L.Posts.Keys.FirstOrDefault(k => SystemNadrzedny.Fold(k) == f || SystemNadrzedny.Fold(L.Posts[k] ?? "") == f || SystemNadrzedny.Fold(Simulator.PostShort(L, k)) == f)
+            ?? (Page?.Posts.Count == 1 ? Page.Posts[0] : null);
+        if (post == null) return Dim2;
+        if (I.NoLink) return White;
+        var owner = I.Control.GetValueOrDefault(post);
+        if (owner == null || !I.Desks.Any(d => d.Id == owner)) return BlinkOn ? Red : Bg;
+        if (owner == DeskId) return I.ControlReqs.Any(r => r.Post == post && r.To == DeskId) && !BlinkOn ? Bg : Yellow;
+        return I.ControlReqs.Any(r => r.Post == post && r.From == DeskId) && !BlinkOn ? Bg : Grey;
+    }
+
     // ------------------------------------------------------------------ rysowanie
     protected override void OnRender(DrawingContext dc)
     {
@@ -457,7 +491,8 @@ public partial class PanelView : FrameworkElement
         if (sim == null || Page == null || I == null || Lay == null) return;
         var S = I; var L = Lay;
         dc.PushTransform(new MatrixTransform(scale, 0, 0, scale, offX, offY));
-        dc.PushClip(new RectangleGeometry(new Rect(Page.X0, -100, Page.X1 - Page.X0, 1400)));
+        // przycięcie do strony w poziomie; w pionie cała wysokość obrazu (pulpit gry na kilka monitorów ma kilka tysięcy j.)
+        dc.PushClip(new RectangleGeometry(new Rect(Page.X0, -100, Page.X1 - Page.X0, Math.Max(1400, L.Height + 300))));
         fontK = Math.Clamp(0.95 / scale, 0.9, 1.7) * TekstK;
         double dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
         double cxPage = (Page.X0 + Page.X1) / 2;
@@ -482,7 +517,7 @@ public partial class PanelView : FrameworkElement
                 dc.DrawRectangle(null, ip, new Rect(l.X - 11, l.Y - 22, 22, 15));
                 dc.DrawRectangle(null, ip, new Rect(l.X - 7, l.Y - 19, 14, 6));
                 dc.DrawEllipse(Dim2, null, new Point(l.X, l.Y - 10), 1.6, 1.6);
-                Text(dc, "„" + l.Text + "”", l.X, l.Y + 3, 10, Dim2, true, dpi, Mono);
+                Text(dc, "„" + l.Text + "”", l.X, l.Y + 3, 10, StatusObslugi(l.Text), true, dpi, Mono);
                 if (SelObj == "post:" + l.Text) dc.DrawRoundedRectangle(null, new Pen(SetFrame, 2), new Rect(l.X - 17, l.Y - 26, 34, 41), 3, 3);
                 continue;
             }
@@ -529,6 +564,67 @@ public partial class PanelView : FrameworkElement
                     eid = on.Edges.FirstOrDefault(x => x != eid); cur = o;
                 }
             }
+        // ułożone odgałęzienie zwrotnicy (pulpit zdalny SimRail: przebieg z gry biegnie przez iglicę i to odgałęzienie – położenie wynika
+        // z przebiegu, nawet gdy gra podaje dla zwrotnicy NoDir albo położenie wg własnej geometrii, Koluszki 127 przy przebiegu 97 → L1)
+        bool Czynne(string swn, string eid)
+        {
+            var def = L.Switches[swn]; var w = S.Sws[swn];
+            bool a = w.Moving == null && !w.NoCtrl && w.Pos == (def.Plus == eid ? "+" : "-");
+            // droga z gry dociąga ramię tylko przy zwrotnicy w spoczynku – w trakcie przestawiania (2026-12-07) obie gałęzie odcięte
+            if (!a && w.Moving == null && S.Routes.TryGetValue("simrail", out var dg) && dg.Edges.Contains(eid) && dg.Edges.Contains(def.Tip)
+                && !dg.Edges.Contains(def.Plus == eid ? def.Minus : def.Plus)) a = true;
+            return a;
+        }
+        // tor, w który ten tor przechodzi w węźle bez przerwy (na rozjeździe: iglica ↔ ułożone odgałęzienie)
+        string Sasiad(Edge e, string node)
+        {
+            var n = L.Nodes[node];
+            if (n.Switch != null)
+            {
+                var def = L.Switches[n.Switch];
+                if (e.Id == def.Tip) return Czynne(n.Switch, def.Plus) ? def.Plus : Czynne(n.Switch, def.Minus) ? def.Minus : null;
+                return (e.Id == def.Plus || e.Id == def.Minus) && Czynne(n.Switch, e.Id) ? def.Tip : null;
+            }
+            var o = n.Edges.Where(x => x != e.Id && !L.Edges[x].Link).ToList();
+            return o.Count == 1 ? o[0] : null;
+        }
+        // nieczynne ramię wychodzące ukosem – jak w EbiScreen: cięcie poziome w stałej odległości od osi toru, stopka 45° do rozjazdu.
+        // Liczone po całym ramieniu do następnego rozjazdu: łącznik „[” bywa kilkoma torami (krótki ukos – pion – ukos, KGA),
+        // a cięcie wypada zwykle na pionie; pas cięcia obejmuje wtedy wszystkie tory ramienia, stopka rysuje się przy pierwszym.
+        var pasyT = new Dictionary<string, List<Rect>>(); var stopkiT = new Dictionary<string, List<(List<Point> P, Rect Pas)>>();
+        var ucieteKonce = new HashSet<(string E, string N)>();
+        foreach (var (swn, def) in L.Switches)
+        {
+            if (!OnPageNode(def.Node)) continue;
+            foreach (var leg in new[] { def.Plus, def.Minus })
+            {
+                if (leg == null || Czynne(swn, leg)) continue;
+                var lan = new List<string>(); var lp = new List<Point>(); string cur = def.Node, eid = leg; int ciec = 1;
+                for (int g = 0; g < 50 && eid != null; g++)
+                {
+                    if (!L.Edges.TryGetValue(eid, out var ce) || ce.Link) break;
+                    lan.Add(eid);
+                    var p = ce.Pts.Select(q => new Point(q.X, q.Y)).ToList(); if (ce.A != cur) p.Reverse();
+                    lp.AddRange(lp.Count > 0 ? p.Skip(1) : p);
+                    var o = L.Other(eid, cur); var on = L.Nodes[o];
+                    if (on.Switch != null)
+                    {
+                        var d2 = L.Switches[on.Switch];
+                        if ((d2.Plus == eid || d2.Minus == eid) && !Czynne(on.Switch, eid)) ciec = 2;   // łącznik ucięty z obu stron
+                        break;
+                    }
+                    var dalej = on.Edges.Where(x => x != eid && !L.Edges[x].Link).ToList();
+                    if (dalej.Count != 1) break;
+                    eid = dalej[0]; cur = o;
+                }
+                if (lp.Count < 2) continue;
+                double odst = PulpitSymbole.OdstCiecia(lp.Max(q => q.Y) - lp.Min(q => q.Y), ciec);
+                if (PulpitSymbole.Ciecie(lp, odst) is not { } ct) continue;
+                ucieteKonce.Add((leg, def.Node));
+                foreach (var x in lan) { if (!pasyT.TryGetValue(x, out var l)) pasyT[x] = l = new(); l.Add(ct.Pas); }
+                if (ct.Stopka != null) { if (!stopkiT.TryGetValue(leg, out var l)) stopkiT[leg] = l = new(); l.Add((ct.Stopka, ct.PasStopki)); }
+            }
+        }
         foreach (var e in L.Edges.Values)
         {
             if (e.Link) continue;                                   // łącznik obrazów – tylko logiczny
@@ -546,31 +642,43 @@ public partial class PanelView : FrameworkElement
                 {
                     // iglica: w trakcie przekładania (albo bez kontroli położenia) odcięta od obu odgałęzień
                     bool tipWDrodze = S.Routes.TryGetValue("simrail", out var dt) && dt.Edges.Contains(e.Id) && (dt.Edges.Contains(def.Plus) || dt.Edges.Contains(def.Minus));
-                    if (moving && def.Tip == e.Id && !tipWDrodze) { if (n == e.A) gapA = Math.Max(gapA, 4); else gapB = Math.Max(gapB, 4); }
+                    if (moving && def.Tip == e.Id && (w.Moving != null || !tipWDrodze)) { if (n == e.A) gapA = Math.Max(gapA, 4); else gapB = Math.Max(gapB, 4); }
                     continue;
                 }
-                bool active = !moving && w.Pos == (def.Plus == e.Id ? "+" : "-");
-                // pulpit zdalny SimRail: przebieg z gry biegnie przez iglicę i to odgałęzienie – położenie wynika z przebiegu, nawet gdy
-                // gra podaje dla zwrotnicy NoDir albo położenie wg własnej geometrii (Koluszki 127 przy przebiegu 97 → L1)
-                if (!active && S.Routes.TryGetValue("simrail", out var dg) && dg.Edges.Contains(e.Id) && dg.Edges.Contains(def.Tip)
-                    && !dg.Edges.Contains(def.Plus == e.Id ? def.Minus : def.Plus)) active = true;
-                // nieczynne odgałęzienie: wyraźna przerwa przy zwrotnicy (szersza niż zaokrąglony koniec toru)
-                if (!active) { c = w.NoData ? White : Grey; if (n == e.A) gapA = 9; else gapB = 9; }
+                // nieczynne odgałęzienie: wyraźna przerwa przy zwrotnicy – ramię wychodzące ukosem ucięte poziomo ze stopką (niżej)
+                if (!Czynne(sw, e.Id)) { c = w.NoData ? White : Grey; if (n == e.A) gapA = 9; else gapB = 9; }
             }
+            // ramię nieczynne ucięte poziomo (pasy policzone wyżej po całym ramieniu) – bez przerwy wzdłuż toru
+            var pasy = pasyT.GetValueOrDefault(e.Id) ?? new List<Rect>(); var stopki = stopkiT.GetValueOrDefault(e.Id) ?? new();
+            if (gapA == 9 && ucieteKonce.Contains((e.Id, e.A))) gapA = 0;
+            if (gapB == 9 && ucieteKonce.Contains((e.Id, e.B))) gapB = 0;
             Shorten(pts, gapA, gapB);
+            // bez przerwy tor przechodzi w sąsiedni ostrym narożnikiem (fazka 45° jak w EbiScreen): koniec przedłużony do linii fazki
+            foreach (var n in new[] { e.A, e.B })
+            {
+                if ((n == e.A ? gapA : gapB) != 0 || Sasiad(e, n) is not string sid) continue;
+                var t1 = Tangent(e, n); double ext = PulpitSymbole.Naroznik(t1, Tangent(L.Edges[sid], n));
+                if (ext <= 0) continue;
+                if (n == e.A) pts[0] -= t1 * ext; else pts[^1] -= t1 * ext;
+            }
+            if (pasy.Count > 0) dc.PushClip(PulpitSymbole.Bez(pasy, PulpitSymbole.Obwiednia(pts)));
             if (pend.Contains(e.Sec)) DrawPoly(dc, new Pen(Orange, 11), pts);
             bool closed = S.Secs[e.Sec].Closed;
-            // bez przerwy izolacyjnej tor przechodzi w sąsiedni w sposób ciągły (zaokrąglony koniec wypełnia załamanie)
-            var capA = gapA == 0 && L.Nodes[e.A].Edges.Count >= 2 ? PenLineCap.Round : PenLineCap.Flat;
-            var capB = gapB == 0 && L.Nodes[e.B].Edges.Count >= 2 ? PenLineCap.Round : PenLineCap.Flat;
             // zamknięty dla ruchu – linia podwójna (Ie-104 § 8 pkt 1 ust. 1, symbole 52.3/52.4): dwie cienkie linie z wyraźną szczeliną
-            var pen = new Pen(c, closed ? ZamkSzer : 4.6) { StartLineCap = capA, EndLineCap = capB, LineJoin = PenLineJoin.Round };
-            if (e.Dismantled) pen = new Pen(Dim2, 4.6) { DashStyle = new DashStyle(new double[] { 2.2, 1.4 }, 0), LineJoin = PenLineJoin.Round };
+            var pen = new Pen(c, closed ? ZamkSzer : 4.6) { StartLineCap = PenLineCap.Flat, EndLineCap = PenLineCap.Flat, LineJoin = PenLineJoin.Miter };
+            if (e.Dismantled) pen = new Pen(Dim2, 4.6) { DashStyle = new DashStyle(new double[] { 2.2, 1.4 }, 0), LineJoin = PenLineJoin.Miter };
             else if (e.NoDetect) pen.DashStyle = new DashStyle(new double[] { 2.2, 1.6 }, 0);       // Ie-104 § 8 ust. 1 – bez kontroli niezajętości
             // odstęp blokowy wolny przy nieustawionym kierunku – szary migający (Ie-104 § 8 pkt 17 ust. 2 lit. d)
-            if (e.Szlak && !S.NoLink && S.Blocks.TryGetValue(e.Sec.Split('-')[0], out var bsz) && bsz.Dir == 0 && !S.SecOcc(e.Sec) && !BlinkOn) pen = new Pen(Dim, 4.6);
+            if (e.Szlak && !S.NoLink && S.Blocks.TryGetValue(e.Sec.Split('-')[0], out var bsz) && bsz.Dir == 0 && !S.SecOcc(e.Sec) && !BlinkOn) pen = new Pen(Dim, 4.6) { LineJoin = PenLineJoin.Miter };
             DrawPoly(dc, pen, pts);
-            if (closed) DrawPoly(dc, new Pen(bgBrush, ZamkSzczel) { StartLineCap = capA, EndLineCap = capB, LineJoin = PenLineJoin.Round }, pts);
+            if (closed) DrawPoly(dc, new Pen(bgBrush, ZamkSzczel) { LineJoin = PenLineJoin.Miter }, pts);
+            if (pasy.Count > 0) dc.Pop();
+            foreach (var (sp, sPas) in stopki)
+            {
+                dc.PushClip(PulpitSymbole.Bez(new[] { sPas }, PulpitSymbole.Obwiednia(sp)));
+                DrawPoly(dc, new Pen(pen.Brush, pen.Thickness) { LineJoin = PenLineJoin.Miter }, sp);
+                dc.Pop();
+            }
         }
 
 
@@ -647,21 +755,21 @@ public partial class PanelView : FrameworkElement
                 // pole „Z” (iglica i początek ułożonej gałęzi) zostaje pojedyncze
                 var act = w.Pos == "+" ? sw.Plus : sw.Minus;
                 var zp = Along(L, sw.Tip, sw.Node, 10); zp.Reverse(); zp.AddRange(Along(L, act, sw.Node, 10).Skip(1));
-                DrawPoly(dc, new Pen(bgBrush, ZamkSzer + 1) { LineJoin = PenLineJoin.Round }, zp);
-                DrawPoly(dc, new Pen(LockedEdge(L.Edges[sw.Tip], SecBrush(sw.Sec)), 4.6) { LineJoin = PenLineJoin.Round }, zp);
+                DrawPoly(dc, new Pen(bgBrush, ZamkSzer + 1) { LineJoin = PenLineJoin.Miter }, zp);
+                DrawPoly(dc, new Pen(LockedEdge(L.Edges[sw.Tip], SecBrush(sw.Sec)), 4.6) { LineJoin = PenLineJoin.Miter }, zp);
             }
             if (w.Flank && w.Lock == null && w.Moving == null && !w.NoCtrl && !w.NoData)
             {
                 // zamknięta w ochronie bocznej (film ISDR 2026-10-27): krótka żółta kreska na torze – iglica i ułożona gałąź przy zwrotnicy
                 var act = w.Pos == "+" ? sw.Plus : sw.Minus;
                 var fp = Along(L, sw.Tip, sw.Node, 7); fp.Reverse(); fp.AddRange(Along(L, act, sw.Node, 7).Skip(1));
-                DrawPoly(dc, new Pen(Yellow, 4.6) { LineJoin = PenLineJoin.Round }, fp);
+                DrawPoly(dc, new Pen(Yellow, 4.6) { LineJoin = PenLineJoin.Miter }, fp);
             }
             if (mark == Magenta && w.Moving == null && w.Pos is "+" or "-")
             {
                 // zastopowana zwrotnica (jak w pulpicie gry): różowy odcinek na ułożonej gałęzi przy rozjeździe zamiast kwadratu
                 var act = w.Pos == "+" ? sw.Plus : sw.Minus;
-                DrawPoly(dc, new Pen(Magenta, 4.6) { StartLineCap = PenLineCap.Flat, EndLineCap = PenLineCap.Flat, LineJoin = PenLineJoin.Round }, Along(L, act, sw.Node, 14));
+                DrawPoly(dc, new Pen(Magenta, 4.6) { StartLineCap = PenLineCap.Flat, EndLineCap = PenLineCap.Flat, LineJoin = PenLineJoin.Miter }, Along(L, act, sw.Node, 14));
                 mark = null;
             }
             bool minusDown = L.Edges[sw.Minus].Pts.Any(p => p.Y > n.Y + 1);
@@ -1090,3 +1198,4 @@ public partial class PanelView : FrameworkElement
         dc.DrawText(ft, new Point(x + dx, y - ft.Height / 2));
     }
 }
+

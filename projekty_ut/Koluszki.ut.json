@@ -1,0 +1,18 @@
+{
+ "version": 1,
+ "name": "Koluszki",
+ "crs": "EPSG:2180",
+ "drawingScale": 2000,
+ "notes": "Pusty projekt UT stacji Koluszki do zobrazowania z pulpitu SimRail – geometrię torów (PUWG 1992) zbuduj w Edytorze UT, potem „Przypnij do UT” w edytorze zobrazowania.",
+ "backgrounds": [],
+ "tracks": [],
+ "turnouts": [],
+ "crossings": [],
+ "devices": [],
+ "sections": [],
+ "platforms": [],
+ "levelCrossings": [],
+ "kmPoints": [],
+ "posts": [],
+ "lines": []
+}

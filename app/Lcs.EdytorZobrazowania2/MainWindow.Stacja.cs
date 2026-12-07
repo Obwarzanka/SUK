@@ -1,0 +1,258 @@
+using System.Diagnostics;
+using System.IO;
+using System.Windows;
+using Microsoft.Win32;
+using Lcs.Model;
+
+namespace Lcs.EdytorZobrazowania2;
+
+/// <summary>
+/// Stacja SimRail bez skryptów: „Z .ebis…” (nowe zobrazowanie z pliku pulpitu gry – ebis_do_pulpitu.py, pusty_ut.py, pulpit_do_zob.py,
+/// potem Przelicz), w zakładce Gra „Buduj pulpit SUK” (zob_do_suk.py → &lt;stacja&gt;_zob.json) i „Uruchom pulpit” (LcsWidzew --simrail).
+/// Reguły są w skryptach Pythona (jedno źródło, te same co posterunek.cmd / nowa_stacja.cmd) – edytor tylko je wywołuje.
+/// </summary>
+public partial class MainWindow
+{
+    /// <summary>Wynik ostatniego skryptu (wyjście) – dla testu i komunikatów.</summary>
+    public string OstatnieWyjscie { get; private set; } = "";
+
+    /// <summary>Skrypt narzędzi stacji: SUK_NARZEDZIA, potem w górę od programu – tools\simrail, tools\release\pakiet\stacje\narzedzia (repozytorium) albo stacje\narzedzia (paczka).</summary>
+    static string SkryptNarzedzia(string nazwa)
+    {
+        var env = Environment.GetEnvironmentVariable("SUK_NARZEDZIA");
+        if (!string.IsNullOrEmpty(env) && File.Exists(Path.Combine(env, nazwa))) return Path.Combine(env, nazwa);
+        for (var d = new DirectoryInfo(AppContext.BaseDirectory); d != null; d = d.Parent)
+            foreach (var k in new[] { Path.Combine(d.FullName, "tools", "simrail", nazwa), Path.Combine(d.FullName, "tools", "release", "pakiet", "stacje", "narzedzia", nazwa),
+                                      Path.Combine(d.FullName, "stacje", "narzedzia", nazwa) })
+                if (File.Exists(k)) return k;
+        return null;
+    }
+
+    /// <summary>Skrypt Pythona (python, potem py -3). null – OK (wyjście w <see cref="OstatnieWyjscie"/>), inaczej opis błędu.</summary>
+    string Python(string skrypt, params string[] args)
+    {
+        var sciezka = SkryptNarzedzia(skrypt);
+        if (sciezka == null) return $"nie znaleziono {skrypt} (tools\\simrail w repozytorium albo stacje\\narzedzia w paczce)";
+        OstatnieWyjscie = "";
+        foreach (var (exe, pre) in new[] { ("python", (string)null), ("py", "-3") })
+        {
+            try
+            {
+                var psi = new ProcessStartInfo(exe)
+                    { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true, StandardOutputEncoding = System.Text.Encoding.UTF8, StandardErrorEncoding = System.Text.Encoding.UTF8 };
+                if (pre != null) psi.ArgumentList.Add(pre);
+                psi.ArgumentList.Add("-I"); psi.ArgumentList.Add(sciezka);
+                foreach (var a in args) psi.ArgumentList.Add(a);
+                psi.Environment["PYTHONIOENCODING"] = "utf-8";
+                using var p = Process.Start(psi);
+                var outT = p.StandardOutput.ReadToEndAsync(); var errT = p.StandardError.ReadToEndAsync();
+                if (!p.WaitForExit(180_000)) { try { p.Kill(); } catch (InvalidOperationException) { } return "przekroczony czas"; }
+                OstatnieWyjscie = outT.Result.Trim();
+                return p.ExitCode == 0 ? null : (errT.Result.Trim().Split('\n').LastOrDefault()?.Trim() is { Length: > 0 } b ? b : $"kod {p.ExitCode}");
+            }
+            catch (System.ComponentModel.Win32Exception) { }
+        }
+        return "brak Pythona 3 (python / py)";
+    }
+
+    /// <summary>Katalog danych moda (UserData\SimRailMost): SUK_ZRZUTY, SIMRAIL_DIR, potem biblioteki Steam. null – nie znaleziono.</summary>
+    public static string KatalogZrzutow()
+    {
+        var z = Environment.GetEnvironmentVariable("SUK_ZRZUTY");
+        if (!string.IsNullOrEmpty(z) && Directory.Exists(z)) return z;
+        var gry = new List<string>();
+        if (Environment.GetEnvironmentVariable("SIMRAIL_DIR") is { Length: > 0 } sd) gry.Add(sd);
+        try
+        {
+            if (Registry.GetValue(@"HKEY_CURRENT_USER\Software\Valve\Steam", "SteamPath", null) is string steam)
+            {
+                var vdf = Path.Combine(steam, "steamapps", "libraryfolders.vdf");
+                var biblioteki = new List<string> { steam };
+                if (File.Exists(vdf))
+                    foreach (var l in File.ReadLines(vdf))
+                        if (System.Text.RegularExpressions.Regex.Match(l, "\"path\"\\s+\"(.+)\"") is { Success: true } m) biblioteki.Add(m.Groups[1].Value.Replace(@"\\", @"\"));
+                gry.AddRange(biblioteki.Select(b => Path.Combine(b, "steamapps", "common", "SimRail")));
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException) { }
+        return gry.Select(g => Path.Combine(g, "UserData", "SimRailMost")).FirstOrDefault(Directory.Exists);
+    }
+
+    /// <summary>Pulpit SUK zobrazowania: <c>stacje\X\edytor\X.zob.json</c> → <c>stacje\X\X_zob.json</c>; plik poza „edytor” – obok niego.</summary>
+    public static string PulpitDla(string zob)
+    {
+        var dir = Path.GetDirectoryName(Path.GetFullPath(zob));
+        var nazwa = Path.GetFileName(zob); nazwa = nazwa.EndsWith(".zob.json", StringComparison.OrdinalIgnoreCase) ? nazwa[..^".zob.json".Length] : Path.GetFileNameWithoutExtension(nazwa);
+        if (string.Equals(Path.GetFileName(dir), "edytor", StringComparison.OrdinalIgnoreCase)) dir = Path.GetDirectoryName(dir);
+        return Path.Combine(dir, nazwa + "_zob.json");
+    }
+
+    /// <summary>„Buduj pulpit SUK”: zobrazowanie zapisane, zob_do_suk.py → pulpit SUK (pulpit zdalny SimRail). null – OK.</summary>
+    public string BudujPulpit()
+    {
+        if (MapaGry == null || Doc?.Path == null) return "brak mapy gry";
+        if (Doc.Dirty && !SaveDoc(false)) return "zobrazowanie niezapisane";
+        var wyj = PulpitDla(Doc.Path);
+        var args = new List<string> { Doc.Path, wyj };
+        if (KatalogZrzutow() is { } kz) { args.Add("--zrzuty"); args.Add(kz); }
+        var blad = Python("zob_do_suk.py", args.ToArray());
+        if (blad != null) { Message("Buduj pulpit SUK: " + blad); return blad; }
+        var linie = OstatnieWyjscie.Split('\n').Select(l => l.Trim()).ToList();
+        var np = linie.FirstOrDefault(l => l.Contains("nieprzypisane:")) ?? "";
+        Message($"Pulpit SUK zbudowany: {Path.GetFileName(wyj)}" + (np.Length > 0 ? " – " + np.TrimStart('-', ' ') : ""));
+        StanGry = ObrStanGry.Wczytaj(Doc.Path);   // konwerter zapisuje też stan przypięć
+        ZnacznikiGry();
+        if (graZbudowana) RefreshGra();
+        return null;
+    }
+
+    /// <summary>LcsWidzew.exe: SUK_PROGRAMY\SUK, potem w górę od programu – programy\SUK (paczka) albo app\LcsWidzew\bin\Release (repozytorium).</summary>
+    static string ProgramPulpitu()
+    {
+        var env = Environment.GetEnvironmentVariable("SUK_PROGRAMY");
+        if (!string.IsNullOrEmpty(env) && File.Exists(Path.Combine(env, "SUK", "LcsWidzew.exe"))) return Path.Combine(env, "SUK", "LcsWidzew.exe");
+        var tfm = Path.GetFileName(AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar));   // np. net10.0-windows
+        for (var d = new DirectoryInfo(AppContext.BaseDirectory); d != null; d = d.Parent)
+            foreach (var k in new[] { Path.Combine(d.FullName, "SUK", "LcsWidzew.exe"), Path.Combine(d.FullName, "LcsWidzew", "bin", "Release", tfm, "LcsWidzew.exe"),
+                                      Path.Combine(d.FullName, "app", "LcsWidzew", "bin", "Release", tfm, "LcsWidzew.exe") })
+                if (File.Exists(k)) return k;
+        return null;
+    }
+
+    /// <summary>„Uruchom pulpit”: buduj, potem LcsWidzew --station &lt;pulpit&gt; --simrail (pulpit zdalny SimRail).</summary>
+    public string UruchomPulpit()
+    {
+        var blad = BudujPulpit();
+        if (blad != null) return blad;
+        var exe = ProgramPulpitu();
+        if (exe == null) { Message("Uruchom pulpit: nie znaleziono LcsWidzew.exe (programy\\SUK w paczce albo app\\LcsWidzew\\bin\\Release w repozytorium)"); return "brak programu"; }
+        var psi = new ProcessStartInfo(exe) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(exe) };
+        psi.ArgumentList.Add("--station"); psi.ArgumentList.Add(PulpitDla(Doc.Path)); psi.ArgumentList.Add("--simrail");
+        if (!BezStartu)
+            try { Process.Start(psi); }
+            catch (System.ComponentModel.Win32Exception ex) { Message("Uruchom pulpit: " + ex.Message); return ex.Message; }
+        Message($"Pulpit SUK uruchomiony: {Path.GetFileName(PulpitDla(Doc.Path))} (pulpit zdalny SimRail – okno „SimRail” → połączenie z grą)");
+        return null;
+    }
+
+    void NowaStacjaZEbisDialog()
+    {
+        if (!ConfirmDiscard()) return;
+        var gra = KatalogZrzutow() is { } kz ? Path.GetFullPath(Path.Combine(kz, "..", "..")) : null;
+        var pliki = gra == null ? null : new[] { Path.Combine(gra, "edytor", "pliki"), gra }.FirstOrDefault(Directory.Exists);
+        var dlg = new OpenFileDialog { Title = "Plik pulpitu SimRail (.ebis)", Filter = "Pulpit SimRail (*.ebis)|*.ebis|Wszystkie pliki|*.*", InitialDirectory = pliki };
+        if (dlg.ShowDialog(this) != true) return;
+        NowaStacjaZEbis(dlg.FileName, null);
+    }
+
+    /// <summary>
+    /// Nowa stacja z pliku .ebis (pulpit komputerowy EBIScreen300): zrzut pulpitu obok zobrazowania, pusty UT, zobrazowanie z mapą obiektów gry,
+    /// otwarcie i Przelicz (autoprzypinanie). <paramref name="zob"/> null – pytanie o miejsce. Istniejącego zobrazowania nie nadpisuje –
+    /// wersja z gry trafia obok (<c>X_z_gry_nowy.zob.json</c>). null – OK.
+    /// </summary>
+    public string NowaStacjaZEbis(string ebis, string zob)
+    {
+        var tmp = Path.Combine(Path.GetTempPath(), "suk_ebis_" + Guid.NewGuid().ToString("N")[..8]);
+        try
+        {
+            var blad = Python("ebis_do_pulpitu.py", ebis, tmp);
+            if (blad != null) { Message("Z .ebis: " + blad); if (!NoPrompt) MessageBox.Show(this, blad, "Nowa stacja z .ebis"); return blad; }
+            var ekrany = OstatnieWyjscie.Split('\n').Select(l => l.Trim().Split('\t')).Where(c => c.Length >= 2).ToList();
+            if (ekrany.Count == 0) { Message("Z .ebis: brak pulpitu w pliku"); return "brak pulpitu"; }
+            var post = ekrany[0][0];
+            if (zob == null)
+            {
+                var nazwa = NazwaPliku(post); var stacje = KatalogStacji();
+                var sd = new SaveFileDialog { Title = $"Zobrazowanie stacji {post} – folder stacji i nazwa", FileName = nazwa + ".zob.json", OverwritePrompt = false,
+                                              Filter = "Zobrazowanie (*.zob.json)|*.zob.json", InitialDirectory = stacje ?? ProjectsDir() };
+                if (sd.ShowDialog(this) != true) return "anulowano";
+                zob = sd.FileName;
+                if (stacje != null && TenSamFolder(Path.GetDirectoryName(zob), stacje))
+                    zob = Path.Combine(stacje, nazwa, "edytor", Path.GetFileName(zob));
+            }
+            zob = NazwaZob(zob);
+            var dir = Path.GetDirectoryName(Path.GetFullPath(zob)); Directory.CreateDirectory(dir);
+            var baza = Path.GetFileName(zob)[..^".zob.json".Length];
+            string uwaga = "";
+            if (File.Exists(zob)) { zob = Path.Combine(dir, baza + "_z_gry_nowy.zob.json"); uwaga = $" Zobrazowanie {baza}.zob.json już było – wersja z gry obok, poprawek nie ruszam."; }
+            // zrzut pulpitu obok zobrazowania – zob_do_suk.py szuka go tam (obwody torów, rodzaje blokad liniowych)
+            var zrzut = Path.Combine(dir, ekrany[0][1]);
+            foreach (var e in ekrany) File.Copy(Path.Combine(tmp, e[1]), Path.Combine(dir, e[1]), true);
+            var ut = Path.Combine(dir, baza + ".ut.json");
+            if (!File.Exists(ut) && (blad = Python("pusty_ut.py", post, ut)) != null) { Message("Z .ebis – pusty UT: " + blad); return blad; }
+            if ((blad = Python("pulpit_do_zob.py", zrzut, zob, Path.GetFileName(ut))) != null) { Message("Z .ebis – zobrazowanie: " + blad); return blad; }
+            if (!OpenPath(zob)) return "nie można otworzyć";
+            var przel = PrzeliczGre();
+            Message($"Nowa stacja {post}: {Path.GetFileName(zob)}" + (ekrany.Count > 1 ? $" (z pierwszego ekranu „{ekrany[0][1]}”, ekranów w pliku: {ekrany.Count})" : "")
+                    + (przel == null ? " – przypięcia do gry przeliczone" : $" – Przelicz: {przel}") + "." + uwaga);
+            return null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Message("Z .ebis: " + ex.Message); return ex.Message; }
+        finally { try { if (Directory.Exists(tmp)) Directory.Delete(tmp, true); } catch (IOException) { } }
+    }
+
+    /// <summary>Folder stacji paczki (<c>stacje</c> obok <c>programy</c>, z <c>ustawienia.cmd</c>) – w górę od programu; null – brak (repozytorium).</summary>
+    public static string KatalogStacji()
+    {
+        for (var d = new DirectoryInfo(AppContext.BaseDirectory); d != null; d = d.Parent)
+            if (File.Exists(Path.Combine(d.FullName, "stacje", "ustawienia.cmd"))) return Path.Combine(d.FullName, "stacje");
+        return null;
+    }
+
+    void NowaPustaStacjaDialog()
+    {
+        if (!ConfirmDiscard()) return;
+        var post = Zapytaj("Nazwa posterunku w grze (SimRail) – jak w grze, np. Będzin", "");
+        if (string.IsNullOrWhiteSpace(post)) return;
+        var kod = Zapytaj("Kod posterunku SUK (np. B, LW)", "");
+        if (string.IsNullOrWhiteSpace(kod)) return;
+        var nazwa = NazwaPliku(post);
+        var stacje = KatalogStacji();
+        var sd = new SaveFileDialog { Title = $"Puste zobrazowanie stacji {post} – folder i nazwa", FileName = nazwa + ".zob.json", OverwritePrompt = false,
+                                      Filter = "Zobrazowanie (*.zob.json)|*.zob.json", InitialDirectory = stacje ?? ProjectsDir() };
+        if (sd.ShowDialog(this) != true) return;
+        var zob = sd.FileName;
+        // zapis wprost w folderze stacje → stacje\<nazwa>\edytor\<nazwa>.zob.json (jak nowa_stacja.cmd)
+        if (stacje != null && TenSamFolder(Path.GetDirectoryName(zob), stacje))
+            zob = Path.Combine(stacje, nazwa, "edytor", Path.GetFileName(zob));
+        NowaPustaStacja(zob, post, kod);
+    }
+
+    static bool TenSamFolder(string a, string b) =>
+        string.Equals(Path.TrimEndingDirectorySeparator(Path.GetFullPath(a)), Path.TrimEndingDirectorySeparator(Path.GetFullPath(b)), StringComparison.OrdinalIgnoreCase);
+
+    static string NazwaPliku(string post) => new string(post.Trim().Select(ch => char.IsLetterOrDigit(ch) ? ch : '_').ToArray()).Trim('_');
+
+    /// <summary>
+    /// Puste zobrazowanie stacji SimRail (bez pliku .ebis): pusty UT (jak pusty_ut.py), zobrazowanie z jednym obrazem i pusta mapa obiektów gry
+    /// (posterunek, kod). Rysujesz od zera, ID gry wpisujesz w zakładce Gra / Właściwościach. Istniejącego zobrazowania nie nadpisuje. null – OK.
+    /// </summary>
+    public string NowaPustaStacja(string zob, string posterunek, string kod)
+    {
+        zob = NazwaZob(zob);
+        if (File.Exists(zob)) { var m = $"Zobrazowanie {Path.GetFileName(zob)} już jest – otwórz je (Otwórz…) albo wybierz inną nazwę."; Message(m); if (!NoPrompt) MessageBox.Show(this, m, "Pusta stacja SimRail"); return "już jest"; }
+        try
+        {
+            var dir = Path.GetDirectoryName(Path.GetFullPath(zob)); Directory.CreateDirectory(dir);
+            var ut = Path.Combine(dir, Path.GetFileName(zob)[..^".zob.json".Length] + ".ut.json");
+            if (!File.Exists(ut))
+            {
+                var pusty = new System.Text.Json.Nodes.JsonObject
+                {
+                    ["version"] = 1, ["name"] = posterunek.Trim(), ["crs"] = "EPSG:2180", ["drawingScale"] = 2000,
+                    ["notes"] = $"Pusty projekt UT stacji {posterunek.Trim()} do zobrazowania SimRail – geometrię torów (PUWG 1992) zbuduj w Edytorze UT, potem „Przypnij do UT” w edytorze zobrazowania.",
+                };
+                foreach (var k in new[] { "backgrounds", "tracks", "turnouts", "crossings", "devices", "sections", "platforms", "levelCrossings", "kmPoints", "posts", "lines" })
+                    pusty[k] = new System.Text.Json.Nodes.JsonArray();
+                File.WriteAllText(ut, pusty.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
+            }
+            SetDoc(ObrDocument.New(ut));
+            if (!SaveDoc(false, zob)) return "nie zapisano";
+            if (!UtworzMapeGry(posterunek.Trim(), kod.Trim())) return "brak mapy gry";
+            Side.SelectedItem = TabGra;
+            Message($"Puste zobrazowanie stacji {posterunek.Trim()} ({kod.Trim().ToUpperInvariant()}): {zob} – rysuj tory (T) i symbole, ID gry w zakładce Gra; potem „Buduj pulpit SUK”.");
+            return null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or System.Text.Json.JsonException) { Message("Pusta stacja: " + ex.Message); return ex.Message; }
+    }
+}

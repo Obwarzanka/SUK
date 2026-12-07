@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Media;
 
 namespace LcsWidzew.UI;
@@ -135,4 +135,82 @@ public static class PulpitSymbole
 
     /// <summary>Tło pod numerem toru w przerwie linii.</summary>
     public static Rect PoleNumeruToru(double x, double y) => new(x - 10, y - 6, 20, 12);
+
+    // ---- skosy rozjazdów jak w EbiScreen (zrzuty GrM SimRail, klatki ISDR Anastazów; 2026-12-03) ----
+
+    /// <summary>Odległość cięcia nieczynnego ramienia od osi toru [j.]: pół grubości toru i przerwa ok. 1,7 grubości (GrM: 3 + 10 px przy torze 6 px).</summary>
+    public const double CiecieOdst = 10;
+    /// <summary>Wysokość stopki 45° na końcu uciętego ramienia [j.] (GrM: ok. 5 px przy torze 6 px).</summary>
+    public const double Stopka = 4;
+
+    /// <summary>
+    /// Przedłużenie końca toru [j.] w węźle bez przerwy, gdy tor skręca. Oba tory przedłużone tak (płaski koniec) schodzą się w ostry
+    /// narożnik – fazka 45° jak w EbiScreen, nie zaokrąglenie. Kierunki – od węzła w głąb każdego toru.
+    /// </summary>
+    public static double Naroznik(Vector odWezla, Vector sasiadOdWezla, double grubosc = Tor)
+    {
+        if (odWezla.Length < 1e-9 || sasiadOdWezla.Length < 1e-9) return 0;
+        odWezla.Normalize(); sasiadOdWezla.Normalize();
+        double skret = Math.Acos(Math.Clamp(-(odWezla * sasiadOdWezla), -1, 1));     // 0 – na wprost
+        if (skret < 0.01) return 0;
+        return skret > Math.PI * 0.6 ? grubosc / 2 : grubosc / 2 * Math.Tan(skret / 2);
+    }
+
+    /// <summary>
+    /// Nieczynne ramię rozjazdu wychodzące ukosem – jak w EbiScreen: ucięte poziomo w odległości <see cref="CiecieOdst"/> od osi toru,
+    /// z krótką stopką 45° skierowaną do rozjazdu. <paramref name="odWezla"/> – łamana ramienia od węzła rozjazdu [j.].
+    /// Wynik: pas do wycięcia z rysunku ramienia, a gdy cięcie wypada na pionie (krótki ukos) – stopka do dorysowania (ta sama barwa
+    /// i grubość) z własnym pasem. null – ramię wychodzi poziomo albo jest za krótkie (wtedy zwykła przerwa wzdłuż toru).
+    /// </summary>
+    public static (Rect Pas, List<Point> Stopka, Rect PasStopki)? Ciecie(IList<Point> odWezla, double odst = CiecieOdst)
+    {
+        if (odWezla.Count < 2) return null;
+        var p0 = odWezla[0]; var s0 = odWezla[1] - p0;
+        if (s0.Length < 1e-6 || Math.Abs(s0.Y) < 0.3 * Math.Abs(s0.X)) return null;
+        double v = Math.Sign(s0.Y), t = odst + Stopka;
+        Rect Pas(double h, double x) => new(Math.Min(p0.X, x) - 30, p0.Y - h, Math.Abs(p0.X - x) + 60, 2 * h);
+        for (int i = 0; i + 1 < odWezla.Count; i++)
+        {
+            Point a = odWezla[i], b = odWezla[i + 1];
+            double da = (a.Y - p0.Y) * v, db = (b.Y - p0.Y) * v;
+            if (db < t || da >= t) continue;
+            var s = b - a;
+            var j = a + s * ((t - da) / (db - da));
+            // cięcie na ukosie – stopką jest sam ukos
+            if (Math.Abs(s.X) > 0.3 * Math.Abs(s.Y)) return (Pas(odst, j.X), null, Rect.Empty);
+            double sx = Math.Sign(p0.X - j.X);
+            if (sx == 0) return (Pas(odst, j.X), null, Rect.Empty);
+            // cięcie na pionie (ukos krótszy niż przerwa): pion ucięty na wysokości stopki, stopka 45° w stronę rozjazdu
+            double k = Stopka + Tor;
+            var stopka = new List<Point> { new(j.X + sx * k, j.Y - v * k), j, new(j.X, j.Y + v * Tor) };
+            return (Pas(t, j.X), stopka, Pas(odst, j.X));
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// Odległość cięcia dla ramienia o zasięgu w pionie <paramref name="zasieg"/> [j.] uciętego na <paramref name="ciec"/> końcach: przy torach
+    /// blisko siebie (np. 2 kroki siatki) przerwa maleje, żeby z ramienia został widoczny kawałek ukosu – inaczej łącznik znika.
+    /// </summary>
+    public static double OdstCiecia(double zasieg, int ciec) =>
+        Math.Min(CiecieOdst, Math.Max(Tor / 2 + 1.5, zasieg / Math.Max(1, ciec) - Stopka - Tor / 2));
+
+    /// <summary>Prostokąt obejmujący punkty (obszar do <see cref="Bez"/>).</summary>
+    public static Rect Obwiednia(IEnumerable<Point> pts)
+    {
+        var r = Rect.Empty; foreach (var q in pts) r.Union(q); return r;
+    }
+
+    /// <summary>
+    /// Obszar rysowania bez podanych pasów (do <c>DrawingContext.PushClip</c>). <paramref name="obszar"/> – to, co się rysuje (np. łamana
+    /// toru), z zapasem: przy rysowaniu na ekranie (karta graficzna, float) ogromny prostokąt ±1e6 psuł przycięcie – w oknie pulpitu pas
+    /// nie wycinał nic, a stopka rysowała się obok całego skosu („kolce”, KGA 2026-12-03); zrzut programowy tego nie pokazywał.
+    /// </summary>
+    public static Geometry Bez(IEnumerable<Rect> pasy, Rect obszar)
+    {
+        obszar.Inflate(50, 50);
+        Geometry g = new RectangleGeometry(obszar);
+        foreach (var p in pasy) if (!p.IsEmpty) g = new CombinedGeometry(GeometryCombineMode.Exclude, g, new RectangleGeometry(p));
+        g.Freeze(); return g;
+    }
 }

@@ -1,0 +1,3 @@
+Elementy zobrazowania bez obiektu gry (nie będą sterowane/pokazywane z SimRail):
+Łódź Kaliska: odcinek toru 9d664c62 [696, 656]–[672, 656] – bez obwodu gry (bez zajętości)
+Łódź Kaliska: odcinek toru 52a99619 [760, 656]–[816, 656] – bez obwodu gry (bez zajętości)

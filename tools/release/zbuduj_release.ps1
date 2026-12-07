@@ -8,14 +8,22 @@
   Programy: framework-dependent (wymagają .NET Desktop Runtime 10). Budowanie idzie do osobnego --artifacts-path,
   więc nie koliduje z otwartym programem w app\*\bin\Release.
   Mod jest brany z repozytorium SimRailMost (-MostDir; trzeba go wcześniej zbudować: dotnet build -c Release), konwertery stacji
-  z tools\simrail. Gotowe stacje (-Stacje, domyślnie Koluszki) z -StacjeDir (układ jak po posterunek nowy, z posterunki.json);
-  surowe zrzuty pulpitów z gry nie trafiają.
+  z tools\simrail. Gotowe stacje (-Stacje, domyślnie Koluszki i B = Będzin) z katalogów -StacjeDir sprawdzanych po kolei
+  (domyślnie <SimRail>\UserData\SimRailMost\suk\stacje, potem robocza paczka ..\SUKdriver\stacje; pierwszy, który ma stację).
+  Stacja może mieć układ jak po posterunek nowy (<układ>\edytor\<układ>.zob.json) albo płaski jak z edytora zobrazowania
+  („Pusta stacja”, „Z .ebis…”: <układ>\<układ>.zob.json) – w paczce zawsze jest w układzie z folderem edytor.
+  Wpis w posterunki.json jest opcjonalny (bez niego kod i nazwa z mapy gry <układ>.simrail.json).
+  Surowe zrzuty pulpitów z gry, kopie zapasowe (*.przed_*, *.bak) i dzienniki EDR nie trafiają.
+.EXAMPLE
+  powershell -ExecutionPolicy Bypass -File tools\release\zbuduj_release.ps1 -Wersja 0.1.5 -Stacje Koluszki,B,KGA
 #>
 param(
     [Parameter(Mandatory)][string]$Wersja,
     [string]$MostDir = (Join-Path $PSScriptRoot '..\..\..\SimRailMost'),
-    [string[]]$Stacje = @('Koluszki'),
-    [string]$StacjeDir = (Join-Path ($(if ($env:SIMRAIL_DIR) { $env:SIMRAIL_DIR } else { 'D:\SteamLibrary\steamapps\common\SimRail' })) 'UserData\SimRailMost\suk\stacje'),
+    [string[]]$Stacje = @('Koluszki', 'B'),
+    [string[]]$StacjeDir = @(
+        (Join-Path ($(if ($env:SIMRAIL_DIR) { $env:SIMRAIL_DIR } else { 'D:\SteamLibrary\steamapps\common\SimRail' })) 'UserData\SimRailMost\suk\stacje'),
+        (Join-Path $PSScriptRoot '..\..\..\SUKdriver\stacje')),
     [switch]$BezZip
 )
 $ErrorActionPreference = 'Stop'
@@ -76,31 +84,59 @@ Copy-Item $dll (Join-Path $cel 'mod')
 $pakiet = Join-Path $PSScriptRoot 'pakiet'
 Copy-Item (Join-Path $pakiet '*') $cel -Recurse -Force
 $simrail = Join-Path $repo 'tools\simrail'
-foreach ($py in 'posterunek.py', 'pulpit_do_suk.py', 'pulpit_do_zob.py', 'zob_do_suk.py', 'pulpit_png.py', 'pusty_ut.py') {
+foreach ($py in 'posterunek.py', 'pulpit_do_suk.py', 'pulpit_do_zob.py', 'zob_do_suk.py', 'topologia_gry.py', 'pulpit_png.py', 'pusty_ut.py') {
     Copy-Item (Join-Path $simrail $py) (Join-Path $cel 'stacje\narzedzia')
 }
 # 3b. Gotowe stacje (dopracowane zobrazowanie + mapa ID gry + katalog przebiegów) w układzie stacje\<układ>\ jak po posterunek nowy,
-#     z wpisami w stacje\posterunki.json. Źródło: <SimRail>\UserData\SimRailMost\suk\stacje (-StacjeDir). uruchom_pulpit.cmd przebudowuje
+#     z wpisami w stacje\posterunki.json. Źródła: katalogi -StacjeDir po kolei (pierwszy, który ma stację). uruchom_pulpit.cmd przebudowuje
 #     <układ>_zob.json z edytor\<układ>.zob.json, a mapę posterunków i przebiegi gry bierze z plików obok (zob_do_suk.py ich nie kasuje).
-$rejZr = Join-Path $StacjeDir 'posterunki.json'
-if (-not (Test-Path $rejZr)) { throw "Brak rejestru posterunków $rejZr (posterunek.cmd lista)" }
-$rej = Get-Content $rejZr -Raw -Encoding UTF8 | ConvertFrom-Json
-$rejPaczka = [ordered]@{ opis = $rej.opis; posterunki = @() }
-foreach ($st in $Stacje) {
-    $kat = Join-Path $cel "stacje\$st"; $ed = Join-Path $kat 'edytor'
-    New-Item -ItemType Directory -Force $ed | Out-Null
-    $pliki = "edytor\$st.zob.json", "edytor\$st.simrail.json", "edytor\$st.ut.json",
-             "${st}_zob.json", "${st}_zob.simrail.json", "${st}_zob.przebiegi_gry.json"
-    foreach ($p in $pliki) {
-        $z = Join-Path (Join-Path $StacjeDir $st) $p
-        if (-not (Test-Path $z)) { throw "Brak pliku stacji $st`: $z" }
-        Copy-Item $z (Join-Path $kat $p)
-    }
-    $wpisy = @($rej.posterunki | Where-Object { $_.uklad -eq $st })
-    if ($wpisy.Count -eq 0) { throw "Układ $st nie ma wpisu w $rejZr" }
-    $rejPaczka.posterunki += $wpisy
-    Write-Host "== stacja $st ($(($wpisy | ForEach-Object { "$($_.nazwaGry) $($_.kod)" }) -join ', '))" -ForegroundColor Cyan
+$katalogiSt = @($StacjeDir | Where-Object { $_ -and (Test-Path $_) } | ForEach-Object { (Resolve-Path $_).Path })
+if ($Stacje.Count -gt 0 -and $katalogiSt.Count -eq 0) { throw "Żaden katalog stacji nie istnieje: $($StacjeDir -join '; ')" }
+$rejPaczka = [ordered]@{ opis = $null; posterunki = @() }
+$rejWszystkie = @()
+foreach ($k in $katalogiSt) {
+    $rz = Join-Path $k 'posterunki.json'
+    if (-not (Test-Path $rz)) { continue }
+    $r = Get-Content $rz -Raw -Encoding UTF8 | ConvertFrom-Json
+    if (-not $rejPaczka.opis) { $rejPaczka.opis = $r.opis }
+    $rejWszystkie += @($r.posterunki)
 }
+foreach ($st in $Stacje) {
+    # układ z folderem edytor (posterunek nowy) albo płaski (edytor zobrazowania: Pusta stacja / Z .ebis)
+    $zr = $null; $plaski = $false
+    foreach ($k in $katalogiSt) {
+        $d = Join-Path $k $st
+        if (Test-Path (Join-Path $d "edytor\$st.zob.json")) { $zr = $d; break }
+        if (Test-Path (Join-Path $d "$st.zob.json")) { $zr = $d; $plaski = $true; break }
+    }
+    if (-not $zr) { throw "Nie znaleziono stacji $st ($st\edytor\$st.zob.json ani $st\$st.zob.json) w: $($katalogiSt -join '; ')" }
+    $zrEd = if ($plaski) { $zr } else { Join-Path $zr 'edytor' }
+    $kat = Join-Path $cel "stacje\$st"
+    New-Item -ItemType Directory -Force (Join-Path $kat 'edytor') | Out-Null
+    # źródło, cel w paczce, wymagany
+    $pliki = @(
+        @((Join-Path $zrEd "$st.zob.json"),            "edytor\$st.zob.json",            $true),
+        @((Join-Path $zrEd "$st.simrail.json"),        "edytor\$st.simrail.json",        $true),
+        @((Join-Path $zrEd "$st.ut.json"),             "edytor\$st.ut.json",             $true),
+        @((Join-Path $zrEd "$st.przypiecia_gry.json"), "edytor\$st.przypiecia_gry.json", $false),
+        @((Join-Path $zr "${st}_zob.json"),            "${st}_zob.json",                 $true),
+        @((Join-Path $zr "${st}_zob.simrail.json"),    "${st}_zob.simrail.json",         $true),
+        @((Join-Path $zr "${st}_zob.przebiegi_gry.json"), "${st}_zob.przebiegi_gry.json", $false))
+    foreach ($p in $pliki) {
+        if (Test-Path $p[0]) { Copy-Item $p[0] (Join-Path $kat $p[1]) }
+        elseif ($p[2]) { throw "Brak pliku stacji $st`: $($p[0])" }
+    }
+    $wpisy = @($rejWszystkie | Where-Object { $_.uklad -eq $st })
+    if ($wpisy.Count -gt 0) {
+        $rejPaczka.posterunki += $wpisy
+        $opis = ($wpisy | ForEach-Object { "$($_.nazwaGry) $($_.kod)" }) -join ', '
+    } else {
+        $m = Get-Content (Join-Path $zrEd "$st.simrail.json") -Raw -Encoding UTF8 | ConvertFrom-Json
+        $opis = "$($m.posterunek) $($m.kod) – z mapy gry, bez wpisu w posterunki.json"
+    }
+    Write-Host "== stacja $st ($opis) z $zr$(if ($plaski) { ' [układ płaski -> edytor\]' })" -ForegroundColor Cyan
+}
+if (-not $rejPaczka.opis) { $rejPaczka.opis = 'Rejestr posterunków SimRail w SUK (posterunek.py).' }
 $rejPaczka | ConvertTo-Json -Depth 5 | Set-Content (Join-Path $cel 'stacje\posterunki.json') -Encoding UTF8
 
 $czytaj = Join-Path $cel 'CZYTAJ.md'

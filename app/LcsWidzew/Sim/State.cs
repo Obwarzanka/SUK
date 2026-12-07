@@ -169,10 +169,13 @@ public class EventRecord : System.ComponentModel.INotifyPropertyChanged
     public string Notatka { get; set; } = "";
     public string Zrodlo { get; set; } = "System";
     bool ack, active = true;
-    public bool Ack { get => ack; set { ack = value; Changed(nameof(Ack)); Changed(nameof(Stan)); } }
+    public bool Ack { get => ack; set { ack = value; Changed(nameof(Ack)); Changed(nameof(Stan)); Changed(nameof(ZnPotw)); } }
     /// <summary>Czy utrzymuje się stan alarmowy (Ie-104 § 7 ust. 5).</summary>
-    public bool Active { get => active; set { active = value; Changed(nameof(Active)); Changed(nameof(Stan)); } }
+    public bool Active { get => active; set { active = value; Changed(nameof(Active)); Changed(nameof(Stan)); Changed(nameof(ZnTrwa)); } }
     public string Stan => (Ack ? "potw." : "NIEPOTW.") + (Active ? " / trwa" : " / ustąpił");
+    /// <summary>Znaczniki alarmu na liście (Ie-104 § 7 ust. 5): potwierdzenie („!” – niepotwierdzony, „✓” – potwierdzony) i stan („●” – trwa, „○” – ustąpił).</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public string ZnPotw => Ack ? "✓" : "!";
+    [System.Text.Json.Serialization.JsonIgnore] public string ZnTrwa => Active ? "●" : "○";
     public string Key;
     [System.Text.Json.Serialization.JsonIgnore] public Func<bool> StillActive;
     public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;

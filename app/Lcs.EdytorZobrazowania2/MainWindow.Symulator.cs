@@ -71,15 +71,8 @@ public partial class MainWindow
             MessageBox.Show(this, $"„Sprawdź” zgłasza błędy ({errs.Count}), np.: {errs[0].Tekst}.\n\nZapisać mimo to?", "Do symulatora", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
             return null;
         path ??= SimPathFor();
-        var k = Kompiluj();
-        var w = Lcs.Model.DoSymulatora.Buduj(Doc.Ut, k.Zob, $"UT: {Path.GetFileName(Doc.UtPath)} + zobrazowanie: {Path.GetFileName(Doc.DefaultPath)}", Doc.P.Przebiegi);
-        var uw = k.Uwagi.Concat(w.Uwagi).Concat(UwagiPrzebiegow(k)).ToList();
-        try
-        {
-            if (File.Exists(path)) File.Copy(path, path + ".bak", true);
-            File.WriteAllText(path, w.Json.ToJsonString(StationJson));
-        }
-        catch (Exception ex) { Message("Do symulatora: " + ex.Message); if (!NoPrompt) MessageBox.Show(this, ex.Message, "Do symulatora"); return null; }
+        var uw = ZapiszUklad(path);
+        if (uw == null) return null;
         Message($"Do symulatora: zapisano {Path.GetFileName(path)}" + (uw.Count > 0 ? $", uwag {uw.Count}" : ", bez uwag"));
         if (!NoPrompt)
         {
@@ -91,6 +84,21 @@ public partial class MainWindow
                 try { Process.Start(SimStartInfo(exe, path)); }
                 catch (Exception ex) { MessageBox.Show(this, "Nie można uruchomić symulatora: " + ex.Message, "Do symulatora"); }
         }
+        return uw;
+    }
+
+    /// <summary>UT + obrazy → plik układu symulatora <paramref name="path"/> (poprzedni – .bak). Zwraca uwagi; null – błąd zapisu.</summary>
+    List<string> ZapiszUklad(string path)
+    {
+        var k = Kompiluj();
+        var w = Lcs.Model.DoSymulatora.Buduj(Doc.Ut, k.Zob, $"UT: {Path.GetFileName(Doc.UtPath)} + zobrazowanie: {Path.GetFileName(Doc.DefaultPath)}", Doc.P.Przebiegi);
+        var uw = k.Uwagi.Concat(w.Uwagi).Concat(UwagiPrzebiegow(k)).ToList();
+        try
+        {
+            if (File.Exists(path)) File.Copy(path, path + ".bak", true);
+            File.WriteAllText(path, w.Json.ToJsonString(StationJson));
+        }
+        catch (Exception ex) { Message("Do symulatora: " + ex.Message); if (!NoPrompt) MessageBox.Show(this, ex.Message, "Do symulatora"); return null; }
         return uw;
     }
 

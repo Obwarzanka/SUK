@@ -1,0 +1,6033 @@
+{
+ "opis": "Stan przypięć elementów i odcinków zobrazowania do obiektów SimRail (zob_do_suk.py). Stan: mapa – z mapy, numer – po numerze z opisu, polozenie – leży na odcinku z gry, topologia – droga w grze między zwrotnicami (podzial – propozycja podziału odcinka: punkty i obwody części, topologia – inny obwód niż w mapie), sasiedzi – obwód sąsiadów, bez – świadomie bez obiektu gry, brak / niejednoznaczny – do przypięcia. Plik tylko do odczytu – przypięcia zapisuje się w mapie.",
+ "utworzono": "2026-12-07T08:42:32",
+ "kod": "GEN",
+ "posterunek": "Kutno",
+ "liczby": {
+  "mapa": 1304
+ },
+ "obrazy": {
+  "02839b24": {
+   "elementy": {
+    "42e693f9": {
+     "gra": "z4085",
+     "stan": "mapa"
+    },
+    "e1d05554": {
+     "gra": "z4086",
+     "stan": "mapa"
+    },
+    "20f9f9eb": {
+     "gra": "z143322cd",
+     "stan": "mapa"
+    },
+    "e033e65d": {
+     "gra": "z143322cd",
+     "stan": "mapa"
+    },
+    "5f71a8d6": {
+     "gra": "z143322ab",
+     "stan": "mapa"
+    },
+    "5ef5c288": {
+     "gra": "z143322ab",
+     "stan": "mapa"
+    },
+    "4a3e5989": {
+     "gra": "z4082",
+     "stan": "mapa"
+    },
+    "71e3f57b": {
+     "gra": "z4047",
+     "stan": "mapa"
+    },
+    "8f526557": {
+     "gra": "z4078",
+     "stan": "mapa"
+    },
+    "21e13f21": {
+     "gra": "z4083",
+     "stan": "mapa"
+    },
+    "a392d74e": {
+     "gra": "z4079",
+     "stan": "mapa"
+    },
+    "d212a64a": {
+     "gra": "z4080",
+     "stan": "mapa"
+    },
+    "f545cbb1": {
+     "gra": "z4095",
+     "stan": "mapa"
+    },
+    "f412b944": {
+     "gra": "z4046",
+     "stan": "mapa"
+    },
+    "8f2a0a75": {
+     "gra": "z4084",
+     "stan": "mapa"
+    },
+    "8a2c5b58": {
+     "gra": "z4081",
+     "stan": "mapa"
+    },
+    "57e4e2c2": {
+     "gra": "z4094",
+     "stan": "mapa"
+    },
+    "7ca65c0b": {
+     "gra": "z4091",
+     "stan": "mapa"
+    },
+    "daadf3d6": {
+     "gra": "z4096",
+     "stan": "mapa"
+    },
+    "caab46a2": {
+     "gra": "z4090",
+     "stan": "mapa"
+    },
+    "fcc41cb9": {
+     "gra": "z4097",
+     "stan": "mapa"
+    },
+    "bdef1d4f": {
+     "gra": "z4092",
+     "stan": "mapa"
+    },
+    "95dad077": {
+     "gra": "z4093",
+     "stan": "mapa"
+    },
+    "6f30aa0a": {
+     "gra": "z4124",
+     "stan": "mapa"
+    },
+    "f3b73397": {
+     "gra": "z4123",
+     "stan": "mapa"
+    },
+    "31a4781f": {
+     "gra": "z4108",
+     "stan": "mapa"
+    },
+    "7d16ae5e": {
+     "gra": "z4125",
+     "stan": "mapa"
+    },
+    "35cbe1fe": {
+     "gra": "z4118",
+     "stan": "mapa"
+    },
+    "9ad22488": {
+     "gra": "z143830cd",
+     "stan": "mapa"
+    },
+    "3aab46ca": {
+     "gra": "z143830cd",
+     "stan": "mapa"
+    },
+    "a0610630": {
+     "gra": "z143830ab",
+     "stan": "mapa"
+    },
+    "7b242625": {
+     "gra": "z143830ab",
+     "stan": "mapa"
+    },
+    "54f72e68": {
+     "gra": "z4129",
+     "stan": "mapa"
+    },
+    "dc09bd63": {
+     "gra": "z4098",
+     "stan": "mapa"
+    },
+    "8d25117d": {
+     "gra": "z4099",
+     "stan": "mapa"
+    },
+    "76c1bd9c": {
+     "gra": "z4100",
+     "stan": "mapa"
+    },
+    "50eab214": {
+     "gra": "z4126",
+     "stan": "mapa"
+    },
+    "f4f23b73": {
+     "gra": "z4130",
+     "stan": "mapa"
+    },
+    "ffc463eb": {
+     "gra": "z4127",
+     "stan": "mapa"
+    },
+    "af9d43c5": {
+     "gra": "z4119",
+     "stan": "mapa"
+    },
+    "e9ffc20f": {
+     "gra": "z4120",
+     "stan": "mapa"
+    },
+    "c90902d5": {
+     "gra": "z4107",
+     "stan": "mapa"
+    },
+    "84c704e9": {
+     "gra": "z4103",
+     "stan": "mapa"
+    },
+    "472613c2": {
+     "gra": "z4101",
+     "stan": "mapa"
+    },
+    "132c0025": {
+     "gra": "z4121",
+     "stan": "mapa"
+    },
+    "f3e71f4b": {
+     "gra": "z4122",
+     "stan": "mapa"
+    },
+    "1e419171": {
+     "gra": "z4102",
+     "stan": "mapa"
+    },
+    "6681f079": {
+     "gra": "z4105",
+     "stan": "mapa"
+    },
+    "37f7ac93": {
+     "gra": "z4128",
+     "stan": "mapa"
+    },
+    "dac47bf9": {
+     "gra": "z4104",
+     "stan": "mapa"
+    },
+    "93ab2dd0": {
+     "gra": "z4106",
+     "stan": "mapa"
+    },
+    "4820534f": {
+     "gra": "z4133",
+     "stan": "mapa"
+    },
+    "16c94444": {
+     "gra": "z4148",
+     "stan": "mapa"
+    },
+    "83ec5cd1": {
+     "gra": "z4135",
+     "stan": "mapa"
+    },
+    "c4bcf418": {
+     "gra": "z4109",
+     "stan": "mapa"
+    },
+    "34814378": {
+     "gra": "z4137",
+     "stan": "mapa"
+    },
+    "5286885e": {
+     "gra": "z4110",
+     "stan": "mapa"
+    },
+    "cb0d5520": {
+     "gra": "z143945cd",
+     "stan": "mapa"
+    },
+    "3f5e7425": {
+     "gra": "z143945ab",
+     "stan": "mapa"
+    },
+    "c9d75f30": {
+     "gra": "z143917cd",
+     "stan": "mapa"
+    },
+    "b8c495e4": {
+     "gra": "z4149",
+     "stan": "mapa"
+    },
+    "e972cdba": {
+     "gra": "z143917ab",
+     "stan": "mapa"
+    },
+    "06d978af": {
+     "gra": "z4136",
+     "stan": "mapa"
+    },
+    "fe760e34": {
+     "gra": "z4146",
+     "stan": "mapa"
+    },
+    "a8aa0715": {
+     "gra": "z4150",
+     "stan": "mapa"
+    },
+    "9bf864bb": {
+     "gra": "z4134",
+     "stan": "mapa"
+    },
+    "2b5a6e55": {
+     "gra": "z4132",
+     "stan": "mapa"
+    },
+    "0b820b16": {
+     "gra": "z4131",
+     "stan": "mapa"
+    },
+    "a3a422bf": {
+     "gra": "z4113",
+     "stan": "mapa"
+    },
+    "d8c012e1": {
+     "gra": "z4160",
+     "stan": "mapa"
+    },
+    "f626c6cd": {
+     "gra": "z4159",
+     "stan": "mapa"
+    },
+    "e4638f4d": {
+     "gra": "z4112",
+     "stan": "mapa"
+    },
+    "e86dc36e": {
+     "gra": "z4111",
+     "stan": "mapa"
+    },
+    "768e2bd8": {
+     "gra": "z4158",
+     "stan": "mapa"
+    },
+    "065f689f": {
+     "gra": "z4161",
+     "stan": "mapa"
+    },
+    "bb4ef1ee": {
+     "gra": "z4114",
+     "stan": "mapa"
+    },
+    "cf81a2ca": {
+     "gra": "z144229cd",
+     "stan": "mapa"
+    },
+    "6a50e6c7": {
+     "gra": "z144229ab",
+     "stan": "mapa"
+    },
+    "be02230f": {
+     "gra": "z4169",
+     "stan": "mapa"
+    },
+    "66545618": {
+     "gra": "z144247cd",
+     "stan": "mapa"
+    },
+    "3c7d2fa7": {
+     "gra": "z144247cd",
+     "stan": "mapa"
+    },
+    "a0d2d6e7": {
+     "gra": "z144247ab",
+     "stan": "mapa"
+    },
+    "e436ca30": {
+     "gra": "z4162",
+     "stan": "mapa"
+    },
+    "22fae383": {
+     "gra": "z144247ab",
+     "stan": "mapa"
+    },
+    "f9111d42": {
+     "gra": "z4117",
+     "stan": "mapa"
+    },
+    "5d963024": {
+     "gra": "z4165",
+     "stan": "mapa"
+    },
+    "da532ee1": {
+     "gra": "z4163",
+     "stan": "mapa"
+    },
+    "92058ae4": {
+     "gra": "z4164",
+     "stan": "mapa"
+    },
+    "9681f4af": {
+     "gra": "z4166",
+     "stan": "mapa"
+    },
+    "7bf14826": {
+     "gra": "z144372cd",
+     "stan": "mapa"
+    },
+    "9b50dfb0": {
+     "gra": "z144372ab",
+     "stan": "mapa"
+    },
+    "943e84c5": {
+     "gra": "z4167",
+     "stan": "mapa"
+    },
+    "26501568": {
+     "gra": "z4115",
+     "stan": "mapa"
+    },
+    "56cb0855": {
+     "gra": "z4116",
+     "stan": "mapa"
+    },
+    "8f36d983": {
+     "gra": "z4168",
+     "stan": "mapa"
+    },
+    "8eaba339": {
+     "gra": "z4170",
+     "stan": "mapa"
+    },
+    "4db72855": {
+     "gra": "z4171",
+     "stan": "mapa"
+    },
+    "02db5642": {
+     "gra": "z4172",
+     "stan": "mapa"
+    },
+    "5860bc14": {
+     "gra": "z4174",
+     "stan": "mapa"
+    },
+    "a26a5c70": {
+     "gra": "z4173",
+     "stan": "mapa"
+    },
+    "a8fe3528": {
+     "gra": "z4175",
+     "stan": "mapa"
+    },
+    "cb72f670": {
+     "gra": "z4176",
+     "stan": "mapa"
+    },
+    "2463d6e5": {
+     "gra": "z4177",
+     "stan": "mapa"
+    },
+    "8a1c63db": {
+     "gra": "z4178",
+     "stan": "mapa"
+    },
+    "121ff0fc": {
+     "gra": "z4190",
+     "stan": "mapa"
+    },
+    "ebe4c686": {
+     "gra": "z4191",
+     "stan": "mapa"
+    },
+    "a1c4e6da": {
+     "gra": "z4196",
+     "stan": "mapa"
+    },
+    "b04e2f97": {
+     "gra": "z4188",
+     "stan": "mapa"
+    },
+    "5a475476": {
+     "gra": "z4187",
+     "stan": "mapa"
+    },
+    "c3d6a6fd": {
+     "gra": "z4227",
+     "stan": "mapa"
+    },
+    "66ee8903": {
+     "gra": "z4189",
+     "stan": "mapa"
+    },
+    "1a3bf5fc": {
+     "gra": "z4185",
+     "stan": "mapa"
+    },
+    "2620a133": {
+     "gra": "z4186",
+     "stan": "mapa"
+    },
+    "18b44f01": {
+     "gra": "z4184",
+     "stan": "mapa"
+    },
+    "6e2ab669": {
+     "gra": "z4192",
+     "stan": "mapa"
+    },
+    "c9bd1179": {
+     "gra": "z144685cd",
+     "stan": "mapa"
+    },
+    "6d82ce28": {
+     "gra": "z144685cd",
+     "stan": "mapa"
+    },
+    "90dd2487": {
+     "gra": "z4193",
+     "stan": "mapa"
+    },
+    "b5b901a3": {
+     "gra": "z144685ab",
+     "stan": "mapa"
+    },
+    "90feb87b": {
+     "gra": "z144685ab",
+     "stan": "mapa"
+    },
+    "e4471fa8": {
+     "gra": "z4194",
+     "stan": "mapa"
+    },
+    "3f443e86": {
+     "gra": "z4233",
+     "stan": "mapa"
+    },
+    "61b80f49": {
+     "gra": "z4199",
+     "stan": "mapa"
+    },
+    "289132c7": {
+     "gra": "z4200",
+     "stan": "mapa"
+    },
+    "ec772715": {
+     "gra": "z4197",
+     "stan": "mapa"
+    },
+    "673f6428": {
+     "gra": "z4231",
+     "stan": "mapa"
+    },
+    "7f6a44f2": {
+     "gra": "z4198",
+     "stan": "mapa"
+    },
+    "62bdeafb": {
+     "gra": "z4201",
+     "stan": "mapa"
+    },
+    "41865d03": {
+     "gra": "z4202",
+     "stan": "mapa"
+    },
+    "0dde91df": {
+     "gra": "z4203",
+     "stan": "mapa"
+    },
+    "6a40be18": {
+     "gra": "z4205",
+     "stan": "mapa"
+    },
+    "c037fc98": {
+     "gra": "z4206",
+     "stan": "mapa"
+    },
+    "32d383f2": {
+     "gra": "z4234",
+     "stan": "mapa"
+    },
+    "5fadb8f0": {
+     "gra": "z4204",
+     "stan": "mapa"
+    },
+    "e8edb983": {
+     "gra": "z4207",
+     "stan": "mapa"
+    },
+    "baabd9ec": {
+     "gra": "z4229",
+     "stan": "mapa"
+    },
+    "6127cd91": {
+     "gra": "z4230",
+     "stan": "mapa"
+    },
+    "fa5e7c18": {
+     "gra": "z4208",
+     "stan": "mapa"
+    },
+    "155d558c": {
+     "gra": "2133_Ku_A",
+     "stan": "mapa"
+    },
+    "1dfb5e3c": {
+     "gra": "2133_Ku_B",
+     "stan": "mapa"
+    },
+    "02c6786f": {
+     "gra": "2133_Ku_C",
+     "stan": "mapa"
+    },
+    "542cefc5": {
+     "gra": "2133_Ku_Y",
+     "stan": "mapa"
+    },
+    "59b27b19": {
+     "gra": "2133_Ku_W",
+     "stan": "mapa"
+    },
+    "e23f3639": {
+     "gra": "2133_Ku_Z",
+     "stan": "mapa"
+    },
+    "28f0fd9c": {
+     "gra": "2133_Ku_U",
+     "stan": "mapa"
+    },
+    "1596a057": {
+     "gra": "2133_Ku_T",
+     "stan": "mapa"
+    },
+    "59e979b4": {
+     "gra": "2133_Ku_Tm47",
+     "stan": "mapa"
+    },
+    "65a01956": {
+     "gra": "2133_Ku_Tm38",
+     "stan": "mapa"
+    },
+    "c5ca31bb": {
+     "gra": "2133_Ku_J101",
+     "stan": "mapa"
+    },
+    "03859cee": {
+     "gra": "2133_Ku_H101",
+     "stan": "mapa"
+    },
+    "6f045a47": {
+     "gra": "2133_Ku_Tm45",
+     "stan": "mapa"
+    },
+    "d9d60a17": {
+     "gra": "2133_Ku_Tm37",
+     "stan": "mapa"
+    },
+    "6cae6c6a": {
+     "gra": "2133_Ku_Tm54",
+     "stan": "mapa"
+    },
+    "9c0fef2a": {
+     "gra": "2133_Ku_J102",
+     "stan": "mapa"
+    },
+    "1cc98b4f": {
+     "gra": "2133_Ku_H102",
+     "stan": "mapa"
+    },
+    "10601acb": {
+     "gra": "2133_Ku_Tm41",
+     "stan": "mapa"
+    },
+    "4103af4c": {
+     "gra": "2133_Ku_Tm35",
+     "stan": "mapa"
+    },
+    "fd00ca75": {
+     "gra": "2133_Ku_J103",
+     "stan": "mapa"
+    },
+    "b2f1e157": {
+     "gra": "2133_Ku_H103",
+     "stan": "mapa"
+    },
+    "6ec0a034": {
+     "gra": "2133_Ku_Tm36",
+     "stan": "mapa"
+    },
+    "273c8167": {
+     "gra": "2133_Ku_J104",
+     "stan": "mapa"
+    },
+    "083be61a": {
+     "gra": "2133_Ku_H104",
+     "stan": "mapa"
+    },
+    "cb912325": {
+     "gra": "2133_Ku_J105",
+     "stan": "mapa"
+    },
+    "2c740ce9": {
+     "gra": "2133_Ku_H105",
+     "stan": "mapa"
+    },
+    "8e1ccae1": {
+     "gra": "2133_Ku_J106",
+     "stan": "mapa"
+    },
+    "4263bced": {
+     "gra": "2133_Ku_H106",
+     "stan": "mapa"
+    },
+    "adc30225": {
+     "gra": "2133_Ku_J107",
+     "stan": "mapa"
+    },
+    "17a47906": {
+     "gra": "2133_Ku_H107",
+     "stan": "mapa"
+    },
+    "efef3489": {
+     "gra": "2133_Ku_J108",
+     "stan": "mapa"
+    },
+    "f4c87b99": {
+     "gra": "2133_Ku_H108",
+     "stan": "mapa"
+    },
+    "e449a1af": {
+     "gra": "2133_Ku_J109",
+     "stan": "mapa"
+    },
+    "e0d6fbfc": {
+     "gra": "2133_Ku_H109",
+     "stan": "mapa"
+    },
+    "9c19c193": {
+     "gra": "2133_Ku_J110",
+     "stan": "mapa"
+    },
+    "41764329": {
+     "gra": "2133_Ku_H110",
+     "stan": "mapa"
+    },
+    "d424c1e7": {
+     "gra": "2133_Ku_J111",
+     "stan": "mapa"
+    },
+    "b6882801": {
+     "gra": "2133_Ku_H111",
+     "stan": "mapa"
+    },
+    "f8e32a2b": {
+     "gra": "2133_Ku_G5",
+     "stan": "mapa"
+    },
+    "cdba49c5": {
+     "gra": "2133_Ku_F5",
+     "stan": "mapa"
+    },
+    "a638a5c4": {
+     "gra": "2133_Ku_G7",
+     "stan": "mapa"
+    },
+    "ad3bb2e6": {
+     "gra": "2133_Ku_F7",
+     "stan": "mapa"
+    },
+    "3940e912": {
+     "gra": "2133_Ku_Tm25",
+     "stan": "mapa"
+    },
+    "2b2b1cf2": {
+     "gra": "2133_Ku_Tm11",
+     "stan": "mapa"
+    },
+    "27eb2aac": {
+     "gra": "2133_Ku_Tm8",
+     "stan": "mapa"
+    },
+    "b9c25c26": {
+     "gra": "2133_Ku_Tm1",
+     "stan": "mapa"
+    },
+    "4f0ccebb": {
+     "gra": "2133_Ku_Tm17",
+     "stan": "mapa"
+    },
+    "0a5a4064": {
+     "gra": "2133_Ku_Tm16",
+     "stan": "mapa"
+    },
+    "5423a938": {
+     "gra": "2133_Ku_Tm14",
+     "stan": "mapa"
+    },
+    "fee0d99c": {
+     "gra": "2133_Ku_Tm12",
+     "stan": "mapa"
+    },
+    "61e52511": {
+     "gra": "2133_Ku_Tm6",
+     "stan": "mapa"
+    },
+    "e82bbd7f": {
+     "gra": "2133_Ku_E1",
+     "stan": "mapa"
+    },
+    "0f3aedc5": {
+     "gra": "2133_Ku_Tm10",
+     "stan": "mapa"
+    },
+    "325b4c1e": {
+     "gra": "2133_Ku_E2",
+     "stan": "mapa"
+    },
+    "dcbdf355": {
+     "gra": "2133_Ku_Tm3",
+     "stan": "mapa"
+    },
+    "ab8fa8d5": {
+     "gra": "2133_Ku_Tm4",
+     "stan": "mapa"
+    },
+    "5edc4a8c": {
+     "gra": "2133_Ku_Tm5",
+     "stan": "mapa"
+    },
+    "5dd6944d": {
+     "gra": "2133_Ku_Tm2",
+     "stan": "mapa"
+    },
+    "57cf5a27": {
+     "gra": "2133_Ku_F1",
+     "stan": "mapa"
+    },
+    "cd9c6252": {
+     "gra": "2133_Ku_G1",
+     "stan": "mapa"
+    },
+    "f68b6394": {
+     "gra": "2133_Ku_F10",
+     "stan": "mapa"
+    },
+    "2d1438fa": {
+     "gra": "2133_Ku_G10",
+     "stan": "mapa"
+    },
+    "409efdb7": {
+     "gra": "2133_Ku_F2",
+     "stan": "mapa"
+    },
+    "b1c1112e": {
+     "gra": "2133_Ku_G2",
+     "stan": "mapa"
+    },
+    "46766ecc": {
+     "gra": "2133_Ku_F3",
+     "stan": "mapa"
+    },
+    "ffea85c1": {
+     "gra": "2133_Ku_G3",
+     "stan": "mapa"
+    },
+    "8cb51e61": {
+     "gra": "2133_Ku_F4",
+     "stan": "mapa"
+    },
+    "e7bc36e6": {
+     "gra": "2133_Ku_G4",
+     "stan": "mapa"
+    },
+    "c79a6134": {
+     "gra": "2133_Ku_F6",
+     "stan": "mapa"
+    },
+    "b89dbcd1": {
+     "gra": "2133_Ku_G6",
+     "stan": "mapa"
+    },
+    "f24c226c": {
+     "gra": "2133_Ku_F8",
+     "stan": "mapa"
+    },
+    "41f7a765": {
+     "gra": "2133_Ku_G8",
+     "stan": "mapa"
+    },
+    "2d378a16": {
+     "gra": "2133_Ku_Tm7",
+     "stan": "mapa"
+    },
+    "0ff29831": {
+     "gra": "2133_Ku_Tm15",
+     "stan": "mapa"
+    },
+    "e8a16e41": {
+     "gra": "2133_Ku_Tm22",
+     "stan": "mapa"
+    },
+    "9a789e07": {
+     "gra": "2133_Ku_Tm23",
+     "stan": "mapa"
+    },
+    "b23d0a0e": {
+     "gra": "2133_Ku_Tm27",
+     "stan": "mapa"
+    },
+    "10d6a22f": {
+     "gra": "2133_Ku_Tm30",
+     "stan": "mapa"
+    },
+    "ef52b768": {
+     "gra": "2133_Ku_Tm42",
+     "stan": "mapa"
+    },
+    "08148416": {
+     "gra": "2133_Ku_Tm50",
+     "stan": "mapa"
+    },
+    "0b2abc0e": {
+     "gra": "Kt_Tm74",
+     "stan": "mapa"
+    },
+    "18a93c13": {
+     "gra": "Kt_Tm75",
+     "stan": "mapa"
+    },
+    "50640120": {
+     "gra": "Kt_Tm76",
+     "stan": "mapa"
+    },
+    "30467644": {
+     "gra": "2133_Ku_Tm13",
+     "stan": "mapa"
+    },
+    "03e4ca92": {
+     "gra": "2133_Ku_Tm9",
+     "stan": "mapa"
+    },
+    "dfd4a088": {
+     "gra": "2133_Ku_Tm24",
+     "stan": "mapa"
+    },
+    "511c9de5": {
+     "gra": "2133_Ku_Tm26",
+     "stan": "mapa"
+    },
+    "151266a7": {
+     "gra": "2133_Ku_Tm46",
+     "stan": "mapa"
+    },
+    "74e2c68e": {
+     "gra": "2133_Ku_Tm51",
+     "stan": "mapa"
+    },
+    "ef687b78": {
+     "gra": "Kt_N203",
+     "stan": "mapa"
+    },
+    "dc12dc4e": {
+     "gra": "2133_Ku_Tm44",
+     "stan": "mapa"
+    },
+    "6fb386ae": {
+     "gra": "2133_Ku_Tm52",
+     "stan": "mapa"
+    },
+    "61858ab6": {
+     "gra": "Kt_N205",
+     "stan": "mapa"
+    },
+    "a002742d": {
+     "gra": "2133_Ku_Tm40",
+     "stan": "mapa"
+    },
+    "2b76d4ee": {
+     "gra": "2133_Ku_Tm53",
+     "stan": "mapa"
+    },
+    "d53ff77f": {
+     "gra": "Kt_N207",
+     "stan": "mapa"
+    },
+    "b601a0d9": {
+     "gra": "L16_70.225_A",
+     "stan": "mapa"
+    },
+    "61867e1f": {
+     "gra": "2133_Ku_Tbl",
+     "stan": "mapa"
+    },
+    "1263b163": {
+     "gra": "2133_Ku_Abl",
+     "stan": "mapa"
+    },
+    "4287da72": {
+     "gra": "2133_Ku_Ubl",
+     "stan": "mapa"
+    },
+    "2e7dc09f": {
+     "gra": "2133_Ku_Bbl",
+     "stan": "mapa"
+    },
+    "f93481f0": {
+     "gra": "2133_Ku_Cbl",
+     "stan": "mapa"
+    },
+    "aa0e7b99": {
+     "gra": "2133_Ku_Wbl",
+     "stan": "mapa"
+    },
+    "f2ad3c0b": {
+     "gra": "2133_Ku_Ybl",
+     "stan": "mapa"
+    },
+    "db37aaa9": {
+     "gra": "2133_Ku_Zbl",
+     "stan": "mapa"
+    }
+   },
+   "odcinki": {
+    "836c072c": {
+     "gra": "t63402",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_T-2"
+    },
+    "0a8e20b8": {
+     "gra": "Automat 2133_Ku_T-2",
+     "stan": "mapa"
+    },
+    "65fab149": {
+     "gra": "t63401",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_T-1"
+    },
+    "8215bf01": {
+     "gra": "t63400",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_T-1"
+    },
+    "b6872ae9": {
+     "gra": "t63433",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_T-1"
+    },
+    "43bde862": {
+     "gra": "t63431",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_T-1"
+    },
+    "9128049f": {
+     "gra": "t63432",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_T-1"
+    },
+    "babfd841": {
+     "gra": "t63429",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_T-1"
+    },
+    "0f26d1aa": {
+     "gra": "Automat 2133_Ku_T-1",
+     "stan": "mapa"
+    },
+    "13e9b8a6": {
+     "gra": "t63399",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_T-2"
+    },
+    "229c8e3e": {
+     "gra": "Automat 2133_Ku_T-2",
+     "stan": "mapa"
+    },
+    "0ad7f5b9": {
+     "gra": "t63096",
+     "stan": "mapa",
+     "topologia": "Automat z4194"
+    },
+    "12498e95": {
+     "gra": "t63096",
+     "stan": "mapa",
+     "topologia": "Automat z4194"
+    },
+    "699e2790": {
+     "gra": "t63096",
+     "stan": "mapa",
+     "topologia": "Automat z4184"
+    },
+    "0a04d35f": {
+     "gra": "t63363",
+     "stan": "mapa",
+     "topologia": "Automat z4194"
+    },
+    "0f9f9411": {
+     "gra": "t63362",
+     "stan": "mapa",
+     "topologia": "Automat z4194"
+    },
+    "dd8e1d88": {
+     "gra": "t63377",
+     "stan": "mapa",
+     "topologia": "Automat z4194"
+    },
+    "d1cacbf7": {
+     "gra": "t63381",
+     "stan": "mapa",
+     "topologia": "Automat z4194"
+    },
+    "275cb17f": {
+     "gra": "Automat z4194",
+     "stan": "mapa"
+    },
+    "f968d6b3": {
+     "gra": "t63381",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm75-2"
+    },
+    "a14fb015": {
+     "gra": "t63381",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm75-2"
+    },
+    "8a583128": {
+     "gra": "t63382",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm75-2"
+    },
+    "b106a871": {
+     "gra": "t63360",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm75-2"
+    },
+    "27ff202e": {
+     "gra": "t63356",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm75-2"
+    },
+    "8407a69c": {
+     "gra": "t63380",
+     "stan": "mapa",
+     "topologia": "Automat z4194"
+    },
+    "fa607516": {
+     "gra": "Automat z4194",
+     "stan": "mapa"
+    },
+    "4b64f532": {
+     "gra": "t63380",
+     "stan": "mapa",
+     "topologia": "Automat z4198"
+    },
+    "ae69b826": {
+     "gra": "t63313",
+     "stan": "mapa",
+     "topologia": "Automat z4184"
+    },
+    "1427694a": {
+     "gra": "t63315",
+     "stan": "mapa",
+     "topologia": "Automat z4185"
+    },
+    "cdee72c2": {
+     "gra": "t63312",
+     "stan": "mapa",
+     "topologia": "Automat z4184"
+    },
+    "fd281073": {
+     "gra": "t63310",
+     "stan": "mapa",
+     "topologia": "Automat z4184"
+    },
+    "d28e6edd": {
+     "gra": "t63345",
+     "stan": "mapa",
+     "topologia": "Automat z4184"
+    },
+    "c7ccdd2a": {
+     "gra": "t63311",
+     "stan": "mapa",
+     "topologia": "Automat z4184"
+    },
+    "7d72e6f9": {
+     "gra": "Automat z4184",
+     "stan": "mapa"
+    },
+    "214d8394": {
+     "gra": "t63311",
+     "stan": "mapa",
+     "topologia": "Automat z4115"
+    },
+    "f4fb006b": {
+     "gra": "t63311",
+     "stan": "mapa",
+     "topologia": "Automat z4115"
+    },
+    "ad5d9e3a": {
+     "gra": "t63063",
+     "stan": "mapa",
+     "topologia": "Automat z4115"
+    },
+    "3f03320a": {
+     "gra": "t63062",
+     "stan": "mapa",
+     "topologia": "Automat z4115"
+    },
+    "cdab15c3": {
+     "gra": "t63060",
+     "stan": "mapa",
+     "topologia": "Automat z4115"
+    },
+    "c33b6af8": {
+     "gra": "t63061",
+     "stan": "mapa",
+     "topologia": "Automat z4115"
+    },
+    "16a7d7f1": {
+     "gra": "t63059",
+     "stan": "mapa",
+     "topologia": "Automat z4115"
+    },
+    "0fd37b32": {
+     "gra": "t63058",
+     "stan": "mapa",
+     "topologia": "Automat z4115"
+    },
+    "f0ec9156": {
+     "gra": "t63347",
+     "stan": "mapa",
+     "topologia": "Automat z4184"
+    },
+    "f33a715d": {
+     "gra": "t63347",
+     "stan": "mapa",
+     "topologia": "Automat z4184"
+    },
+    "7d60293b": {
+     "gra": "Automat z4184",
+     "stan": "mapa"
+    },
+    "09175910": {
+     "gra": "t63347",
+     "stan": "mapa",
+     "topologia": "Automat z4193"
+    },
+    "bf29e893": {
+     "gra": "t62692",
+     "stan": "mapa",
+     "topologia": "Automat z4115"
+    },
+    "28893223": {
+     "gra": "t62691",
+     "stan": "mapa",
+     "topologia": "Automat z4115"
+    },
+    "bb50c17e": {
+     "gra": "t62698",
+     "stan": "mapa",
+     "topologia": "Automat z4115"
+    },
+    "e5df8879": {
+     "gra": "t62697",
+     "stan": "mapa",
+     "topologia": "Automat z4115"
+    },
+    "540f0d63": {
+     "gra": "Automat z4115",
+     "stan": "mapa"
+    },
+    "146e2c56": {
+     "gra": "t62697",
+     "stan": "mapa",
+     "topologia": "Automat z4116"
+    },
+    "c2c277a8": {
+     "gra": "Automat z4115",
+     "stan": "mapa"
+    },
+    "437d07be": {
+     "gra": "t62699",
+     "stan": "mapa",
+     "topologia": "Automat z4115"
+    },
+    "903b8296": {
+     "gra": "Automat z4115",
+     "stan": "mapa"
+    },
+    "44d233a7": {
+     "gra": "t62699",
+     "stan": "mapa",
+     "topologia": "Automat z4162"
+    },
+    "a1646add": {
+     "gra": "t63030",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm47-2"
+    },
+    "c4d05fd2": {
+     "gra": "t62684",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm38-1"
+    },
+    "0079a2c2": {
+     "gra": "t62676",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm38-1"
+    },
+    "b662b1ec": {
+     "gra": "Automat 2133_Ku_Tm38-1",
+     "stan": "mapa"
+    },
+    "0160d67a": {
+     "gra": "t62682",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm47-2"
+    },
+    "c72715cf": {
+     "gra": "t62681",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm47-2"
+    },
+    "d3cfdd00": {
+     "gra": "t62689",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm47-2"
+    },
+    "adece762": {
+     "gra": "t62683",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm47-2"
+    },
+    "bfd7820d": {
+     "gra": "Automat 2133_Ku_Tm47-2",
+     "stan": "mapa"
+    },
+    "d826ead5": {
+     "gra": "Automat 2133_Ku_Tm47-2",
+     "stan": "mapa"
+    },
+    "10105aa9": {
+     "gra": "t63035p0",
+     "stan": "mapa",
+     "topologia": "Automat z4162"
+    },
+    "1dee4dac": {
+     "gra": "t62675",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm38-2"
+    },
+    "3b9f0e6d": {
+     "gra": "2133_kt_it102",
+     "stan": "mapa"
+    },
+    "164f4f78": {
+     "gra": "t62624",
+     "stan": "mapa",
+     "topologia": "2133_kt_it102"
+    },
+    "1ecf67ad": {
+     "gra": "t62624",
+     "stan": "mapa",
+     "topologia": "2133_kt_it102"
+    },
+    "4fb9305d": {
+     "gra": "2133_kt_it102",
+     "stan": "mapa"
+    },
+    "b4171d8d": {
+     "gra": "t62624",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz610/611"
+    },
+    "19535187": {
+     "gra": "t62670",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm38-2"
+    },
+    "af71e3c1": {
+     "gra": "Automat 2133_Ku_Tm38-2",
+     "stan": "mapa"
+    },
+    "ae65493c": {
+     "gra": "Automat 2133_Ku_J101-2",
+     "stan": "mapa"
+    },
+    "0576cbf5": {
+     "gra": "2133_kt_it101",
+     "stan": "mapa"
+    },
+    "48fed1af": {
+     "gra": "t62635",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz622/623"
+    },
+    "c51eacfd": {
+     "gra": "t62669",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_J101-2"
+    },
+    "544de432": {
+     "gra": "Automat 2133_Ku_Tm45-1",
+     "stan": "mapa"
+    },
+    "d85d3a68": {
+     "gra": "t62687",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm45-2"
+    },
+    "685c4767": {
+     "gra": "t62685",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm45-2"
+    },
+    "71ee0b66": {
+     "gra": "t62686",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm45-2"
+    },
+    "c1b16f10": {
+     "gra": "t62688",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm45-2"
+    },
+    "6be0c356": {
+     "gra": "Automat 2133_Ku_Tm45-2",
+     "stan": "mapa"
+    },
+    "fb2eae70": {
+     "gra": "t62694",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm45-2"
+    },
+    "692e676b": {
+     "gra": "Automat 2133_Ku_Tm45-2",
+     "stan": "mapa"
+    },
+    "6cb7ece4": {
+     "gra": "Automat 2133_Ku_Tm54-1",
+     "stan": "mapa"
+    },
+    "9c15cc40": {
+     "gra": "Automat z4198",
+     "stan": "mapa"
+    },
+    "278b96f3": {
+     "gra": "t63379",
+     "stan": "mapa",
+     "topologia": "Automat z4198"
+    },
+    "6e29352a": {
+     "gra": "t63378",
+     "stan": "mapa",
+     "topologia": "Automat z4198"
+    },
+    "d1bac590": {
+     "gra": "t63398",
+     "stan": "mapa",
+     "topologia": "Automat z4198"
+    },
+    "d9299dca": {
+     "gra": "t63095",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_U-2"
+    },
+    "1c5fd87e": {
+     "gra": "t63427",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_U-2"
+    },
+    "47bcb4f9": {
+     "gra": "Automat 2133_Ku_U-1",
+     "stan": "mapa"
+    },
+    "06da0941": {
+     "gra": "Automat z4193",
+     "stan": "mapa"
+    },
+    "9b3aa00d": {
+     "gra": "t63084",
+     "stan": "mapa",
+     "topologia": "Automat z4116"
+    },
+    "db5135a8": {
+     "gra": "t63067",
+     "stan": "mapa",
+     "topologia": "Automat z4116"
+    },
+    "f6e37664": {
+     "gra": "t63065",
+     "stan": "mapa",
+     "topologia": "Automat z4116"
+    },
+    "f89c090d": {
+     "gra": "t63066",
+     "stan": "mapa",
+     "topologia": "Automat z4116"
+    },
+    "aa497a0d": {
+     "gra": "t63064",
+     "stan": "mapa",
+     "topologia": "Automat z4116"
+    },
+    "99afd894": {
+     "gra": "t62695",
+     "stan": "mapa",
+     "topologia": "Automat z4116"
+    },
+    "e89c91e8": {
+     "gra": "t62696",
+     "stan": "mapa",
+     "topologia": "Automat z4116"
+    },
+    "c4cc76de": {
+     "gra": "t63346",
+     "stan": "mapa",
+     "topologia": "Automat z4193"
+    },
+    "4f945e02": {
+     "gra": "t63094",
+     "stan": "mapa",
+     "topologia": "Automat z4193"
+    },
+    "8ac1f4be": {
+     "gra": "t63384",
+     "stan": "mapa",
+     "topologia": "Automat z4193"
+    },
+    "bc647aae": {
+     "gra": "t63385",
+     "stan": "mapa",
+     "topologia": "Automat z4193"
+    },
+    "0201df07": {
+     "gra": "Automat z4193",
+     "stan": "mapa"
+    },
+    "b57341c1": {
+     "gra": "t63385",
+     "stan": "mapa",
+     "topologia": "Automat z4200"
+    },
+    "28338ce1": {
+     "gra": "Automat 2133_Ku_Tm41-2",
+     "stan": "mapa"
+    },
+    "6fc39366": {
+     "gra": "t62852",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm35-2"
+    },
+    "d6ab427d": {
+     "gra": "t62806",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm41-2"
+    },
+    "82d3eb0c": {
+     "gra": "t62804",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm41-2"
+    },
+    "9e4e24a6": {
+     "gra": "t62805",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm41-2"
+    },
+    "1730b177": {
+     "gra": "t62808",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm41-2"
+    },
+    "738da9d8": {
+     "gra": "Automat 2133_Ku_Tm41-2",
+     "stan": "mapa"
+    },
+    "6e3b7c91": {
+     "gra": "t62827",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm41-2"
+    },
+    "5b71b729": {
+     "gra": "Automat 2133_Ku_Tm46-1",
+     "stan": "mapa"
+    },
+    "c53021ff": {
+     "gra": "t62829",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm51-2"
+    },
+    "e1d8f1d2": {
+     "gra": "t62830",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm51-2"
+    },
+    "0f3b2569": {
+     "gra": "t63068",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm51-2"
+    },
+    "d4ad1fe8": {
+     "gra": "t63070",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm51-2"
+    },
+    "070db830": {
+     "gra": "t63069",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm51-2"
+    },
+    "32da304d": {
+     "gra": "t63079",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm51-2"
+    },
+    "0cb40acb": {
+     "gra": "t63086",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm51-2"
+    },
+    "245a93dd": {
+     "gra": "t63087",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm51-2"
+    },
+    "175b5ab4": {
+     "gra": "Automat Kt_N203-2",
+     "stan": "mapa"
+    },
+    "d7081d22": {
+     "gra": "Automat 2133_Ku_Tm35-2",
+     "stan": "mapa"
+    },
+    "e5ca72fc": {
+     "gra": "2133_kt_it103",
+     "stan": "mapa"
+    },
+    "ddb8e667": {
+     "gra": "2133_kt_it103",
+     "stan": "mapa"
+    },
+    "aa9f25c9": {
+     "gra": "t62816",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm35-2"
+    },
+    "167a6de0": {
+     "gra": "Automat 2133_Ku_Tm35-2",
+     "stan": "mapa"
+    },
+    "c3b2575b": {
+     "gra": "t62816",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm36-2"
+    },
+    "023f4437": {
+     "gra": "t62814",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm44-2"
+    },
+    "f355ee03": {
+     "gra": "t62813",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm44-2"
+    },
+    "fb44cdde": {
+     "gra": "t62821",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm44-2"
+    },
+    "082653fa": {
+     "gra": "Automat 2133_Ku_Tm44-2",
+     "stan": "mapa"
+    },
+    "540e5290": {
+     "gra": "Automat 2133_Ku_Tm44-1",
+     "stan": "mapa"
+    },
+    "3ecaf146": {
+     "gra": "t62824",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm52-2"
+    },
+    "2900e9ce": {
+     "gra": "t62826",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm52-2"
+    },
+    "70042cce": {
+     "gra": "t63071",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm52-2"
+    },
+    "5cd5ef0f": {
+     "gra": "t63073",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm52-2"
+    },
+    "6539a344": {
+     "gra": "t63072",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm52-2"
+    },
+    "bd436288": {
+     "gra": "t63074",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm52-2"
+    },
+    "b5e1b875": {
+     "gra": "t63082",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm52-2"
+    },
+    "24294383": {
+     "gra": "t63083",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm52-2"
+    },
+    "7ed4c897": {
+     "gra": "t63092",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm52-2"
+    },
+    "955e0de2": {
+     "gra": "Automat 2133_Ku_Tm52-2",
+     "stan": "mapa"
+    },
+    "7422aac2": {
+     "gra": "t62820",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm44-2"
+    },
+    "c3654cf5": {
+     "gra": "Automat 2133_Ku_Tm44-2",
+     "stan": "mapa"
+    },
+    "1489ebc6": {
+     "gra": "t62822",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm44-2"
+    },
+    "a2d247bb": {
+     "gra": "Automat 2133_Ku_Tm44-2",
+     "stan": "mapa"
+    },
+    "e5d0afd4": {
+     "gra": "t62817",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm36-2"
+    },
+    "0bcc678b": {
+     "gra": "t62851",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm36-2"
+    },
+    "df72cfc8": {
+     "gra": "2133_kt_it105",
+     "stan": "mapa"
+    },
+    "d7ac3bf9": {
+     "gra": "2133_kt_it105",
+     "stan": "mapa"
+    },
+    "e66fbdab": {
+     "gra": "t63057",
+     "stan": "mapa",
+     "topologia": "Automat z4162"
+    },
+    "cce05185": {
+     "gra": "t63044p1",
+     "stan": "mapa",
+     "topologia": "Automat z4162"
+    },
+    "f393e061": {
+     "gra": "t63044p0",
+     "stan": "mapa",
+     "topologia": "Automat z4162"
+    },
+    "5a6b4215": {
+     "gra": "t63040",
+     "stan": "mapa",
+     "topologia": "Automat z4162"
+    },
+    "99be2fdc": {
+     "gra": "t63098",
+     "stan": "mapa",
+     "topologia": "Automat z4162"
+    },
+    "3f38fc63": {
+     "gra": "t63099",
+     "stan": "mapa",
+     "topologia": "Automat z4162"
+    },
+    "101a2447": {
+     "gra": "t63101",
+     "stan": "mapa",
+     "topologia": "Automat z4162"
+    },
+    "1a13b51d": {
+     "gra": "t63100",
+     "stan": "mapa",
+     "topologia": "Automat z4162"
+    },
+    "780614ea": {
+     "gra": "t63102",
+     "stan": "mapa",
+     "topologia": "Automat z4162"
+    },
+    "6ed97ce3": {
+     "gra": "t63314",
+     "stan": "mapa",
+     "topologia": "Automat z4162"
+    },
+    "14d2ba49": {
+     "gra": "t63314",
+     "stan": "mapa",
+     "topologia": "Automat z4162"
+    },
+    "beae7968": {
+     "gra": "t63314",
+     "stan": "mapa",
+     "topologia": "Automat z4162"
+    },
+    "0555bccb": {
+     "gra": "t63314",
+     "stan": "mapa",
+     "topologia": "Automat z4185"
+    },
+    "5367210e": {
+     "gra": "t63040",
+     "stan": "mapa",
+     "topologia": "Automat z4162"
+    },
+    "7648c0a0": {
+     "gra": "Automat z4162",
+     "stan": "mapa"
+    },
+    "af99d56e": {
+     "gra": "t63039",
+     "stan": "mapa",
+     "topologia": "Automat z144247"
+    },
+    "215e216e": {
+     "gra": "t63039",
+     "stan": "mapa",
+     "topologia": "Automat z144247"
+    },
+    "9b115dbf": {
+     "gra": "t63045",
+     "stan": "mapa",
+     "topologia": "Automat z144247"
+    },
+    "d89beb11": {
+     "gra": "t63046",
+     "stan": "mapa",
+     "topologia": "Automat z144247"
+    },
+    "2df51ee2": {
+     "gra": "t63042",
+     "stan": "mapa",
+     "topologia": "Automat z4162"
+    },
+    "0efdc411": {
+     "gra": "t63031p1",
+     "stan": "mapa",
+     "topologia": "Automat z4162"
+    },
+    "579f636b": {
+     "gra": "t63031p0",
+     "stan": "mapa",
+     "topologia": "Automat z4161"
+    },
+    "46533e6f": {
+     "gra": "t63032",
+     "stan": "mapa",
+     "topologia": "Automat z4161"
+    },
+    "d6931226": {
+     "gra": "t63029",
+     "stan": "mapa",
+     "podzial": {
+      "punkty": [
+       [
+        3864,
+        2096
+       ]
+      ],
+      "obwody": [
+       "Automat z4161",
+       "Automat z4158"
+      ]
+     }
+    },
+    "728e2ed0": {
+     "gra": "2133_kt_it104",
+     "stan": "mapa",
+     "podzial": {
+      "punkty": [
+       [
+        3688,
+        2096
+       ],
+       [
+        3472,
+        2096
+       ],
+       [
+        2680,
+        2096
+       ]
+      ],
+      "obwody": [
+       "Automat z4158",
+       "Automat 2133_Ku_J110-2",
+       "2133_kt_it110",
+       "2133_kt_iz620"
+      ]
+     }
+    },
+    "4920cd49": {
+     "gra": "t62710",
+     "stan": "mapa",
+     "podzial": {
+      "punkty": [
+       [
+        2512,
+        2096
+       ],
+       [
+        2448,
+        2096
+       ]
+      ],
+      "obwody": [
+       "2133_kt_iz618",
+       "2133_kt_iz615",
+       "2133_kt_iz613"
+      ]
+     }
+    },
+    "39a8b81b": {
+     "gra": "t63033",
+     "stan": "mapa",
+     "topologia": "Automat z4161"
+    },
+    "a499c01c": {
+     "gra": "Automat z4161",
+     "stan": "mapa"
+    },
+    "9e04e3b4": {
+     "gra": "t63033",
+     "stan": "mapa",
+     "topologia": "Automat z4158"
+    },
+    "f51952b6": {
+     "gra": "t62709",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz613"
+    },
+    "8188cf03": {
+     "gra": "2133_kt_it10a",
+     "stan": "mapa"
+    },
+    "ec5ade6f": {
+     "gra": "t62707",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz605"
+    },
+    "c1ce46bc": {
+     "gra": "2133_kt_iz613",
+     "stan": "mapa"
+    },
+    "b9d68b61": {
+     "gra": "t62711",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz615"
+    },
+    "cb79aaee": {
+     "gra": "t62711",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz615"
+    },
+    "dd792da4": {
+     "gra": "t62712",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz615"
+    },
+    "5c6c132d": {
+     "gra": "t63022",
+     "stan": "mapa",
+     "topologia": "Automat z4158"
+    },
+    "fda5e55b": {
+     "gra": "t63023",
+     "stan": "mapa",
+     "topologia": "Automat z4158"
+    },
+    "dacaa5d2": {
+     "gra": "t63024",
+     "stan": "mapa",
+     "topologia": "Automat z4158"
+    },
+    "54279e6a": {
+     "gra": "t63034",
+     "stan": "mapa",
+     "topologia": "Automat z4158"
+    },
+    "4b40f867": {
+     "gra": "t63054p0",
+     "stan": "mapa",
+     "topologia": "Automat z4158"
+    },
+    "916e294d": {
+     "gra": "t63054p1",
+     "stan": "mapa",
+     "topologia": "Automat z4158"
+    },
+    "fddc3131": {
+     "gra": "Automat z4158",
+     "stan": "mapa"
+    },
+    "95caf7de": {
+     "gra": "t63020",
+     "stan": "mapa",
+     "podzial": {
+      "punkty": [
+       [
+        3680,
+        1520
+       ]
+      ],
+      "obwody": [
+       "Automat z4158",
+       "Automat 2133_Ku_J110-2"
+      ]
+     }
+    },
+    "3bbb6135": {
+     "gra": "2133_kt_it106",
+     "stan": "mapa",
+     "podzial": {
+      "punkty": [
+       [
+        3472,
+        1520
+       ],
+       [
+        2728,
+        1520
+       ]
+      ],
+      "obwody": [
+       "Automat 2133_Ku_J110-2",
+       "2133_kt_it110",
+       "2133_kt_iz620"
+      ]
+     }
+    },
+    "b36e5216": {
+     "gra": "t62713",
+     "stan": "mapa",
+     "podzial": {
+      "punkty": [
+       [
+        2616,
+        1520
+       ],
+       [
+        2552,
+        1520
+       ]
+      ],
+      "obwody": [
+       "2133_kt_iz620",
+       "2133_kt_iz618",
+       "2133_kt_iz615"
+      ]
+     }
+    },
+    "c147e3bc": {
+     "gra": "t63025",
+     "stan": "mapa",
+     "topologia": "Automat z4158"
+    },
+    "f8242be4": {
+     "gra": "t63025",
+     "stan": "mapa",
+     "topologia": "Automat z4158"
+    },
+    "debb51a5": {
+     "gra": "t63025",
+     "stan": "mapa",
+     "topologia": "Automat z4158"
+    },
+    "659e89c3": {
+     "gra": "t63025",
+     "stan": "mapa",
+     "topologia": "Automat z4158"
+    },
+    "8bcd181e": {
+     "gra": "t63026",
+     "stan": "mapa",
+     "topologia": "Automat z4158"
+    },
+    "d2d3dbb4": {
+     "gra": "t63021",
+     "stan": "mapa",
+     "podzial": {
+      "punkty": [
+       [
+        3656,
+        1424
+       ]
+      ],
+      "obwody": [
+       "Automat z4158",
+       "Automat 2133_Ku_J110-2"
+      ]
+     }
+    },
+    "3f63bbb5": {
+     "gra": "2133_kt_it108",
+     "stan": "mapa",
+     "podzial": {
+      "punkty": [
+       [
+        3416,
+        1424
+       ]
+      ],
+      "obwody": [
+       "Automat 2133_Ku_J110-2",
+       "2133_kt_it110"
+      ]
+     }
+    },
+    "cf5387fe": {
+     "gra": "t62717",
+     "stan": "mapa",
+     "topologia": "2133_kt_it110"
+    },
+    "f292a57b": {
+     "gra": "t62717",
+     "stan": "mapa",
+     "topologia": "2133_kt_it110"
+    },
+    "aa8738dd": {
+     "gra": "t62717",
+     "stan": "mapa",
+     "podzial": {
+      "punkty": [
+       [
+        2680,
+        1528
+       ],
+       [
+        2680,
+        1664
+       ]
+      ],
+      "obwody": [
+       "2133_kt_it110",
+       "2133_kt_iz620",
+       "2133_kt_iz618"
+      ]
+     }
+    },
+    "89414bf6": {
+     "gra": "t63027",
+     "stan": "mapa",
+     "topologia": "Automat z4158"
+    },
+    "72379f3c": {
+     "gra": "Automat z4158",
+     "stan": "mapa"
+    },
+    "f84fcca1": {
+     "gra": "t63027",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_J110-2"
+    },
+    "ffdfa040": {
+     "gra": "t63027",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_J110-2"
+    },
+    "5df6e5b2": {
+     "gra": "t63028",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_J110-2"
+    },
+    "71ff90f9": {
+     "gra": "t62946",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_J110-2"
+    },
+    "5aaff780": {
+     "gra": "t62947",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_J110-2"
+    },
+    "bcadbf33": {
+     "gra": "t62840",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_J107-2"
+    },
+    "df8fb11b": {
+     "gra": "t62832",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_J107-2"
+    },
+    "cdf7d277": {
+     "gra": "2133_kt_it107",
+     "stan": "mapa"
+    },
+    "d99ca8da": {
+     "gra": "t62798",
+     "stan": "mapa",
+     "topologia": "2133_kt_it107"
+    },
+    "31c1c79f": {
+     "gra": "2133_kt_it107",
+     "stan": "mapa"
+    },
+    "d3c36110": {
+     "gra": "t62777",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz606/607"
+    },
+    "84714ab1": {
+     "gra": "Automat 2133_Ku_J107-2",
+     "stan": "mapa"
+    },
+    "cea568f9": {
+     "gra": "t62834",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_J107-2"
+    },
+    "a5d735cd": {
+     "gra": "Automat 2133_Ku_J107-2",
+     "stan": "mapa"
+    },
+    "7a494add": {
+     "gra": "t62838",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_J107-2"
+    },
+    "6a6edcdf": {
+     "gra": "t62842",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_J107-2"
+    },
+    "6a293bde": {
+     "gra": "t62843",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm40-1"
+    },
+    "3e60e840": {
+     "gra": "Automat 2133_Ku_Tm40-1",
+     "stan": "mapa"
+    },
+    "ce8510e1": {
+     "gra": "t62845",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm53-2"
+    },
+    "be210b0e": {
+     "gra": "t62846",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm53-2"
+    },
+    "aff0fed3": {
+     "gra": "t63075",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm53-2"
+    },
+    "6e760f91": {
+     "gra": "t63077",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm53-2"
+    },
+    "0ca5da18": {
+     "gra": "t63076",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm53-2"
+    },
+    "1b0b3fbd": {
+     "gra": "t63078",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm53-2"
+    },
+    "dd0b40c2": {
+     "gra": "t63080",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm53-2"
+    },
+    "767969a2": {
+     "gra": "t63081",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm53-2"
+    },
+    "faa74f14": {
+     "gra": "Automat 2133_Ku_Tm53-2",
+     "stan": "mapa"
+    },
+    "76d6242b": {
+     "gra": "t62864",
+     "stan": "mapa",
+     "topologia": "Automat z4137"
+    },
+    "916d1c64": {
+     "gra": "t62869",
+     "stan": "mapa",
+     "topologia": "2133_kt_it109"
+    },
+    "096faae3": {
+     "gra": "2133_kt_it109",
+     "stan": "mapa"
+    },
+    "3e0ec279": {
+     "gra": "t62791",
+     "stan": "mapa",
+     "topologia": "2133_kt_it109"
+    },
+    "c2cd0f3f": {
+     "gra": "2133_kt_it109",
+     "stan": "mapa"
+    },
+    "a990cac1": {
+     "gra": "t62863",
+     "stan": "mapa",
+     "topologia": "Automat z4137"
+    },
+    "bf0075f3": {
+     "gra": "t62853",
+     "stan": "mapa",
+     "topologia": "Automat z4137"
+    },
+    "ecb9f1bb": {
+     "gra": "t62860",
+     "stan": "mapa",
+     "topologia": "Automat z4137"
+    },
+    "6ed89f74": {
+     "gra": "t62865",
+     "stan": "mapa",
+     "topologia": "Automat z4137"
+    },
+    "cdc96d29": {
+     "gra": "Automat z4137",
+     "stan": "mapa"
+    },
+    "a77ee993": {
+     "gra": "t62865",
+     "stan": "mapa",
+     "topologia": "2133_kt_it111"
+    },
+    "beaf08f8": {
+     "gra": "t62865",
+     "stan": "mapa",
+     "topologia": "2133_kt_it111"
+    },
+    "f919b658": {
+     "gra": "t62875",
+     "stan": "mapa",
+     "topologia": "2133_kt_it111"
+    },
+    "9dbfacce": {
+     "gra": "2133_kt_it111",
+     "stan": "mapa"
+    },
+    "aecec376": {
+     "gra": "2133_kt_it111",
+     "stan": "mapa"
+    },
+    "de7b74c7": {
+     "gra": "t62789",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz612"
+    },
+    "429be6b8": {
+     "gra": "t62858",
+     "stan": "mapa",
+     "topologia": "Automat z4137"
+    },
+    "d409f463": {
+     "gra": "t62854",
+     "stan": "mapa"
+    },
+    "ae1c5cdc": {
+     "gra": "t62854",
+     "stan": "mapa"
+    },
+    "abf9cc0b": {
+     "gra": "t62854",
+     "stan": "mapa"
+    },
+    "39f42378": {
+     "gra": "t62854",
+     "stan": "mapa"
+    },
+    "3e088a72": {
+     "gra": "t62862p1",
+     "stan": "mapa"
+    },
+    "85512f94": {
+     "gra": "t63274p0",
+     "stan": "mapa"
+    },
+    "13dd4477": {
+     "gra": "t63274p1p0",
+     "stan": "mapa"
+    },
+    "6b845d0a": {
+     "gra": "t63274p1p1",
+     "stan": "mapa"
+    },
+    "26a3be5b": {
+     "gra": "t62944",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_J110-2"
+    },
+    "a7161d80": {
+     "gra": "2133_kt_it110",
+     "stan": "mapa"
+    },
+    "89f9db83": {
+     "gra": "t62720",
+     "stan": "mapa",
+     "topologia": "2133_kt_it110"
+    },
+    "b7439e16": {
+     "gra": "t62720",
+     "stan": "mapa",
+     "topologia": "2133_kt_it110"
+    },
+    "9097c9fa": {
+     "gra": "2133_kt_it110",
+     "stan": "mapa"
+    },
+    "1ff0a881": {
+     "gra": "t62959",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_J110-2"
+    },
+    "59e32eaa": {
+     "gra": "Automat 2133_Ku_J110-2",
+     "stan": "mapa"
+    },
+    "725230c1": {
+     "gra": "t62959",
+     "stan": "mapa",
+     "topologia": "Automat z4147"
+    },
+    "8203c469": {
+     "gra": "2133_kt_it113",
+     "stan": "mapa"
+    },
+    "614d5aa9": {
+     "gra": "t62792",
+     "stan": "mapa"
+    },
+    "c2e773fc": {
+     "gra": "t62788",
+     "stan": "mapa"
+    },
+    "1d5f37a0": {
+     "gra": "t62788",
+     "stan": "mapa"
+    },
+    "538f4f18": {
+     "gra": "t62788",
+     "stan": "mapa"
+    },
+    "542bc614": {
+     "gra": "t62788",
+     "stan": "mapa"
+    },
+    "4ef02abe": {
+     "gra": "t62787",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz612"
+    },
+    "d4a828a8": {
+     "gra": "2133_kt_iz612",
+     "stan": "mapa"
+    },
+    "113aa422": {
+     "gra": "t62785",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz606/607"
+    },
+    "a89f2f1b": {
+     "gra": "t62785",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz606/607"
+    },
+    "32bd67eb": {
+     "gra": "t62785",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz606/607"
+    },
+    "196b1ad3": {
+     "gra": "t62784",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz606/607"
+    },
+    "b4c95b5c": {
+     "gra": "t62783",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz606/607"
+    },
+    "b6a7a9db": {
+     "gra": "t62778",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz606/607"
+    },
+    "b1c9c9b5": {
+     "gra": "2133_kt_iz606/607",
+     "stan": "mapa"
+    },
+    "9897109f": {
+     "gra": "2133_kt_iz606/607",
+     "stan": "mapa"
+    },
+    "25e6ba97": {
+     "gra": "2133_kt_iz606/607",
+     "stan": "mapa"
+    },
+    "35083077": {
+     "gra": "2133_kt_iz606/607",
+     "stan": "mapa"
+    },
+    "5894c0f7": {
+     "gra": "t62774",
+     "stan": "mapa"
+    },
+    "c2e54bdb": {
+     "gra": "t62773",
+     "stan": "mapa"
+    },
+    "e5b69009": {
+     "gra": "t62799",
+     "stan": "mapa"
+    },
+    "d114b593": {
+     "gra": "2133_ku_it7",
+     "stan": "mapa"
+    },
+    "833c4494": {
+     "gra": "2133_kt_iz606/607",
+     "stan": "mapa"
+    },
+    "5e9ea90a": {
+     "gra": "2133_kt_iz606/607",
+     "stan": "mapa"
+    },
+    "7f50c665": {
+     "gra": "t62780",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz606/607"
+    },
+    "3e9fe4a7": {
+     "gra": "t62755",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz603"
+    },
+    "2b617b70": {
+     "gra": "2133_kt_iz606/607",
+     "stan": "mapa"
+    },
+    "5edb39ef": {
+     "gra": "t62754",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz603"
+    },
+    "e9657ab3": {
+     "gra": "t62803",
+     "stan": "mapa",
+     "topologia": "2133_ku_it5"
+    },
+    "f90921c8": {
+     "gra": "2133_ku_it5",
+     "stan": "mapa"
+    },
+    "0a6ea7c8": {
+     "gra": "t62576",
+     "stan": "mapa",
+     "topologia": "2133_ku_it5"
+    },
+    "a73042f1": {
+     "gra": "t62582",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz520"
+    },
+    "a8139e5d": {
+     "gra": "t62752",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz603"
+    },
+    "5d6a5ae6": {
+     "gra": "t62752",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz603"
+    },
+    "95d0e13e": {
+     "gra": "t62752",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz603"
+    },
+    "2a9e97c1": {
+     "gra": "2133_kt_iz603",
+     "stan": "mapa"
+    },
+    "8a139745": {
+     "gra": "t62585",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz520"
+    },
+    "bd02fbf4": {
+     "gra": "t62574",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz520"
+    },
+    "01bbaff8": {
+     "gra": "2133_ku_iz520",
+     "stan": "mapa"
+    },
+    "67efd79b": {
+     "gra": "2133_ku_it9",
+     "stan": "mapa"
+    },
+    "26851985": {
+     "gra": "t62581",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz520"
+    },
+    "9aeebfea": {
+     "gra": "2133_ku_iz520",
+     "stan": "mapa"
+    },
+    "8527a33e": {
+     "gra": "t62581",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz519"
+    },
+    "02144e72": {
+     "gra": "t62580",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz519"
+    },
+    "9d5349dd": {
+     "gra": "t62573",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz515/517"
+    },
+    "748eadd8": {
+     "gra": "t62578",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz515/517"
+    },
+    "6f1255d4": {
+     "gra": "t62577",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz515/517"
+    },
+    "547069ce": {
+     "gra": "t62577",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz515/517"
+    },
+    "fbb23ad5": {
+     "gra": "t62577",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz515/517"
+    },
+    "9aa9a67b": {
+     "gra": "t62577",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz515/517"
+    },
+    "2b65d1f3": {
+     "gra": "t62579",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz519"
+    },
+    "885668ce": {
+     "gra": "2133_ku_iz519",
+     "stan": "mapa"
+    },
+    "f3c501d7": {
+     "gra": "2133_ku_it3",
+     "stan": "mapa"
+    },
+    "754042fa": {
+     "gra": "t62569",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz515/517"
+    },
+    "6f3e4905": {
+     "gra": "t62570",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz515/517"
+    },
+    "1a7aa1c4": {
+     "gra": "t62571",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz515/517"
+    },
+    "aac95325": {
+     "gra": "t62568",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz515/517"
+    },
+    "a7025d3c": {
+     "gra": "2133_ku_it1",
+     "stan": "mapa"
+    },
+    "9ebca424": {
+     "gra": "t62633",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz608"
+    },
+    "4370588a": {
+     "gra": "t62747",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz608"
+    },
+    "ad853135": {
+     "gra": "t62617",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz608"
+    },
+    "8d641df5": {
+     "gra": "2133_ku_iz515/517",
+     "stan": "mapa"
+    },
+    "f2c1b994": {
+     "gra": "t62621",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz515/517"
+    },
+    "5407aedf": {
+     "gra": "2133_ku_iz515/517",
+     "stan": "mapa"
+    },
+    "f2220465": {
+     "gra": "t62621",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz511"
+    },
+    "a2a8775c": {
+     "gra": "t62501",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz511"
+    },
+    "5f4143d7": {
+     "gra": "t62498",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz507/508/509"
+    },
+    "79a2040d": {
+     "gra": "t62500",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz511"
+    },
+    "363034b7": {
+     "gra": "2133_ku_iz511",
+     "stan": "mapa"
+    },
+    "c466d59d": {
+     "gra": "t62634",
+     "stan": "mapa",
+     "topologia": "2133_ku_it2"
+    },
+    "7bb21d4e": {
+     "gra": "t62634",
+     "stan": "mapa",
+     "topologia": "2133_ku_it2"
+    },
+    "4b22bf4f": {
+     "gra": "2133_ku_it2",
+     "stan": "mapa"
+    },
+    "a1ffa01b": {
+     "gra": "t62634",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz610/611"
+    },
+    "c7eccd08": {
+     "gra": "t61668",
+     "stan": "mapa"
+    },
+    "64e645e7": {
+     "gra": "2133_ku_itc",
+     "stan": "mapa"
+    },
+    "aa445294": {
+     "gra": "l3_it1248",
+     "stan": "mapa"
+    },
+    "f21794a3": {
+     "gra": "t61668",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz507/508/509"
+    },
+    "d185857e": {
+     "gra": "t61670",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz507/508/509"
+    },
+    "1c9a868f": {
+     "gra": "2133_ku_iz507/508/509",
+     "stan": "mapa"
+    },
+    "5f995190": {
+     "gra": "t61670",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz501"
+    },
+    "03fb33eb": {
+     "gra": "t62502",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz507/508/509"
+    },
+    "73cc4a24": {
+     "gra": "t62494",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz507/508/509"
+    },
+    "15b420e1": {
+     "gra": "t62496",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz507/508/509"
+    },
+    "74309487": {
+     "gra": "t62499",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz507/508/509"
+    },
+    "346569f2": {
+     "gra": "t62513",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz507/508/509"
+    },
+    "ffc661f2": {
+     "gra": "2133_ku_iz507/508/509",
+     "stan": "mapa"
+    },
+    "357c34bc": {
+     "gra": "2133_ku_iz507/508/509",
+     "stan": "mapa"
+    },
+    "24668dff": {
+     "gra": "t62591",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz512/513/516"
+    },
+    "406c6eaf": {
+     "gra": "t61671",
+     "stan": "mapa",
+     "topologia": "2133_ku_ita2"
+    },
+    "31c97c05": {
+     "gra": "t61662",
+     "stan": "mapa",
+     "topologia": "2133_ku_ita2"
+    },
+    "b01d47dd": {
+     "gra": "t62980",
+     "stan": "mapa",
+     "topologia": "2133_ku_ita2"
+    },
+    "e872ba2c": {
+     "gra": "2133_ku_ita",
+     "stan": "mapa",
+     "topologia": "2133_ku_ita2"
+    },
+    "7fda3aa4": {
+     "gra": "l16_it_ku_wi_1",
+     "stan": "mapa",
+     "topologia": "2133_ku_ita"
+    },
+    "4503854c": {
+     "gra": "t61672",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz501"
+    },
+    "9586446e": {
+     "gra": "2133_ku_iz501",
+     "stan": "mapa"
+    },
+    "9b8b3cf4": {
+     "gra": "t62592",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz512/513/516"
+    },
+    "c1f0a149": {
+     "gra": "t62515",
+     "stan": "mapa"
+    },
+    "6f0c2457": {
+     "gra": "t62507",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz514"
+    },
+    "d68d8a65": {
+     "gra": "2133_ku_iz514",
+     "stan": "mapa"
+    },
+    "320acc14": {
+     "gra": "t62507",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz510"
+    },
+    "a7c23b85": {
+     "gra": "t62516",
+     "stan": "mapa"
+    },
+    "7207be96": {
+     "gra": "t62517",
+     "stan": "mapa"
+    },
+    "05766c1c": {
+     "gra": "2133_ku_it11",
+     "stan": "mapa"
+    },
+    "cf8dd4a6": {
+     "gra": "t62520",
+     "stan": "mapa"
+    },
+    "92690a90": {
+     "gra": "t62519",
+     "stan": "mapa"
+    },
+    "880f6ce0": {
+     "gra": "t62528",
+     "stan": "mapa"
+    },
+    "0a89b1a7": {
+     "gra": "2133_ku_iz510",
+     "stan": "mapa"
+    },
+    "ce1ad35b": {
+     "gra": "2133_ku_it1a",
+     "stan": "mapa"
+    },
+    "8d0301c6": {
+     "gra": "2133_ku_it1a",
+     "stan": "mapa"
+    },
+    "15ccb659": {
+     "gra": "t62511",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz505/506"
+    },
+    "33e05a13": {
+     "gra": "t62510",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz505/506"
+    },
+    "0998c2ff": {
+     "gra": "t62509",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz505/506"
+    },
+    "797833bd": {
+     "gra": "t62508",
+     "stan": "mapa",
+     "topologia": "2133_ku_itb"
+    },
+    "32556897": {
+     "gra": "2133_ku_itb",
+     "stan": "mapa"
+    },
+    "ad1ac81e": {
+     "gra": "l3_it1231",
+     "stan": "mapa"
+    },
+    "5593772d": {
+     "gra": "t62534",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz505/506"
+    },
+    "c8d25091": {
+     "gra": "2133_ku_iz505/506",
+     "stan": "mapa"
+    },
+    "ac5c3250": {
+     "gra": "t62534",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz503/504"
+    },
+    "9809d778": {
+     "gra": "t62534",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz503/504"
+    },
+    "e3ab67d6": {
+     "gra": "t62533",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz503/504"
+    },
+    "45004d65": {
+     "gra": "t62527",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz503/504"
+    },
+    "69323cc2": {
+     "gra": "2133_ku_iz503/504",
+     "stan": "mapa"
+    },
+    "290e160e": {
+     "gra": "2133_ku_iz503/504",
+     "stan": "mapa"
+    },
+    "e13eb64f": {
+     "gra": "2133_ku_iz503/504",
+     "stan": "mapa"
+    },
+    "6225d621": {
+     "gra": "2133_ku_iz503/504",
+     "stan": "mapa"
+    },
+    "6dfe7eed": {
+     "gra": "t62530",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz503/504"
+    },
+    "7b7a78d2": {
+     "gra": "t62532",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz503/504"
+    },
+    "2764409f": {
+     "gra": "t62521",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz503/504"
+    },
+    "d967e2e6": {
+     "gra": "2133_ku_iz503/504",
+     "stan": "mapa"
+    },
+    "edcb85e1": {
+     "gra": "2133_ku_iz503/504",
+     "stan": "mapa"
+    },
+    "62ac79b8": {
+     "gra": "2133_ku_iz503/504",
+     "stan": "mapa"
+    },
+    "97db739c": {
+     "gra": "t62524",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz503/504"
+    },
+    "4b275267": {
+     "gra": "t62536",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz503/504"
+    },
+    "65eff527": {
+     "gra": "2133_ku_iz503/504",
+     "stan": "mapa"
+    },
+    "e319e1cf": {
+     "gra": "t62522",
+     "stan": "mapa"
+    },
+    "fba80479": {
+     "gra": "t62548",
+     "stan": "mapa"
+    },
+    "2ff7d66d": {
+     "gra": "t62547",
+     "stan": "mapa"
+    },
+    "7c6d9a36": {
+     "gra": "t62546",
+     "stan": "mapa"
+    },
+    "2ea03dde": {
+     "gra": "t62544",
+     "stan": "mapa"
+    },
+    "028d1588": {
+     "gra": "t62539",
+     "stan": "mapa"
+    },
+    "bb9cf086": {
+     "gra": "t62539",
+     "stan": "mapa"
+    },
+    "4e654cae": {
+     "gra": "t62539",
+     "stan": "mapa"
+    },
+    "42a7b895": {
+     "gra": "t62539",
+     "stan": "mapa"
+    },
+    "9dc6543e": {
+     "gra": "t62545",
+     "stan": "mapa"
+    },
+    "49defae1": {
+     "gra": "t62566",
+     "stan": "mapa"
+    },
+    "9b32783c": {
+     "gra": "t62556",
+     "stan": "mapa"
+    },
+    "65af926d": {
+     "gra": "t62557",
+     "stan": "mapa"
+    },
+    "a4764169": {
+     "gra": "t62523",
+     "stan": "mapa"
+    },
+    "70581e72": {
+     "gra": "t62540",
+     "stan": "mapa"
+    },
+    "237dc36b": {
+     "gra": "t62541",
+     "stan": "mapa"
+    },
+    "ecee8319": {
+     "gra": "t62562",
+     "stan": "mapa"
+    },
+    "5497620e": {
+     "gra": "t62538",
+     "stan": "mapa"
+    },
+    "8157c53d": {
+     "gra": "t62538",
+     "stan": "mapa"
+    },
+    "a4f821ec": {
+     "gra": "t62538",
+     "stan": "mapa"
+    },
+    "7d271615": {
+     "gra": "t62538",
+     "stan": "mapa"
+    },
+    "bfa3fdd1": {
+     "gra": "t62543",
+     "stan": "mapa"
+    },
+    "4048186a": {
+     "gra": "t62542",
+     "stan": "mapa"
+    },
+    "0f34f1ff": {
+     "gra": "t62563",
+     "stan": "mapa"
+    },
+    "f63480a5": {
+     "gra": "t62590",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz512/513/516"
+    },
+    "43caf312": {
+     "gra": "t62589",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz512/513/516"
+    },
+    "0352ed7a": {
+     "gra": "t62587",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz512/513/516"
+    },
+    "25d9f6a9": {
+     "gra": "2133_ku_iz512/513/516",
+     "stan": "mapa"
+    },
+    "f6b76177": {
+     "gra": "2133_ku_it4",
+     "stan": "mapa"
+    },
+    "39336a4a": {
+     "gra": "2133_ku_it4",
+     "stan": "mapa"
+    },
+    "474dd365": {
+     "gra": "t62745",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz604"
+    },
+    "4ebaa375": {
+     "gra": "t62657",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz604"
+    },
+    "56ffa40e": {
+     "gra": "t62588",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz512/513/516"
+    },
+    "88d72097": {
+     "gra": "t62588",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz512/513/516"
+    },
+    "a6ee0f25": {
+     "gra": "t62588",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz512/513/516"
+    },
+    "c9780791": {
+     "gra": "t62602",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz512/513/516"
+    },
+    "c74e712d": {
+     "gra": "2133_ku_iz512/513/516",
+     "stan": "mapa"
+    },
+    "91cb65e7": {
+     "gra": "2133_ku_it6",
+     "stan": "mapa"
+    },
+    "41285faa": {
+     "gra": "t62721",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz601/602"
+    },
+    "3d75943b": {
+     "gra": "t62603",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz512/513/516"
+    },
+    "f8146c1e": {
+     "gra": "t62603",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz512/513/516"
+    },
+    "eed429f6": {
+     "gra": "t62603",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz518"
+    },
+    "63ef095b": {
+     "gra": "t62606",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz518"
+    },
+    "ef99fede": {
+     "gra": "2133_ku_iz518",
+     "stan": "mapa"
+    },
+    "2bb90d6b": {
+     "gra": "t62739",
+     "stan": "mapa",
+     "topologia": "2133_ku_it8"
+    },
+    "d3ec6e60": {
+     "gra": "2133_ku_it8",
+     "stan": "mapa"
+    },
+    "492914e5": {
+     "gra": "t62727",
+     "stan": "mapa",
+     "topologia": "2133_ku_it8"
+    },
+    "11c2260b": {
+     "gra": "t62727",
+     "stan": "mapa",
+     "topologia": "2133_ku_it8"
+    },
+    "2ba3cf12": {
+     "gra": "2133_ku_it8",
+     "stan": "mapa"
+    },
+    "fc99cdb0": {
+     "gra": "t62727",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz601/602"
+    },
+    "65e0ffcb": {
+     "gra": "t62607",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz518"
+    },
+    "80d8a493": {
+     "gra": "t62607",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz518"
+    },
+    "b5b47026": {
+     "gra": "t62607",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz518"
+    },
+    "569d62a2": {
+     "gra": "t62611",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz518"
+    },
+    "d4cbfcce": {
+     "gra": "2133_ku_it10",
+     "stan": "mapa",
+     "topologia": "2133_ku_it8"
+    },
+    "46b0f928": {
+     "gra": "t62704",
+     "stan": "mapa",
+     "topologia": "2133_ku_it8"
+    },
+    "fcc2de85": {
+     "gra": "t62704",
+     "stan": "mapa",
+     "topologia": "2133_ku_it8"
+    },
+    "ab13a013": {
+     "gra": "t62704",
+     "stan": "mapa",
+     "podzial": {
+      "punkty": [
+       [
+        1928,
+        1296
+       ],
+       [
+        1928,
+        1912
+       ]
+      ],
+      "obwody": [
+       "2133_ku_it8",
+       "2133_kt_iz601/602",
+       "2133_kt_iz605"
+      ]
+     }
+    },
+    "6ec9fce9": {
+     "gra": "t62704",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz605"
+    },
+    "e3cbc0c4": {
+     "gra": "t62761",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz614/616/617/621"
+    },
+    "83585af2": {
+     "gra": "t62758",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz614/616/617/621"
+    },
+    "c8c8b5ab": {
+     "gra": "t62759",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz614/616/617/621"
+    },
+    "f4f3927a": {
+     "gra": "t62655",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz614/616/617/621"
+    },
+    "b1348a09": {
+     "gra": "t62760",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz614/616/617/621"
+    },
+    "e21bdb2c": {
+     "gra": "2133_kt_iz614/616/617/621",
+     "stan": "mapa"
+    },
+    "ce1b2c31": {
+     "gra": "t62726",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz601/602"
+    },
+    "d3aa871d": {
+     "gra": "t62723",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz601/602"
+    },
+    "b0d39b69": {
+     "gra": "t62722",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz601/602"
+    },
+    "88a35b57": {
+     "gra": "t62650",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz601/602"
+    },
+    "617c57d9": {
+     "gra": "t62650",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz601/602"
+    },
+    "4bd9e990": {
+     "gra": "2133_kt_iz601/602",
+     "stan": "mapa"
+    },
+    "ca2bb54c": {
+     "gra": "t62650",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz604"
+    },
+    "f406fe99": {
+     "gra": "t62724",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz601/602"
+    },
+    "dd8c7a8f": {
+     "gra": "2133_kt_iz601/602",
+     "stan": "mapa"
+    },
+    "0b51c6e0": {
+     "gra": "t62724",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz605"
+    },
+    "2e49f872": {
+     "gra": "t62724",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz605"
+    },
+    "cb0f73d6": {
+     "gra": "t62708",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz605"
+    },
+    "2c4382e5": {
+     "gra": "t62649",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz604"
+    },
+    "e17d2c45": {
+     "gra": "t62648",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz604"
+    },
+    "d094e917": {
+     "gra": "2133_kt_iz604",
+     "stan": "mapa"
+    },
+    "a3107edd": {
+     "gra": "t62647",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz610/611"
+    },
+    "89cb5e45": {
+     "gra": "t62623",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz610/611"
+    },
+    "b5232dd4": {
+     "gra": "t62613",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz610/611"
+    },
+    "2ff8fba9": {
+     "gra": "t62614",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz610/611"
+    },
+    "3a9043ad": {
+     "gra": "t62625",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz610/611"
+    },
+    "cd23786b": {
+     "gra": "t62625",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz610/611"
+    },
+    "a277afb0": {
+     "gra": "2133_kt_iz610/611",
+     "stan": "mapa"
+    },
+    "00f6cca5": {
+     "gra": "t62625",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz619"
+    },
+    "bc66da53": {
+     "gra": "t63470",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz619"
+    },
+    "da12e2fb": {
+     "gra": "2133_kt_iz619",
+     "stan": "mapa"
+    },
+    "37cb21bf": {
+     "gra": "t62618",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz608"
+    },
+    "5f742222": {
+     "gra": "t62618",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz608"
+    },
+    "075cb437": {
+     "gra": "t62627",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz619"
+    },
+    "89dc073c": {
+     "gra": "t62626",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz619"
+    },
+    "763115a0": {
+     "gra": "t62626",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz622/623"
+    },
+    "631319bd": {
+     "gra": "t62626",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz622/623"
+    },
+    "f9cc6e64": {
+     "gra": "t62626",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz622/623"
+    },
+    "28512757": {
+     "gra": "2133_kt_iz622/623",
+     "stan": "mapa"
+    },
+    "8404a110": {
+     "gra": "t62629",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz622/623"
+    },
+    "cf00990e": {
+     "gra": "t62628",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz622/623"
+    },
+    "4cd72685": {
+     "gra": "t62636",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz622/623"
+    },
+    "302701f8": {
+     "gra": "t62637",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz622/623"
+    },
+    "17293853": {
+     "gra": "2133_kt_iz622/623",
+     "stan": "mapa"
+    },
+    "69792bda": {
+     "gra": "t62637",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz625"
+    },
+    "3d118c0d": {
+     "gra": "2133_kt_iz625",
+     "stan": "mapa"
+    },
+    "e6d717da": {
+     "gra": "t62714",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz615"
+    },
+    "07f1c515": {
+     "gra": "t62714",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz615"
+    },
+    "e2c631b7": {
+     "gra": "t62714",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz615"
+    },
+    "ae74b89f": {
+     "gra": "2133_kt_iz615",
+     "stan": "mapa"
+    },
+    "a8b8c5ca": {
+     "gra": "t62715",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz618"
+    },
+    "e23c84e3": {
+     "gra": "t62716",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz618"
+    },
+    "79e71ba9": {
+     "gra": "t62718",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz620"
+    },
+    "6a51d035": {
+     "gra": "t62719",
+     "stan": "mapa"
+    },
+    "b744d5e7": {
+     "gra": "2133_kt_it122",
+     "stan": "mapa"
+    },
+    "e77443db": {
+     "gra": "t62953",
+     "stan": "mapa"
+    },
+    "4ee547d2": {
+     "gra": "t62952",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm30-2"
+    },
+    "e31d2c71": {
+     "gra": "t62951",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm30-2"
+    },
+    "3c498c16": {
+     "gra": "t62950",
+     "stan": "mapa",
+     "topologia": "Automat z4147"
+    },
+    "052c9b4f": {
+     "gra": "t62949",
+     "stan": "mapa",
+     "topologia": "Automat z4147"
+    },
+    "8c7973ba": {
+     "gra": "t62957",
+     "stan": "mapa",
+     "topologia": "Automat z4147"
+    },
+    "f0bb56bd": {
+     "gra": "t63006",
+     "stan": "mapa"
+    },
+    "a2b8ee66": {
+     "gra": "t63006",
+     "stan": "mapa"
+    },
+    "8319645c": {
+     "gra": "t63006",
+     "stan": "mapa"
+    },
+    "42fea662": {
+     "gra": "t63006",
+     "stan": "mapa"
+    },
+    "2a39c79e": {
+     "gra": "Automat z4147",
+     "stan": "mapa"
+    },
+    "72855804": {
+     "gra": "Automat z144247",
+     "stan": "mapa"
+    },
+    "17c17b9e": {
+     "gra": "Automat z144247",
+     "stan": "mapa"
+    },
+    "a86a2972": {
+     "gra": "Automat z144247",
+     "stan": "mapa"
+    },
+    "f3660e7e": {
+     "gra": "Automat z144247",
+     "stan": "mapa"
+    },
+    "ff01e937": {
+     "gra": "t63050",
+     "stan": "mapa",
+     "topologia": "Automat z144247"
+    },
+    "0d4a16ec": {
+     "gra": "t63056p0",
+     "stan": "mapa",
+     "topologia": "Automat z4163"
+    },
+    "6f61cca7": {
+     "gra": "t63056p1",
+     "stan": "mapa",
+     "topologia": "Automat z4163"
+    },
+    "12db4aa7": {
+     "gra": "t63103",
+     "stan": "mapa",
+     "topologia": "Automat z4163"
+    },
+    "7e98316f": {
+     "gra": "Automat z144247",
+     "stan": "mapa"
+    },
+    "119c82f0": {
+     "gra": "Automat z144247",
+     "stan": "mapa"
+    },
+    "5a2f1ae4": {
+     "gra": "Automat z144247",
+     "stan": "mapa"
+    },
+    "09130ed2": {
+     "gra": "t63105",
+     "stan": "mapa",
+     "topologia": "Automat z4163"
+    },
+    "6911780f": {
+     "gra": "t63106",
+     "stan": "mapa",
+     "topologia": "Automat z4163"
+    },
+    "1426aaca": {
+     "gra": "t63104",
+     "stan": "mapa",
+     "topologia": "Automat z4163"
+    },
+    "c4bcbd86": {
+     "gra": "t63104",
+     "stan": "mapa",
+     "topologia": "Automat z4163"
+    },
+    "ddc46989": {
+     "gra": "t63104",
+     "stan": "mapa",
+     "topologia": "Automat z4163"
+    },
+    "3661b859": {
+     "gra": "t63104",
+     "stan": "mapa",
+     "topologia": "Automat z4163"
+    },
+    "ea918b30": {
+     "gra": "t63108",
+     "stan": "mapa",
+     "topologia": "Automat z4163"
+    },
+    "9ece203b": {
+     "gra": "t63110",
+     "stan": "mapa",
+     "topologia": "Automat z4163"
+    },
+    "4eb0e6eb": {
+     "gra": "t63109",
+     "stan": "mapa",
+     "topologia": "Automat z4163"
+    },
+    "29f20092": {
+     "gra": "t63111",
+     "stan": "mapa",
+     "topologia": "Automat z4163"
+    },
+    "3c57e2e0": {
+     "gra": "t63340",
+     "stan": "mapa",
+     "topologia": "Automat z4163"
+    },
+    "2c0330d5": {
+     "gra": "Automat z4163",
+     "stan": "mapa"
+    },
+    "7b70ec50": {
+     "gra": "t63107",
+     "stan": "mapa",
+     "topologia": "Automat z4163"
+    },
+    "e5f26135": {
+     "gra": "t63117",
+     "stan": "mapa",
+     "topologia": "Automat z4163"
+    },
+    "7afa90ce": {
+     "gra": "t63118",
+     "stan": "mapa",
+     "topologia": "Automat z4163"
+    },
+    "51c89ba7": {
+     "gra": "t63119",
+     "stan": "mapa",
+     "topologia": "Automat z4163"
+    },
+    "7a5b2496": {
+     "gra": "t63122",
+     "stan": "mapa",
+     "topologia": "Automat z4163"
+    },
+    "8b2f9d00": {
+     "gra": "t63120",
+     "stan": "mapa",
+     "topologia": "Automat z4163"
+    },
+    "38eba44d": {
+     "gra": "t63121",
+     "stan": "mapa",
+     "topologia": "Automat z4163"
+    },
+    "a51f3e96": {
+     "gra": "t63342",
+     "stan": "mapa",
+     "topologia": "Automat z4163"
+    },
+    "61faeba0": {
+     "gra": "t63336",
+     "stan": "mapa",
+     "topologia": "Automat z4163"
+    },
+    "ac8c00d0": {
+     "gra": "t63336",
+     "stan": "mapa",
+     "topologia": "Automat z4163"
+    },
+    "b0d7bd47": {
+     "gra": "t63336",
+     "stan": "mapa",
+     "topologia": "Automat z4163"
+    },
+    "634eb813": {
+     "gra": "t63336",
+     "stan": "mapa",
+     "topologia": "Automat z4185"
+    },
+    "4e688422": {
+     "gra": "t63112",
+     "stan": "mapa",
+     "topologia": "Automat z4163"
+    },
+    "da2057e9": {
+     "gra": "t63112",
+     "stan": "mapa",
+     "topologia": "Automat z4163"
+    },
+    "38bfcf0f": {
+     "gra": "t63112",
+     "stan": "mapa",
+     "topologia": "Automat z4163"
+    },
+    "df10c392": {
+     "gra": "t63112",
+     "stan": "mapa",
+     "topologia": "Automat z4163"
+    },
+    "4cdeb6af": {
+     "gra": "t63113",
+     "stan": "mapa",
+     "topologia": "Automat z4163"
+    },
+    "24a4766b": {
+     "gra": "t63115",
+     "stan": "mapa",
+     "topologia": "Automat z4163"
+    },
+    "a691f022": {
+     "gra": "t63114",
+     "stan": "mapa",
+     "topologia": "Automat z4163"
+    },
+    "a7c522e2": {
+     "gra": "t63116",
+     "stan": "mapa",
+     "topologia": "Automat z4163"
+    },
+    "e74a6ecb": {
+     "gra": "t63341",
+     "stan": "mapa",
+     "topologia": "Automat z4163"
+    },
+    "ec68d38b": {
+     "gra": "Automat z4163",
+     "stan": "mapa"
+    },
+    "df3aa999": {
+     "gra": "t63334",
+     "stan": "mapa",
+     "topologia": "Automat z4185"
+    },
+    "4ddacffc": {
+     "gra": "t63333",
+     "stan": "mapa",
+     "topologia": "Automat z4185"
+    },
+    "521a62f2": {
+     "gra": "t63338",
+     "stan": "mapa",
+     "topologia": "Automat z4185"
+    },
+    "7d511ce5": {
+     "gra": "t63337",
+     "stan": "mapa",
+     "topologia": "Automat z4185"
+    },
+    "25f6328a": {
+     "gra": "t63337",
+     "stan": "mapa",
+     "topologia": "Automat z4185"
+    },
+    "33dc6149": {
+     "gra": "t63337",
+     "stan": "mapa",
+     "topologia": "Automat z4185"
+    },
+    "e302d862": {
+     "gra": "t63337",
+     "stan": "mapa",
+     "topologia": "Automat z4185"
+    },
+    "68cecb29": {
+     "gra": "t63316",
+     "stan": "mapa",
+     "topologia": "Automat z4185"
+    },
+    "13574459": {
+     "gra": "t63331",
+     "stan": "mapa",
+     "topologia": "Automat z4185"
+    },
+    "dbdcc4f3": {
+     "gra": "t63332",
+     "stan": "mapa",
+     "topologia": "Automat z4185"
+    },
+    "f6673f00": {
+     "gra": "t63317",
+     "stan": "mapa",
+     "topologia": "Automat z4185"
+    },
+    "3bcf6dbe": {
+     "gra": "t63319",
+     "stan": "mapa",
+     "topologia": "Automat z4185"
+    },
+    "f5da15b0": {
+     "gra": "t63318",
+     "stan": "mapa",
+     "topologia": "Automat z4185"
+    },
+    "78b1c6e0": {
+     "gra": "Automat z4185",
+     "stan": "mapa"
+    },
+    "70656add": {
+     "gra": "t63318",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm74-2"
+    },
+    "478f4799": {
+     "gra": "t63318",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm74-2"
+    },
+    "45dfe923": {
+     "gra": "t63321",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm74-2"
+    },
+    "7ac9a807": {
+     "gra": "t63322",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm74-2"
+    },
+    "3aea2a5e": {
+     "gra": "Automat z4185",
+     "stan": "mapa"
+    },
+    "c0bf6610": {
+     "gra": "t63320",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm75-2"
+    },
+    "48141033": {
+     "gra": "t63320",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm75-2"
+    },
+    "f68f1781": {
+     "gra": "t63349",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm75-2"
+    },
+    "ca771143": {
+     "gra": "t63348",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm75-2"
+    },
+    "b25c1ee8": {
+     "gra": "t63352",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm75-2"
+    },
+    "41e51530": {
+     "gra": "t63358",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm75-2"
+    },
+    "f2e8cd78": {
+     "gra": "t63351",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm75-2"
+    },
+    "5a089fb7": {
+     "gra": "t63350",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm74-1"
+    },
+    "c9b7f3d9": {
+     "gra": "t63344",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm74-1"
+    },
+    "93ec3095": {
+     "gra": "t63343",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm74-1"
+    },
+    "dd311e88": {
+     "gra": "t63324",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm74-1"
+    },
+    "4ecf9bbb": {
+     "gra": "t63324",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm74-1"
+    },
+    "6b20d59b": {
+     "gra": "Automat Kt_Tm74-1",
+     "stan": "mapa"
+    },
+    "723b7b59": {
+     "gra": "Automat Kt_Tm75-2",
+     "stan": "mapa"
+    },
+    "30a07f2b": {
+     "gra": "Automat Kt_Tm75-2",
+     "stan": "mapa"
+    },
+    "369a3602": {
+     "gra": "Automat Kt_Tm75-2",
+     "stan": "mapa"
+    },
+    "045bf87e": {
+     "gra": "Automat Kt_Tm75-2",
+     "stan": "mapa"
+    },
+    "422c76f8": {
+     "gra": "Automat Kt_Tm75-2",
+     "stan": "mapa"
+    },
+    "668bee86": {
+     "gra": "Automat Kt_Tm75-2",
+     "stan": "mapa"
+    },
+    "274a4009": {
+     "gra": "Automat Kt_Tm75-2",
+     "stan": "mapa"
+    },
+    "4bf6bc73": {
+     "gra": "t63355",
+     "stan": "mapa"
+    },
+    "862f16f3": {
+     "gra": "t63361",
+     "stan": "mapa"
+    },
+    "46733d7d": {
+     "gra": "t63055p1",
+     "stan": "mapa",
+     "topologia": "Automat z4165"
+    },
+    "530de343": {
+     "gra": "t63055p0",
+     "stan": "mapa",
+     "topologia": "Automat z4165"
+    },
+    "05636e8b": {
+     "gra": "t63049",
+     "stan": "mapa",
+     "topologia": "Automat z144247"
+    },
+    "42581f52": {
+     "gra": "t63124",
+     "stan": "mapa",
+     "topologia": "Automat z4165"
+    },
+    "af5c3d92": {
+     "gra": "t63126",
+     "stan": "mapa",
+     "topologia": "Automat z4165"
+    },
+    "c3dd83ca": {
+     "gra": "t63125",
+     "stan": "mapa",
+     "topologia": "Automat z4165"
+    },
+    "f2c7af99": {
+     "gra": "Automat z4165",
+     "stan": "mapa"
+    },
+    "fdbfbe5b": {
+     "gra": "t63125",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm50-2"
+    },
+    "062b1b4e": {
+     "gra": "t63125",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm50-2"
+    },
+    "34ffb064": {
+     "gra": "t63123",
+     "stan": "mapa",
+     "topologia": "Automat z4165"
+    },
+    "bcf7255b": {
+     "gra": "t63128",
+     "stan": "mapa",
+     "topologia": "Automat z4165"
+    },
+    "26beabba": {
+     "gra": "Automat z4165",
+     "stan": "mapa"
+    },
+    "2e730d16": {
+     "gra": "t63145",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "f49195b9": {
+     "gra": "t63129",
+     "stan": "mapa",
+     "topologia": "Automat z4165"
+    },
+    "b1f94b3c": {
+     "gra": "t63130",
+     "stan": "mapa",
+     "topologia": "Automat z4165"
+    },
+    "7d2e9559": {
+     "gra": "t63133",
+     "stan": "mapa",
+     "topologia": "Automat z4165"
+    },
+    "a05f201c": {
+     "gra": "t63133",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm74-2"
+    },
+    "b4ec91a6": {
+     "gra": "t63133",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm74-2"
+    },
+    "069f3189": {
+     "gra": "t63133",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm74-2"
+    },
+    "ef2c950c": {
+     "gra": "t63134",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm74-2"
+    },
+    "2440fc31": {
+     "gra": "t63136",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm74-2"
+    },
+    "c05df2be": {
+     "gra": "t63135",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm74-2"
+    },
+    "5ac7e306": {
+     "gra": "t63137",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm74-2"
+    },
+    "832f081d": {
+     "gra": "t63329",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm74-2"
+    },
+    "1be33f71": {
+     "gra": "t63327",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm74-2"
+    },
+    "1cb2eff4": {
+     "gra": "Automat z4165",
+     "stan": "mapa"
+    },
+    "4ec4334a": {
+     "gra": "t63181",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm76-1"
+    },
+    "071b7c5e": {
+     "gra": "t63183",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm76-1"
+    },
+    "ec6a5177": {
+     "gra": "t63182",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm76-1"
+    },
+    "7b3bfd1d": {
+     "gra": "t63186",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm76-1"
+    },
+    "3d16434e": {
+     "gra": "t63187",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm76-1"
+    },
+    "cdf6a8fd": {
+     "gra": "t63190",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm76-1"
+    },
+    "e28c9c8e": {
+     "gra": "t63371",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm76-1"
+    },
+    "f39714c1": {
+     "gra": "t63371",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm76-1"
+    },
+    "cd0d5397": {
+     "gra": "t63371",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm76-1"
+    },
+    "44f74673": {
+     "gra": "t63371",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm76-1"
+    },
+    "cedd1ba7": {
+     "gra": "t63132",
+     "stan": "mapa",
+     "topologia": "Automat z4165"
+    },
+    "7e9e1101": {
+     "gra": "t63132",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm74-2"
+    },
+    "e78092a7": {
+     "gra": "t63132",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm74-2"
+    },
+    "ddc183b4": {
+     "gra": "t63132",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm74-2"
+    },
+    "d175401f": {
+     "gra": "t63138",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm74-2"
+    },
+    "63712050": {
+     "gra": "t63140",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm74-2"
+    },
+    "d85af5dd": {
+     "gra": "t63139",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm74-2"
+    },
+    "d87055ea": {
+     "gra": "t63141",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm74-2"
+    },
+    "870ed8bf": {
+     "gra": "t63330",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm74-2"
+    },
+    "a646f8b4": {
+     "gra": "t63328",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm74-2"
+    },
+    "df614fc3": {
+     "gra": "t63328",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm74-2"
+    },
+    "ffbb4bd0": {
+     "gra": "t63328",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm74-2"
+    },
+    "9807acec": {
+     "gra": "t63328",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm74-2"
+    },
+    "45397ca6": {
+     "gra": "t63323",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm74-2"
+    },
+    "8fed6967": {
+     "gra": "t63325",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm74-2"
+    },
+    "9eda32b9": {
+     "gra": "t63326",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm74-2"
+    },
+    "f583a470": {
+     "gra": "t63017",
+     "stan": "mapa"
+    },
+    "ee2a2cef": {
+     "gra": "t63018",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm42-2"
+    },
+    "0b6d7eed": {
+     "gra": "Automat 2133_Ku_Tm42-2",
+     "stan": "mapa"
+    },
+    "dceb0ca8": {
+     "gra": "t63018",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm42-1"
+    },
+    "8cae2f0f": {
+     "gra": "t63018",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm42-1"
+    },
+    "d285487f": {
+     "gra": "t63159",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm42-1"
+    },
+    "8a81c2f3": {
+     "gra": "t63160",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm42-1"
+    },
+    "d7482e43": {
+     "gra": "t63155",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm50-2"
+    },
+    "04022a4e": {
+     "gra": "t63156",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm50-2"
+    },
+    "a99206f9": {
+     "gra": "t63367",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm76-1"
+    },
+    "c55da82a": {
+     "gra": "t63368",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm76-1"
+    },
+    "ba517291": {
+     "gra": "t63366",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm76-1"
+    },
+    "1863d744": {
+     "gra": "t63189",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm76-1"
+    },
+    "b99d2939": {
+     "gra": "t63188",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm76-1"
+    },
+    "640acf5d": {
+     "gra": "t63210",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm76-1"
+    },
+    "0368b75a": {
+     "gra": "t63185",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm76-1"
+    },
+    "02b8b8a4": {
+     "gra": "t63184",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm76-1"
+    },
+    "a7dd360d": {
+     "gra": "t63180",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm76-1"
+    },
+    "55fe8108": {
+     "gra": "t63180",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm76-1"
+    },
+    "f3b0ce09": {
+     "gra": "t63180",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm76-1"
+    },
+    "b3356f07": {
+     "gra": "t63180",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "612402d1": {
+     "gra": "t63370",
+     "stan": "mapa"
+    },
+    "9b0b798a": {
+     "gra": "t63369",
+     "stan": "mapa"
+    },
+    "56295870": {
+     "gra": "t63372",
+     "stan": "mapa"
+    },
+    "08793807": {
+     "gra": "t63373",
+     "stan": "mapa"
+    },
+    "af45be6a": {
+     "gra": "t63374",
+     "stan": "mapa"
+    },
+    "5c509f5d": {
+     "gra": "t63376",
+     "stan": "mapa"
+    },
+    "4a68949a": {
+     "gra": "t63176",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "842d156a": {
+     "gra": "t63153",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "d5605a1c": {
+     "gra": "t63149",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "cfd5df54": {
+     "gra": "t63178",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "f8f06782": {
+     "gra": "t63177",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "9bbb8427": {
+     "gra": "t63177",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "09786b4f": {
+     "gra": "t63177",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "5f49bd0f": {
+     "gra": "t63191",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "6d979925": {
+     "gra": "t63149",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "48c618e3": {
+     "gra": "t63148",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "05070e19": {
+     "gra": "t63148",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "7bcfdbef": {
+     "gra": "t63148",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "0da1cc88": {
+     "gra": "t63154",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "b3bd5ef7": {
+     "gra": "t63174",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "c449c0d0": {
+     "gra": "t63175",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "e1615973": {
+     "gra": "t63257",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "9fb7af95": {
+     "gra": "t63259",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "403d327b": {
+     "gra": "t63258",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "8ac72afa": {
+     "gra": "t63263",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "a09af74c": {
+     "gra": "t63265",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "1ecd506f": {
+     "gra": "t63264",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "c7dcfbee": {
+     "gra": "t63266",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "2e49da35": {
+     "gra": "t63267",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "f6d103fd": {
+     "gra": "t63596",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "745c9d03": {
+     "gra": "t63601",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "bec55ce3": {
+     "gra": "t63597",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "df539fff": {
+     "gra": "t63598",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "1f8b4da9": {
+     "gra": "t63151",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "74112e7d": {
+     "gra": "t63142",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "f2e3f0aa": {
+     "gra": "Automat z4170",
+     "stan": "mapa"
+    },
+    "c7054909": {
+     "gra": "t63157",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm50-2"
+    },
+    "b35da69d": {
+     "gra": "t63157",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm50-2"
+    },
+    "3f839eba": {
+     "gra": "t63157",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm50-2"
+    },
+    "cadc9dbf": {
+     "gra": "t63600",
+     "stan": "mapa"
+    },
+    "070f446a": {
+     "gra": "t63599",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "4e38baca": {
+     "gra": "t63599",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "62785554": {
+     "gra": "t63599",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "2dbe85d1": {
+     "gra": "t63599",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "50e6ddc8": {
+     "gra": "t63615",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "2d7f04db": {
+     "gra": "t63617",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "89935919": {
+     "gra": "t63616",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "59a54481": {
+     "gra": "t63618",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "d5ba9254": {
+     "gra": "t63647",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "f7ebd3fc": {
+     "gra": "t63646",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "df5e95b6": {
+     "gra": "t63628",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "c6ef7ce7": {
+     "gra": "t63648",
+     "stan": "mapa"
+    },
+    "d2e9a8f8": {
+     "gra": "t63648",
+     "stan": "mapa"
+    },
+    "21ba5252": {
+     "gra": "t63648",
+     "stan": "mapa"
+    },
+    "c4711e41": {
+     "gra": "t63648",
+     "stan": "mapa"
+    },
+    "a09e255c": {
+     "gra": "t63627",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "3b576553": {
+     "gra": "t63650",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "cf44a515": {
+     "gra": "t63629",
+     "stan": "mapa"
+    },
+    "bb5c3c68": {
+     "gra": "t63629",
+     "stan": "mapa"
+    },
+    "09206ac2": {
+     "gra": "t63629",
+     "stan": "mapa"
+    },
+    "06053e45": {
+     "gra": "t63649",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "d290697a": {
+     "gra": "t63619",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "af9f6f00": {
+     "gra": "t63620",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "4d807f07": {
+     "gra": "t63621",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "e1a8641e": {
+     "gra": "t63651",
+     "stan": "mapa"
+    },
+    "d974d395": {
+     "gra": "t63651",
+     "stan": "mapa"
+    },
+    "45ffec9a": {
+     "gra": "t63651",
+     "stan": "mapa"
+    },
+    "c5201b8b": {
+     "gra": "t63622",
+     "stan": "mapa"
+    },
+    "409e511d": {
+     "gra": "t63623",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "3e20fcef": {
+     "gra": "t63623",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "733545d7": {
+     "gra": "t63623",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "07e43289": {
+     "gra": "t63624",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "df4db73c": {
+     "gra": "t63626",
+     "stan": "mapa"
+    },
+    "f6d55cd2": {
+     "gra": "t63625",
+     "stan": "mapa"
+    },
+    "7c4b7038": {
+     "gra": "t63625",
+     "stan": "mapa"
+    },
+    "facb5963": {
+     "gra": "t63625",
+     "stan": "mapa"
+    },
+    "4e34eddc": {
+     "gra": "t63625",
+     "stan": "mapa"
+    },
+    "11d5e84f": {
+     "gra": "t63179",
+     "stan": "mapa"
+    },
+    "5c8b5e2f": {
+     "gra": "t63219",
+     "stan": "mapa"
+    },
+    "86a8c281": {
+     "gra": "t63215",
+     "stan": "mapa"
+    },
+    "a9c559e1": {
+     "gra": "t63216",
+     "stan": "mapa"
+    },
+    "de85cf28": {
+     "gra": "t63217",
+     "stan": "mapa"
+    },
+    "daa62652": {
+     "gra": "t63218",
+     "stan": "mapa"
+    },
+    "ce7f56ef": {
+     "gra": "t63193",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "fbd714dd": {
+     "gra": "t63194",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "bd851242": {
+     "gra": "t63192",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "eeb4decc": {
+     "gra": "t63192",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "6675ec05": {
+     "gra": "t63192",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "06d60803": {
+     "gra": "t63195",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "b5cab82a": {
+     "gra": "t63200",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "23ad6f37": {
+     "gra": "t63201",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "5d97eb1e": {
+     "gra": "t63196",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "11272202": {
+     "gra": "t63196",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "6e091fa4": {
+     "gra": "t63196",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "ee946189": {
+     "gra": "t63197",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "146222a4": {
+     "gra": "t63199",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "cba32a85": {
+     "gra": "t63202",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "0d8f0a75": {
+     "gra": "t63198",
+     "stan": "mapa"
+    },
+    "9eaad154": {
+     "gra": "t63198",
+     "stan": "mapa"
+    },
+    "18c007c7": {
+     "gra": "t63198",
+     "stan": "mapa"
+    },
+    "87931b72": {
+     "gra": "t63205",
+     "stan": "mapa"
+    },
+    "1b4c7e7d": {
+     "gra": "t63206",
+     "stan": "mapa"
+    },
+    "8e6da1ac": {
+     "gra": "t63203",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "f09848d9": {
+     "gra": "t63204",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "e66fdc6d": {
+     "gra": "t63238",
+     "stan": "mapa"
+    },
+    "0a5d3e5d": {
+     "gra": "t63238",
+     "stan": "mapa"
+    },
+    "cd2ce050": {
+     "gra": "t63238",
+     "stan": "mapa"
+    },
+    "d36b826b": {
+     "gra": "t63238",
+     "stan": "mapa"
+    },
+    "eef554aa": {
+     "gra": "t63239",
+     "stan": "mapa"
+    },
+    "e2d30189": {
+     "gra": "t63240",
+     "stan": "mapa"
+    },
+    "64643250": {
+     "gra": "t63241",
+     "stan": "mapa"
+    },
+    "517354d5": {
+     "gra": "t63242",
+     "stan": "mapa"
+    },
+    "602525f1": {
+     "gra": "t63207",
+     "stan": "mapa"
+    },
+    "b2411e9d": {
+     "gra": "t63247",
+     "stan": "mapa"
+    },
+    "7c214e67": {
+     "gra": "t63248",
+     "stan": "mapa"
+    },
+    "1f0651d5": {
+     "gra": "t63249",
+     "stan": "mapa"
+    },
+    "365ad4ea": {
+     "gra": "t63250",
+     "stan": "mapa"
+    },
+    "8c0368e8": {
+     "gra": "t63243",
+     "stan": "mapa"
+    },
+    "9e138263": {
+     "gra": "t63243",
+     "stan": "mapa"
+    },
+    "6035ed73": {
+     "gra": "t63243",
+     "stan": "mapa"
+    },
+    "b8032e96": {
+     "gra": "t63243",
+     "stan": "mapa"
+    },
+    "ba362c3c": {
+     "gra": "t63244",
+     "stan": "mapa"
+    },
+    "8a6d8e4c": {
+     "gra": "t63246",
+     "stan": "mapa"
+    },
+    "ebbbdb3c": {
+     "gra": "t63251",
+     "stan": "mapa"
+    },
+    "83c1db4e": {
+     "gra": "t63232",
+     "stan": "mapa"
+    },
+    "06dce99f": {
+     "gra": "t63237",
+     "stan": "mapa"
+    },
+    "ae8b4499": {
+     "gra": "t63233",
+     "stan": "mapa"
+    },
+    "cecb8973": {
+     "gra": "t63234",
+     "stan": "mapa"
+    },
+    "b48f1d37": {
+     "gra": "t63235",
+     "stan": "mapa"
+    },
+    "5787557b": {
+     "gra": "t63236",
+     "stan": "mapa"
+    },
+    "30d7a7ad": {
+     "gra": "t63227",
+     "stan": "mapa"
+    },
+    "e10874e7": {
+     "gra": "t63227",
+     "stan": "mapa"
+    },
+    "d931c1b2": {
+     "gra": "t63227",
+     "stan": "mapa"
+    },
+    "688f71c8": {
+     "gra": "t63227",
+     "stan": "mapa"
+    },
+    "22462918": {
+     "gra": "t63226",
+     "stan": "mapa"
+    },
+    "95c5112d": {
+     "gra": "t63229",
+     "stan": "mapa"
+    },
+    "bc5e631a": {
+     "gra": "t63230",
+     "stan": "mapa"
+    },
+    "a367dab8": {
+     "gra": "t63231",
+     "stan": "mapa"
+    },
+    "590147f3": {
+     "gra": "t63220",
+     "stan": "mapa"
+    },
+    "042fe136": {
+     "gra": "t63225",
+     "stan": "mapa"
+    },
+    "1a49dbae": {
+     "gra": "t63221",
+     "stan": "mapa"
+    },
+    "6066ee1e": {
+     "gra": "t63222",
+     "stan": "mapa"
+    },
+    "65a2669e": {
+     "gra": "t63223",
+     "stan": "mapa"
+    },
+    "a4d93c3a": {
+     "gra": "t63224",
+     "stan": "mapa"
+    },
+    "6338614b": {
+     "gra": "t63208",
+     "stan": "mapa"
+    },
+    "7b7dd12c": {
+     "gra": "t63208",
+     "stan": "mapa"
+    },
+    "6c13685c": {
+     "gra": "t63208",
+     "stan": "mapa"
+    },
+    "96a24498": {
+     "gra": "t63208",
+     "stan": "mapa"
+    },
+    "9d870a6d": {
+     "gra": "t63214",
+     "stan": "mapa"
+    },
+    "d25d1ac0": {
+     "gra": "t63213",
+     "stan": "mapa"
+    },
+    "c7961a65": {
+     "gra": "t63209",
+     "stan": "mapa"
+    },
+    "00bab748": {
+     "gra": "t63212",
+     "stan": "mapa"
+    },
+    "6af29c3a": {
+     "gra": "t63211",
+     "stan": "mapa"
+    },
+    "77a2748c": {
+     "gra": "t62644",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz614/616/617/621"
+    },
+    "c11653a7": {
+     "gra": "t62630",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz614/616/617/621"
+    },
+    "29b1e61e": {
+     "gra": "t62631",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz614/616/617/621"
+    },
+    "e0d0f26a": {
+     "gra": "t62646",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz614/616/617/621"
+    },
+    "9ad87ee0": {
+     "gra": "t62646",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz614/616/617/621"
+    },
+    "6db01f0c": {
+     "gra": "t62646",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz614/616/617/621"
+    },
+    "1d3cc645": {
+     "gra": "t62646",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz614/616/617/621"
+    },
+    "ba0e2e9c": {
+     "gra": "2133_kt_iz614/616/617/621",
+     "stan": "mapa"
+    },
+    "c2296e88": {
+     "gra": "t62638",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz614/616/617/621"
+    },
+    "57185e05": {
+     "gra": "t62638",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz614/616/617/621"
+    },
+    "1628d1dc": {
+     "gra": "t62638",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz614/616/617/621"
+    },
+    "a22a31ef": {
+     "gra": "t62638",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz614/616/617/621"
+    },
+    "20fa046f": {
+     "gra": "t62639",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz614/616/617/621"
+    },
+    "43e5e8cf": {
+     "gra": "t62643",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz614/616/617/621"
+    },
+    "96f69ae7": {
+     "gra": "2133_kt_iz614/616/617/621",
+     "stan": "mapa"
+    },
+    "47a55816": {
+     "gra": "t62643",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz624"
+    },
+    "152a9d6b": {
+     "gra": "t62766",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz624"
+    },
+    "0e20e5d8": {
+     "gra": "2133_kt_iz624",
+     "stan": "mapa"
+    },
+    "edf2bc73": {
+     "gra": "t62751",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz609"
+    },
+    "6efcf5a1": {
+     "gra": "t62753",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz609"
+    },
+    "448813f1": {
+     "gra": "t63387",
+     "stan": "mapa",
+     "topologia": "Automat z4200"
+    },
+    "829ee983": {
+     "gra": "t63386",
+     "stan": "mapa",
+     "topologia": "Automat z4200"
+    },
+    "1bcfe656": {
+     "gra": "t63394",
+     "stan": "mapa",
+     "topologia": "Automat z4200"
+    },
+    "7f494bda": {
+     "gra": "t63089",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_W-2"
+    },
+    "2b9c69ce": {
+     "gra": "t63409",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_W-2"
+    },
+    "3817e283": {
+     "gra": "t63410",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_W-2"
+    },
+    "3c768f88": {
+     "gra": "t63411",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_W-2"
+    },
+    "57462ad8": {
+     "gra": "Automat 2133_Ku_W-1",
+     "stan": "mapa"
+    },
+    "b36ce337": {
+     "gra": "t63395",
+     "stan": "mapa",
+     "topologia": "Automat z4200"
+    },
+    "8408203a": {
+     "gra": "t63395",
+     "stan": "mapa",
+     "topologia": "Automat z4200"
+    },
+    "10a13436": {
+     "gra": "t63395",
+     "stan": "mapa",
+     "topologia": "Automat z4200"
+    },
+    "3938fa79": {
+     "gra": "t63395",
+     "stan": "mapa",
+     "topologia": "Automat z4204"
+    },
+    "4f63a3a1": {
+     "gra": "t63397",
+     "stan": "mapa",
+     "topologia": "Automat z4204"
+    },
+    "cd79b191": {
+     "gra": "t63396",
+     "stan": "mapa",
+     "topologia": "Automat z4204"
+    },
+    "46cb36bc": {
+     "gra": "t63435",
+     "stan": "mapa",
+     "topologia": "Automat z4204"
+    },
+    "ca2c9bca": {
+     "gra": "t63093",
+     "stan": "mapa",
+     "topologia": "Automat z4204"
+    },
+    "0f3a4343": {
+     "gra": "Automat z4204",
+     "stan": "mapa"
+    },
+    "dac12823": {
+     "gra": "t63093",
+     "stan": "mapa",
+     "topologia": "Automat Kt_N205-2"
+    },
+    "40a2f87b": {
+     "gra": "t63093",
+     "stan": "mapa",
+     "topologia": "Automat Kt_N205-2"
+    },
+    "b41dc43e": {
+     "gra": "t63390",
+     "stan": "mapa",
+     "topologia": "Automat Kt_N205-2"
+    },
+    "244c027b": {
+     "gra": "t63434",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Y-2"
+    },
+    "bdd64d3f": {
+     "gra": "t63412",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Y-2"
+    },
+    "2ab1ad21": {
+     "gra": "t63413",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Y-2"
+    },
+    "42f43395": {
+     "gra": "t63414",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Y-2"
+    },
+    "53ed92db": {
+     "gra": "Automat 2133_Ku_Y-1",
+     "stan": "mapa"
+    },
+    "a625b09b": {
+     "gra": "t63436",
+     "stan": "mapa",
+     "topologia": "Automat z4204"
+    },
+    "eee34461": {
+     "gra": "t63436",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Z-2"
+    },
+    "6d06b17d": {
+     "gra": "t63436",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Z-2"
+    },
+    "e1fbd39e": {
+     "gra": "t63436",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Z-2"
+    },
+    "ce10739f": {
+     "gra": "t63437",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Z-2"
+    },
+    "40c1f67c": {
+     "gra": "t63440",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Z-2"
+    },
+    "b86c1873": {
+     "gra": "t63688",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Z-2"
+    },
+    "b65ab41a": {
+     "gra": "t63438",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Z-2"
+    },
+    "e27ab211": {
+     "gra": "t63441",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Z-1"
+    },
+    "cf171f9c": {
+     "gra": "t63439",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Z-1"
+    },
+    "167713ee": {
+     "gra": "t63447",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Z-1"
+    },
+    "7b968539": {
+     "gra": "Automat 2133_Ku_Z-1",
+     "stan": "mapa",
+     "topologia": "Automat 909_Fl_A-2"
+    },
+    "4f338a42": {
+     "gra": "t63442",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Z-2"
+    },
+    "c3cbdc36": {
+     "gra": "t63442",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Z-2"
+    },
+    "96f14b34": {
+     "gra": "t63442",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Z-2"
+    },
+    "a084040e": {
+     "gra": "t63442",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Z-2"
+    },
+    "d8bf3087": {
+     "gra": "t63689",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Z-2"
+    },
+    "7887b2cf": {
+     "gra": "t63690",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Z-2"
+    },
+    "9a7bfd78": {
+     "gra": "t63444",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Z-2"
+    },
+    "882461f0": {
+     "gra": "t63687",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Z-2"
+    },
+    "2b08a4db": {
+     "gra": "t63686",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Z-2"
+    },
+    "de5913e7": {
+     "gra": "t63445",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Z-2"
+    },
+    "556a4bd0": {
+     "gra": "t63443",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Z-2"
+    },
+    "bcfad87d": {
+     "gra": "t63446",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Z-2"
+    },
+    "ea98675a": {
+     "gra": "t63091",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Z-2"
+    },
+    "94fc43e6": {
+     "gra": "t63393",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Z-2"
+    },
+    "5bfd7eb1": {
+     "gra": "t63392",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Z-2"
+    },
+    "d72fb898": {
+     "gra": "Automat 2133_Ku_Z-2",
+     "stan": "mapa"
+    },
+    "e6d539be": {
+     "gra": "t63392",
+     "stan": "mapa",
+     "topologia": "Automat Kt_N205-2"
+    },
+    "b0e98cc0": {
+     "gra": "2133_ku_iz503/504",
+     "stan": "mapa"
+    },
+    "00d73bf7": {
+     "gra": "t62513",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz505/506"
+    },
+    "d7b66303": {
+     "gra": "t62591",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz507/508/509"
+    },
+    "f5da53b3": {
+     "gra": "t62588",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz512/513/516"
+    },
+    "eb977e71": {
+     "gra": "t62603",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz512/513/516"
+    },
+    "0b04b01b": {
+     "gra": "t62607",
+     "stan": "mapa",
+     "topologia": "2133_ku_iz518"
+    },
+    "0bed4ee6": {
+     "gra": "t62752",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz603"
+    },
+    "dae9cf17": {
+     "gra": "2133_kt_iz606/607",
+     "stan": "mapa"
+    },
+    "e627719d": {
+     "gra": "t62618",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz608"
+    },
+    "dccf90b5": {
+     "gra": "t62760",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz609"
+    },
+    "eb286520": {
+     "gra": "t62711",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz613"
+    },
+    "4aaa207b": {
+     "gra": "t62717",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz618"
+    },
+    "9a385b53": {
+     "gra": "t62720",
+     "stan": "mapa",
+     "topologia": "2133_kt_iz620"
+    },
+    "17fe9c7a": {
+     "gra": "t62670",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_J101-2"
+    },
+    "a2bbd17e": {
+     "gra": "t62834",
+     "stan": "mapa",
+     "topologia": "Automat z4137"
+    },
+    "b02cad14": {
+     "gra": "t62822",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_J107-2"
+    },
+    "b99a5afe": {
+     "gra": "t62808",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm44-2"
+    },
+    "34454615": {
+     "gra": "t62688",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm41-2"
+    },
+    "1404f063": {
+     "gra": "t62683",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm45-2"
+    },
+    "e28088ea": {
+     "gra": "t63035p0",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm47-2"
+    },
+    "73c8287c": {
+     "gra": "t63039",
+     "stan": "mapa",
+     "topologia": "Automat z4162"
+    },
+    "4a4ef1f1": {
+     "gra": "t63157",
+     "stan": "mapa",
+     "topologia": "Automat 2133_Ku_Tm50-2"
+    },
+    "3c598bbc": {
+     "gra": "Automat z144247",
+     "stan": "mapa"
+    },
+    "2e88c9fb": {
+     "gra": "t63145",
+     "stan": "mapa",
+     "topologia": "Automat z4165"
+    },
+    "fcf7e289": {
+     "gra": "t63148",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "6dad76d9": {
+     "gra": "t63177",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "2cf66fb4": {
+     "gra": "t63192",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "8b4eee60": {
+     "gra": "t63196",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "f4c62531": {
+     "gra": "t63198",
+     "stan": "mapa"
+    },
+    "0ba534a5": {
+     "gra": "t63324",
+     "stan": "mapa",
+     "topologia": "Automat Kt_Tm74-2"
+    },
+    "b8160dd5": {
+     "gra": "t63320",
+     "stan": "mapa",
+     "topologia": "Automat z4185"
+    },
+    "5dac550f": {
+     "gra": "t63096",
+     "stan": "mapa",
+     "topologia": "Automat z4184"
+    },
+    "d70e9001": {
+     "gra": "Automat Kt_Tm75-2",
+     "stan": "mapa"
+    },
+    "a58200d4": {
+     "gra": "t63629",
+     "stan": "mapa"
+    },
+    "2dbff6ea": {
+     "gra": "t63399",
+     "stan": "mapa",
+     "topologia": "Automat z4198"
+    },
+    "f7ff8dc3": {
+     "gra": "t63651",
+     "stan": "mapa"
+    },
+    "21e9d254": {
+     "gra": "t63623",
+     "stan": "mapa",
+     "topologia": "Automat z4170"
+    },
+    "f1e6e8be": {
+     "gra": "Automat z4194",
+     "stan": "mapa"
+    },
+    "4fb1fb8d": {
+     "gra": "Automat z4198",
+     "stan": "mapa"
+    },
+    "c4b15ff4": {
+     "gra": "Automat Kt_Tm75-2",
+     "stan": "mapa"
+    },
+    "e17e4d2f": {
+     "gra": "Automat z4198",
+     "stan": "mapa"
+    },
+    "af3d100c": {
+     "gra": "Automat z4115",
+     "stan": "mapa"
+    },
+    "853fd007": {
+     "gra": "Automat z4193",
+     "stan": "mapa"
+    },
+    "8099cc35": {
+     "gra": "Automat z4116",
+     "stan": "mapa"
+    },
+    "1b62fb55": {
+     "gra": "Automat 2133_Ku_Tm47-2",
+     "stan": "mapa"
+    },
+    "22995f1c": {
+     "gra": "Automat z4162",
+     "stan": "mapa"
+    },
+    "c71b1c7f": {
+     "gra": "Automat 2133_Ku_Tm38-2",
+     "stan": "mapa"
+    },
+    "615a873b": {
+     "gra": "Automat 2133_Ku_Tm45-2",
+     "stan": "mapa"
+    },
+    "8340a019": {
+     "gra": "Automat z4162",
+     "stan": "mapa"
+    },
+    "e754b359": {
+     "gra": "2133_kt_iz610/611",
+     "stan": "mapa"
+    },
+    "d6f0a7ae": {
+     "gra": "Automat 2133_Ku_J101-2",
+     "stan": "mapa"
+    },
+    "b927eed4": {
+     "gra": "2133_kt_it101",
+     "stan": "mapa"
+    },
+    "b231ee62": {
+     "gra": "2133_kt_iz622/623",
+     "stan": "mapa"
+    },
+    "44ee325d": {
+     "gra": "Automat 2133_Ku_Tm45-2",
+     "stan": "mapa"
+    },
+    "ad2cb6a5": {
+     "gra": "Automat 2133_Ku_Tm41-2",
+     "stan": "mapa"
+    },
+    "031238d7": {
+     "gra": "Automat 2133_Ku_Tm54-1",
+     "stan": "mapa"
+    },
+    "ec058740": {
+     "gra": "Automat z4116",
+     "stan": "mapa"
+    },
+    "9a832c1b": {
+     "gra": "Automat z4193",
+     "stan": "mapa"
+    },
+    "3cf022f9": {
+     "gra": "Automat z4116",
+     "stan": "mapa"
+    },
+    "2ef5a830": {
+     "gra": "Automat z4200",
+     "stan": "mapa"
+    },
+    "dc70a980": {
+     "gra": "Automat 2133_Ku_Tm35-1",
+     "stan": "mapa"
+    },
+    "4c914679": {
+     "gra": "Automat 2133_Ku_Tm44-2",
+     "stan": "mapa"
+    },
+    "9fbd83c8": {
+     "gra": "Automat 2133_Ku_Tm51-2",
+     "stan": "mapa"
+    },
+    "384973a9": {
+     "gra": "Automat z4200",
+     "stan": "mapa"
+    },
+    "5f361737": {
+     "gra": "2133_kt_it103",
+     "stan": "mapa"
+    },
+    "943fac99": {
+     "gra": "2133_kt_iz625",
+     "stan": "mapa"
+    },
+    "745e895e": {
+     "gra": "Automat 2133_Ku_Tm36-2",
+     "stan": "mapa"
+    },
+    "dfa1e5a3": {
+     "gra": "Automat 2133_Ku_Tm44-1",
+     "stan": "mapa"
+    },
+    "09148a4c": {
+     "gra": "Automat 2133_Ku_Tm52-2",
+     "stan": "mapa"
+    },
+    "6e43f603": {
+     "gra": "Automat Kt_N205-2",
+     "stan": "mapa"
+    },
+    "595a94a7": {
+     "gra": "Automat 2133_Ku_Tm36-2",
+     "stan": "mapa"
+    },
+    "81c626d2": {
+     "gra": "Automat 2133_Ku_J107-2",
+     "stan": "mapa"
+    },
+    "0be4112d": {
+     "gra": "2133_kt_iz624",
+     "stan": "mapa"
+    },
+    "759d5339": {
+     "gra": "Automat z144247",
+     "stan": "mapa"
+    },
+    "048200e8": {
+     "gra": "Automat z4158",
+     "stan": "mapa"
+    },
+    "36cac6f8": {
+     "gra": "2133_kt_iz605",
+     "stan": "mapa"
+    },
+    "4086fd10": {
+     "gra": "2133_kt_iz615",
+     "stan": "mapa"
+    },
+    "5536fb83": {
+     "gra": "Automat z144247",
+     "stan": "mapa"
+    },
+    "70a50996": {
+     "gra": "Automat 2133_Ku_J110-2",
+     "stan": "mapa"
+    },
+    "ee31e7eb": {
+     "gra": "2133_kt_iz606/607",
+     "stan": "mapa"
+    },
+    "440fb050": {
+     "gra": "Automat z4137",
+     "stan": "mapa"
+    },
+    "6b571cfe": {
+     "gra": "Automat 2133_Ku_Tm53-2",
+     "stan": "mapa"
+    },
+    "e8f0864a": {
+     "gra": "Automat Kt_N207-2",
+     "stan": "mapa"
+    },
+    "26b0e5b1": {
+     "gra": "Automat 2133_Ku_Z-2",
+     "stan": "mapa"
+    },
+    "80bd4cba": {
+     "gra": "2133_kt_iz606/607",
+     "stan": "mapa"
+    },
+    "75f73420": {
+     "gra": "2133_kt_it111",
+     "stan": "mapa"
+    },
+    "aff0a1e7": {
+     "gra": "2133_kt_iz612",
+     "stan": "mapa"
+    },
+    "d544ddf0": {
+     "gra": "2133_kt_iz620",
+     "stan": "mapa"
+    },
+    "c68896ef": {
+     "gra": "Automat z4147",
+     "stan": "mapa"
+    },
+    "b068bbb7": {
+     "gra": "2133_kt_iz606/607",
+     "stan": "mapa"
+    },
+    "602d0d82": {
+     "gra": "2133_kt_iz609",
+     "stan": "mapa"
+    },
+    "290d422d": {
+     "gra": "2133_ku_it9",
+     "stan": "mapa"
+    },
+    "b5e910a0": {
+     "gra": "2133_ku_iz514",
+     "stan": "mapa"
+    },
+    "5f439ab4": {
+     "gra": "2133_ku_iz519",
+     "stan": "mapa"
+    },
+    "56c3635c": {
+     "gra": "2133_ku_it3",
+     "stan": "mapa"
+    },
+    "537cccf9": {
+     "gra": "2133_kt_iz614/616/617/621",
+     "stan": "mapa"
+    },
+    "fd9e2476": {
+     "gra": "2133_ku_iz510",
+     "stan": "mapa"
+    },
+    "8930c5eb": {
+     "gra": "2133_ku_iz511",
+     "stan": "mapa"
+    },
+    "00a006bb": {
+     "gra": "2133_ku_it2",
+     "stan": "mapa"
+    },
+    "695628c4": {
+     "gra": "2133_kt_iz610/611",
+     "stan": "mapa"
+    },
+    "eb5600cc": {
+     "gra": "2133_ku_it12",
+     "stan": "mapa"
+    },
+    "1827b933": {
+     "gra": "2133_ku_iz501",
+     "stan": "mapa"
+    },
+    "4d32c037": {
+     "gra": "2133_ku_iz505/506",
+     "stan": "mapa"
+    },
+    "cc1844e9": {
+     "gra": "2133_ku_iz512/513/516",
+     "stan": "mapa"
+    },
+    "08532d22": {
+     "gra": "2133_ku_it14",
+     "stan": "mapa"
+    },
+    "1c4b7167": {
+     "gra": "2133_ku_iz512/513/516",
+     "stan": "mapa"
+    },
+    "828e0456": {
+     "gra": "2133_ku_iz510",
+     "stan": "mapa"
+    },
+    "8b2edce7": {
+     "gra": "2133_ku_it1a",
+     "stan": "mapa"
+    },
+    "5d8c2349": {
+     "gra": "2133_ku_iz505/506",
+     "stan": "mapa"
+    },
+    "ad94e80d": {
+     "gra": "2133_ku_iz503/504",
+     "stan": "mapa"
+    },
+    "017a0e0b": {
+     "gra": "2133_ku_iz502",
+     "stan": "mapa"
+    },
+    "28a79b2e": {
+     "gra": "2133_ku_it4",
+     "stan": "mapa"
+    },
+    "71fa402a": {
+     "gra": "2133_kt_iz604",
+     "stan": "mapa"
+    },
+    "a74a86d0": {
+     "gra": "2133_ku_it6",
+     "stan": "mapa"
+    },
+    "31f24678": {
+     "gra": "2133_ku_it8",
+     "stan": "mapa"
+    },
+    "c9691052": {
+     "gra": "2133_kt_iz601/602",
+     "stan": "mapa"
+    },
+    "87e0eabd": {
+     "gra": "2133_kt_iz609",
+     "stan": "mapa"
+    },
+    "56db9276": {
+     "gra": "2133_kt_iz604",
+     "stan": "mapa"
+    },
+    "148dfe22": {
+     "gra": "2133_kt_iz605",
+     "stan": "mapa"
+    },
+    "4828118e": {
+     "gra": "2133_kt_iz610/611",
+     "stan": "mapa"
+    },
+    "a2b859a2": {
+     "gra": "2133_kt_iz619",
+     "stan": "mapa"
+    },
+    "aa88d448": {
+     "gra": "2133_kt_iz608",
+     "stan": "mapa"
+    },
+    "da7cf159": {
+     "gra": "2133_kt_iz614/616/617/621",
+     "stan": "mapa"
+    },
+    "c2e78854": {
+     "gra": "2133_kt_iz625",
+     "stan": "mapa"
+    },
+    "cf3ca24a": {
+     "gra": "2133_kt_iz614/616/617/621",
+     "stan": "mapa"
+    },
+    "6a6f75ab": {
+     "gra": "2133_kt_iz618",
+     "stan": "mapa"
+    },
+    "27e57cd9": {
+     "gra": "Automat 2133_Ku_Tm42-2",
+     "stan": "mapa"
+    },
+    "d7b0097f": {
+     "gra": "Automat z4185",
+     "stan": "mapa"
+    },
+    "36f0e8dd": {
+     "gra": "Automat z4185",
+     "stan": "mapa"
+    },
+    "3bc5f3c7": {
+     "gra": "Automat Kt_Tm74-2",
+     "stan": "mapa"
+    },
+    "747e484f": {
+     "gra": "Automat Kt_Tm75-2",
+     "stan": "mapa"
+    },
+    "94fb0620": {
+     "gra": "Automat Kt_Tm74-2",
+     "stan": "mapa"
+    },
+    "12d427f1": {
+     "gra": "Automat 2133_Ku_Tm50-2",
+     "stan": "mapa"
+    },
+    "c8231faa": {
+     "gra": "Automat z4170",
+     "stan": "mapa"
+    },
+    "e7c0c590": {
+     "gra": "Automat Kt_Tm76-1",
+     "stan": "mapa"
+    },
+    "2e5ccc50": {
+     "gra": "Automat 2133_Ku_Tm42-1",
+     "stan": "mapa"
+    },
+    "4c7a5bc9": {
+     "gra": "Automat 2133_Ku_Tm50-2",
+     "stan": "mapa"
+    },
+    "6cda7781": {
+     "gra": "2133_kt_iz608",
+     "stan": "mapa"
+    },
+    "349e67a1": {
+     "gra": "2133_kt_iz624",
+     "stan": "mapa"
+    },
+    "df5049e2": {
+     "gra": "2133_kt_it105a",
+     "stan": "mapa"
+    },
+    "d44d3a6f": {
+     "gra": "Automat Kt_N205-2",
+     "stan": "mapa"
+    },
+    "8d20e836": {
+     "gra": "Automat Kt_N205-2",
+     "stan": "mapa"
+    }
+   }
+  }
+ },
+ "nieumieszczone": []
+}

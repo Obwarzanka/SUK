@@ -1,0 +1,11 @@
+Elementy zobrazowania bez obiektu gry (nie będą sterowane/pokazywane z SimRail):
+Łódź Żabieniec: wykolejnica „(bez numeru)” (id b8694a83) – brak obiektu gry o tym numerze
+Łódź Żabieniec: odcinek toru 854e391d [800, 848]–[712, 848] – bez obwodu gry (bez zajętości)
+Łódź Żabieniec: odcinek toru 83d89fd1 [1000, 912]–[912, 912] – bez obwodu gry (bez zajętości)
+Łódź Żabieniec: odcinek toru 37c316dd [1000, 848]–[912, 848] – bez obwodu gry (bez zajętości)
+Łódź Żabieniec: odcinek toru d2bb0fea [928, 176]–[968, 176] – bez obwodu gry (bez zajętości)
+Łódź Żabieniec: odcinek toru 19e9497f [1680, 848]–[1768, 848] – bez obwodu gry (bez zajętości)
+Łódź Żabieniec: odcinek toru c3df624a [1424, 400]–[1512, 400] – bez obwodu gry (bez zajętości)
+Łódź Żabieniec: odcinek toru 1dd63ab5 [1328, 848]–[1224, 848] – bez obwodu gry (bez zajętości)
+Łódź Żabieniec: odcinek toru 861ed15b [1312, 912]–[1224, 912] – bez obwodu gry (bez zajętości)
+Łódź Żabieniec: odcinek toru 9a31412a [1224, 976]–[1312, 976] – bez obwodu gry (bez zajętości)

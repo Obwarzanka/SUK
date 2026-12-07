@@ -1,0 +1,2 @@
+[Stanowisko 2] LW ZPO: OK żądanie wysłane – czeka na zgodę stanowiska Stanowisko
+panel „LW”: SSS OSSS(ciemny) ZSS OZSS(ciemny) OSZ ZPO(ciemny) OZPO(ciemny) OPO APO(ciemny); T=0,0; zainicjowane: –; okno potwierdzenia: nie

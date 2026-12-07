@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 using System.Windows;
@@ -63,7 +63,12 @@ public static partial class Test
                 log.AppendLine("== tablica przebiegów (ROZWOJ.md etap 3): propozycje, przyjęcie, zasadniczy, Sprawdź, test, eksport"); await RunPrzebiegi(w, shot == null ? null : Path.ChangeExtension(shot, null) + "_przebiegi.png");
                 log.AppendLine("== zaznaczanie toru, Podziel tor, Połącz – bez wpływu na eksport"); await RunPodzial(w, shot == null ? null : Path.ChangeExtension(shot, null) + "_podzial.png");
                 log.AppendLine("== zakładka Gra (SimRail): mapa obiektów gry, stan przypięć, przypięcie ręczne, bez obiektu gry, Przelicz"); await RunGra(w, shot == null ? null : Path.ChangeExtension(shot, null) + "_gra.png");
+                log.AppendLine("== autopodział z topologii gry (SimRail): propozycje, Przyjmij podziały i izolacje, Ctrl+Z / Ctrl+Y"); await RunTopologia(w, shot == null ? null : Path.ChangeExtension(shot, null) + "_topologia.png");
+                log.AppendLine("== autopodział z topologii gry – tor szlaku do krawędzi rysunku (Będzin: odstępy SBL)"); await RunTopologiaSzlak(w, shot == null ? null : Path.ChangeExtension(shot, null) + "_topologia_szlak.png");
+                log.AppendLine("== przeskalowanie rysunku: mniejszy / większy pulpit, kilka obrazów obszaru, Ctrl+Z"); await RunSkala(w, shot == null ? null : Path.ChangeExtension(shot, null) + "_skala.png");
                 log.AppendLine("== blokada stacyjna (Ie-104 § 8 pkt 20): bloki, ramki, eksport"); await RunBlokadaStacyjna(w, shot == null ? null : Path.ChangeExtension(shot, null) + "_bs.png");
+                log.AppendLine("== podział obrazu na zakładki pulpitu (jak w EbiScreen): równe części, linia cięcia, wycinki, eksport, Ctrl+Z"); await RunWycinki(w, shot == null ? null : Path.ChangeExtension(shot, null) + "_wycinki.png");
+                log.AppendLine("== łączenie zobrazowań (Dołącz zob…): obrazy, mapa gry, posterunek obrazu, Ctrl+Z, Uruchom pulpit"); await RunLaczenie(w, shot == null ? null : Path.ChangeExtension(shot, null) + "_laczenie.png");
             }
             catch (Exception ex) { errors++; log.AppendLine("WYJĄTEK " + ex); }
             Finish();
@@ -91,7 +96,10 @@ public static partial class Test
             if (w.Side.Items.Contains(w.TabGra))
             {
                 w.Side.SelectedItem = w.TabGra; await Settle(w);
-                if (All<Button>(w.GraPanel).FirstOrDefault(b => b.Background == MainWindow.GraListaTlo) is { } b) { Click(b); await Settle(w); }
+                // pierwszy proponowany podział z topologii gry, inaczej pierwsza pozycja do przypięcia
+                var pod = w.PodzialyDoPrzyjecia().FirstOrDefault().Id;
+                if (pod != null && All<Button>(w.GraPanel).FirstOrDefault(b => (b.Content as TextBlock)?.Text.StartsWith($"odcinek {pod}:") == true) is { } bp) { Click(bp); await Settle(w); }
+                else if (All<Button>(w.GraPanel).FirstOrDefault(b => b.Background == MainWindow.GraListaTlo) is { } b) { Click(b); await Settle(w); }
             }
             Save(w, shot); Application.Current.Shutdown();
         }, DispatcherPriority.ApplicationIdle);
@@ -270,6 +278,20 @@ public static partial class Test
         Type(w.NameBox, "Mijanka");
         Ok(w.SaveDoc(false) && File.Exists(zob + ".bak") && File.ReadAllText(zob + ".bak").Contains("\"Mijanka MJ\""), "drugi zapis: poprzednia wersja w .bak");
         Ok(w.OpenPath(zob) && w.Doc.P.Obrazy.Count == 2 && w.Obraz.Nazwa == "Mijanka" && Rz(w) == "344 448 712 816" && w.Obraz.Strefy.Count == 2 && !w.Dirty, "Otwórz: zobrazowanie wczytane do okna");
+        // autozapis: kopia obok pliku, plik bez zmian; przy otwarciu – przywrócenie (niezapisane), po zapisie kopia znika
+        var az = ObrDocument.AutozapisDla(zob); var przedAz = File.ReadAllText(zob);
+        Ok(!w.AutozapisTeraz(), "autozapis: bez zmian nic nie zapisuje");
+        Type(w.NameBox, "Mijanka AZ");
+        Ok(w.AutozapisTeraz() && File.Exists(az) && File.ReadAllText(zob) == przedAz && w.Dirty && !w.AutozapisTeraz(), "autozapis: kopia .autozapis, plik bez zmian, drugi raz bez zmian – nic");
+        File.SetLastWriteTime(az, DateTime.Now.AddMinutes(1));
+        w.AutozapisOdpowiedz = true;
+        Ok(w.OpenPath(zob) && w.Obraz.Nazwa == "Mijanka AZ" && w.Dirty && w.Doc.Path == zob, "otwarcie: autozapis nowszy niż plik – przywrócony, niezapisany, zapis do tego samego pliku");
+        Ok(w.SaveDoc(false) && !File.Exists(az) && File.ReadAllText(zob).Contains("\"Mijanka AZ\""), "zapis po przywróceniu: autozapis usunięty");
+        Type(w.NameBox, "Mijanka"); w.AutozapisTeraz();
+        w.AutozapisOdpowiedz = false; File.SetLastWriteTime(az, DateTime.Now.AddMinutes(2));
+        Ok(w.OpenPath(zob) && w.Obraz.Nazwa == "Mijanka AZ" && !w.Dirty && !File.Exists(az), "otwarcie: autozapis odrzucony – usunięty, plik bez zmian");
+        Type(w.NameBox, "Mijanka"); Ok(w.SaveDoc(false) && w.Obraz.Nazwa == "Mijanka", "nazwa obrazu przywrócona");
+        w.AutozapisOdpowiedz = null;
         string staryBlad = null;
         try { ZobDocument.Load(zob); } catch (InvalidDataException ex) { staryBlad = ex.Message; }
         Ok(staryBlad?.Contains("EdytorZobrazowania2") == true, $"stary edytor: plik wersji 2 odrzucony z komunikatem ({staryBlad})");

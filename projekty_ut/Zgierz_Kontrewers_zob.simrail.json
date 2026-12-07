@@ -1,0 +1,35 @@
+{
+  "opis": "Mapa ID gry → SUK z zobrazowania Zgierz_Kontrewers.zob.json.",
+  "posterunki": [
+    "Zgierz Kontrewers"
+  ],
+  "mapa": {
+    "5313_ZK_A": "GEN:A",
+    "5313_ZK_D": "GEN:D",
+    "5313_ZK_E": "GEN:E",
+    "5313_ZK_K": "GEN:K",
+    "5313_ZK_L": "GEN:L",
+    "5313_ZK_P": "GEN:P",
+    "5313_zk_it1": "GEN:5313_zk_it1",
+    "5313_zk_it3": "GEN:5313_zk_it3",
+    "5313_zk_itp": "GEN:5313_zk_itp",
+    "5313_zk_iz1": "GEN:5313_zk_iz1",
+    "5313_zk_iz11": "GEN:5313_zk_iz11",
+    "5313_zk_iz12": "GEN:5313_zk_iz12",
+    "l16_it_zk_ch_1": "GEN:l16_it_zk_ch_1",
+    "l16_it_zp_zk_1": "GEN:l16_it_zp_zk_1",
+    "t58644": "GEN:t58644",
+    "t58645": "GEN:t58645",
+    "t58648": "GEN:t58648",
+    "t58649": "GEN:t58649",
+    "t58650": "GEN:t58650",
+    "t58654": "GEN:t58654",
+    "t58661": "GEN:t58661",
+    "t58662": "GEN:t58662",
+    "t58664": "GEN:t58664",
+    "t58665": "GEN:t58665",
+    "z3874": "GEN:1",
+    "z3875": "GEN:2",
+    "z3876": "GEN:3"
+  }
+}

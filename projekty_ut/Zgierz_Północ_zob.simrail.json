@@ -1,0 +1,41 @@
+{
+  "opis": "Mapa ID gry → SUK z zobrazowania Zgierz_Północ.zob.json.",
+  "posterunki": [
+    "Zgierz Północ"
+  ],
+  "mapa": {
+    "5314_ZP_B": "GEN:B",
+    "5314_ZP_D": "GEN:D",
+    "5314_ZP_E": "GEN:E",
+    "5314_ZP_K": "GEN:K",
+    "5314_ZP_L": "GEN:L",
+    "5314_ZP_P": "GEN:P",
+    "5314_ZP_Tm1": "GEN:1",
+    "5314_zp_it1": "GEN:5314_zp_it1",
+    "5314_zp_it3": "GEN:5314_zp_it3",
+    "5314_zp_it3b": "GEN:5314_zp_it3b",
+    "5314_zp_itb": "GEN:5314_zp_itb",
+    "5314_zp_iz3": "GEN:5314_zp_iz3",
+    "5314_zp_iz5": "GEN:5314_zp_iz5",
+    "l16_it_zg_zk_1": "GEN:l16_it_zg_zk_1",
+    "l16_it_zp_zk_1": "GEN:l16_it_zp_zk_1",
+    "t50582": "GEN:t50582",
+    "t50584": "GEN:t50584",
+    "t50587": "GEN:t50587",
+    "t50588": "GEN:t50588",
+    "t50590": "GEN:t50590",
+    "t50591": "GEN:t50591",
+    "t50592": "GEN:t50592",
+    "t50593": "GEN:t50593",
+    "t50598": "GEN:t50598",
+    "t50599": "GEN:t50599",
+    "t50606": "GEN:t50606",
+    "t50608": "GEN:t50608",
+    "t50610": "GEN:t50610",
+    "t50611": "GEN:t50611",
+    "z3129": "GEN:1",
+    "z3130": "GEN:2",
+    "z3131": "GEN:4",
+    "z3132": "GEN:3"
+  }
+}

@@ -342,10 +342,79 @@ public static class SelfTest
                 B(BlokadaStacyjnaJson.Uwagi(st).Count == 0, "kontrola danych blokady stacyjnej bez uwag" + string.Concat(BlokadaStacyjnaJson.Uwagi(st).Select(u => "; " + u)));
                 }
                 finally { foreach (var x in new[] { nk, zg, sz }) st.BlokiStacyjne.Remove(x.Id); }
+                // dwie nastawnie dysponujące (Ie-20 § 19 ust. 2): tylko zgody – para Dz-Oz w każdą stronę; zgody przeciwne wzajemnie się wykluczają
+                var zA = new BlokStacyjnyDef { Id = "BS:OzA", Label = "OzA", Rodzaj = "zgoda", Dysp = dysp, Wyk = wyk, Sygnaly = { rq.Start } };
+                var zB = new BlokStacyjnyDef { Id = "BS:OzB", Label = "OzB", Rodzaj = "zgoda", Dysp = wyk, Wyk = dysp, Sygnaly = { rp.Start }, Przeciwne = { zA.Id } };
+                foreach (var x in new[] { zA, zB }) st.BlokiStacyjne[x.Id] = x;
+                try
+                {
+                    sb.AppendLine($"bl. stacyjna: dwie dysponujące {wyk} i {dysp} – zgody {zA.Label} ({wyk} → {dysp}, {rq.Id}) i {zB.Label} ({dysp} → {wyk}, {rp.Id})");
+                    B(BlokadaStacyjnaJson.DwieDysponujace(st, wyk, dysp) && BlokadaStacyjnaJson.Uwagi(st).Count == 0, "para zgód przeciwnych – kontrola danych bez uwag" + string.Concat(BlokadaStacyjnaJson.Uwagi(st).Select(u => "; " + u)));
+                    var s6 = new Simulator(st, options: options) { User = sim.User };
+                    var dA = s6.AddDesk("BSA", "Nastawnia dysponująca A", true); var dB = s6.AddDesk("BSB", "Nastawnia dysponująca B", false);
+                    dA.User = sim.User; dB.User = sim.User; s6.Control[dysp] = dB.Id; dA.Page = PageOf(rp.Start); dB.Page = PageOf(rq.Start);
+                    B(s6.WhyNot(rp).Any(x => x.Contains("brak zgody")) && s6.WhyNot(rq).Any(x => x.Contains("brak zgody")), "przebiegi obu nastawni bez zgody drugiej odrzucone");
+                    B(!Xd(s6, dB, "BS:OzA ZZ").Ok, "ZZ zgody A → B ze stanowiska B (otrzymującej) odrzucone");
+                    B(Xd(s6, dA, "BS:OzA ZZ").Ok, "ZZ – A daje zgodę B");
+                    B(!Xd(s6, dB, "BS:OzB ZZ").Ok, "w czasie przeblokowywania B nie da zgody przeciwnej");
+                    Czekaj(s6, Simulator.Cfg.BsPrzeblok + 0.5);
+                    B(Stan(s6, zA.Id) == StanBs.Dany && s6.WhyNot(rq).Count == 0, "Oz w B – przebieg B możliwy");
+                    var odm = Xd(s6, dB, "BS:OzB ZZ");
+                    B(!odm.Ok && odm.Msg.Contains("przeciwna"), "B nie da zgody przeciwnej, póki ma zgodę A");
+                    Xd(s6, dB, Cmd(rq)); for (int k = 0; k < 240 && s6.Sigs[rq.Start].Aspect != Aspect.Train; k++) s6.Tick(0.25);
+                    B(s6.Sigs[rq.Start].Aspect == Aspect.Train && Stan(s6, zA.Id) == StanBs.Wykorzystany, $"przebieg {rq.Id} B – zgoda A wykorzystana");
+                    B(!Xd(s6, dB, "BS:OzB ZZ").Ok, "wykorzystana zgoda dalej wyklucza przeciwną");
+                    s6.ExecAs(dB, $"{rq.Start} ZDP", true); Czekaj(s6, 0.5); Czekaj(s6, Simulator.Cfg.BsPrzeblok + 0.5);
+                    B(Stan(s6, zA.Id) == StanBs.Brak, "zwrot samoczynny zgody A po zwolnieniu przebiegu");
+                    B(Xd(s6, dB, "BS:OzB ZZ").Ok, "teraz B daje zgodę A");
+                    Czekaj(s6, Simulator.Cfg.BsPrzeblok + 0.5);
+                    B(Stan(s6, zB.Id) == StanBs.Dany && s6.WhyNot(rp).Count(x => x.Contains("blokada stacyjna")) == 0, "Oz w A – przebieg A bez przeszkód blokady stacyjnej");
+                    B(!Xd(s6, dA, "BS:OzA ZZ").Ok, "A nie da zgody przeciwnej, póki ma zgodę B");
+                    B(Xd(s6, dA, "BS:OzB zOz").Ok, "zOz – A zwraca niewykorzystaną zgodę B");
+                    Czekaj(s6, Simulator.Cfg.BsPrzeblok + 0.5);
+                    B(Stan(s6, zB.Id) == StanBs.Brak && Xd(s6, dA, "BS:OzA ZZ").Ok, "po zwrocie A znów może dać zgodę");
+                    // nakaz między dwiema dysponującymi – uwaga w kontroli danych
+                    st.BlokiStacyjne[nk.Id] = nk;
+                    B(BlokadaStacyjnaJson.Uwagi(st).Any(u => u.Contains("tylko zgody")), "nakaz między dwiema dysponującymi – uwaga w kontroli danych");
+                }
+                finally { foreach (var x in new[] { zA, zB, nk }) st.BlokiStacyjne.Remove(x.Id); }
             }
             else sb.AppendLine("bl. stacyjna: brak dwóch wolnych przebiegów pociągowych różnych posterunków – pominięto");
             sb.AppendLine($"BLOKADA STACYJNA: kontrola {bOk} z {bTot}");
             Prog("blokada stacyjna – koniec");
+        }
+        // przekazywanie prawa obsługi obszaru (Ie-104 zał. – polecenia pkt 14, § 8 ust. 22): ZPO, oZPO, OPO, APO między dwoma stanowiskami
+        {
+            int pOk = 0, pTot = 0;
+            void P(bool c, string m) { pTot++; if (c) pOk++; sb.AppendLine($"prawo obsługi: {(c ? "OK  " : "BŁĄD")} {m}"); }
+            var s5 = new Simulator(st, options: options) { User = sim.User };
+            var dA = s5.AddDesk("PA", "Stanowisko A", true); var dB = s5.AddDesk("PB", "Stanowisko B", false);
+            dA.User = sim.User; dB.User = sim.User;
+            var post = st.Posts.Keys.First(); var ps = Simulator.PostShort(st, post);
+            CmdResult Xp(Desk d, string c) { var r = s5.ExecAs(d, c); sb.AppendLine($"prawo obsługi:   > [{d.Name}] {c}: {(r.Ok ? "OK" : "ODRZ")} {r.Msg}"); return r; }
+            void Czekaj5(double sek) { for (double t = 0; t < sek; t += 0.25) s5.Tick(0.25); }
+            P(s5.Control.GetValueOrDefault(post) == dA.Id, $"posterunek {ps} obsługuje stanowisko główne");
+            P(!Xp(dB, $"{ps} SSS").Ok, "polecenie spoza obszaru sterowania odrzucone");
+            P(Xp(dB, $"{ps} ZPO").Ok && s5.Control[post] == dA.Id && s5.ControlReqs.Any(r => r.Post == post && r.From == dB.Id && r.To == dA.Id), "ZPO – żądanie czeka na zgodę");
+            P(s5.Publish(dB).ControlReqs.Any(r => r.From == dB.Id) && s5.Publish(dA).ControlReqs.Any(r => r.To == dA.Id), "żądanie w meldunkach obu stanowisk");
+            P(!Xp(dB, $"{ps} ZPO").Ok, "drugie ZPO odrzucone");
+            P(Xp(dB, $"{ps} oZPO").Ok && !s5.ControlReqs.Any(), "oZPO – żądanie odwołane");
+            P(!Xp(dB, $"{ps} oZPO").Ok, "oZPO bez żądania odrzucone");
+            Xp(dB, $"{ps} ZPO");
+            P(!Xp(dB, $"{ps} OPO").Ok, "OPO ze stanowiska, które nie obsługuje – odrzucone");
+            P(Xp(dA, $"{ps} OPO").Ok && s5.Control[post] == dB.Id && !s5.ControlReqs.Any(), "OPO – zgoda, obsługę przejmuje stanowisko B");
+            P(Xp(dB, $"{ps} SSS").Ok && Xp(dB, $"{ps} OSSS").Ok, "stanowisko B wydaje polecenia posterunku");
+            P(Xp(dA, $"{ps} APO").Ok && s5.Control[post] == dB.Id, "APO – polecenie specjalne zainicjowane");
+            P(!s5.ConfirmAs(dA, ps).Ok, "APO – potwierdzenie przed upływem 5 s odrzucone");
+            Czekaj5(Simulator.Cfg.SpecialMinWait + 0.5);
+            var rApo = s5.ConfirmAs(dA, ps); sb.AppendLine($"prawo obsługi:   > [Stanowisko A] potwierdzenie {ps}: {(rApo.Ok ? "OK" : "ODRZ")} {rApo.Msg}");
+            P(rApo.Ok && s5.Control[post] == dA.Id, "APO – awaryjne przejęcie bez zgody stanowiska B");
+            P(Xp(dA, $"{ps} OPO").Ok && s5.Control[post] == null, "OPO bez żądania – posterunek nieobsadzony");
+            P(!Xp(dA, $"{ps} SSS").Ok, "polecenie dla posterunku nieobsadzonego odrzucone");
+            P(Xp(dB, $"{ps} ZPO").Ok && s5.Control[post] == dB.Id, "ZPO na posterunku nieobsadzonym – przydział od razu");
+            P(!Xp(dB, "XYZ ZPO").Ok, "ZPO z nieznanym posterunkiem odrzucone");
+            P(s5.Events.Any(e => e.Zdarzenie == "Polecenie poprawne : APO – przejęto obsługę posterunku " + s5.PostName(post)), "wpisy poleceń w ZDARZENIACH");
+            sb.AppendLine($"PRAWO OBSŁUGI: kontrola {pOk} z {pTot}");
         }
         // manewr na szlak: do W5 (granica przetaczania), bez W5 – tylko do semafora wjazdowego (granica posterunku)
         {

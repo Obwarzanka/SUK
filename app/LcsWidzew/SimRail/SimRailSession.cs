@@ -195,7 +195,7 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         foreach (var k in I.Sws.Keys.Where(k => k.Contains('~') && !doSimRail.ContainsKey(k)).ToList()) if (I.Sws.TryGetValue(Baza(k), out var w0)) I.Sws[k] = w0;
         foreach (var k in I.Sigs.Keys.Where(k => k.Contains('~') && !doSimRail.ContainsKey(k)).ToList()) if (I.Sigs.TryGetValue(Baza(k), out var g0)) I.Sigs[k] = g0;
         foreach (var k in I.Ders.Keys.Where(k => k.Contains('~') && !doSimRail.ContainsKey(k)).ToList()) if (I.Ders.TryGetValue(Baza(k), out var d0)) I.Ders[k] = d0;
-        DrogaZGry(I);
+        DrogaZGry(I, wPrzebiegu);
         PrzebiegiOdSemaforow(I, wPrzebiegu);
         if (pending != null && I.T > pending.Until) { Zdarz("Polecenie", Station.Lbl(pending.Arg), $"Upłynął czas na wykonanie polecenia specjalnego {pending.Line}"); pending = null; }
         I.Pending = pending;
@@ -215,11 +215,53 @@ public sealed class SimRailSession : ILcsSession, IDisposable
     /// z którego nic nie zostało (przebieg w jednym odcinku, położenie jeszcze nieznane) – cały, jak dawniej.
     /// Wynik jako przebieg „simrail” w meldunku – pulpit rysuje wtedy tylko jego tory (pozostałe tory odcinka szare).
     /// </summary>
-    void DrogaZGry(Indication I)
+    void DrogaZGry(Indication I, Dictionary<string, (string Typ, bool Czasowe)> wPrzebiegu)
     {
+        // gra utwierdza cały obwód, także jego część za semaforem: przy wyjeździe od K1 – cały tor stacyjny (obwód, na którym
+        // stoi semafor), przy wjeździe do E6 – tor za E6 aż do zwrotnicy. Droga nie przechodzi więc przez węzeł semafora
+        // początkowego od strony toru dojazdowego ani przez węzeł semafora końcowego (koniec znany z przebiegu nastawionego
+        // z SUK) na tor przed nim
+        var ciecia = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+        void Tnij(SignalDef sd, string tor)
+        {
+            if (sd?.Node == null || tor == null) return;
+            var w = sd.Node.EndsWith("_r", StringComparison.Ordinal) && L.Nodes.ContainsKey(sd.Node[..^2]) ? sd.Node[..^2] : sd.Node;   // jak Wezel w Polaczone
+            if (!ciecia.TryGetValue(w, out var c)) ciecia[w] = c = new();
+            c.Add(tor);
+        }
+        // kotwice: tor za semaforem z przebiegiem (także „X~2” na innym obrazie) – droga to części, w których przebieg się zaczyna
+        // (albo z drogą ochronną); część złożona z obcych kawałków dwóch utwierdzonych obwodów (łącznik między rkp 41 a 40,
+        // którym nie biegnie żaden z dwóch przebiegów) nie jest drogą
+        var kotwice = new HashSet<string>(StringComparer.Ordinal);
+        diagKotwice.Clear();
+        foreach (var sd in L.Signals.Values.Where(x => wPrzebiegu.ContainsKey(x.Name) || wPrzebiegu.ContainsKey(Baza(x.Name))))
+        {
+            Tnij(sd, sd.Approach);
+            var ks = Kotwice(I, sd).ToList();
+            foreach (var k in ks) kotwice.Add(k);
+            diagKotwice.Add($"{sd.Name}: za semaforem {sd.Ahead ?? "-"}, kotwica {(ks.Count > 0 ? ks[0] : "brak (tor nieutwierdzony)")}");
+            semPoWjezdzie[sd.Name] = sd;
+        }
+        // po wjeździe pociągu gra gasi bit przebiegu semafora początkowego (Koluszki J3, 2026-12-07: od 10:02:15 bez przebiegu,
+        // tory drogi nadal utwierdzone), a droga traciła kotwicę – przy innym przebiegu w tym samym posterunku znikała cała.
+        // Kotwicą jest więc też każdy tor drogi z poprzedniego meldunku, który jest nadal utwierdzony (droga zwalnia się tylko
+        // tak, jak gra zwalnia obwody), a cięcie przy semaforze zostaje, dopóki tor przed nim albo za nim jest utwierdzony
+        bool Utw(string e) => e != null && L.Edges.TryGetValue(e, out var ed) && I.Secs.TryGetValue(ed.Sec ?? "", out var s) && s.Lock == "simrail";
+        foreach (var (nazwa, sd) in semPoWjezdzie.ToList())
+        {
+            if (wPrzebiegu.ContainsKey(nazwa) || wPrzebiegu.ContainsKey(Baza(nazwa))) continue;
+            if (!Utw(sd.Approach) && !Utw(sd.Ahead)) { semPoWjezdzie.Remove(nazwa); continue; }
+            Tnij(sd, sd.Approach);
+            diagKotwice.Add($"{nazwa}: po wjeździe (gra zgasiła przebieg), droga z poprzedniego meldunku");
+        }
+        foreach (var t in poprzDroga) if (Utw(t)) kotwice.Add(t);
+        foreach (var (sg, z) in nastawioneZSuk)
+            if (wPrzebiegu.ContainsKey(sg) && z.Koniec != null && !wPrzebiegu.ContainsKey(Baza(z.Koniec)) && L.Signals.TryGetValue(z.Koniec, out var kd)) Tnij(kd, kd.Ahead);
         // przebieg: odcinek oderwany od drogi (np. iz9/13 – w układzie tylko tor 13 → C102, a gra utwierdza go za zwrotnicę 9
         // przy przebiegu C103 → A) nie jest drogą; cały odcinek tylko, gdy przebieg nie ma żadnej drogi wieloodcinkowej
-        var droga = Polaczone(I, s => s.Lock == "simrail", bezDrogiTylkoGdyPusta: true);
+        var droga = Polaczone(I, s => s.Lock == "simrail", bezDrogiTylkoGdyPusta: true, ciecia, kotwice.Count > 0 ? kotwice : null);
+        poprzDroga.Clear();
+        if (droga != null) poprzDroga.UnionWith(droga);
         if (droga != null) I.Routes["simrail"] = new RouteInd { Start = "", End = "", Type = "P", State = "set", Edges = droga };
         // zajętość: tak samo tory połączone z zajętymi sąsiadami (iz20/23: pociąg C104 → 20 nie barwi 23 → C106); odcinek
         // samotny (pociąg w całości w nim) – cały, chyba że styka się z drogą zajętości, a odgałęzienie zwrotnicy jest nieczynne
@@ -227,8 +269,36 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         if (zaj != null) I.Routes[ZajetoscKlucz] = new RouteInd { Start = "", End = "", Type = "Z", State = "set", Edges = zaj };
     }
 
+    /// <summary>
+    /// Kotwica drogi semafora z przebiegiem: tor za nim (<see cref="SignalDef.Ahead"/>), a gdy gra go nie utwierdza (Słotwiny B,
+    /// 2026-12-07: izolacja itb przy semaforze wjazdowym) – pierwszy utwierdzony tor dalej w kierunku jazdy, idąc po torach
+    /// nieutwierdzonych bez zwrotnic (najwyżej 6 torów). Bez tego przebieg całego posterunku znikał z pulpitu.
+    /// </summary>
+    IEnumerable<string> Kotwice(Indication I, SignalDef sd)
+    {
+        if (sd.Ahead == null || !L.Edges.ContainsKey(sd.Ahead)) yield break;
+        bool Utw(string e) => L.Edges.TryGetValue(e, out var ed) && I.Secs.TryGetValue(ed.Sec ?? "", out var s) && s.Lock == "simrail";
+        string tor = sd.Ahead, od = sd.Node;
+        for (int i = 0; i < 6 && tor != null; i++)
+        {
+            if (Utw(tor)) { yield return tor; yield break; }
+            var e = L.Edges[tor];
+            var dalej = e.A == od || e.A == od + "_r" || od == e.A + "_r" ? e.B : e.A;
+            if (!L.Nodes.TryGetValue(dalej, out var n) || n.Switch != null) yield break;
+            var nast = n.Edges.Concat(L.Nodes.TryGetValue(dalej + "_r", out var nr) ? nr.Edges : Enumerable.Empty<string>()).Where(x => x != tor).Distinct().ToList();
+            if (nast.Count != 1) yield break;
+            od = dalej; tor = nast[0];
+        }
+    }
+
     // ------------------------------------------------------------------ diagnostyka drogi (tymczasowa)
     readonly Dictionary<string, string> zwrSurowe = new(StringComparer.Ordinal);
+    /// <summary>Semafory z przebiegiem z gry i ich kotwice drogi (do diag_droga.txt).</summary>
+    readonly List<string> diagKotwice = new();
+    /// <summary>Tory drogi przebiegu z poprzedniego meldunku (kotwice drogi po wjeździe pociągu).</summary>
+    readonly HashSet<string> poprzDroga = new(StringComparer.Ordinal);
+    /// <summary>Semafory, przy których gra pokazała przebieg – cięcie drogi zostaje po zgaszeniu przebiegu przez wjazd pociągu.</summary>
+    readonly Dictionary<string, SignalDef> semPoWjezdzie = new(StringComparer.Ordinal);
     string diagOstatni;
 
     /// <summary>
@@ -249,6 +319,7 @@ public sealed class SimRailSession : ILcsSession, IDisposable
                 return $"{e}[{ed.Sec}|{Rola(e)}|lock={s?.Lock ?? "-"}/{s?.LockType ?? "-"} zaj={s?.TrainOcc} gra={(doSimRail.ContainsKey(ed.Sec ?? "") ? "tak" : "nie")}|r={k}]";
             }
             var sb = new System.Text.StringBuilder();
+            foreach (var k in diagKotwice) sb.AppendLine("semafor z przebiegiem " + k);
             var zbior = wybrane.Concat(mosty).ToHashSet();
             foreach (var sw in L.Switches.Values.OrderBy(x => x.Label))
             {
@@ -272,7 +343,8 @@ public sealed class SimRailSession : ILcsSession, IDisposable
     /// <summary>Klucz w <see cref="Indication.Routes"/> z torami zajętymi (pulpit barwi zajętość tylko na nich).</summary>
     public const string ZajetoscKlucz = "simrail-zajetosc";
 
-    List<string> Polaczone(Indication I, Func<SecInd, bool> wybrany, bool bezDrogiTylkoGdyPusta)
+    List<string> Polaczone(Indication I, Func<SecInd, bool> wybrany, bool bezDrogiTylkoGdyPusta,
+                             Dictionary<string, HashSet<string>> ciecia = null, HashSet<string> kotwice = null)
     {
         var tory = L.Edges.Values.Where(e => I.Secs.TryGetValue(e.Sec ?? "", out var s) && wybrany(s)).Select(e => e.Id).ToList();
         if (tory.Count == 0) return null;
@@ -309,6 +381,8 @@ public sealed class SimRailSession : ILcsSession, IDisposable
                         bool zwA = a == sw.Tip || a == sw.Plus || a == sw.Minus, zwB = b == sw.Tip || b == sw.Plus || b == sw.Minus;
                         if (zwA && zwB && !(a == sw.Tip && b == czynne || b == sw.Tip && a == czynne)) continue;
                     }
+                    // semafor początkowy / końcowy przebiegu – tor za nim nie łączy się z drogą
+                    if (ciecia != null && ciecia.TryGetValue(n.Id, out var cn) && (cn.Contains(a) || cn.Contains(b))) continue;
                     rodzic[Korzen(a)] = Korzen(b);
                 }
         }
@@ -325,15 +399,26 @@ public sealed class SimRailSession : ILcsSession, IDisposable
             }
         }
         var odcinkiCzesci = tory.GroupBy(Korzen).ToDictionary(g => g.Key, g => g.Select(t => L.Edges[t].Sec).Distinct().Count());
-        var droga = tory.Where(t => odcinkiCzesci[Korzen(t)] >= 2).ToList();
+        // z kotwicami (semafory z przebiegiem znane): część drogi = część z torem za takim semaforem albo z drogą ochronną
+        // (gra: BlockingState Overlap), także jednoodcinkowa; bez kotwic – jak dawniej, części z co najmniej dwoma odcinkami
+        var zakotwiczone = kotwice == null ? null
+            : tory.Where(t => kotwice.Contains(t) || I.Secs.GetValueOrDefault(L.Edges[t].Sec ?? "")?.LockType == "overlap").Concat(most.Where(kotwice.Contains)).Select(Korzen).ToHashSet();
+        // kotwice tylko w posterunku, w którym któraś jest: przebieg w innym posterunku bez kotwicy (semafor bez bitów przebiegu
+        // w grze, tor za nim nieutwierdzony) – jak dawniej, części z co najmniej dwoma odcinkami (Słotwiny B → J przy przebiegu
+        // w Żakowicach Południowych: cała droga Słotwin znikała)
+        string PostCzesci(string korzen) => L.Nodes.TryGetValue(L.Edges[korzen].A, out var nd) ? nd.Post ?? "" : "";
+        var postyZKotwica = zakotwiczone?.Select(PostCzesci).ToHashSet();
+        bool Droga(string korzen) => zakotwiczone != null && postyZKotwica.Contains(PostCzesci(korzen)) ? zakotwiczone.Contains(korzen)
+                                     : odcinkiCzesci.TryGetValue(korzen, out var k) && k >= 2;
+        var droga = tory.Where(t => Droga(Korzen(t))).ToList();
         if (bezDrogiTylkoGdyPusta) DiagDrogi(I, wybrane, mosty, most, Korzen);
-        droga.AddRange(most.Where(m => odcinkiCzesci.TryGetValue(Korzen(m), out var k) && k >= 2));
+        droga.AddRange(most.Where(m => odcinkiCzesci.ContainsKey(Korzen(m)) && Droga(Korzen(m))));
         var zDroga = droga.Select(t => L.Edges[t].Sec).ToHashSet();
-        var wDrodze = droga.ToHashSet();
+        var postyDrogi = droga.Select(PostCzesci).ToHashSet();
         var wezlyDrogi = droga.SelectMany(t => new[] { Wezel(L.Edges[t].A), Wezel(L.Edges[t].B) }).ToHashSet();
         foreach (var grupa in tory.Where(t => !zDroga.Contains(L.Edges[t].Sec)).GroupBy(Korzen))
         {
-            if (bezDrogiTylkoGdyPusta && wDrodze.Count > 0) continue;
+            if (bezDrogiTylkoGdyPusta && postyDrogi.Contains(PostCzesci(grupa.Key))) continue;
             // odgałęzienie przy drodze (wspólny węzeł, ale zwrotnica w nim nie prowadzi na ten tor) – nie zajęte
             if (!bezDrogiTylkoGdyPusta && grupa.Any(t => wezlyDrogi.Contains(Wezel(L.Edges[t].A)) || wezlyDrogi.Contains(Wezel(L.Edges[t].B)))) continue;
             droga.AddRange(grupa);
@@ -790,7 +875,21 @@ public sealed class SimRailSession : ILcsSession, IDisposable
     static bool Oznacza(string f, string label, string name) =>
         SystemNadrzedny.Fold(label ?? "") == f || SystemNadrzedny.Fold(name ?? "") == f || SystemNadrzedny.Fold(Station.Lbl(name) ?? "") == f;
 
-    SignalDef Sygnal(string ozn) { var f = SystemNadrzedny.Fold(ozn ?? ""); return Wybierz(L.Signals.Values, x => x.Post, x => Oznacza(f, x.Label, x.Name), ozn); }
+    SignalDef Sygnal(string ozn) => WybierzWgNazwy(L.Signals.Values, x => x.Post, x => x.Name, x => x.Label, ozn);
+
+    /// <summary>
+    /// Obiekt po oznaczeniu z pulpitu, jak <see cref="SystemNadrzedny.Resolve"/>: najpierw pełna nazwa („GA:4~2”), potem nazwa bez kodu
+    /// („4”, „4~2”), dopiero na końcu opis. Ten sam opis mogą mieć dwa obiekty jednego posterunku – np. na obrazie Gałkówka zwrotnica 4
+    /// stacji (GA:4, z1871) i zwrotnica 4 Łodzi Andrzejów (GA:4~2, z1848); wybór po samym opisie trafiał w pierwszą z nich.
+    /// </summary>
+    T WybierzWgNazwy<T>(IEnumerable<T> zbior, Func<T, string> post, Func<T, string> nazwa, Func<T, string> opis, string ozn) where T : class
+    {
+        var f = SystemNadrzedny.Fold(ozn ?? "");
+        var l = zbior.ToList();
+        return l.FirstOrDefault(x => SystemNadrzedny.Fold(nazwa(x) ?? "") == f)
+            ?? Wybierz(l, post, x => SystemNadrzedny.Fold(Station.Lbl(nazwa(x)) ?? "") == f, ozn)
+            ?? Wybierz(l, post, x => SystemNadrzedny.Fold(opis(x) ?? "") == f, ozn);
+    }
 
     public CmdResult Exec(string line)
     {
@@ -1025,7 +1124,9 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         var fk = Fold(obiekty[^1]);
         // zwrotnice wariantu – najpierw z posterunku semafora początkowego (LCS: te same numery na kilku stacjach)
         var przez = obiekty.Skip(1).Take(obiekty.Count - 2)
-            .Select(o => (L.Switches.Values.FirstOrDefault(x => x.Post == start.Post && Oznacza(Fold(o), x.Label, x.Num))
+            .Select(o => (L.Switches.Values.FirstOrDefault(x => Fold(x.Num) == Fold(o))
+                          ?? L.Switches.Values.FirstOrDefault(x => x.Post == start.Post && Fold(Station.Lbl(x.Num)) == Fold(o))
+                          ?? L.Switches.Values.FirstOrDefault(x => x.Post == start.Post && Oznacza(Fold(o), x.Label, x.Num))
                           ?? L.Switches.Values.FirstOrDefault(x => Oznacza(Fold(o), x.Label, x.Num)))?.Num).Where(x => x != null).ToList();
         var kand = RouteTable.GetValueOrDefault(start.Name, new())
             .Where(r => r.Type == rodzaj && (Fold(Station.Lbl(r.End)) == fk || Fold(r.End) == fk ||
@@ -1076,13 +1177,13 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         var f = SystemNadrzedny.Fold(ozn);
         // ZMK / oZMK / ZeroLO na zwrotnicy – do zwrotnicy gry (pulpit gry: „ZMK ko102”); na torze – odcinek
         if (kod is "ZMK" or "OZMK" or "ZEROLO")
-            return Wybierz(L.Switches.Values, x => x.Post, x => Oznacza(f, x.Label, x.Num), ozn)?.Num
+            return WybierzWgNazwy(L.Switches.Values, x => x.Post, x => x.Num, x => x.Label, ozn)?.Num
                 ?? Wybierz(L.Sections.Keys, Station.PostOf, k => SystemNadrzedny.Fold(Station.Lbl(k)) == f || SystemNadrzedny.Fold(k) == f
                                                                || SystemNadrzedny.Fold(Station.Lbl(k)) == "IT" + f, ozn);
         if (kod != "STOJ")
         {
-            var sw = Wybierz(L.Switches.Values, x => x.Post, x => Oznacza(f, x.Label, x.Num), ozn); if (sw != null) return sw.Num;
-            var de = Wybierz(L.Derailers.Values, x => x.Post, x => Oznacza(f, x.Label, x.Name), ozn); if (de != null) return de.Name;
+            var sw = WybierzWgNazwy(L.Switches.Values, x => x.Post, x => x.Num, x => x.Label, ozn); if (sw != null) return sw.Num;
+            var de = WybierzWgNazwy(L.Derailers.Values, x => x.Post, x => x.Name, x => x.Label, ozn); if (de != null) return de.Name;
         }
         if (kod is "STOJ" or "STOP" or "OSTOP")
         {

@@ -76,6 +76,17 @@ public static partial class Test
         Ok(w.OpenPath(zob), "zobrazowanie z mapą gry otwarte ponownie");
         await Settle(w);
         Ok(w.Side.Items.Contains(w.TabGra) && w.MapaGry?.Kod == "TT" && w.StanGry != null, "zakładka Gra, mapa (kod TT) i stan przypięć wczytane");
+
+        // „Zapisz jako” pod inną nazwą: mapa gry i stan przypięć idą za zobrazowaniem, zakładka Gra zostaje; nazwa „….zob” bez podwójnego .zob
+        Ok(MainWindow.NazwaZob(@"C:\a\LCS Koluszki.zob.zob.json") == @"C:\a\LCS Koluszki.zob.json" && MainWindow.NazwaZob(@"C:\a\X.zob") == @"C:\a\X.zob.json"
+           && MainWindow.NazwaZob(@"C:\a\X.json") == @"C:\a\X.zob.json" && MainWindow.NazwaZob(@"C:\a\X") == @"C:\a\X.zob.json", "nazwa zobrazowania bez podwójnego .zob");
+        var zobJako = Path.Combine(dir, "kopia_jako.zob.zob.json");
+        Ok(w.SaveDoc(false, zobJako) && w.Doc.Path.EndsWith("kopia_jako.zob.json") && File.Exists(Path.Combine(dir, "kopia_jako.simrail.json"))
+           && File.Exists(Path.Combine(dir, "kopia_jako.przypiecia_gry.json")) && w.Side.Items.Contains(w.TabGra) && w.MapaGry?.Kod == "TT"
+           && w.MapaGry.Plik.EndsWith("kopia_jako.simrail.json") && w.StanGry != null,
+            "Zapisz jako – mapa gry i przypięcia obok nowej nazwy, zakładka Gra zostaje");
+        Ok(w.OpenPath(zob), "z powrotem zobrazowanie z mapą gry");
+        await Settle(w);
         Ok(w.View.GraBrak.Count == 1 && w.View.GraBrakPunkty.Count == 1, $"znaczniki na płótnie: odcinek i element do przypięcia ({w.View.GraBrak.Count}, {w.View.GraBrakPunkty.Count})");
         w.Side.SelectedItem = w.TabGra; await Settle(w);
         var lista = All<Button>(w.GraPanel).Where(b => b.Background == MainWindow.GraListaTlo).ToList();
@@ -114,6 +125,12 @@ public static partial class Test
             m = JsonNode.Parse(File.ReadAllText(ObrMapaGry.PlikDla(zob)));
             Ok(odc.All(id => m["obrazy"][o.Id]["odcinki"][id]?.GetValue<string>() == "t_lacz;iz5") && m["obrazy"][o.Id]["elementy"][zw.Id]?.GetValue<string>() == "z_ster5"
                && w.View.SelE.SetEquals(odc), "izolacja odcinków i sterowanie zwrotnicy zapisane z jednego zaznaczenia (zaznaczenie zostaje)");
+            // tory z zaznaczonym symbolem zwrotnicy (klik w numer z Shiftem): pole główne nadal – izolacja odcinków, nie zwrotnica
+            w.View.Select(Array.Empty<string>(), odc, new[] { zw.Id }); await Settle(w);
+            w.GraIdBox.Text = "t_lacz;iz6"; Click(Btn(w.GraPanel, "Przypnij")); await Settle(w);
+            m = JsonNode.Parse(File.ReadAllText(ObrMapaGry.PlikDla(zob)));
+            Ok(odc.All(id => m["obrazy"][o.Id]["odcinki"][id]?.GetValue<string>() == "t_lacz;iz6") && m["obrazy"][o.Id]["elementy"][zw.Id]?.GetValue<string>() == "z_ster5"
+               && w.GraElBoxy.ContainsKey(zw.Id), "tory + symbol zwrotnicy – ID izolacji na odcinkach, zwrotnica bez zmian (własne pole)");
             w.GraIdBox.Text = "t100;iz1"; Click(Btn(w.GraPanel, "Przypnij")); await Settle(w);     // jak wcześniej – dla „Przelicz” niżej
         }
 
@@ -170,6 +187,37 @@ public static partial class Test
                 $"Przelicz (zob_do_suk.py): przypięcia z mapy w stanie ({wynik ?? "OK"})");
             var p0 = st?.Stan(o.Id, ObrMapaGry.Odcinki, odc[0]); var reszta = o.Odcinki.Select(e => st?.Stan(o.Id, ObrMapaGry.Odcinki, e.Id)?.Post).Where(x => x != null).Distinct().ToList();
             Ok(p0?.Post == "TX" && p0.PostZ == "reczny" && reszta.Contains("TT"), $"Przelicz: posterunek ręczny TX w stanie, pozostałe odcinki z posterunkami ({string.Join(", ", reszta)})");
+            // Buduj pulpit SUK – zob_do_suk.py → <stacja>_zob.json (obok zobrazowania; z folderu „edytor” – piętro wyżej)
+            Ok(Btn(w.GraPanel, "Buduj pulpit SUK") != null && Btn(w.GraPanel, "Uruchom pulpit") != null, "zakładka Gra – przyciski Buduj pulpit SUK i Uruchom pulpit");
+            var pulpit = MainWindow.PulpitDla(zob);
+            var bud = w.BudujPulpit();
+            Ok(bud == null && File.Exists(pulpit) && JsonNode.Parse(File.ReadAllText(pulpit)) is { } pj && pj["nodes"] is JsonObject { Count: > 0 } && pj["switches"] != null,
+                $"Buduj pulpit SUK: {Path.GetFileName(pulpit)} ({bud ?? "OK"})");
+            Ok(MainWindow.PulpitDla(@"C:\s\X\edytor\X.zob.json") == @"C:\s\X\X_zob.json" && MainWindow.PulpitDla(@"C:\s\B\B.zob.json") == @"C:\s\B\B_zob.json",
+                "pulpit SUK: z folderu edytor – piętro wyżej, inaczej obok zobrazowania");
+        }
+        // Pusta stacja SimRail – pusty UT, zobrazowanie, pusta mapa gry; drugi raz – nie nadpisuje
+        {
+            var zobP = Path.Combine(dir, "pusta", "edytor", "Pusta_Wola.zob.json");
+            var r = w.NowaPustaStacja(zobP, "Pusta Wola", "pw");
+            Ok(r == null && File.Exists(zobP) && File.Exists(Path.Combine(dir, "pusta", "edytor", "Pusta_Wola.ut.json")) && w.Doc.Path == zobP
+               && w.MapaGry?.Kod == "PW" && w.MapaGry.Posterunek == "Pusta Wola" && w.Side.SelectedItem == w.TabGra && w.Obraz != null,
+                $"Pusta stacja SimRail: zobrazowanie, pusty UT, mapa gry PW, zakładka Gra ({r ?? "OK"})");
+            Ok(w.NowaPustaStacja(zobP, "Inna", "XX") == "już jest", "Pusta stacja drugi raz – zobrazowanie nie nadpisane");
+            Ok(w.OpenPath(zob), "powrót do zobrazowania testu"); await Settle(w);
+        }
+        // Z .ebis – tylko gdy podano plik pulpitu gry (SUK_TEST_EBIS; plików gry nie ma w repozytorium)
+        if (Environment.GetEnvironmentVariable("SUK_TEST_EBIS") is { Length: > 0 } ebis && File.Exists(ebis))
+        {
+            var zobE = Path.Combine(dir, "ebis", "edytor", "S.zob.json");
+            var r = w.NowaStacjaZEbis(ebis, zobE);
+            Ok(r == null && File.Exists(zobE) && File.Exists(ObrMapaGry.PlikDla(zobE)) && File.Exists(Path.Combine(dir, "ebis", "edytor", "S.ut.json")) && w.Doc.Path == zobE && w.StanGry != null,
+                $"Z .ebis: zobrazowanie, mapa gry, pusty UT, przypięcia przeliczone ({r ?? "OK"}; {w.Obraz?.Elementy.Count} elementów)");
+            if (shot != null) { w.View.Fit(); await Settle(w); Save(w, Path.ChangeExtension(shot, null) + "_ebis.png"); }
+            Ok(w.BudujPulpit() == null && File.Exists(Path.Combine(dir, "ebis", "S_zob.json")), "Z .ebis → Buduj pulpit SUK: S_zob.json");
+            Ok(w.NowaStacjaZEbis(ebis, zobE) == null && w.Doc.Path.EndsWith("S_z_gry_nowy.zob.json"), "Z .ebis drugi raz – zobrazowanie nie nadpisane, wersja z gry obok");
+            Ok(w.OpenPath(zob), "powrót do zobrazowania testu");
+            await Settle(w);
         }
         Ok(w.UsunPosterunekGry("TX") && w.MapaGry.Posterunki.Count == 1 && w.MapaGry.PosterunekEl(o.Id, ObrMapaGry.Odcinki, odc[0]) == null
            && JsonNode.Parse(File.ReadAllText(ObrMapaGry.PlikDla(zob)))["posterunkiGry"] == null && !w.UsunPosterunekGry("TT"),

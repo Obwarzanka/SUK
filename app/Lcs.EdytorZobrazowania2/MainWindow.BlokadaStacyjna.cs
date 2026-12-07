@@ -79,7 +79,8 @@ public partial class MainWindow
         WybranyBs ??= bloki.FirstOrDefault()?.Id;
         BsPanel.Children.Add(Header("Blokada stacyjna"));
         BsPanel.Children.Add(Note("Ie-104 § 8 pkt 20: nakaz (Dn → On) – nastawnia dysponująca zezwala wykonawczej na przebieg pociągowy; nakaz na Sz (DnSz); " +
-                                  "zgoda (Dz → Oz) – wykonawcza zezwala dysponującej. Ramki – szare strzałki na obrazie."));
+                                  "zgoda (Dz → Oz) – wykonawcza zezwala dysponującej. Między dwiema nastawniami dysponującymi tylko zgody (Ie-20 § 19 ust. 2) – „Para zgód”: " +
+                                  "zgoda w każdą stronę, czynna wyklucza przeciwną. Ramki – szare strzałki na obrazie."));
         BsPanel.Children.Add(Note(zr.Gra ? "Nastawnie – posterunki gry (zakładka Gra), semafory i zwrotnice – elementy obrazów z numerem; posterunek elementu – z mapy gry albo „Przelicz” (F5). Do SUK – zob_do_suk.py."
                                          : "Nastawnie – posterunki UT, semafory i zwrotnice – z UT. Do SUK – „Do symulatora…”."));
         if (zr.Posty.Count < 2) BsPanel.Children.Add(new TextBlock { Text = zr.Gra ? "Zobrazowanie ma mniej niż dwa posterunki gry – blokada stacyjna wymaga nastawni dysponującej i wykonawczej (dodaj posterunek w zakładce Gra)."
@@ -89,7 +90,9 @@ public partial class MainWindow
         var lista = new ListBox { MaxHeight = 160, Margin = new Thickness(0, 0, 0, 4) };
         foreach (var b in bloki)
         {
-            var it = new ListBoxItem { Content = $"{(b.Label.Length > 0 ? b.Label : "(bez oznaczenia)")} – {ObrBlokStacyjny.Rodzaje.FirstOrDefault(r => r.Key == b.Rodzaj).Name}, {zr.Kod(b.Dysp)} / {zr.Kod(b.Wyk)}", Tag = b.Id };
+            bool para = b.Rodzaj == ObrBlokStacyjny.Zgoda && (b.Przeciwne.Count > 0 || bloki.Any(x => x.Przeciwne.Contains(b.Id)));
+            var it = new ListBoxItem { Content = $"{(b.Label.Length > 0 ? b.Label : "(bez oznaczenia)")} – {ObrBlokStacyjny.Rodzaje.FirstOrDefault(r => r.Key == b.Rodzaj).Name}, " +
+                (b.Rodzaj == ObrBlokStacyjny.Zgoda ? $"{zr.Kod(b.Wyk)} → {zr.Kod(b.Dysp)}{(para ? ", para ↔" : "")}" : $"{zr.Kod(b.Dysp)} / {zr.Kod(b.Wyk)}"), Tag = b.Id };
             if (ObrBlokadaStacyjna.Uwagi(zr, b, bloki).Count > 0) it.Foreground = MissFg;
             lista.Items.Add(it);
             if (b.Id == WybranyBs) lista.SelectedItem = it;
@@ -111,13 +114,23 @@ public partial class MainWindow
         bp.Children.Add(BsBtn("nakaz", "Nowy nakaz", () => Nowy(ObrBlokStacyjny.Nakaz), "Blok nakazu Dn → On: przebieg pociągowy nastawni wykonawczej dopiero po nakazie"));
         bp.Children.Add(BsBtn("nakazSz", "Nakaz na Sz", () => Nowy(ObrBlokStacyjny.NakazSz), "Blok nakazu na sygnał zastępczy (DnSz)"));
         bp.Children.Add(BsBtn("zgoda", "Nowa zgoda", () => Nowy(ObrBlokStacyjny.Zgoda), "Blok zgody Dz → Oz: przebieg pociągowy nastawni dysponującej dopiero po zgodzie wykonawczej"));
+        bp.Children.Add(BsBtn("para", "Para zgód", () =>
+        {
+            // dwie nastawnie dysponujące (Ie-20 § 19 ust. 2): Dz-Oz w każdą stronę, powiązane jako przeciwne
+            string a = zr.Posty.ElementAtOrDefault(0).Id, c = zr.Posty.ElementAtOrDefault(1).Id;
+            var z1 = new ObrBlokStacyjny { Rodzaj = ObrBlokStacyjny.Zgoda, Label = "Oz", Dysp = a, Wyk = c };
+            var z2 = new ObrBlokStacyjny { Rodzaj = ObrBlokStacyjny.Zgoda, Label = "Oz", Dysp = c, Wyk = a };
+            z1.Przeciwne.Add(z2.Id); z2.Przeciwne.Add(z1.Id);
+            Doc.Change("Para zgód (dwie nastawnie dysponujące)", p => (p.BlokiStacyjne ??= new()).AddRange(new[] { z1, z2 }));
+            WybranyBs = z1.Id; RefreshBs();
+        }, "Dwie nastawnie dysponujące (Ie-20 § 19 ust. 2): bloki zgody Dz → Oz w obie strony, wzajemnie się wykluczające"));
         bp.Children.Add(BsBtn("usun", "Usuń blok", () =>
         {
             var id = WybranyBs; if (id == null) return;
             Doc.Change("Usunięcie bloku stacyjnego", p =>
             {
                 p.BlokiStacyjne?.RemoveAll(b => b.Id == id);
-                foreach (var b in p.BlokiStacyjne ?? new()) b.WymagaZgody.Remove(id);
+                foreach (var b in p.BlokiStacyjne ?? new()) { b.WymagaZgody.Remove(id); b.Przeciwne.Remove(id); }
                 foreach (var o in p.Obrazy) if (o.RamkiBs != null) { foreach (var r in o.RamkiBs) foreach (var w in r.Wiersze) w.Remove(id); o.RamkiBs.RemoveAll(r => r.Wiersze.All(w => w.Count == 0)); }
                 if (p.BlokiStacyjne?.Count == 0) p.BlokiStacyjne = null;
             });
@@ -151,15 +164,23 @@ public partial class MainWindow
         }
         Combo("rodzaj", "Rodzaj:", ObrBlokStacyjny.Rodzaje, b.Rodzaj, v => ChBs("Rodzaj bloku stacyjnego", id, x => x.Rodzaj = v));
         var posty = zr.Posty;
-        Combo("dysp", "Nastawnia dysponująca (daje nakaz, otrzymuje zgodę):", posty, b.Dysp, v => ChBs("Nastawnia dysponująca", id, x => x.Dysp = v));
-        Combo("wyk", "Nastawnia wykonawcza (otrzymuje nakaz, daje zgodę):", posty, b.Wyk, v => ChBs("Nastawnia wykonawcza", id, x => x.Wyk = v));
+        if (b.Rodzaj == ObrBlokStacyjny.Zgoda)
+        {
+            Combo("dysp", "Nastawnia otrzymująca zgodę (Oz) – dysponująca:", posty, b.Dysp, v => ChBs("Nastawnia otrzymująca zgodę", id, x => x.Dysp = v));
+            Combo("wyk", "Nastawnia dająca zgodę (Dz) – wykonawcza albo druga dysponująca:", posty, b.Wyk, v => ChBs("Nastawnia dająca zgodę", id, x => x.Wyk = v));
+        }
+        else
+        {
+            Combo("dysp", "Nastawnia dysponująca (daje nakaz, otrzymuje zgodę):", posty, b.Dysp, v => ChBs("Nastawnia dysponująca", id, x => x.Dysp = v));
+            Combo("wyk", "Nastawnia wykonawcza (otrzymuje nakaz, daje zgodę):", posty, b.Wyk, v => ChBs("Nastawnia wykonawcza", id, x => x.Wyk = v));
+        }
 
         // semafory nastawni, której przebiegi uzależnia blok
         string uzal = b.Uzalezniony;
         var semafory = zr.Semafory;
         // posterunek nieznany (gra bez „Przelicz”) – semafor na liście, żeby dało się go wybrać
         var swoje = semafory.Where(d => uzal == null || d.Post == null || d.Post == uzal).ToList();
-        BsPanel.Children.Add(new TextBlock { Text = b.Rodzaj == ObrBlokStacyjny.NakazSz ? "Semafory (sygnał zastępczy po nakazie):" : $"Semafory – początek przebiegu pociągowego nastawni {(b.Rodzaj == ObrBlokStacyjny.Zgoda ? "dysponującej" : "wykonawczej")}:", Margin = new Thickness(0, 4, 0, 2) });
+        BsPanel.Children.Add(new TextBlock { Text = b.Rodzaj == ObrBlokStacyjny.NakazSz ? "Semafory (sygnał zastępczy po nakazie):" : $"Semafory – początek przebiegu pociągowego nastawni {(b.Rodzaj == ObrBlokStacyjny.Zgoda ? "otrzymującej zgodę" : "wykonawczej")}:", Margin = new Thickness(0, 4, 0, 2) });
         var sp = new WrapPanel { Margin = new Thickness(0, 0, 0, 6) };
         foreach (var d in swoje)
         {
@@ -216,6 +237,32 @@ public partial class MainWindow
                 cb.Click += (s, e) => ChBs("Dodatkowa zgoda", id, x => { x.WymagaZgody.Remove(z.Id); if (cb.IsChecked == true) x.WymagaZgody.Add(z.Id); });
                 gp.Children.Add(cb);
             }
+            BsPanel.Children.Add(gp);
+        }
+        // zgoda przeciwna – dwie nastawnie dysponujące (Ie-20 § 19 ust. 2); relacja symetryczna, wpisywana w obu blokach
+        if (b.Rodzaj == ObrBlokStacyjny.Zgoda)
+        {
+            var przec = bloki.Where(x => x.Rodzaj == ObrBlokStacyjny.Zgoda && x.Id != id && x.Dysp == b.Wyk && x.Wyk == b.Dysp).ToList();
+            BsPanel.Children.Add(new TextBlock { Text = "Zgoda przeciwna (dwie nastawnie dysponujące – Ie-20 § 19 ust. 2, czynna zgoda wyklucza przeciwną):", TextWrapping = TextWrapping.Wrap });
+            var gp = new WrapPanel { Margin = new Thickness(0, 2, 0, 6) };
+            foreach (var z in przec)
+            {
+                var cb = new CheckBox { Content = $"{z.Label} ({zr.Kod(z.Wyk)} → {zr.Kod(z.Dysp)})", IsChecked = b.Przeciwne.Contains(z.Id) || z.Przeciwne.Contains(id), Margin = new Thickness(0, 0, 10, 2) };
+                cb.Click += (s, e) =>
+                {
+                    bool on = cb.IsChecked == true;
+                    Doc.Change("Zgoda przeciwna", p =>
+                    {
+                        var x = p.BlokiStacyjne?.FirstOrDefault(q => q.Id == id); var y = p.BlokiStacyjne?.FirstOrDefault(q => q.Id == z.Id);
+                        if (x == null || y == null) return;
+                        x.Przeciwne.Remove(y.Id); y.Przeciwne.Remove(x.Id);
+                        if (on) { x.Przeciwne.Add(y.Id); y.Przeciwne.Add(x.Id); }
+                    });
+                    RefreshBs();
+                };
+                BsPola["przec:" + z.Id] = cb; gp.Children.Add(cb);
+            }
+            if (przec.Count == 0) gp.Children.Add(Note("brak zgody w drugą stronę między tymi nastawniami („Para zgód” tworzy obie)"));
             BsPanel.Children.Add(gp);
         }
         Combo("zwrot", "Zwrot po wykorzystaniu:", ObrBlokStacyjny.Zwroty, b.Zwrot, v => ChBs("Zwrot bloku stacyjnego", id, x => x.Zwrot = v));

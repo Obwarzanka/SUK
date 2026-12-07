@@ -1,5 +1,6 @@
 ﻿using System.Globalization;
 using System.Windows;
+using LcsWidzew.UI;
 using System.Windows.Input;
 using System.Windows.Media;
 using Lcs.Model;
@@ -7,7 +8,7 @@ using Lcs.Model;
 namespace Lcs.EdytorZobrazowania2;
 
 /// <summary>Narzędzia edytora (PLAN_EDYTOR_ZOBRAZOWANIA_V2.md § 8); Symbol – element z palety (<see cref="ObrView.SymbolTyp"/>, etap E3).</summary>
-public enum ObrTool { Wskaz, Tor, Prowadnica, Symbol, Klocek, Szkic }
+public enum ObrTool { Wskaz, Tor, Prowadnica, Symbol, Klocek, Szkic, Ciecie }
 
 /// <summary>
 /// Płótno obrazu w jednostkach „j.” (plan § 8): czarne tło jak na pulpicie (Ie-104 § 4 ust. 13), siatka co krok przyciągania
@@ -40,7 +41,7 @@ public partial class ObrView : FrameworkElement
     public event Action ViewChanged;
 
     ObrTool tool;
-    public ObrTool Tool { get => tool; set { tool = value; rzadDrag = null; Draft.Clear(); drag = null; rect = null; elDrag = null; opisDrag = null; rozmDrag = null; szkicDrag = null; preview = null; ToolChanged?.Invoke(); InvalidateVisual(); } }
+    public ObrTool Tool { get => tool; set { tool = value; rzadDrag = null; ciecieDrag = null; Draft.Clear(); drag = null; rect = null; elDrag = null; opisDrag = null; rozmDrag = null; szkicDrag = null; preview = null; ToolChanged?.Invoke(); InvalidateVisual(); } }
     public event Action ToolChanged;
 
     /// <summary>Zaznaczenie: węzły i odcinki (id).</summary>
@@ -248,8 +249,9 @@ public partial class ObrView : FrameworkElement
     public void Fit()
     {
         if (Obraz == null || ActualWidth < 10 || ActualHeight < 10) return;
-        double z = Math.Clamp(Math.Min((ActualWidth - 40) / Obraz.Szer, (ActualHeight - 40) / Obraz.Wys), MinZoom, MaxZoom);
-        Zoom = z; Off = new Point((ActualWidth - Obraz.Szer * z) / 2, (ActualHeight - Obraz.Wys * z) / 2);
+        double extra = Obraz.Wycinki?.Count > 0 ? 40 : 0;   // miejsce na paski wycinków nad obrazem (ObrView.Wycinki.cs)
+        double z = Math.Clamp(Math.Min((ActualWidth - 40) / Obraz.Szer, (ActualHeight - 40 - extra) / Obraz.Wys), MinZoom, MaxZoom);
+        Zoom = z; Off = new Point((ActualWidth - Obraz.Szer * z) / 2, (ActualHeight - Obraz.Wys * z + extra) / 2);
         ViewChanged?.Invoke(); InvalidateVisual();
     }
 
@@ -294,6 +296,7 @@ public partial class ObrView : FrameworkElement
                 var (_, gy) = Snap(p);
                 if (gy > 0 && gy < Obraz.Wys) RzadAdded?.Invoke(gy);
                 return;
+            case ObrTool.Ciecie: CiecieDown(p); return;   // linia cięcia – ObrView.Wycinki.cs
             case ObrTool.Tor: PenClick(p, clicks); return;
             case ObrTool.Symbol: SymbolClick(p); return;
             case ObrTool.Klocek: KlocekClick(p); return;
@@ -321,12 +324,14 @@ public partial class ObrView : FrameworkElement
                 return;
             }
             // klik – cały tor od rozjazdu do rozjazdu / końca; Alt – sam odcinek (uwaga właściciela 2026-11-21)
-            var tor = TorKliku(e, mods);
+            // Shift + klik – dodaj / zdejmij sam kliknięty odcinek, nie cały tor (uwaga właściciela 2026-12-03:
+            // „z Shiftem niech będzie możliwość zaznaczania kolejnych obiektów, a nie że cały tor w rzędzie”)
             if (shift)
             {
-                if (tor.All(SelE.Contains)) SelE.ExceptWith(tor); else SelE.UnionWith(tor);
+                if (!SelE.Remove(e.Id)) SelE.Add(e.Id);
                 SelectionChanged?.Invoke(); InvalidateVisual(); return;
             }
+            var tor = TorKliku(e, mods);
             // drugi klik (bez przeciągania) w zaznaczony cały tor – sam kawałek między podziałami; klik w zaznaczony kawałek – znów cały tor
             // (uwaga właściciela 2026-11-30: po „Podziel tor” klik dalej brał cały tor – podziału nie było jak użyć)
             var caly = ObrGraf.Tor(Obraz, e).E;
@@ -375,6 +380,7 @@ public partial class ObrView : FrameworkElement
         bool zmiana = false;
         if (panFrom is Point f) { Cursor = Cursors.SizeAll; PanTo(new Point(panOff.X + p.X - f.X, panOff.Y + p.Y - f.Y)); }
         if (rzadDrag is var (from, was)) { int now = Snap(p).Y; if (now != was) { rzadDrag = (from, now); zmiana = true; } }
+        zmiana |= CiecieMove(p);
         if (drag is var (st, nodes, rz, odx, ody) && Ruszone(p))
         {
             var (dx, dy) = Krok(p);
@@ -398,7 +404,8 @@ public partial class ObrView : FrameworkElement
         if (rect is var (ra, _, add)) rect = (ra, p, add);
         zmiana |= ElementMove(p);
         zmiana |= SzkicMove(p);
-        if (Tool == ObrTool.Prowadnica) Cursor = rzadDrag != null || HitRzad(p) != null ? Cursors.SizeNS : Cursors.Cross;
+        if (Tool == ObrTool.Ciecie) Cursor = CiecieKursor(p);
+        else if (Tool == ObrTool.Prowadnica) Cursor = rzadDrag != null || HitRzad(p) != null ? Cursors.SizeNS : Cursors.Cross;
         else if (Tool == ObrTool.Tor) Cursor = Cursors.Pen;
         else if (Tool is ObrTool.Symbol or ObrTool.Klocek or ObrTool.Szkic) Cursor = Cursors.Cross;
         else if (panFrom == null) Cursor = drag is var (_, _, r2, _, _) && r2 ? Cursors.SizeNS : rozmDrag != null || HitUchwyt(p) != null ? Cursors.SizeNWSE : null;
@@ -418,6 +425,7 @@ public partial class ObrView : FrameworkElement
             if (now <= 0 || now >= Obraz.Wys) RzadRemoved?.Invoke(from);
             else if (now != from) RzadMoved?.Invoke(from, now);
         }
+        CiecieUp();
         ElementUp();
         SzkicUp();
         RamkaBsUp();
@@ -454,7 +462,8 @@ public partial class ObrView : FrameworkElement
 
     public void RightClick(Point p)
     {
-        if (Tool == ObrTool.Prowadnica && HitRzad(p) is int y) RzadRemoved?.Invoke(y);
+        if (Tool == ObrTool.Ciecie) CiecieRight(p);
+        else if (Tool == ObrTool.Prowadnica && HitRzad(p) is int y) RzadRemoved?.Invoke(y);
         else if (Tool == ObrTool.Tor) { if (Draft.Count >= 2) FinishDraft(); else CancelDraft(); }
         else if (Tool is ObrTool.Symbol or ObrTool.Klocek or ObrTool.Szkic) Tool = ObrTool.Wskaz;
         else if (Tool == ObrTool.Wskaz && Obraz != null)
@@ -559,6 +568,7 @@ public partial class ObrView : FrameworkElement
         if (!Czysty) DrawGra(dc);
         DrawRamkiBs(dc);
         DrawTool(dc);
+        if (!Czysty) DrawWycinki(dc, img);   // ramki wycinków (zakładki pulpitu) i linie cięcia – ObrView.Wycinki.cs
         if (!Czysty && CursorPt is var (cx, cy) && cx >= 0 && cy >= 0 && cx <= Obraz.Szer && cy <= Obraz.Wys)
         {
             var c = ToScreen(cx, cy); double r = Math.Max(4, Siatka * Zoom * 0.6);
@@ -632,8 +642,30 @@ public partial class ObrView : FrameworkElement
         // przerwa wzdłuż toru jak na pulpicie (PanelView skraca całą łamaną): krótki skos przy rozjeździe – przerwa przechodzi za załamanie
         // (uwaga właściciela 2026-10-22: przerwa przy rozjeździe ledwo widoczna, gdy skos krótszy niż przerwa)
         var ciecia = new Dictionary<(string E, string W), double>();
+        // ramię wychodzące ukosem – jak w EbiScreen (PulpitSymbole.Ciecie, ten sam kod co pulpit): cięcie poziome ze stopką 45°
+        var nieczynne = new HashSet<(string E, string W)>(); var ucieto = new HashSet<(string E, string W)>();
+        var pasy = new Dictionary<string, List<Rect>>(); var stopki = new List<(List<Point> P, Rect Pas)>();
+        foreach (var (wid, oe) in odg) nieczynne.Add((oe.Id, wid));
         foreach (var (wid, oe) in odg)
         {
+            // ramię od rozjazdu do następnego rozjazdu / końca; ucięte na obu końcach, gdy na drugim końcu też jest nieczynne (łącznik)
+            var od = new List<Point> { new(w[wid].P[0], w[wid].P[1]) }; var lan = new List<string>(); int ciec = 1;
+            { var cur = oe; var wz = wid;
+              for (int i = 0; i < 50 && cur != null; i++)
+              {
+                  wz = ObrGraf.Drugi(cur, wz); lan.Add(cur.Id); var q = w[wz].P; od.Add(new Point(q[0], q[1]));
+                  if (nieczynne.Contains((cur.Id, wz))) ciec = 2;
+                  var przy = ObrGraf.Przy(o, wz); cur = przy.Count == 2 ? przy.First(x => x != cur) : null;
+              } }
+            double odst = PulpitSymbole.OdstCiecia(od.Max(p => p.Y) - od.Min(p => p.Y), ciec);
+            if (PulpitSymbole.Ciecie(od, odst) is not { } ct) continue;
+            ucieto.Add((oe.Id, wid));
+            foreach (var id in lan) { if (!pasy.TryGetValue(id, out var l)) pasy[id] = l = new(); l.Add(ct.Pas); }
+            if (ct.Stopka != null) stopki.Add((ct.Stopka, ct.PasStopki));
+        }
+        foreach (var (wid, oe) in odg)
+        {
+            if (ucieto.Contains((oe.Id, wid))) continue;
             double reszta = PrzerwaRozjazdu; var cur = oe; var wz = wid;
             for (int i = 0; i < 8 && cur != null && reszta > 0; i++)
             {
@@ -645,6 +677,15 @@ public partial class ObrView : FrameworkElement
                 var przy = ObrGraf.Przy(o, wz);
                 cur = przy.Count == 2 ? przy.First(x => x != cur) : null;
             }
+        }
+        Rect Ekran(Rect r) => r.IsEmpty ? r : new Rect(ToScreen(r.Left, r.Top), ToScreen(r.Right, r.Bottom));
+        Vector Kier(ObrOdcinek x, string wz) { var p = w[wz].P; var q = w[ObrGraf.Drugi(x, wz)].P; return new Vector(q[0] - p[0], q[1] - p[1]); }
+        // tor, w który odcinek przechodzi w węźle bez przerwy (na rozjeździe: iglica ↔ ułożone ramię; skrzyżowanie – żaden)
+        ObrOdcinek Sasiad(ObrOdcinek x, string wz)
+        {
+            if (nieczynne.Contains((x.Id, wz))) return null;
+            var inne = ObrGraf.Przy(o, wz).Where(y => y.Id != x.Id && !nieczynne.Contains((y.Id, wz))).ToList();
+            return inne.Count == 1 && w.ContainsKey(ObrGraf.Drugi(inne[0], wz)) ? inne[0] : null;
         }
         foreach (var e in o.Odcinki)
         {
@@ -661,12 +702,26 @@ public partial class ObrView : FrameworkElement
             if ((ka > 0 || kb > 0) && (ka + kb) * Zoom >= len - 1e-6) continue;      // cały krótki odcinek w przerwie
             // podświetlenie zawsze szersze od toru (przy powiększeniu stałe 12 px chowało się pod torem – nie było widać, co zaznaczone)
             if (SelE.Contains(e.Id) && preview == null) dc.DrawLine(selPen, ToScreen(a.P), ToScreen(b.P));
-            // bez przerwy tor przechodzi w sąsiedni w sposób ciągły – zaokrąglony koniec wypełnia załamanie (jak PanelView)
-            var capA = !cutA && ObrGraf.Przy(o, a.Id).Count >= 2 ? PenLineCap.Round : PenLineCap.Flat;
-            var capB = !cutB && ObrGraf.Przy(o, b.Id).Count >= 2 ? PenLineCap.Round : PenLineCap.Flat;
-            var tp = e.Styl == ObrOdcinek.BezKontroli ? dash : capA == PenLineCap.Flat && capB == PenLineCap.Flat ? pen : new Pen(Grey, pen.Thickness) { StartLineCap = capA, EndLineCap = capB };
+            // bez przerwy tor przechodzi w sąsiedni ostrym narożnikiem – fazka 45° jak w EbiScreen i na pulpicie (PulpitSymbole.Naroznik)
+            if (len > 1e-9)
+            {
+                if (!cutA && Sasiad(e, a.Id) is { } sa) pa -= v * PulpitSymbole.Naroznik(v, Kier(sa, a.Id)) * Zoom;
+                if (!cutB && Sasiad(e, b.Id) is { } sb) pb += v * PulpitSymbole.Naroznik(-v, Kier(sb, b.Id)) * Zoom;
+            }
+            var tp = e.Styl == ObrOdcinek.BezKontroli ? dash : pen;
+            bool przyciete = pasy.TryGetValue(e.Id, out var ep);
+            if (przyciete) dc.PushClip(PulpitSymbole.Bez(ep.Select(Ekran), new Rect(pa, pb)));
             dc.DrawLine(tp, pa, pb);
+            if (przyciete) dc.Pop();
             if (!Czysty && !ObrGraf.Osiowy(a.P, b.P)) dc.DrawLine(OddPen, ToScreen(a.P), ToScreen(b.P));
+        }
+        foreach (var (sp, sPas) in stopki)
+        {
+            var g = new StreamGeometry();
+            using (var ctx = g.Open()) { ctx.BeginFigure(ToScreen(sp[0].X, sp[0].Y), false, false); ctx.PolyLineTo(sp.Skip(1).Select(q => ToScreen(q.X, q.Y)).ToList(), true, true); }
+            dc.PushClip(PulpitSymbole.Bez(new[] { Ekran(sPas) }, g.Bounds));
+            dc.DrawGeometry(null, new Pen(Grey, pen.Thickness) { LineJoin = PenLineJoin.Miter }, g);
+            dc.Pop();
         }
         if (Czysty) return;
         foreach (var n in o.Wezly)

@@ -25,7 +25,7 @@ namespace LcsWidzew.SimRail;
 /// w ostatnich sekundach – wcześniej klient co 15 s witał się od nowa, a pulpit co chwilę przechodził w „brak danych”.
 /// Nazwy: SRK rozróżnia wielkość liter („Nie znaleziono przebiegu: 1803_ko_g10 …”), a mapy SUK z .ebis/zobrazowania mają
 /// nazwy małymi literami – właściwą pisownię klient bierze z danych stacji (StationData, kod 39) i z odebranych stanów.</para>
-/// <para>Do sprawdzenia w grze: zwolnienia przebiegu (ZD, ZDM…) wysyłane tą samą ramką co przebieg – przypuszczenie;
+/// <para>Zwolnienia przebiegu (ZD, ZDM…): polecenie pojedyncze na semafor bez posterunku, jak VDReleaseRoute gry. Do sprawdzenia w grze:
 /// przebieg bez końca (wyjazd na szlak) i wybór wariantu (lista SingleRoute) – nieobsługiwane; przejazdy – stan nieodczytywany.
 /// SRK nie sprawdza uprawnień: polecenie przejdzie dla każdego urządzenia na mapie.</para>
 /// <para>Dziennik: %LocalAppData%\SUK\LcsWidzew\srk_klient.log.</para>
@@ -297,6 +297,13 @@ public sealed class SrkKlient : IDisposable
             File.WriteAllText(plik, yaml, Encoding.UTF8);
         }
         catch { }
+        try
+        {
+            var kat = CzytajKatalog(yaml);
+            katalog[st] = kat;
+            Log($"katalog przebiegów SRK „{st}”: {kat.Count} (pociągowe {kat.Count(p => p.Rodzaj == "P")}, manewrowe {kat.Count(p => p.Rodzaj == "M")})");
+        }
+        catch (Exception ex) { Log("katalog przebiegów SRK nieczytelny: " + ex.Message); }
         int nowe = 0;
         foreach (Match x in Regex.Matches(yaml, @"^[ \t]*(?:-[ \t]*)?name:[ \t]*(.+?)[ \t]*$", RegexOptions.Multiline))
         {
@@ -319,6 +326,8 @@ public sealed class SrkKlient : IDisposable
     readonly ConcurrentDictionary<string, byte> wDanychPosterunkow = new(StringComparer.OrdinalIgnoreCase);
     /// <summary>Obiekty, którym niedawno wysłano polecenie – ich stany idą do dziennika przez 15 s (czy SRK przestawił zwrotnicę).</summary>
     readonly ConcurrentDictionary<string, DateTime> sledzone = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>Surowe pola położenia zwrotnicy (8 polecone, 9 wizualizacja, 10, 12 iglice) – zmiany do dziennika, wykrywanie przestawiania.</summary>
+    readonly ConcurrentDictionary<string, (int polecone, int v, int p10, int iglice)> surowePoprz = new(StringComparer.OrdinalIgnoreCase);
 
     string CzasGry() => maCzas ? (czasBaza + TimeSpan.FromTicks((long)((DateTime.Now - lokalBaza).Ticks * mnoznik))).ToString("yyyy-MM-dd HH:mm:ss") : "";
 
@@ -346,6 +355,7 @@ public sealed class SrkKlient : IDisposable
             zajete[n] = poc;
         }
         else if (zajete.TryRemove(n, out _)) Log($"zwolnienie wg SRK: {n}");
+        stanPrzebiegu[n] = I(a[2]);   // także odcinki spoza mapy – do wyszukania przebiegu nastawionego w grze (zwolnienia)
         if (!nazwy.Contains(n)) return;
         pisownia[n] = n;   // pisownia SRK z samego stanu
         int basic = I(a[1]), route = I(a[2]), block = I(a[3]), lb = I(a[4]);
@@ -354,8 +364,18 @@ public sealed class SrkKlient : IDisposable
         if (rodzaj is "zwrotnica" or "wykolejnica")
         {
             int v = I(a[9]), iglice = I(a[12]), polecone = I(a[8]);
-            int p = v is 3 or 4 ? v : iglice is 3 or 4 ? iglice : 0;
-            if (p == 0 && iglice == 0 && polecone is 3 or 4 && v == 0 && I(a[10]) == polecone) p = polecone;   // brak wizualizacji – ostatnie znane
+            // faza przestawiania wg srk_klient.log (Koluszki, 2026-12-07 06:38–06:47, z1991, z1999, z2177): w ruchu SRK podaje
+            // polecone 0 i iglice 0, wizualizację = położenie docelowe, pole 10 = dotychczasowe; po ok. 1,5–2,5 s polecone i iglice
+            // = nowe położenie, a wizualizacja wraca do 0 (w spoczynku zawsze 0). Wcześniej (rano 7.12) przyjąłem odwrotnie
+            // – pulpit pokazywał w ruchu od razu nowe położenie, a „NoDir” dopiero po dojściu iglic.
+            var surowe = (polecone, v, I(a[10]), iglice);
+            if (!surowePoprz.TryGetValue(n, out var sp) || sp != surowe)
+            {
+                if (sp != default) Log($"zwrotnica {n}: polecone {polecone}, wizualizacja {v}, pole10 {surowe.Item3}, iglice {iglice}");
+                surowePoprz[n] = surowe;
+            }
+            bool wRuchu = polecone == 0 && iglice == 0 && v is 3 or 4;
+            int p = wRuchu ? 0 : polecone is 3 or 4 ? polecone : iglice is 3 or 4 ? iglice : v is 3 or 4 ? v : 0;
             zw = p == 3 ? "Plus" : p == 4 ? "Minus" : "NoDir";
         }
         var pociagi = a[17] is object[] lp ? string.Join(",", lp.Select(x => x?.ToString()).Where(x => !string.IsNullOrEmpty(x))) : "";
@@ -418,7 +438,7 @@ public sealed class SrkKlient : IDisposable
             case "RouteOrder":
                 return Przebieg(Gra(P("start")), Gra(P("koniec")), P("rodzaj") == "M" ? "ShuntingRoute" : "TrainRoute", null, 0);
             case "RouteSpecial":   // przypuszczenie: zwolnienia tą samą ramką co przebieg (początek, Order, koniec)
-                return Przebieg(Gra(P("start")), Gra(P("koniec")), P("order"), P("potem"), zwloka);
+                return Zwolnienie(Gra(P("start")), Gra(P("koniec")), P("rodzaj"), P("order"), P("potem"), zwloka);
             case "RouteCatalog":
                 return (false, "Katalog przebiegów gry – tylko z modem SimRailMost (w trybie SRK SUK używa własnej tablicy przebiegów)");
             default:
@@ -455,6 +475,94 @@ public sealed class SrkKlient : IDisposable
         if (w.Ok && !string.IsNullOrEmpty(potem) && Ordery.TryGetValue(potem, out var o2))
             _ = Task.Delay(TimeSpan.FromSeconds(zwloka)).ContinueWith(_ => Wyslij(new[] { B(3), B(2), B(0x0C), Tekst(start), B(o2), NR, Tekst(koniec) }, $"{potem} {start} → {koniec}", czekaj: false));
         return w;
+    }
+
+    /// <summary>
+    /// Zwolnienia przebiegu i odwołanie polecenia specjalnego (ZD, ZDM, ZDP, ZDPP, ZCZ, OPS) – to, co dla SRK robił mod SimRailMost:
+    /// „ForceRelease” (ZD) → ForceReleaseTrainRoute / ForceReleaseShuntingRoute wg rodzaju przebiegu, a koniec nieznany (przebieg
+    /// nastawiony w grze albo nie z tego pulpitu) – z katalogu przebiegów SRK (dane stacji): przebieg od tego semafora, którego
+    /// elementy SRK pokazuje jako nastawione.
+    /// </summary>
+    (bool, string) Zwolnienie(string start, string koniec, string rodzaj, string order, string potem, double zwloka)
+    {
+        if (string.IsNullOrEmpty(start)) return (false, "SRK: brak semafora początkowego przebiegu");
+        if (!Ordery.ContainsKey(order) && order != "ForceRelease") return (false, $"SRK: nieznane polecenie gry {order}");
+        // 2026-12-07: ramka przebiegu [03][02][0C][początek][Order][numer][koniec] z ForceRelease… – SRK jej nie wykonywał (test
+        // w Koluszkach). Gra (LuaStaticMappings.VDReleaseRoute, okno F9 SimRailLAN – zwalnia od razu) wysyła polecenie pojedyncze
+        // na semafor początkowy, bez końca i bez posterunku: [03][02][02][semafor][Order][numer], Order 29 ForceReleaseTrainRoute
+        // albo 30 ForceReleaseShuntingRoute (wg rodzaju przebiegu) – odczytane z kodu gry (Cpp2IL, ISIL). Ta sama postać dla
+        // pozostałych poleceń przebiegowych (ZDP / ZDPP, ZCZ, OPS) – przypuszczenie.
+        if (rodzaj is not ("P" or "M")) rodzaj = RodzajZSygnalu(start);
+        if (rodzaj is not ("P" or "M") && string.IsNullOrEmpty(koniec)) rodzaj = NastawionyOd(start, null).Rodzaj;
+        if (order == "ForceRelease") order = rodzaj == "M" ? "ForceReleaseShuntingRoute" : "ForceReleaseTrainRoute";
+        var o = Ordery[order];
+        byte[][] Ramki(byte ord) => new[] { B(3), B(2), B(2), Tekst(start), B(ord), NR };
+        var w = Wyslij(Ramki(o), $"{order} {start} (zwolnienie – polecenie na semafor, jak VDReleaseRoute)");
+        if (w.Ok && !string.IsNullOrEmpty(potem) && Ordery.TryGetValue(potem, out var o2))
+            _ = Task.Delay(TimeSpan.FromSeconds(zwloka)).ContinueWith(_ => Wyslij(Ramki(o2), $"{potem} {start} (zwolnienie – polecenie na semafor)", czekaj: false));
+        return w;
+    }
+
+    /// <summary>Rodzaj przebiegu od semafora wg jego stanu w SRK (flagi TrainRoute / ShuntingRoute); null – nieznany.</summary>
+    string RodzajZSygnalu(string start)
+    {
+        if (!stanPrzebiegu.TryGetValue(start, out var r)) return null;
+        return (r & 64) != 0 ? "M" : (r & 32) != 0 ? "P" : null;
+    }
+
+    /// <summary>Przebieg z katalogu SRK od <paramref name="start"/>, którego elementy mają flagi Confirmed / ConfirmedInRoute (największy udział).</summary>
+    (string Koniec, string Rodzaj, string Opis) NastawionyOd(string start, string rodzaj)
+    {
+        var kandydaci = katalog.Values.SelectMany(l => l)
+            .Where(p => string.Equals(p.Start, start, StringComparison.OrdinalIgnoreCase) && p.Rodzaj != null && (rodzaj == null || p.Rodzaj == rodzaj)).ToList();
+        if (kandydaci.Count == 0)
+            return (null, null, katalog.IsEmpty ? $"SRK: brak katalogu przebiegów (dane stacji nieodebrane) – podaj semafor końcowy przebiegu od {start}"
+                                                : $"SRK: w katalogu nie ma przebiegu{(rodzaj == "M" ? " manewrowego" : rodzaj == "P" ? " pociągowego" : "")} od {start} – podaj semafor końcowy");
+        var ocena = kandydaci.Select(p =>
+        {
+            var el = p.Elementy.Where(e => !string.Equals(e, p.Start, StringComparison.OrdinalIgnoreCase) && !string.Equals(e, p.Koniec, StringComparison.OrdinalIgnoreCase)).ToList();
+            int n = el.Count(e => stanPrzebiegu.TryGetValue(e, out var r) && (r & (2 | 8)) != 0);
+            return (p, n, udzial: el.Count == 0 ? 0 : (double)n / el.Count);
+        }).Where(x => x.n > 0).OrderByDescending(x => x.udzial).ThenByDescending(x => x.n).ToList();
+        if (ocena.Count == 0) return (null, null, $"SRK: od {start} nie widać nastawionego przebiegu (brak elementów w przebiegu) – podaj semafor końcowy");
+        var b = ocena[0];
+        return (b.p.Koniec, b.p.Rodzaj, $"{start} → {b.p.Koniec} ({(b.p.Rodzaj == "M" ? "manewrowy" : "pociągowy")}, {b.n} elementów w przebiegu)");
+    }
+
+    /// <summary>Przebieg z katalogu SRK (dane stacji, sekcja „routes”): rodzaj P / M (null – inny, np. SygnałZastępczy) i elementy.</summary>
+    sealed record PrzebiegSrk(string Start, string Koniec, string Rodzaj, List<string> Elementy);
+    /// <summary>Katalog przebiegów SRK: posterunek → przebiegi (z danych stacji).</summary>
+    readonly ConcurrentDictionary<string, List<PrzebiegSrk>> katalog = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>Stan przebiegowy (pole 2 ObjectState) wszystkich obiektów SRK, także spoza mapy SUK (odcinki przebiegu).</summary>
+    readonly ConcurrentDictionary<string, int> stanPrzebiegu = new(StringComparer.OrdinalIgnoreCase);
+
+    static List<PrzebiegSrk> CzytajKatalog(string yaml)
+    {
+        var wynik = new List<PrzebiegSrk>();
+        var linie = yaml.Replace("\r", "").Split('\n');
+        int i = Array.FindIndex(linie, l => l.TrimEnd() == "routes:");
+        if (i < 0) return wynik;
+        string typ = null, start = null, koniec = null;
+        for (i++; i < linie.Length; i++)
+        {
+            var l = linie[i];
+            if (l.Length > 0 && !char.IsWhiteSpace(l[0])) break;   // następna sekcja najwyższego poziomu
+            var m = Regex.Match(l, @"^\s*(?:-\s+)?(type|start|end):\s*(.*?)\s*$");
+            if (m.Success)
+            {
+                var v = m.Groups[2].Value.Trim('\'', '"');
+                switch (m.Groups[1].Value) { case "type": typ = v; break; case "start": start = v; break; default: koniec = v; break; }
+                continue;
+            }
+            var mi = Regex.Match(l, @"^(\s*)includedElements:\s*$");
+            if (!mi.Success) continue;
+            var wciecie = mi.Groups[1].Value + "- ";
+            var el = new List<string>();
+            while (i + 1 < linie.Length && linie[i + 1].StartsWith(wciecie)) el.Add(linie[++i][wciecie.Length..].Trim().Trim('\'', '"'));
+            var rodzaj = typ switch { "Pociągowy" => "P", "Manewrowy" => "M", _ => null };
+            if (!string.IsNullOrEmpty(start) && !string.IsNullOrEmpty(koniec)) wynik.Add(new PrzebiegSrk(start, koniec, rodzaj, el));
+        }
+        return wynik;
     }
 
     /// <summary>Znacznik ramki numeru polecenia (porównanie referencji).</summary>

@@ -1,4 +1,4 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Globalization;
 using System.IO;
 using System.Windows;
@@ -71,6 +71,7 @@ public partial class MainWindow : Window
         View.CursorMoved += ShowCursor;
         View.ViewChanged += ShowZoom;
         View.ToolChanged += RefreshTools;
+        View.CieciaZmienione += RefreshImgPanel;
         View.RzadAdded += y => Ch($"Prowadnica rzędu {y}", o => { if (!o.Rzedy.Contains(y)) { o.Rzedy.Add(y); o.Rzedy.Sort(); } });
         View.RzadMoved += (a, b) => Ch($"Prowadnica {a} → {b}", o => { o.Rzedy.Remove(a); if (!o.Rzedy.Contains(b)) o.Rzedy.Add(b); o.Rzedy.Sort(); });
         View.RzadRemoved += y => { Ch($"Usunięcie prowadnicy {y}", o => o.Rzedy.Remove(y)); Message($"Usunięto prowadnicę {y} (Ctrl+Z przywraca)"); };
@@ -84,6 +85,10 @@ public partial class MainWindow : Window
         RzedyBox.Click += (s, e) => { View.ShowRzedy = RzedyBox.IsChecked == true; View.InvalidateVisual(); };
         PreviewKeyDown += OnKey;
         Closing += OnClosing;
+        // autozapis: co 60 s kopia niezapisanych zmian obok pliku (x.zob.json.autozapis) – na wypadek zamknięcia edytora bez zapisu
+        autozapisZegar = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(AutozapisSek) };
+        autozapisZegar.Tick += (s, e) => { if (!NoPrompt) AutozapisTeraz(); };
+        autozapisZegar.Start();
         Loaded += (s, e) =>
         {
             if (path != null) OpenPath(path);
@@ -102,6 +107,9 @@ public partial class MainWindow : Window
         var tb = new ToolBar { Background = ToolbarBg };
         tb.Items.Add(Btn("Nowy…", (s, e) => NewDoc(), "Nowe zobrazowanie do projektu UT (*.ut.json) (Ctrl+N)"));
         tb.Items.Add(Btn("Otwórz…", (s, e) => OpenDoc(), "Otwórz zobrazowanie (*.zob.json) (Ctrl+O)"));
+        tb.Items.Add(Btn("Pusta stacja SimRail…", (s, e) => NowaPustaStacjaDialog(), "Nowe puste zobrazowanie stacji SimRail (bez .ebis): posterunek gry i kod SUK, pusty UT i pusta mapa obiektów gry – rysujesz od zera"));
+        tb.Items.Add(Btn("Z .ebis…", (s, e) => NowaStacjaZEbisDialog(), "Nowa stacja SimRail z pliku pulpitu gry (.ebis, pulpit komputerowy): zobrazowanie, pusty UT, mapa obiektów gry i przypięcia (Przelicz)"));
+        tb.Items.Add(Btn("Dołącz zob…", (s, e) => DolaczZobDialog(), "Dołącz inne zobrazowania (*.zob.json, można kilka): ich obrazy dojdą jako kolejne obrazy (zakładki pulpitu), z mapą obiektów gry i posterunkami – np. kilka stacji w jeden pulpit LCS"));
         SaveBtn.Click += (s, e) => SaveDoc(false); SaveBtn.ToolTip = "Zapisz zobrazowanie; poprzednia wersja zostaje w .bak (Ctrl+S)"; tb.Items.Add(SaveBtn);
         SaveAsBtn.Click += (s, e) => SaveDoc(true); SaveAsBtn.ToolTip = "Zapisz jako inny plik (Ctrl+Shift+S)"; tb.Items.Add(SaveAsBtn);
         tb.Items.Add(new Separator());
@@ -119,6 +127,7 @@ public partial class MainWindow : Window
         PrzebiegiBtn.Click += (s, e) => Przebiegi(); tb.Items.Add(PrzebiegiBtn);
         PodgladBtn.Click += (s, e) => Podglad(); tb.Items.Add(PodgladBtn);
         SymBtn.Click += (s, e) => DoSymulatora(); tb.Items.Add(SymBtn);
+        tb.Items.Add(Btn("Uruchom pulpit", (s, e) => UruchomPulpitZEdytora(), "Pulpit SUK z całego zobrazowania (wszystkie obrazy): stacja SimRail – zob_do_suk.py i pulpit zdalny (jak w zakładce Gra), inaczej – układ z UT (jak „Do symulatora…”) w LcsWidzew"));
         tb.Items.Add(Btn("PNG…", (s, e) => ExportPng(), "Obraz jak na pulpicie do pliku PNG (1 j. = 1 piksel, bez siatki i znaczników edytora)"));
         tb.Items.Add(Btn("Drukuj…", (s, e) => PrintObraz(), "Wydruk obrazu na jednej kartce, poziomo"));
         tb.Items.Add(new Separator());
@@ -139,6 +148,7 @@ public partial class MainWindow : Window
         sp.Children.Add(ToolBtn(ObrTool.Wskaz, "Wskaż", "V", "Wskaż (V / Esc): klik – zaznaczenie, Shift + klik – dodaj / zdejmij, prostokąt na pustym miejscu; przeciąganie zaznaczenia albo węzła; tor poziomy – cały rząd w pionie z łącznikami; strzałki – o 8 j. (Shift – o 40 j.); Del – usuń; PPM – menu; środkowy przycisk – przesuwanie widoku"));
         sp.Children.Add(ToolBtn(ObrTool.Tor, "Pióro toru", "T", "Pióro toru (T): klik – klik, kierunek co 45° najbliższy myszy, przyklejanie do siatki, prowadnic i torów; tor zaczęty albo skończony na innym torze – rozjazd powstaje sam; koniec – klik na torze, Enter, PPM, dwuklik; Backspace – cofnij punkt; Esc – przerwij"));
         sp.Children.Add(ToolBtn(ObrTool.Prowadnica, "Prowadnica rzędu", "R", "Prowadnica rzędu (R): klik – nowa prowadnica w tej rzędnej; przeciągnięcie – przesunięcie (poza obraz – usunięcie); PPM – usunięcie"));
+        sp.Children.Add(ToolBtn(ObrTool.Ciecie, "Linia cięcia", "K", "Linia cięcia (K) – podział obrazu na zakładki pulpitu jak w EbiScreen: klik – pionowa linia cięcia; przeciągnięcie – przesunięcie (poza obraz – usunięcie); PPM – usunięcie; potem „Podziel wg linii cięcia” w zakładce Obraz"));
         BuildSymbolePalette(sp);
         sp.Children.Add(new TextBlock { Text = "Klocki", FontWeight = FontWeights.SemiBold, Margin = new Thickness(2, 10, 0, 4) });
         BuildKlockiSzlaku(sp);
@@ -231,6 +241,7 @@ public partial class MainWindow : Window
         sizes.Children.Add(WidthBox); sizes.Children.Add(new TextBlock { Text = "×", Margin = new Thickness(0, 4, 6, 0) }); sizes.Children.Add(HeightBox);
         ImgPanel.Children.Add(sizes);
         ImgPanel.Children.Add(Note($"1 j. = 1 piksel monitora przy powiększeniu 1; siatka co {Doc.P.Siatka} j."));
+        BuildSkalaPanel();
 
         ImgPanel.Children.Add(Label("Prowadnice rzędów – y [j.]"));
         ImgPanel.Children.Add(RzedyText);
@@ -242,6 +253,8 @@ public partial class MainWindow : Window
         addS.HorizontalAlignment = HorizontalAlignment.Left;
         ImgPanel.Children.Add(addS);
         ImgPanel.Children.Add(Note("Ramy ekranu (panel poleceń, zegar, serwery) rysuje pulpit, nie obraz."));
+
+        BudujWycinkiPanel();   // podział na zakładki pulpitu – MainWindow.Wycinki.cs
 
         var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
         row.Children.Add(Btn("◀", (s, e) => MoveImage(-1), "Przesuń zakładkę w lewo"));
@@ -271,9 +284,12 @@ public partial class MainWindow : Window
     // ------------------------------------------------------------------ narzędzia
     public void SetTool(ObrTool t)
     {
+        // linia cięcia przy istniejącym podziale – linie z granic wycinków, do poprawienia
+        if (t == ObrTool.Ciecie && View.Ciecia.Count == 0 && Obraz?.Wycinki?.Count > 1) View.UstawCiecia(ObrWycinki.Ciecia(Obraz, Doc.P.Siatka));
         View.Tool = t;
         Message(t switch
         {
+            ObrTool.Ciecie => "Linia cięcia: klik – nowa linia; przeciągnij – przesuń (poza obraz – usuń); PPM – usuń; potem „Podziel wg linii cięcia” (zakładka Obraz); Esc – Wskaż",
             ObrTool.Prowadnica => "Prowadnica: klik – nowa prowadnica; przeciągnij – przesuń (poza obraz – usuń); PPM – usuń; Esc – Wskaż",
             ObrTool.Symbol => $"{ObrSymbole.NazwaTypu(View.SymbolTyp)}: klik na torze",
             ObrTool.Tor => "Pióro: klik – pierwszy punkt (na torze – rozjazd), dalej punkty co 45°; koniec – klik na torze, Enter, PPM, dwuklik",
@@ -470,7 +486,7 @@ public partial class MainWindow : Window
             if (MapaGry.Gra(o.Id, ObrMapaGry.Odcinki, zostaje) == null && MapaGry.Gra(o.Id, ObrMapaGry.Odcinki, znika) is string g)
             { MapaGry.Ustaw(o.Id, ObrMapaGry.Odcinki, zostaje, g); StanGry?.Ustaw(o.Id, ObrMapaGry.Odcinki, zostaje, g); zapis = true; }
         if (!zapis) return;
-        try { MapaGry.Zapisz(); }
+        try { ZapiszMape(); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Message("Nie można zapisać mapy gry: " + ex.Message); }
     }
 
@@ -555,7 +571,7 @@ public partial class MainWindow : Window
     public void ShowImage(string id)
     {
         if (Doc == null || Doc.P.Obrazy.All(o => o.Id != id)) return;
-        if (id != Current) View.ClearSelection();
+        if (id != Current) { View.ClearSelection(); View.Ciecia.Clear(); }
         Current = id; Refresh(); View.Fit();
         Message($"Obraz „{Obraz.Nazwa}”");
     }
@@ -598,12 +614,12 @@ public partial class MainWindow : Window
     public void DoUndo()
     {
         if (Doc == null) return;
-        var n = Doc.UndoName; if (Doc.Undo()) Message("Cofnięto: " + n);
+        var n = Doc.UndoName; if (Doc.Undo()) { Message("Cofnięto: " + n); MapaPoCofnieciu(n, true); MapaSkaliPoCofnieciu(n, true); }
     }
     public void DoRedo()
     {
         if (Doc == null) return;
-        var n = Doc.RedoName; if (Doc.Redo()) Message("Ponowiono: " + n);
+        var n = Doc.RedoName; if (Doc.Redo()) { Message("Ponowiono: " + n); MapaPoCofnieciu(n, false); MapaSkaliPoCofnieciu(n, false); }
     }
 
     // ------------------------------------------------------------------ pliki
@@ -612,7 +628,8 @@ public partial class MainWindow : Window
         if (!Dirty || NoPrompt) return true;
         var r = MessageBox.Show(this, $"Zapisać zobrazowanie „{Path.GetFileName(Doc.DefaultPath)}”?", "Edytor zobrazowania 2", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
         if (r == MessageBoxResult.Cancel) return false;
-        return r == MessageBoxResult.No || SaveDoc(false);
+        if (r == MessageBoxResult.No) { Doc.UsunAutozapis(); return true; }
+        return SaveDoc(false);
     }
 
     void NewDoc()
@@ -634,6 +651,7 @@ public partial class MainWindow : Window
         {
             SetDoc(ObrDocument.New(utPath));
             Message($"Nowe zobrazowanie do {Path.GetFileName(utPath)}: obraz „{Obraz.Nazwa}”" + (Doc.Ut.Posts.Count == 0 ? " (w UT nie ma posterunków – obraz obejmuje cały obszar)" : ""));
+            ProponujAutozapis(existing);
             return true;
         }
         catch (Exception ex) { Message("Nie można wczytać UT: " + ex.Message); if (!NoPrompt) MessageBox.Show(this, ex.Message, "Projekt UT"); return false; }
@@ -655,6 +673,7 @@ public partial class MainWindow : Window
         {
             SetDoc(ObrDocument.Load(path));
             Message("Otwarto " + Path.GetFileName(path));
+            if (Doc.ZWersji1 == null) ProponujAutozapis(Doc.Path);
             if (Doc.ZWersji1 != null)
             {
                 var m = $"Plik starego edytora (wersja 1) przekształcony do wersji 2 – przypięcia potwierdzone. Zapisz jako {Path.GetFileName(Doc.DefaultPath)} (plik starego edytora zostaje)."
@@ -673,6 +692,38 @@ public partial class MainWindow : Window
         catch (Exception ex) { Message("Nie można otworzyć: " + ex.Message); if (!NoPrompt) MessageBox.Show(this, ex.Message, "Otwieranie zobrazowania"); return false; }
     }
 
+    public const int AutozapisSek = 60;
+    string autozapisOstatni;   // stan przy ostatnim autozapisie – bez zmian nic nie jest zapisywane
+    readonly System.Windows.Threading.DispatcherTimer autozapisZegar;
+
+    /// <summary>Autozapis teraz: niezapisane zmiany do <c>x.zob.json.autozapis</c> (plik zobrazowania bez zmian). false – nie było czego zapisać / błąd.</summary>
+    public bool AutozapisTeraz()
+    {
+        if (Doc == null || !Doc.Dirty) return false;
+        CommitName();
+        var stan = ObrDocument.Serialize(Doc.P);
+        if (stan == autozapisOstatni) return false;
+        try { Doc.Autozapis(); autozapisOstatni = stan; Message($"Autozapis {DateTime.Now:HH:mm:ss} – {Path.GetFileName(Doc.AutozapisPath)}"); return true; }
+        catch (Exception ex) { Message("Autozapis nie powiódł się: " + ex.Message); return false; }
+    }
+
+    /// <summary>Przy otwarciu: autozapis nowszy niż plik zobrazowania (edytor zamknął się bez zapisu) – pytanie o przywrócenie.</summary>
+    void ProponujAutozapis(string zobPath)
+    {
+        var a = ObrDocument.AutozapisDla(Path.GetFullPath(zobPath));
+        if (!File.Exists(a)) return;
+        var ta = File.GetLastWriteTime(a);
+        if (File.Exists(zobPath) && ta <= File.GetLastWriteTime(zobPath)) { try { File.Delete(a); } catch (IOException) { } return; }
+        bool tak = AutozapisOdpowiedz ?? (MessageBox.Show(this,
+            $"Jest autozapis z {ta:yyyy-MM-dd HH:mm:ss} – nowszy niż {(File.Exists(zobPath) ? "zapisany plik" : "plik (którego jeszcze nie ma)")}. Edytor zamknął się wtedy bez zapisu.\n\nPrzywrócić zmiany z autozapisu?\n(Nie – autozapis zostanie usunięty.)",
+            "Autozapis", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes);
+        if (!tak) { try { File.Delete(a); } catch (IOException) { } Message("Autozapis odrzucony"); return; }
+        try { SetDoc(ObrDocument.LoadAutozapis(zobPath)); Message($"Przywrócono autozapis z {ta:HH:mm:ss} – zapisz (Ctrl+S), żeby zachować"); }
+        catch (Exception ex) { Message("Nie można wczytać autozapisu: " + ex.Message); }
+    }
+    /// <summary>Test: odpowiedź na pytanie o autozapis bez okna (null – okno).</summary>
+    public bool? AutozapisOdpowiedz;
+
     public bool SaveDoc(bool askName, string path = null)
     {
         if (Doc == null) return false;
@@ -688,6 +739,8 @@ public partial class MainWindow : Window
                 path = dlg.FileName;
             }
         }
+        path = NazwaZob(path);
+        var stara = Doc.Path;
         // plik starego edytora obok UT nie jest nadpisywany bez pytania (stary edytor działa dalej – plan § 4)
         if (File.Exists(path) && path != Doc.Path && ObrDocument.WersjaPliku(File.ReadAllText(path)) == 1)
         {
@@ -696,8 +749,39 @@ public partial class MainWindow : Window
                 "Zapis zobrazowania", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return false;
         }
         CommitName();
-        try { Doc.Save(path); Message("Zapisano " + Path.GetFileName(path)); return true; }
+        try
+        {
+            Doc.Save(path); Doc.UsunAutozapis();
+            var msg = "Zapisano " + Path.GetFileName(path);
+            // zapis pod inną nazwą: pliki gry (mapa, przypięcia) idą za zobrazowaniem – mapa szukana jest tylko obok niego
+            if (MapaGry != null && stara != null && !string.Equals(ObrMapaGry.PlikDla(Path.GetFullPath(path)), Path.GetFullPath(MapaGry.Plik), StringComparison.OrdinalIgnoreCase))
+            {
+                try { var n = ObrMapaGry.KopiujObok(stara, path); msg += $" (mapa gry i pliki przypięć obok: {n})"; }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { msg += " – nie skopiowano mapy gry: " + ex.Message; }
+                WczytajGre();
+            }
+            Message(msg);
+            // mapa gry obok tego samego pliku: położenie przypiętych odcinków i numery elementów na przerysowanie
+            if (MapaGry != null && ObrMapaGry.PlikDla(path) == MapaGry.Plik)
+                try { ZapiszMape(); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Message("Nie można zapisać mapy gry: " + ex.Message); }
+            return true;
+        }
         catch (Exception ex) { Message("Błąd zapisu: " + ex.Message); if (!NoPrompt) MessageBox.Show(this, ex.Message, "Zapis zobrazowania"); return false; }
+    }
+
+    /// <summary>
+    /// Nazwa pliku zobrazowania z rozszerzeniem .zob.json, bez podwójnego: okno zapisu dokleja „.zob.json” do nazwy wpisanej z „.zob”
+    /// („LCS Koluszki.zob” → „LCS Koluszki.zob.zob.json”, uwaga właściciela 2026-12-07).
+    /// </summary>
+    public static string NazwaZob(string path)
+    {
+        if (path == null) return null;
+        const string Z = ".zob.json";
+        while (path.EndsWith(".zob" + Z, StringComparison.OrdinalIgnoreCase)) path = path[..^Z.Length];
+        if (path.EndsWith(Z, StringComparison.OrdinalIgnoreCase)) return path;
+        if (path.EndsWith(".zob", StringComparison.OrdinalIgnoreCase)) return path + ".json";
+        if (path.EndsWith(".json", StringComparison.OrdinalIgnoreCase)) path = path[..^".json".Length];
+        return path + Z;
     }
 
     public void ReloadUt()
@@ -749,5 +833,6 @@ public partial class MainWindow : Window
         else if (e.Key is Key.V or Key.Escape) { if (View.Tool == ObrTool.Tor && View.Draft.Count > 0) View.CancelDraft(); else SetTool(ObrTool.Wskaz); e.Handled = true; }
         else if (e.Key == Key.T) { SetTool(ObrTool.Tor); e.Handled = true; }
         else if (e.Key == Key.R) { SetTool(ObrTool.Prowadnica); e.Handled = true; }
+        else if (e.Key == Key.K) { SetTool(ObrTool.Ciecie); e.Handled = true; }
     }
 }

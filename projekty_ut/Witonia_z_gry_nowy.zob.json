@@ -1,0 +1,977 @@
+{
+  "version": 2,
+  "ut": "Witonia.ut.json",
+  "utZapis": "2026-12-07T08:33:27.9834573+01:00",
+  "siatka": 8,
+  "obrazy": [
+    {
+      "id": "356fde1a",
+      "nazwa": "Witonia",
+      "rodzaj": "szczegolowy",
+      "posterunki": [],
+      "szer": 1920,
+      "wys": 1080,
+      "opisyOdcinkow": "nazadanie",
+      "rzedy": [],
+      "strefy": [
+        {
+          "rodzaj": "polecenia",
+          "prost": [
+            1440,
+            0,
+            480,
+            160
+          ]
+        }
+      ],
+      "wezly": [
+        {
+          "id": "19b947e3",
+          "p": [
+            752,
+            368
+          ]
+        },
+        {
+          "id": "f8e673ab",
+          "p": [
+            672,
+            464
+          ]
+        },
+        {
+          "id": "6923ebe2",
+          "p": [
+            288,
+            368
+          ]
+        },
+        {
+          "id": "e024f805",
+          "p": [
+            400,
+            464
+          ]
+        },
+        {
+          "id": "e12884b1",
+          "p": [
+            1016,
+            368
+          ]
+        },
+        {
+          "id": "f90db6a5",
+          "p": [
+            40,
+            368
+          ]
+        },
+        {
+          "id": "539377a0",
+          "p": [
+            672,
+            368
+          ]
+        },
+        {
+          "id": "58e42f49",
+          "p": [
+            360,
+            368
+          ]
+        },
+        {
+          "id": "47d96e79",
+          "p": [
+            800,
+            368
+          ]
+        },
+        {
+          "id": "9bae9d66",
+          "p": [
+            840,
+            368
+          ]
+        },
+        {
+          "id": "f5bcc836",
+          "p": [
+            920,
+            368
+          ]
+        },
+        {
+          "id": "5ef00886",
+          "p": [
+            704,
+            464
+          ]
+        },
+        {
+          "id": "1a6944a6",
+          "p": [
+            744,
+            376
+          ]
+        },
+        {
+          "id": "7938c3b7",
+          "p": [
+            744,
+            456
+          ]
+        },
+        {
+          "id": "3d04dcaa",
+          "p": [
+            736,
+            464
+          ]
+        },
+        {
+          "id": "ada6003a",
+          "p": [
+            568,
+            464
+          ]
+        },
+        {
+          "id": "034b872a",
+          "p": [
+            440,
+            464
+          ]
+        },
+        {
+          "id": "ea94fcd9",
+          "p": [
+            600,
+            560
+          ]
+        },
+        {
+          "id": "69b9e387",
+          "p": [
+            664,
+            472
+          ]
+        },
+        {
+          "id": "081c01fb",
+          "p": [
+            664,
+            552
+          ]
+        },
+        {
+          "id": "2ba0f6b5",
+          "p": [
+            656,
+            560
+          ]
+        },
+        {
+          "id": "ac725953",
+          "p": [
+            448,
+            560
+          ]
+        },
+        {
+          "id": "e7310b91",
+          "p": [
+            432,
+            560
+          ]
+        },
+        {
+          "id": "baa12f84",
+          "p": [
+            416,
+            560
+          ]
+        },
+        {
+          "id": "7765d808",
+          "p": [
+            408,
+            552
+          ]
+        },
+        {
+          "id": "0ee290cd",
+          "p": [
+            408,
+            472
+          ]
+        },
+        {
+          "id": "ada3273d",
+          "p": [
+            240,
+            368
+          ]
+        },
+        {
+          "id": "49b831bf",
+          "p": [
+            216,
+            368
+          ]
+        },
+        {
+          "id": "00304599",
+          "p": [
+            136,
+            368
+          ]
+        },
+        {
+          "id": "19c8a41b",
+          "p": [
+            352,
+            464
+          ]
+        },
+        {
+          "id": "694dd3ba",
+          "p": [
+            296,
+            376
+          ]
+        },
+        {
+          "id": "36a3479f",
+          "p": [
+            296,
+            456
+          ]
+        },
+        {
+          "id": "f9ff0297",
+          "p": [
+            304,
+            464
+          ]
+        },
+        {
+          "id": "c5598c6a",
+          "p": [
+            728,
+            368
+          ]
+        },
+        {
+          "id": "cbd09be4",
+          "p": [
+            328,
+            368
+          ]
+        },
+        {
+          "id": "2e896322",
+          "p": [
+            720,
+            464
+          ]
+        },
+        {
+          "id": "99cec666",
+          "p": [
+            632,
+            464
+          ]
+        },
+        {
+          "id": "a95b1cc6",
+          "p": [
+            416,
+            464
+          ]
+        },
+        {
+          "id": "d480da67",
+          "p": [
+            408,
+            488
+          ]
+        },
+        {
+          "id": "b31da22e",
+          "p": [
+            336,
+            464
+          ]
+        }
+      ],
+      "odcinki": [
+        {
+          "id": "f321c419",
+          "a": "19b947e3",
+          "b": "c5598c6a",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "501e34d3",
+          "a": "c5598c6a",
+          "b": "539377a0",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "b6763959",
+          "a": "539377a0",
+          "b": "58e42f49",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "c088b380",
+          "a": "58e42f49",
+          "b": "cbd09be4",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "ea4aeb51",
+          "a": "cbd09be4",
+          "b": "6923ebe2",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "43cce91c",
+          "a": "19b947e3",
+          "b": "47d96e79",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "bb8e92aa",
+          "a": "47d96e79",
+          "b": "9bae9d66",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "d79f4c0d",
+          "a": "9bae9d66",
+          "b": "f5bcc836",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "258a2e8d",
+          "a": "f5bcc836",
+          "b": "e12884b1",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "4a949d7c",
+          "a": "19b947e3",
+          "b": "1a6944a6",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "5285cce0",
+          "a": "1a6944a6",
+          "b": "7938c3b7",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "fca2c515",
+          "a": "7938c3b7",
+          "b": "3d04dcaa",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "775aed0f",
+          "a": "3d04dcaa",
+          "b": "2e896322",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "5a579ad8",
+          "a": "2e896322",
+          "b": "5ef00886",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "846ded4d",
+          "a": "5ef00886",
+          "b": "f8e673ab",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "0658a809",
+          "a": "f8e673ab",
+          "b": "99cec666",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "f0b1dfab",
+          "a": "99cec666",
+          "b": "ada6003a",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "ad867a95",
+          "a": "ada6003a",
+          "b": "034b872a",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "aaab6332",
+          "a": "034b872a",
+          "b": "a95b1cc6",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "49ce8182",
+          "a": "a95b1cc6",
+          "b": "e024f805",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "426a5bd5",
+          "a": "f8e673ab",
+          "b": "69b9e387",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "8db99b1c",
+          "a": "69b9e387",
+          "b": "081c01fb",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "b666c0bf",
+          "a": "081c01fb",
+          "b": "2ba0f6b5",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "aeb07b5d",
+          "a": "2ba0f6b5",
+          "b": "ea94fcd9",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "63342837",
+          "a": "ea94fcd9",
+          "b": "ac725953",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "375d0ab3",
+          "a": "ac725953",
+          "b": "e7310b91",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "61482770",
+          "a": "e7310b91",
+          "b": "baa12f84",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "54de5f22",
+          "a": "baa12f84",
+          "b": "7765d808",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "b8750127",
+          "a": "7765d808",
+          "b": "d480da67",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "e378a18e",
+          "a": "d480da67",
+          "b": "0ee290cd",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "adcd9b2c",
+          "a": "0ee290cd",
+          "b": "e024f805",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "e4bd4ae3",
+          "a": "6923ebe2",
+          "b": "ada3273d",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "00ddc4fe",
+          "a": "ada3273d",
+          "b": "49b831bf",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "4c27ef12",
+          "a": "49b831bf",
+          "b": "00304599",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "20268e07",
+          "a": "00304599",
+          "b": "f90db6a5",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "8d12f603",
+          "a": "6923ebe2",
+          "b": "694dd3ba",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "fc6be90e",
+          "a": "694dd3ba",
+          "b": "36a3479f",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "510eb936",
+          "a": "36a3479f",
+          "b": "f9ff0297",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "2286c67c",
+          "a": "f9ff0297",
+          "b": "b31da22e",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "16537df9",
+          "a": "b31da22e",
+          "b": "19c8a41b",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "cd272753",
+          "a": "19c8a41b",
+          "b": "e024f805",
+          "pkt": [],
+          "styl": "ciagly"
+        }
+      ],
+      "elementy": [
+        {
+          "id": "3f0a1e46",
+          "typ": "zwrotnica",
+          "na": "6923ebe2",
+          "t": 0,
+          "kier": 1,
+          "opisy": [
+            {
+              "rola": "numer",
+              "tekst": "1",
+              "d": [
+                -8,
+                -13
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ca11fcc6",
+          "typ": "zwrotnica",
+          "na": "e024f805",
+          "t": 0,
+          "kier": 1,
+          "opisy": [
+            {
+              "rola": "numer",
+              "tekst": "2",
+              "d": [
+                -8,
+                -13
+              ]
+            }
+          ]
+        },
+        {
+          "id": "52e33264",
+          "typ": "zwrotnica",
+          "na": "f8e673ab",
+          "t": 0,
+          "kier": 1,
+          "opisy": [
+            {
+              "rola": "numer",
+              "tekst": "3",
+              "d": [
+                -8,
+                -13
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fb1d7801",
+          "typ": "zwrotnica",
+          "na": "19b947e3",
+          "t": 0,
+          "kier": 1,
+          "opisy": [
+            {
+              "rola": "numer",
+              "tekst": "4",
+              "d": [
+                -8,
+                -13
+              ]
+            }
+          ]
+        },
+        {
+          "id": "5b918535",
+          "typ": "semafor",
+          "na": "4c27ef12",
+          "t": 1,
+          "kier": -1,
+          "styl": "wjazdowy",
+          "opisy": [
+            {
+              "rola": "nazwa",
+              "tekst": "A",
+              "d": [
+                0,
+                17
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ed6ed1dc",
+          "typ": "semafor",
+          "na": "d79f4c0d",
+          "t": 1,
+          "kier": -1,
+          "styl": "wjazdowy",
+          "opisy": [
+            {
+              "rola": "nazwa",
+              "tekst": "H",
+              "d": [
+                0,
+                -16
+              ]
+            }
+          ]
+        },
+        {
+          "id": "3e9bef35",
+          "typ": "tarcza",
+          "na": "d79f4c0d",
+          "t": 0,
+          "kier": -1,
+          "opisy": [
+            {
+              "rola": "nazwa",
+              "tekst": "2",
+              "d": [
+                0,
+                -16
+              ]
+            }
+          ]
+        },
+        {
+          "id": "eccd44f2",
+          "typ": "semafor",
+          "na": "63342837",
+          "t": 0,
+          "kier": -1,
+          "styl": "manewrowy",
+          "opisy": [
+            {
+              "rola": "nazwa",
+              "tekst": "G",
+              "d": [
+                0,
+                17
+              ]
+            }
+          ]
+        },
+        {
+          "id": "0cc066a9",
+          "typ": "semafor",
+          "na": "63342837",
+          "t": 0.6315,
+          "kier": 1,
+          "styl": "manewrowy",
+          "opisy": [
+            {
+              "rola": "nazwa",
+              "tekst": "B",
+              "d": [
+                0,
+                -16
+              ]
+            }
+          ]
+        },
+        {
+          "id": "4187baa8",
+          "typ": "semafor",
+          "na": "ad867a95",
+          "t": 0,
+          "kier": -1,
+          "styl": "manewrowy",
+          "opisy": [
+            {
+              "rola": "nazwa",
+              "tekst": "F",
+              "d": [
+                0,
+                17
+              ]
+            }
+          ]
+        },
+        {
+          "id": "83cdbd4c",
+          "typ": "semafor",
+          "na": "ad867a95",
+          "t": 1,
+          "kier": 1,
+          "styl": "manewrowy",
+          "opisy": [
+            {
+              "rola": "nazwa",
+              "tekst": "C",
+              "d": [
+                0,
+                -16
+              ]
+            }
+          ]
+        },
+        {
+          "id": "515cc341",
+          "typ": "semafor",
+          "na": "b6763959",
+          "t": 0.3333,
+          "kier": -1,
+          "styl": "manewrowy",
+          "opisy": [
+            {
+              "rola": "nazwa",
+              "tekst": "E",
+              "d": [
+                0,
+                17
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ee9755c6",
+          "typ": "semafor",
+          "na": "b6763959",
+          "t": 1,
+          "kier": 1,
+          "styl": "manewrowy",
+          "opisy": [
+            {
+              "rola": "nazwa",
+              "tekst": "D",
+              "d": [
+                0,
+                -16
+              ]
+            }
+          ]
+        },
+        {
+          "id": "6ff59ee6",
+          "typ": "tarcza",
+          "na": "00ddc4fe",
+          "t": 1,
+          "kier": -1,
+          "opisy": [
+            {
+              "rola": "nazwa",
+              "tekst": "1",
+              "d": [
+                0,
+                17
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ba05cadb",
+          "typ": "polePip",
+          "t": 0,
+          "kier": 1,
+          "p": [
+            912,
+            288
+          ],
+          "rozm": [
+            80,
+            64
+          ],
+          "opisy": []
+        },
+        {
+          "id": "ec09c707",
+          "typ": "polePip",
+          "t": 0,
+          "kier": 1,
+          "p": [
+            64,
+            288
+          ],
+          "rozm": [
+            80,
+            64
+          ],
+          "opisy": []
+        },
+        {
+          "id": "c95a9d32",
+          "typ": "przejazd",
+          "t": 0,
+          "kier": 1,
+          "p": [
+            328,
+            336
+          ],
+          "rozm": [
+            0,
+            192
+          ],
+          "opisy": [
+            {
+              "rola": "numer",
+              "tekst": "60.068",
+              "d": [
+                0,
+                -16
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ec27f4f5",
+          "typ": "napis",
+          "t": 0,
+          "kier": 1,
+          "p": [
+            995,
+            400
+          ],
+          "opisy": [
+            {
+              "rola": "numer",
+              "tekst": "Kutno",
+              "d": [
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fa6ccb69",
+          "typ": "napis",
+          "t": 0,
+          "kier": 1,
+          "p": [
+            57,
+            400
+          ],
+          "opisy": [
+            {
+              "rola": "numer",
+              "tekst": "Łęczyca",
+              "d": [
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "40e525fe",
+          "typ": "strzalkaBlokady",
+          "na": "258a2e8d",
+          "t": 0.4167,
+          "kier": 1,
+          "opisy": [
+            {
+              "rola": "nazwa",
+              "tekst": "1K",
+              "d": [
+                0,
+                -20
+              ]
+            }
+          ]
+        },
+        {
+          "id": "683ddb2c",
+          "typ": "strzalkaBlokady",
+          "na": "20268e07",
+          "t": 0.5,
+          "kier": 1,
+          "opisy": [
+            {
+              "rola": "nazwa",
+              "tekst": "1Ł",
+              "d": [
+                0,
+                -20
+              ]
+            }
+          ]
+        }
+      ],
+      "przypiecia": []
+    }
+  ]
+}

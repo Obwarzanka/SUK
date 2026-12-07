@@ -1,0 +1,6 @@
+Elementy zobrazowania bez obiektu gry (nie będą sterowane/pokazywane z SimRail):
+Łódź Widzew: odcinek toru 49c9cab9 [1064, 336]–[1136, 336] – bez obwodu gry (bez zajętości)
+Łódź Widzew: odcinek toru 215381e6 [1896, 1040]–[1888, 1040] – bez obwodu gry (bez zajętości)
+Łódź Widzew: odcinek toru be980dbf [1888, 1040]–[1880, 1040] – bez obwodu gry (bez zajętości)
+Łódź Widzew: odcinek toru 8503c225 [880, 336]–[936, 336] – bez obwodu gry (bez zajętości)
+Łódź Widzew: odcinek toru 40974331 [640, 1008]–[568, 1008] – bez obwodu gry (bez zajętości)

@@ -130,6 +130,33 @@ public static class ObrGraf
         return w;
     }
 
+    /// <summary>
+    /// Podział odcinka w kilku punktach po kolei od końca A (propozycja z topologii gry – zakładka Gra, „Przyjmij podziały i izolacje”).
+    /// Wynik: id części od A do B (pierwsza – dotychczasowe id odcinka); null – punkt nie leży dokładnie na odcinku, wypada na końcu
+    /// albo nie po kolei (wtedy nic nie jest dzielone).
+    /// </summary>
+    public static List<string> PodzielKolejno(ObrObraz o, ObrOdcinek e, IReadOnlyList<int[]> punkty)
+    {
+        var (a, b) = Konce(o, e);
+        double pop = 0, dl = Dlugosc(a, b);
+        foreach (var p in punkty)
+        {
+            if (p == null || p.Length < 2 || !NaLinii(a, b, p) || Rowne(a, p) || Rowne(b, p)) return null;
+            var d = Dlugosc(a, p);
+            if (d <= pop || d >= dl) return null;
+            pop = d;
+        }
+        var czesci = new List<string> { e.Id };
+        var biez = e;
+        foreach (var p in punkty)
+        {
+            var w = Podziel(o, biez, p);
+            biez = o.Odcinki.First(x => x.A == w.Id && x.Id != biez.Id);
+            czesci.Add(biez.Id);
+        }
+        return czesci;
+    }
+
     /// <summary>Węzeł w punkcie: istniejący, podział odcinka, na którym punkt leży, albo nowy.</summary>
     public static ObrWezel WezelW(ObrObraz o, int[] p)
     {
@@ -238,6 +265,23 @@ public static class ObrGraf
     }
 
     /// <summary>Podział toru na prostej: węzeł z dwoma odcinkami w jednej linii (załamania nie) – na płótnie znacznik, do „Połącz”.</summary>
+    /// <summary>Odcinki prostej przez podziały na prostej (węzły stopnia 2 bez załamania), od odcinka <paramref name="e"/> w obie strony.</summary>
+    public static List<ObrOdcinek> ProstaPrzezPodzialy(ObrObraz o, ObrOdcinek e)
+    {
+        var l = new List<ObrOdcinek> { e };
+        foreach (var start in new[] { e.A, e.B })
+        {
+            var w = start; var s = e;
+            while (PodzialNaProstej(o, w))
+            {
+                s = Przy(o, w).First(x => x.Id != s.Id);
+                if (l.Contains(s)) break;
+                l.Add(s); w = Drugi(s, w);
+            }
+        }
+        return l;
+    }
+
     public static bool PodzialNaProstej(ObrObraz o, string wezel)
     {
         var w = Wezel(o, wezel); var przy = Przy(o, wezel);

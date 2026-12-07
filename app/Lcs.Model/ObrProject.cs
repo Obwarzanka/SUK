@@ -70,6 +70,12 @@ public class ObrObraz
     public List<ObrPrzypiecie> Przypiecia { get; set; } = new();
     /// <summary>Ramki blokady stacyjnej na tym obrazie; null – brak.</summary>
     public List<ObrRamkaBs> RamkiBs { get; set; }
+    /// <summary>
+    /// Wycinki obrazu – podział stacji na kilka obrazów pulpitu jak w EbiScreen (decyzja właściciela 2026-12-07): rysunek jeden,
+    /// każdy wycinek to zakres w poziomie [j.] i osobna zakładka na pulpicie; tory przecięte granicą są w całości na obu wycinkach,
+    /// zwrotnica czy semafor na dwóch wycinkach to ten sam obiekt. Null albo pusta – cały obraz jedną zakładką.
+    /// </summary>
+    public List<ObrWycinek> Wycinki { get; set; }
     /// <summary>Szkic na życzenie (plan § 7, etap E7) – propozycja z UT na osobnej warstwie, nie jest częścią obrazu do „Przyjmij”; null – brak.</summary>
     public ObrGraf.Fragment Szkic { get; set; }
 
@@ -85,6 +91,15 @@ public class ObrObraz
     /// w prawym górnym rogu (jak w ISDR). Człowiek zmienia je w zakładce Obraz.
     /// </summary>
     public static List<ObrStrefa> StrefyDomyslne(int szer) => new() { new ObrStrefa { Rodzaj = ObrStrefa.Polecenia, Prost = new[] { szer - 480, 0, 480, 160 } } };
+}
+
+/// <summary>Wycinek obrazu (zakładka pulpitu): ramka od <see cref="X0"/> do <see cref="X1"/> [j.] na całej wysokości obrazu.</summary>
+public class ObrWycinek
+{
+    public string Id { get; set; } = ObrId.Nowy();
+    public string Nazwa { get; set; } = "";
+    public int X0 { get; set; }
+    public int X1 { get; set; }
 }
 
 /// <summary>Prostokąt zarezerwowany przez pulpit [x, y, szer, wys] w j.</summary>

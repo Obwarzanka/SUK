@@ -25,6 +25,8 @@ public partial class ObrView
     public event Action<string, string, double, int, int[]> SymbolPlaced;
     /// <summary>Element przeciągnięty: id, nowe T (na torze) albo nowy punkt (wolny).</summary>
     public event Action<string, double, int[]> ElementMoved;
+    /// <summary>Symbol przeciągnięty przez podział toru na sąsiednią część: id, odcinek, T, kierunek.</summary>
+    public event Action<string, string, double, int> ElementNaInnyOdcinek;
     /// <summary>Opis przeciągnięty: element, numer opisu, nowe przesunięcie [j.].</summary>
     public event Action<string, int, int[]> OpisMoved;
     /// <summary>PPM na elemencie: punkt [j.], element.</summary>
@@ -210,17 +212,29 @@ public partial class ObrView
                     zmiana = true;
                 }
             }
-            else if (ObrGraf.Odcinek(Obraz, src.Na) is ObrOdcinek e)
+            else if (ObrGraf.Odcinek(Obraz, src.Na) is ObrOdcinek e0)
             {
-                // symbol jedzie po swoim torze (punkty siatki na torze)
-                var (a, b) = ObrGraf.Konce(Obraz, e);
-                var q = ObrGraf.NaOdcinku(a, b, x, y, G);
-                double len = Math.Sqrt(Math.Pow(b[0] - a[0], 2) + Math.Pow(b[1] - a[1], 2));
-                double t = len < 1e-9 ? 0 : Math.Sqrt(Math.Pow(q[0] - a[0], 2) + Math.Pow(q[1] - a[1], 2)) / len;
-                if (cur == null || Math.Abs(cur.T - t) > 1e-9)
+                // symbol jedzie po swoim torze (punkty siatki na torze), także przez podziały na prostej (uwaga właściciela 2026-12-07:
+                // po autopodziale z topologii gry semafor zatrzymywał się na kresce podziału) – przechodzi na sąsiednią część
+                ObrOdcinek best = e0; int[] bq = null; double bd = double.MaxValue;
+                foreach (var e in ObrGraf.ProstaPrzezPodzialy(Obraz, e0))
+                {
+                    var (a, b) = ObrGraf.Konce(Obraz, e);
+                    var q = ObrGraf.NaOdcinku(a, b, x, y, G);
+                    double d = Math.Pow(q[0] - x, 2) + Math.Pow(q[1] - y, 2);
+                    if (d < bd - 1e-9) { bd = d; best = e; bq = q; }
+                }
+                var (ba, bb) = ObrGraf.Konce(Obraz, best);
+                double len = Math.Sqrt(Math.Pow(bb[0] - ba[0], 2) + Math.Pow(bb[1] - ba[1], 2));
+                double t = len < 1e-9 ? 0 : Math.Sqrt(Math.Pow(bq[0] - ba[0], 2) + Math.Pow(bq[1] - ba[1], 2)) / len;
+                if (cur == null || Math.Abs(cur.T - t) > 1e-9 || cur.Na != best.Id)
                 {
                     preview = Clone(Obraz);
-                    preview.Elementy.First(x2 => x2.Id == eid).T = t;
+                    var pe = preview.Elementy.First(x2 => x2.Id == eid);
+                    // część narysowana w drugą stronę – kierunek symbolu (+1 od A do B) odwrócony, żeby ostrze patrzyło tam, gdzie patrzyło
+                    var (a0, b0) = ObrGraf.Konce(Obraz, e0);
+                    bool odwr = (long)(b0[0] - a0[0]) * (bb[0] - ba[0]) + (long)(b0[1] - a0[1]) * (bb[1] - ba[1]) < 0;
+                    pe.Na = best.Id; pe.T = t; pe.Kier = odwr ? -src.Kier : src.Kier;
                     zmiana = true;
                 }
             }
@@ -249,6 +263,7 @@ public partial class ObrView
             elDrag = null; preview = null; ReleaseMouseCapture();
             if (el == null) return;
             if (ObrSymbole.Wolny(el.Typ) && el.P != null && p0 != null && (el.P[0] != p0[0] || el.P[1] != p0[1])) ElementMoved?.Invoke(eid, 0, el.P);
+            else if (!ObrSymbole.Wolny(el.Typ) && Obraz.Elementy.FirstOrDefault(e => e.Id == eid) is { } src && src.Na != el.Na) ElementNaInnyOdcinek?.Invoke(eid, el.Na, el.T, el.Kier);
             else if (!ObrSymbole.Wolny(el.Typ) && Math.Abs(el.T - t0) > 1e-9) ElementMoved?.Invoke(eid, el.T, null);
         }
     }

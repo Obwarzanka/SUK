@@ -123,6 +123,38 @@ public class ObrDocument
         Changed?.Invoke();
     }
 
+    /// <summary>Kopia awaryjna obok pliku zobrazowania (autozapis edytora): <c>x.zob.json.autozapis</c>.</summary>
+    public static string AutozapisDla(string zobPath) => zobPath + ".autozapis";
+    public string AutozapisPath => AutozapisDla(System.IO.Path.GetFullPath(DefaultPath));
+
+    /// <summary>
+    /// Autozapis: stan dokumentu do <see cref="AutozapisPath"/> (przez plik tymczasowy). Plik zobrazowania, <see cref="Path"/> i <see cref="Dirty"/>
+    /// bez zmian – kopia jest tylko na wypadek zamknięcia edytora bez zapisu.
+    /// </summary>
+    public void Autozapis()
+    {
+        var path = AutozapisPath;
+        var kopia = Deserialize(Serialize(P));
+        var rel = System.IO.Path.GetRelativePath(System.IO.Path.GetDirectoryName(path)!, UtPath);
+        kopia.Ut = System.IO.Path.IsPathRooted(rel) ? UtPath : rel.Replace('\\', '/');
+        var tmp = path + ".tmp";
+        File.WriteAllText(tmp, Serialize(kopia));
+        File.Move(tmp, path, true);
+    }
+
+    public void UsunAutozapis() { try { File.Delete(AutozapisPath); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+
+    /// <summary>Dokument z autozapisu <paramref name="zobPath"/>: zapisze się do <paramref name="zobPath"/>, niezapisany (gwiazdka w tytule).</summary>
+    public static ObrDocument LoadAutozapis(string zobPath)
+    {
+        zobPath = System.IO.Path.GetFullPath(zobPath);
+        var d = Load(AutozapisDla(zobPath));
+        d.Path = File.Exists(zobPath) ? zobPath : null;
+        if (d.Path == null) d.P.Ut = System.IO.Path.GetRelativePath(System.IO.Path.GetDirectoryName(zobPath)!, d.UtPath).Replace('\\', '/');
+        d.Dirty = true;
+        return d;
+    }
+
     /// <summary>Wczytanie UT od nowa (po zmianach w edytorze UT); obraz bez zmian.</summary>
     public void ReloadUt()
     {

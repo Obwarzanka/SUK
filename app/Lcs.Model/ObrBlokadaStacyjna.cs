@@ -24,6 +24,11 @@ public class ObrBlokStacyjny
     public List<string> Zwrotnice { get; set; } = new();
     /// <summary>Dodatkowe zgody (Id bloków „zgoda”) – Ie-104 pkt 20 ust. 3 lit. g.</summary>
     public List<string> WymagaZgody { get; set; } = new();
+    /// <summary>
+    /// Zgody przeciwne (Id bloków „zgoda” w drugą stronę) – dwie nastawnie dysponujące, Ie-20 § 19 ust. 2: tylko zgody, para Dz-Oz w każdą
+    /// stronę; czynna zgoda wyklucza przeciwną. Relacja symetryczna (edytor wpisuje ją w obu blokach).
+    /// </summary>
+    public List<string> Przeciwne { get; set; } = new();
     /// <summary>„samoczynny” (po zwolnieniu przebiegu) albo „reczny” (poleceniem).</summary>
     public string Zwrot { get; set; } = Samoczynny;
 
@@ -73,18 +78,19 @@ public static class ObrBlokadaStacyjna
             string dysp = Kod(b.Dysp), wyk = Kod(b.Wyk);
             if (dysp == null || wyk == null) uw.Add($"blok stacyjny {nazwa}: nie wskazano nastawni dysponującej albo wykonawczej – pominięty");
             if (dysp == null || wyk == null) continue;
-            var syg = new JsonArray(); var konce = new JsonArray(); var zwr = new JsonArray(); var zg = new JsonArray();
+            var syg = new JsonArray(); var konce = new JsonArray(); var zwr = new JsonArray(); var zg = new JsonArray(); var prz = new JsonArray();
             foreach (var s in b.Sygnaly) if (sigKey.TryGetValue(s, out var sk)) syg.Add(sk); else uw.Add($"blok stacyjny {nazwa}: semafor UT {s} nie trafił do symulatora");
             foreach (var s in b.Konce) if (sigKey.TryGetValue(s, out var sk)) konce.Add(sk); else uw.Add($"blok stacyjny {nazwa}: koniec przebiegu UT {s} nie trafił do symulatora");
             foreach (var z in b.Zwrotnice)
                 if (z.Length > 1 && z[^1] is '+' or '-' && swKey.TryGetValue(z[..^1], out var zk)) zwr.Add(zk + z[^1]);
                 else uw.Add($"blok stacyjny {nazwa}: zwrotnica UT {z} nie trafiła do symulatora");
             foreach (var z in b.WymagaZgody) if (klucze.TryGetValue(z, out var zk)) zg.Add(zk);
+            foreach (var z in b.Przeciwne) if (klucze.TryGetValue(z, out var zk)) prz.Add(zk);
             if (syg.Count == 0) uw.Add($"blok stacyjny {nazwa}: brak semaforów – blok niczego nie uzależnia");
             sek[klucze[b.Id]] = new JsonObject
             {
                 ["rodzaj"] = b.Rodzaj, ["label"] = b.Label, ["dysp"] = dysp, ["wyk"] = wyk, ["sygnaly"] = syg, ["konce"] = konce,
-                ["zwrotnice"] = zwr, ["wymagaZgody"] = zg, ["zwrot"] = b.Zwrot == ObrBlokStacyjny.Reczny ? "reczny" : "samoczynny",
+                ["zwrotnice"] = zwr, ["wymagaZgody"] = zg, ["przeciwne"] = prz, ["zwrot"] = b.Zwrot == ObrBlokStacyjny.Reczny ? "reczny" : "samoczynny",
             };
         }
         return (new JsonObject { ["bloki"] = sek, ["ramki"] = new JsonArray() }, klucze);
@@ -105,6 +111,10 @@ public static class ObrBlokadaStacyjna
         if (r.Post != null && ut.Posts.FirstOrDefault(p => p.Id == r.Post)?.Kod is { Length: > 0 } kod) o["post"] = kod;
         return o;
     }
+
+    /// <summary>Dwie nastawnie dysponujące (Ie-20 § 19 ust. 2): między posterunkami są zgody w obie strony.</summary>
+    public static bool DwieDysponujace(IEnumerable<ObrBlokStacyjny> bloki, string a, string b) =>
+        a != null && b != null && a != b && bloki.Any(x => x.Rodzaj == ObrBlokStacyjny.Zgoda && x.Wyk == a && x.Dysp == b) && bloki.Any(x => x.Rodzaj == ObrBlokStacyjny.Zgoda && x.Wyk == b && x.Dysp == a);
 
     /// <summary>Uwagi do bloku (panel edytora i Sprawdź): posterunki, semafory, warunki – nastawnie i obiekty z UT.</summary>
     public static List<string> Uwagi(UtProject ut, ObrBlokStacyjny b, IList<ObrBlokStacyjny> wszystkie) => Uwagi(ObrBsZrodlo.ZUt(ut), b, wszystkie);
@@ -127,6 +137,11 @@ public static class ObrBlokadaStacyjna
         foreach (var s in b.Konce) if (z.Semafor(s) == null) u.Add($"koniec przebiegu {s} usunięty {skad}");
         foreach (var x in b.Zwrotnice) if (x.Length < 2 || z.Zwrotnica(x[..^1]) == null) u.Add($"zwrotnica {x} usunięta {skad}");
         foreach (var x in b.WymagaZgody) if (wszystkie.FirstOrDefault(y => y.Id == x) is not { Rodzaj: ObrBlokStacyjny.Zgoda }) u.Add("dodatkowa zgoda – to nie blok zgody");
+        foreach (var x in b.Przeciwne)
+            if (wszystkie.FirstOrDefault(y => y.Id == x) is not { Rodzaj: ObrBlokStacyjny.Zgoda } o || b.Rodzaj != ObrBlokStacyjny.Zgoda) u.Add("zgoda przeciwna – to nie para bloków zgody");
+            else if (o.Dysp != b.Wyk || o.Wyk != b.Dysp) u.Add($"zgoda przeciwna {o.Label} nie idzie w drugą stronę ({z.Kod(b.Dysp)} → {z.Kod(b.Wyk)})");
+        if (b.Rodzaj != ObrBlokStacyjny.Zgoda && DwieDysponujace(wszystkie, b.Dysp, b.Wyk))
+            u.Add($"nakaz między dwiema nastawniami dysponującymi {z.Kod(b.Dysp)} i {z.Kod(b.Wyk)} (zgody w obie strony) – Ie-20 § 19 ust. 2: tylko zgody");
         return u;
     }
 }

@@ -47,6 +47,50 @@
                 </Trigger>
             </Style.Triggers>
         </Style>
+        <Style TargetType="ContextMenu">
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ContextMenu">
+                        <Border Background="#1c1c1c" BorderBrush="#4a4a4a" BorderThickness="1" Padding="0,3">
+                            <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="MenuItem">
+            <Setter Property="Foreground" Value="#e0e0e0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="MenuItem">
+                        <Border x:Name="Tlo" Background="{TemplateBinding Background}" Padding="14,5,14,5" MinWidth="230">
+                            <Grid>
+                                <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center"/>
+                                <TextBlock Text="{TemplateBinding InputGestureText}" Foreground="#888" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="Tlo" Property="Background" Value="#0a4a66"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="Separator">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Separator">
+                        <Border Height="1" Background="#3a3a3a" Margin="8,3"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Window.Resources>
 
     <Grid x:Name="Korzen">
@@ -67,6 +111,10 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <StackPanel Orientation="Horizontal" Margin="6,4" VerticalAlignment="Center">
+                <!-- ZDARZENIA / ALARMY jak w ISDR: pokazanie i schowanie tabel na dole pulpitu (MainWindow.Dzienniki.cs) -->
+                <Button x:Name="BtnZdarzenia" Content="ZDARZENIA" Click="ZdarzeniaPrzelacz_Click" ToolTip="Pokaż / schowaj tabelę ZDARZENIA (komunikaty – Ie-104 § 7 ust. 12: prezentowane na życzenie)"/>
+                <Button x:Name="BtnAlarmy" Content="ALARMY" Click="AlarmyPrzelacz_Click" ToolTip="Pokaż / schowaj tabelę ALARMY; schowana miga na czerwono, gdy jest niepotwierdzony alarm"/>
+                <Rectangle Width="10"/>
                 <Button x:Name="BtnLogin" Content="Logowanie" Click="BtnLogin_Click"/>
                 <Border x:Name="ChipRole" Background="#2f7d32" Padding="10,2" Margin="6,0" CornerRadius="2"><TextBlock x:Name="TxtRole" Text="Dyżurny" Foreground="White"/></Border>
                 <Border Background="#8a7a12" Padding="10,2" CornerRadius="2"><TextBlock x:Name="TxtArea" Text="LCS" Foreground="White"/></Border>
@@ -96,17 +144,27 @@
                 <Button Content="Dopasuj obraz" Click="FitStation_Click" ToolTip="Kółko myszy – powiększenie, przeciąganie LPM – przesuwanie"/>
                 <Button x:Name="BtnOpisy" Content="Opisy" Click="Opisy_Click" ToolTip="Opisy odcinków wyświetlane na żądanie dyżurnego ruchu (Ie-104 § 5 ust. 2); numery torów i nazwy posterunków są widoczne stale"/>
                 <Rectangle Width="12"/>
-                <Button Content="Plan ruchu" Click="Plan_Click"/>
-                <Button Content="Tablica przebiegów" Click="Routes_Click"/>
-                <Button Content="Książka E-1758" Click="Book_Click"/>
-                <Button Content="EDR" Click="Edr_Click" ToolTip="Elektroniczny dziennik ruchu – dzienniki szlaków posterunku (osobne okno, można przenieść na drugi monitor)"/>
-                <Button Content="Instruktor" Click="Instr_Click"/>
-                <Button Content="Plan stacji" Click="PlanSt_Click" ToolTip="Plan schematyczny węzła na żywo: pociągi, sygnały na semaforach, zwrotnice (podgląd terenu dla instruktora i do nauki)"/>
-                <Button Content="Komputer zależności" Click="Kz_Click" ToolTip="Podgląd stanu wewnętrznego komputera zależności (przebiegi, utwierdzenia, liczniki czasu, blokady, łącze ze stanowiskami)"/>
-                <Button Content="SimRail" Click="SimRail_Click" ToolTip="Podgląd stanów posterunku z gry SimRail (mod SimRailMost, UDP): zajętości z godziną gry i numerami pociągów, mapa nazw SimRail → odcinki SUK"/>
-                <Button Content="Ocena" Click="Score_Click"/>
-                <Button x:Name="BtnNet" Content="Stanowiska / sieć" Click="Net_Click" Background="#3a2a5a" ToolTip="Gra wieloosobowa (Radmin VPN), obszary sterowania posterunków, telefon między stanowiskami"/>
-                <Button Content="Pomoc (F1)" Click="Help_Click"/>
+                <!-- pozostałe okna programu w jednym menu (lista), żeby pasek górny był czytelny -->
+                <Button x:Name="BtnMenu" Content="☰  Menu" Click="Menu_Click" Padding="12,2" ToolTip="Okna programu: plan ruchu, tablica przebiegów, książka E-1758, EDR, podglądy, instruktor, sieć, pomoc">
+                    <Button.ContextMenu>
+                        <ContextMenu x:Name="MenuGlowne">
+                            <MenuItem Header="Plan ruchu" Click="Plan_Click"/>
+                            <MenuItem Header="Tablica przebiegów" Click="Routes_Click"/>
+                            <MenuItem Header="Książka E-1758" Click="Book_Click"/>
+                            <MenuItem Header="EDR – dzienniki szlaków" Click="Edr_Click" ToolTip="Elektroniczny dziennik ruchu – dzienniki szlaków posterunku (osobne okno, można przenieść na drugi monitor)"/>
+                            <Separator/>
+                            <MenuItem Header="Plan stacji" Click="PlanSt_Click" ToolTip="Plan schematyczny węzła na żywo: pociągi, sygnały na semaforach, zwrotnice (podgląd terenu dla instruktora i do nauki)"/>
+                            <MenuItem Header="Komputer zależności" Click="Kz_Click" ToolTip="Podgląd stanu wewnętrznego komputera zależności (przebiegi, utwierdzenia, liczniki czasu, blokady, łącze ze stanowiskami)"/>
+                            <MenuItem Header="SimRail" Click="SimRail_Click" ToolTip="Podgląd stanów posterunku z gry SimRail (mod SimRailMost, UDP): zajętości z godziną gry i numerami pociągów, mapa nazw SimRail → odcinki SUK"/>
+                            <Separator/>
+                            <MenuItem Header="Instruktor" Click="Instr_Click"/>
+                            <MenuItem Header="Ocena" Click="Score_Click"/>
+                            <MenuItem x:Name="BtnNet" Header="Stanowiska / sieć" Click="Net_Click" ToolTip="Gra wieloosobowa (Radmin VPN), obszary sterowania posterunków, telefon między stanowiskami"/>
+                            <Separator/>
+                            <MenuItem Header="Pomoc" InputGestureText="F1" Click="Help_Click"/>
+                        </ContextMenu>
+                    </Button.ContextMenu>
+                </Button>
             </StackPanel>
         </Grid>
 
@@ -137,7 +195,7 @@
             </StackPanel>
         </Grid>
 
-        <GridSplitter Grid.Row="3" HorizontalAlignment="Stretch" Background="#222"/>
+        <GridSplitter x:Name="DzielnikDziennikow" Grid.Row="3" HorizontalAlignment="Stretch" Background="#222"/>
 
         <!-- ZDARZENIA i ALARMY wg ISDR (UI/Dziennik.cs) -->
         <ContentControl x:Name="HostZdarzenia" Grid.Row="4"/>

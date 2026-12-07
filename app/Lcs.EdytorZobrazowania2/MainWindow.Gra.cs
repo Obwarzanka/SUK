@@ -47,7 +47,9 @@ public partial class MainWindow
     (string Rodzaj, List<string> Ids) WybraneGra()
     {
         var o = Obraz; if (o == null) return (null, new());
-        if (View.SelEl.Count == 1 && o.Elementy.FirstOrDefault(x => x.Id == View.SelEl.First()) is { } el && ObrMapaGry.RodzajElementu(el.Typ) != null)
+        // tory w zaznaczeniu – pole główne to izolacja odcinków, nawet gdy zaznaczony jest też numer zwrotnicy (ta dostaje własne pole niżej;
+        // uwaga właściciela 2026-12-02: ID izolacji trafiało na zwrotnicę)
+        if (View.SelE.Count == 0 && View.SelEl.Count == 1 && o.Elementy.FirstOrDefault(x => x.Id == View.SelEl.First()) is { } el && ObrMapaGry.RodzajElementu(el.Typ) != null)
             return (ObrMapaGry.Elementy, new() { el.Id });
         if (View.SelEl.Count == 0 && View.SelE.Count == 0 && View.SelW.Count == 1 && ObrSymbole.ZwrotnicaW(o, View.SelW.First()) is { } z)
             return (ObrMapaGry.Elementy, new() { z.Id });
@@ -68,6 +70,8 @@ public partial class MainWindow
         GraPanel.Children.Add(Note($"Posterunek gry: {MapaGry.Posterunek} ({MapaGry.Kod}). Mapa: {Path.GetFileName(MapaGry.Plik)} – przypięcie zapisuje się od razu."));
         var bp = new WrapPanel { Margin = new Thickness(0, 0, 0, 6) };
         bp.Children.Add(Btn("Przelicz (F5)", (s, e) => PrzeliczGre(), "Stan przypięć z konwertera (zob_do_suk.py --tylko-przypiecia): po numerze, położeniu, sąsiadach. Zobrazowanie zapisuje się najpierw."));
+        bp.Children.Add(Btn("Buduj pulpit SUK", (s, e) => BudujPulpit(), "Pulpit SUK do pulpitu zdalnego SimRail z tego zobrazowania (zob_do_suk.py) – plik <stacja>_zob.json obok folderu edytor. Zobrazowanie zapisuje się najpierw."));
+        bp.Children.Add(Btn("Uruchom pulpit", (s, e) => UruchomPulpit(), "Buduj pulpit SUK i uruchom go jako pulpit zdalny SimRail (LcsWidzew --simrail)"));
         GraPanel.Children.Add(bp);
         PosterunkiGra();
         if (StanGry == null) GraPanel.Children.Add(Note("Brak stanu przypięć – „Przelicz” (albo posterunek.cmd przypiecia <układ>)."));
@@ -75,7 +79,7 @@ public partial class MainWindow
         {
             var st = StanGry.Obrazu(o.Id).ToList();
             int ile(Func<ObrStanGry.Poz, bool> f) => st.Count(x => f(x.P));
-            GraPanel.Children.Add(Note($"Stan z {StanGry.Utworzono:yyyy-MM-dd HH:mm}: z mapy {ile(p => p.Stan == ObrStanGry.Mapa)}, wyliczone {ile(p => p.Stan is ObrStanGry.Numer or ObrStanGry.Polozenie or ObrStanGry.Sasiedzi)}, " +
+            GraPanel.Children.Add(Note($"Stan z {StanGry.Utworzono:yyyy-MM-dd HH:mm}: z mapy {ile(p => p.Stan == ObrStanGry.Mapa)}, wyliczone {ile(p => p.Stan is ObrStanGry.Numer or ObrStanGry.Polozenie or ObrStanGry.Sasiedzi or ObrStanGry.Topologia)}, " +
                                        $"bez obiektu gry {ile(p => p.Stan == ObrStanGry.BezObiektu)}, do przypięcia {ile(ObrStanGry.DoPrzypiecia)}."));
         }
 
@@ -91,6 +95,7 @@ public partial class MainWindow
         ElementyGraWZaznaczeniu(rodzaj, ids);
         PolePosterunku();
 
+        PropozycjeTopologiiGra();
         BlokadyGra();
 
         // --- do przypięcia
@@ -385,7 +390,7 @@ public partial class MainWindow
         if (MapaGry == null || o == null || sel.Count == 0) return false;
         if (kod != null && !MapaGry.Posterunki.Any(p => p.Kod == kod)) { Message($"Gra: nie ma posterunku {kod}"); return false; }
         foreach (var (r, id) in sel) { MapaGry.UstawPosterunekEl(o.Id, r, id, kod); StanGry?.UstawPost(o.Id, r, id, kod); }
-        try { MapaGry.Zapisz(); }
+        try { ZapiszMape(); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Message("Nie można zapisać mapy gry: " + ex.Message); return false; }
         Message($"Gra: {(sel.Count == 1 ? OpisGra(sel[0].Rodzaj, sel[0].Id) : $"{sel.Count} pozycji")} → {(kod == null ? "posterunek automatycznie (Przelicz)" : $"posterunek {kod}")} (zapisane w {Path.GetFileName(MapaGry.Plik)})");
         RefreshWlasciwosci();
@@ -434,7 +439,7 @@ public partial class MainWindow
             {
                 if (cb.SelectedItem is not ComboBoxItem it) return;
                 MapaGry.UstawBlokade(gra, (string)it.Tag);
-                try { MapaGry.Zapisz(); Message($"Blokada {gra}: {it.Content} (zapisane w {Path.GetFileName(MapaGry.Plik)}; pulpit – posterunek uruchom)"); }
+                try { ZapiszMape(); Message($"Blokada {gra}: {it.Content} (zapisane w {Path.GetFileName(MapaGry.Plik)}; pulpit – posterunek uruchom)"); }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Message("Nie można zapisać mapy gry: " + ex.Message); }
             };
             DockPanel.SetDock(cb, System.Windows.Controls.Dock.Right); row.Children.Add(cb);
@@ -455,7 +460,7 @@ public partial class MainWindow
         if (MapaGry == null || o == null || ids.Count == 0) return false;
         if (gra != null && string.IsNullOrWhiteSpace(gra)) { Message("Gra: wpisz albo wybierz ID obiektu gry"); return false; }
         foreach (var id in ids) { MapaGry.Ustaw(o.Id, rodzaj, id, gra); StanGry?.Ustaw(o.Id, rodzaj, id, gra); }
-        try { MapaGry.Zapisz(); }
+        try { ZapiszMape(); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Message("Nie można zapisać mapy gry: " + ex.Message); return false; }
         Message($"Gra: {(ids.Count == 1 ? OpisGra(rodzaj, ids[0]) : $"{ids.Count} odcinków")} → {(gra == null ? "przypięcie usunięte" : gra == ObrMapaGry.Bez ? "bez obiektu gry" : gra)} (zapisane w {Path.GetFileName(MapaGry.Plik)})");
         ZnacznikiGry(); RefreshWlasciwosci();
@@ -468,26 +473,11 @@ public partial class MainWindow
     {
         if (MapaGry == null || Doc?.Path == null) return "brak mapy gry";
         if (Doc.Dirty && !SaveDoc(false)) return "zobrazowanie niezapisane";
-        var skrypt = SkryptKonwertera();
-        if (skrypt == null) { Message("Gra: nie znaleziono zob_do_suk.py (tools\\simrail w repozytorium albo stacje\\narzedzia w paczce)"); return "brak konwertera"; }
-        string wynik = null;
-        foreach (var (exe, pre) in new[] { ("python", ""), ("py", "-3 ") })
-        {
-            try
-            {
-                var psi = new ProcessStartInfo(exe, $"{pre}-I \"{skrypt}\" \"{Doc.Path}\" --tylko-przypiecia")
-                    { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true, StandardOutputEncoding = System.Text.Encoding.UTF8, StandardErrorEncoding = System.Text.Encoding.UTF8 };
-                psi.Environment["PYTHONIOENCODING"] = "utf-8";
-                using var p = Process.Start(psi);
-                var outT = p.StandardOutput.ReadToEndAsync(); var errT = p.StandardError.ReadToEndAsync();
-                if (!p.WaitForExit(120_000)) { try { p.Kill(); } catch (InvalidOperationException) { } wynik = "przekroczony czas"; break; }
-                wynik = p.ExitCode == 0 ? null : (errT.Result.Trim().Split('\n').LastOrDefault() ?? $"kod {p.ExitCode}");
-                if (wynik == null) Message("Gra: " + outT.Result.Trim().Split('\n').LastOrDefault());
-                break;
-            }
-            catch (System.ComponentModel.Win32Exception) { wynik = "brak Pythona 3 (python / py)"; }
-        }
+        var wynik = KatalogZrzutow() is { } kz ? Python("zob_do_suk.py", Doc.Path, "--tylko-przypiecia", "--zrzuty", kz)
+                                                : Python("zob_do_suk.py", Doc.Path, "--tylko-przypiecia");
+        if (wynik != null && wynik.StartsWith("nie znaleziono")) { Message("Gra: " + wynik); return "brak konwertera"; }
         if (wynik != null) { Message("Gra – Przelicz: " + wynik); return wynik; }
+        Message("Gra: " + OstatnieWyjscie.Split('\n').LastOrDefault());
         StanGry = ObrStanGry.Wczytaj(Doc.Path);
         ZnacznikiGry();
         if (Side.SelectedItem == TabGra || graZbudowana) RefreshGra();
@@ -495,22 +485,17 @@ public partial class MainWindow
         return null;
     }
 
-    /// <summary>zob_do_suk.py: SUK_NARZEDZIA, potem w górę od programu – tools\simrail (repozytorium) albo stacje\narzedzia (paczka wydania).</summary>
-    static string SkryptKonwertera()
-    {
-        var env = Environment.GetEnvironmentVariable("SUK_NARZEDZIA");
-        if (!string.IsNullOrEmpty(env) && File.Exists(Path.Combine(env, "zob_do_suk.py"))) return Path.Combine(env, "zob_do_suk.py");
-        for (var d = new DirectoryInfo(AppContext.BaseDirectory); d != null; d = d.Parent)
-            foreach (var k in new[] { Path.Combine(d.FullName, "tools", "simrail", "zob_do_suk.py"), Path.Combine(d.FullName, "stacje", "narzedzia", "zob_do_suk.py") })
-                if (File.Exists(k)) return k;
-        return null;
-    }
-
-    /// <summary>Znaczniki na płótnie: odcinki i elementy do przypięcia (bez obiektu gry, nieświadomie).</summary>
+    /// <summary>Znaczniki na płótnie: odcinki i elementy do przypięcia (bez obiektu gry, nieświadomie), proponowane podziały z topologii gry.</summary>
     void ZnacznikiGry()
     {
-        View.GraBrak.Clear(); View.GraBrakPunkty.Clear();
+        View.GraBrak.Clear(); View.GraBrakPunkty.Clear(); View.GraPodzialy.Clear();
         var o = Obraz;
+        if (MapaGry != null && StanGry != null && o != null)
+            foreach (var (id, p, _) in PodzialyDoPrzyjecia())
+            {
+                var e = ObrGraf.Odcinek(o, id); var (a, b) = ObrGraf.Konce(o, e);
+                foreach (var q in p.Podzial.Punkty) View.GraPodzialy.Add((new Point(q[0], q[1]), new Vector(b[0] - a[0], b[1] - a[1])));
+            }
         if (MapaGry != null && StanGry != null && o != null)
             foreach (var (r, id, p) in StanGry.Obrazu(o.Id))
             {
@@ -523,5 +508,139 @@ public partial class MainWindow
                 else if (o.Elementy.FirstOrDefault(x => x.Id == id) is { } el && ObrSymbole.Pozycja(o, el) is { } poz) View.GraBrakPunkty.Add(new Point(poz.X, poz.Y));
             }
         View.InvalidateVisual();
+    }
+
+    /// <summary>Zapis mapy gry z pamięcią przypięć bieżącego rysunku (położenie odcinków, numery elementów – <see cref="ObrMapaGry.Pamietaj"/>).</summary>
+    void ZapiszMape()
+    {
+        foreach (var o in Doc?.P.Obrazy ?? new()) MapaGry.Pamietaj(o);
+        MapaGry.Zapisz();
+    }
+
+    // ------------------------------------------------------------------ propozycje z topologii gry (autopodział)
+
+    /// <summary>
+    /// Podziały do przyjęcia: odcinek jest, punkty leżą na nim, przypięcie z mapy (jeśli jest) to jeden z obwodów części – inaczej
+    /// powód pominięcia (sprzeczność z ręcznym przypięciem człowieka zostaje do wyjaśnienia).
+    /// </summary>
+    public List<(string Id, ObrStanGry.Poz P, string Powod)> PodzialyDoPrzyjecia(bool zPominietymi = false)
+    {
+        var o = Obraz; var l = new List<(string, ObrStanGry.Poz, string)>();
+        if (o == null || StanGry == null || MapaGry == null) return l;
+        foreach (var (id, p) in StanGry.PropozycjeTopologii(o.Id).Where(x => x.P.Podzial != null))
+        {
+            var e = ObrGraf.Odcinek(o, id);
+            string powod = null;
+            if (e == null) powod = "odcinka już nie ma – Przelicz";
+            else
+            {
+                var (a, b) = ObrGraf.Konce(o, e);
+                if (e.Pkt.Count > 0 || p.Podzial.Punkty.Any(q => !ObrGraf.NaLinii(a, b, q) || q.SequenceEqual(a) || q.SequenceEqual(b))) powod = "rysunek zmieniony od Przelicz – Przelicz";
+                else if (MapaGry.Gra(o.Id, ObrMapaGry.Odcinki, id) is string g && g != ObrMapaGry.Bez && !p.Podzial.Zgadza(g))
+                    powod = $"przypięty ręcznie do {g}, którego nie ma w propozycji – sprawdź";
+                else if (MapaGry.Gra(o.Id, ObrMapaGry.Odcinki, id) == ObrMapaGry.Bez) powod = "świadomie bez obiektu gry";
+            }
+            if (powod == null || zPominietymi) l.Add((id, p, powod));
+        }
+        return l;
+    }
+
+    /// <summary>Przypięcia całych odcinków z topologii (stan „topologia”), jeszcze nie w mapie.</summary>
+    List<(string Id, string Gra)> IzolacjeDoPrzyjecia()
+    {
+        var o = Obraz;
+        if (o == null || StanGry == null || MapaGry == null) return new();
+        return StanGry.PropozycjeTopologii(o.Id).Where(x => x.P.Podzial == null && x.P.Stan == ObrStanGry.Topologia && x.P.Gra != null
+                                                          && MapaGry.Gra(o.Id, ObrMapaGry.Odcinki, x.Id) == null && ObrGraf.Odcinek(o, x.Id) != null)
+                       .Select(x => (x.Id, x.P.Gra)).ToList();
+    }
+
+    /// <summary>Sekcja zakładki Gra: propozycje z topologii gry – podziały torów na granicach izolacji i izolacje całych odcinków.</summary>
+    void PropozycjeTopologiiGra()
+    {
+        if (StanGry == null) return;
+        var o = Obraz;
+        var pod = PodzialyDoPrzyjecia(true); var iz = IzolacjeDoPrzyjecia();
+        var inne = StanGry.Obrazu(o.Id).Where(x => x.Rodzaj == ObrMapaGry.Odcinki && x.P.Topologia != null && ObrGraf.Odcinek(o, x.Id) != null).ToList();
+        GraPanel.Children.Add(new TextBlock { Text = $"Propozycje z topologii gry ({pod.Count(x => x.Powod == null)} podziałów, {iz.Count} izolacji)",
+                                             FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 12, 0, 4) });
+        if (pod.Count + iz.Count + inne.Count == 0)
+        {
+            GraPanel.Children.Add(Note("Brak. Propozycje są między zwrotnicami z obiektem gry (przypnij ręcznie choć kilka zwrotnic) – Przelicz (F5)."));
+            return;
+        }
+        GraPanel.Children.Add(Note("Granice izolacji z gry (droga w grze między zwrotnicami). Podział nie zmienia wyglądu pulpitu SUK – części rysują się jedną linią; "
+                                 + "różowa kreska w poprzek toru = proponowany podział (turkusowa – podział już zrobiony). Ctrl+Z cofa podziały razem z ich przypięciami."));
+        if (pod.Any(x => x.Powod == null) || iz.Count > 0)
+            GraPanel.Children.Add(new WrapPanel { Margin = new Thickness(0, 2, 0, 4), Children = { Btn("Przyjmij podziały i izolacje", (s, e) => PrzyjmijTopologieGry(),
+                "Podziel tory w proponowanych miejscach i przypnij części do izolacji gry; przypnij odcinki z izolacją z topologii (zapis w mapie)") } });
+        foreach (var (id, p, powod) in pod)
+        {
+            var b = new Button { Content = new TextBlock { Text = $"odcinek {id}: {string.Join(" | ", p.Podzial.Obwody)}" + (powod != null ? $" – pominięty: {powod}" : ""), TextWrapping = TextWrapping.Wrap },
+                                 HorizontalContentAlignment = HorizontalAlignment.Left, Padding = new Thickness(4, 2, 4, 2), Margin = new Thickness(0, 1, 0, 1),
+                                 Background = powod != null ? WyjBg : Brushes.White, ToolTip = "Zaznacz na płótnie" };
+            b.Click += (s, e) => { Pokaz(id); RefreshGra(); };
+            GraPanel.Children.Add(b);
+        }
+        if (iz.Count > 0) GraPanel.Children.Add(Note($"Izolacje całych odcinków: {iz.Count} (już działają w pulpicie SUK; „Przyjmij” zapisze je w mapie)."));
+        foreach (var x in inne.Take(10))
+            GraPanel.Children.Add(Note($"• odcinek {x.Id}: w mapie {MapaGry.Gra(o.Id, ObrMapaGry.Odcinki, x.Id) ?? x.P.Gra}, topologia gry wskazuje {x.P.Topologia} – sprawdź"));
+    }
+
+    /// <summary>Cofnięcie / ponowienie podziałów z topologii: nazwa zmiany → przypięcia w mapie przed i po (mapa nie należy do cofania zobrazowania).</summary>
+    readonly Dictionary<string, (Dictionary<string, string> Przed, Dictionary<string, string> Po, string Obraz, Dictionary<string, ObrStanGry.Poz> Stan)> mapaZmianTopologii = new();
+    int licznikTopologii;
+
+    /// <summary>
+    /// „Przyjmij podziały i izolacje”: tory dzielone w punktach z topologii gry (jedna zmiana zobrazowania – Ctrl+Z), części przypięte do obwodów,
+    /// odcinki z izolacją z topologii zapisane w mapie. Wynik: liczba podzielonych odcinków (−1 – nic do zrobienia).
+    /// </summary>
+    public int PrzyjmijTopologieGry()
+    {
+        var o = Obraz;
+        Dictionary<string, ObrStanGry.Poz> po0(IEnumerable<string> ids) => ids.Distinct().ToDictionary(k => k, k => StanGry.Stan(o.Id, ObrMapaGry.Odcinki, k));
+        if (MapaGry == null || StanGry == null || o == null) return -1;
+        var pod = PodzialyDoPrzyjecia(); var iz = IzolacjeDoPrzyjecia();
+        if (pod.Count + iz.Count == 0) { Message("Gra: brak propozycji z topologii do przyjęcia – Przelicz (F5)"); return -1; }
+        var wynik = new List<(List<string> Czesci, IReadOnlyList<string> Obwody)>();
+        var nazwa = $"Podziały z topologii gry ({++licznikTopologii})";
+        if (pod.Count > 0)
+            Ch(nazwa, x =>
+            {
+                foreach (var (id, p, _) in pod)
+                    if (ObrGraf.Odcinek(x, id) is ObrOdcinek e && ObrGraf.PodzielKolejno(x, e, p.Podzial.Punkty) is { } cz) wynik.Add((cz, p.Podzial.Obwody));
+            });
+        var stanPrzed = po0(pod.Select(x => x.Id).Concat(iz.Select(x => x.Id)));
+        var po = new Dictionary<string, string>();
+        foreach (var (cz, ob) in wynik) for (int i = 0; i < cz.Count; i++) po[cz[i]] = ob[i];
+        foreach (var (id, g) in iz) po[id] = g;
+        // przed: pierwsza część miała przypięcie całego odcinka (albo brak), nowe części – brak (dziedziczenie z PodzialyDoMapyGry nie liczy się)
+        var przed = po.Keys.ToDictionary(k => k, k => wynik.Any(w => w.Czesci.Skip(1).Contains(k)) ? null : MapaGry.Gra(o.Id, ObrMapaGry.Odcinki, k));
+        foreach (var (k, g) in po) { MapaGry.Ustaw(o.Id, ObrMapaGry.Odcinki, k, g); StanGry.Ustaw(o.Id, ObrMapaGry.Odcinki, k, g); }
+        // przyjęte – propozycja znika (pierwsza część zostaje pod starym id); pominięte zostają na liście
+        foreach (var k in po.Keys) if (StanGry.Stan(o.Id, ObrMapaGry.Odcinki, k) is { } p) StanGry.UstawPoz(o.Id, ObrMapaGry.Odcinki, k, p with { Podzial = null, Topologia = null });
+        try { ZapiszMape(); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Message("Nie można zapisać mapy gry: " + ex.Message); return -1; }
+        if (wynik.Count > 0) mapaZmianTopologii[nazwa] = (przed, po, o.Id, stanPrzed);
+        Message($"Gra: podzielono {wynik.Count} odcinków na granicach izolacji, przypięto {po.Count} odcinków (zapisane w {Path.GetFileName(MapaGry.Plik)}; Ctrl+Z – cofnij podziały)"
+                + (pod.Count > wynik.Count ? $"; pominięto {pod.Count - wynik.Count}" : ""));
+        ZnacznikiGry(); RefreshWlasciwosci();
+        if (Side.SelectedItem == TabGra || graZbudowana) RefreshGra();
+        return wynik.Count;
+    }
+
+    /// <summary>Po cofnięciu / ponowieniu zmiany zobrazowania: przypięcia z mapy do stanu sprzed / po podziałach z topologii.</summary>
+    void MapaPoCofnieciu(string nazwa, bool cofniete)
+    {
+        if (nazwa == null || MapaGry == null || !mapaZmianTopologii.TryGetValue(nazwa, out var z)) return;
+        foreach (var (k, g) in cofniete ? z.Przed : z.Po) { MapaGry.Ustaw(z.Obraz, ObrMapaGry.Odcinki, k, g); StanGry?.Ustaw(z.Obraz, ObrMapaGry.Odcinki, k, g); }
+        // stan (propozycje) jak przed przyjęciem / po nim
+        if (StanGry != null)
+            foreach (var (k, p) in z.Stan)
+                StanGry.UstawPoz(z.Obraz, ObrMapaGry.Odcinki, k, cofniete ? p : StanGry.Stan(z.Obraz, ObrMapaGry.Odcinki, k) is { } s ? s with { Podzial = null, Topologia = null } : null);
+        try { ZapiszMape(); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Message("Nie można zapisać mapy gry: " + ex.Message); return; }
+        ZnacznikiGry();
+        if (Side.SelectedItem == TabGra || graZbudowana) RefreshGra();
     }
 }

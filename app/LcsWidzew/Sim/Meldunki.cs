@@ -158,7 +158,8 @@ public partial class Simulator : IPulpitSource
         I.Sss = Kz.SssPosts.ToList(); I.Zss = Kz.ZssPosts.ToList();
         I.Control = new(Control);
         I.Desks = Desks.Values.Select(x => new DeskInd { Id = x.Id, Name = x.Name, User = x.User?.Name, Host = x.Host }).ToList();
-        if (d != null) I.ControlReqs = ControlReqs.Where(r => r.To == d.Id).ToList();
+        // żądania do tego stanowiska (zgoda) i od niego (oZPO, szary migający – Ie-104 § 8 ust. 22)
+        if (d != null) I.ControlReqs = ControlReqs.Where(r => r.To == d.Id || r.From == d.Id).ToList();
         I.BookDrafts = BookDrafts.Count(x => x.Desk == null || d == null || x.Desk == d.Id);
         return I;
     }

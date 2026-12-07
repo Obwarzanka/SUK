@@ -1,0 +1,445 @@
+"""
+Topologia gry SimRail → propozycje przypięć zobrazowania (zob_do_suk.py; plan: ROZWOJ.md 2026-12-07 „autopodział”).
+
+Mod SimRailMost zapisuje w zrzucie logiki (zrzut_*.json, sekcja „fizyczne”) dla każdego elementu fizycznego (tor tNNNN, zwrotnica,
+rozjazd krzyżowy, wykolejnica): sąsiadów („sasiedzi”), obwody (izolacje LogicalIsolated, „obwody”) i długość (pola.field_Public_Double_0).
+Z tego graf torów gry. Rysunek z edytora zobrazowania jest schematyczny (nie wszystkie zwrotnice gry są narysowane, ramiona
+bywają odwrócone), więc dopasowanie idzie tylko między pewnymi punktami:
+
+1. kotwice – zwrotnice rysunku z obiektem gry (mapa, numer z opisu jednoznaczny w nastawniach obszaru, sąsiedztwo w grze);
+2. łańcuch rysunku (odcinki przez węzły stopnia 2) między dwiema kotwicami ↔ najkrótsza droga w grze między tymi zwrotnicami
+   (także przez zwrotnice nienarysowane); obwody po kolei z długościami torów;
+3. granice obwodów rzutowane na łańcuch proporcjonalnie do długości, dosunięte do sygnalizatora / wykolejnicy / przerwy / węzła
+   w pobliżu; odcinek z jednym obwodem – propozycja przypięcia, z kilkoma – propozycja podziału (edytor: „Przyjmij podziały
+   i izolacje”). Nic nie zmienia się samo – człowiek przyjmuje.
+
+Zrzut ma ~190 MB, więc wynik (elementy fizyczne posterunków obszaru i ich otoczenie) leży w <zobrazowanie>.topologia_gry.json
+(pamięć podręczna, od nowa przy nowszym zrzucie albo innych posterunkach). Brak zrzutu z sąsiadami – brak propozycji.
+"""
+import json, os, glob, re, heapq, collections, math
+
+TYPY = {"PhysicalTrack": "t", "PhysicalSwitch": "z", "PhysicalSwitchCross": "zk", "PhysicalDerail": "w", "PhysicalCrossing": "p"}
+ZWROTNICE = ("z", "zk")
+OTOCZENIE_M = 3000          # ile metrów toru poza elementami posterunków obszaru trzymać w pamięci podręcznej
+LIMIT_DROGI_M = 6000        # najdłuższa droga w grze między dwiema kotwicami
+WERSJA = 2
+# prefiks nastawni w ID gry: „z_2020_KPm_3” → „2020_KPm”, „z_B_18” / „B_A” → „B” (Będzin – bez numeru linii)
+_RE_PREF = re.compile(r"^(?:z_)?((?:\d+_)?[A-Za-z]+)_")
+
+
+def _norm(n):
+    import unicodedata
+    return unicodedata.normalize("NFC", (n or "").strip()).casefold()
+
+
+class Topologia:
+    def __init__(self, el, zrodlo):
+        self.el = el              # nazwa → (typ, długość, [sąsiedzi], [obwody], posterunek)
+        self.zrodlo = zrodlo
+
+    def typ(self, n): return self.el[n][0] if n in self.el else None
+    def dl(self, n): return self.el[n][1] if n in self.el else 0.0
+    def sas(self, n): return self.el[n][2] if n in self.el else []
+    def obw(self, n): return self.el[n][3] if n in self.el else []
+    def zwrotnica(self, n): return self.typ(n) in ZWROTNICE
+
+    def droga(self, a, b, limit=LIMIT_DROGI_M):
+        """Najkrótsza droga a → b (Dijkstra po długościach); lista nazw od a do b albo None."""
+        dist, prev, q = {a: 0.0}, {}, [(0.0, a)]
+        while q:
+            d, n = heapq.heappop(q)
+            if n == b: break
+            if d > dist.get(n, 1e18) or d > limit: continue
+            for s in self.sas(n):
+                if s not in self.el: continue
+                nd = d + max(self.dl(s), 0.1)
+                if nd < dist.get(s, 1e18): dist[s] = nd; prev[s] = n; heapq.heappush(q, (nd, s))
+        if b not in dist or b == a: return None
+        p = [b]
+        while p[-1] != a: p.append(prev[p[-1]])
+        return p[::-1]
+
+    def sasiednie_zwrotnice(self, z, limit=LIMIT_DROGI_M):
+        """Zwrotnice osiągalne z z bez przechodzenia przez inną zwrotnicę (każdym ramieniem)."""
+        wyn = set()
+        for s in self.sas(z):
+            prev, cur, L = z, s, 0.0
+            while cur and cur in self.el and not self.zwrotnica(cur) and L < limit:
+                L += self.dl(cur)
+                nast = [x for x in self.sas(cur) if x != prev]
+                prev, cur = cur, (nast[0] if nast else None)
+            if cur and self.zwrotnica(cur) and cur != z: wyn.add(cur)
+        return wyn
+
+    def obwody_drogi(self, droga):
+        """
+        Obwody kolejno wzdłuż drogi: [(obwód, od, do)] w metrach i długość. Zwrotnice końcowe liczą się połową długości (węzeł rysunku
+        to punkt zwrotnicy, a jej obwód sięga w łańcuch – na łączniku dwóch zwrotnic granica wypada w środku); z kilku obwodów zwrotnicy
+        końcowej – ten wspólny z sąsiednim elementem drogi.
+        """
+        el = []
+        for i, n in enumerate(droga):
+            ob = list(self.obw(n)); L = max(self.dl(n), 0.1)
+            if i in (0, len(droga) - 1):
+                L /= 2
+                sas = set(self.obw(droga[1 if i == 0 else -2])) if len(droga) > 1 else set()
+                if len(ob) > 1 and set(ob) & sas: ob = [x for x in ob if x in sas][:1]
+                elif len(ob) > 1: ob = ob[:1]
+            el.append((n, L, ob))
+        odc, poz = [], 0.0
+        for i, (n, L, ob) in enumerate(el):
+            if len(ob) > 1:            # tor na styku dwóch obwodów: najpierw ten, który był przed nim
+                pop = odc[-1][0] if odc else None
+                nast = set(el[i + 1][2]) if i + 1 < len(el) else set()
+                ob.sort(key=lambda o: 0 if o == pop else 2 if o in nast else 1)
+            for k, o in enumerate(ob):
+                a, b = poz + L * k / len(ob), poz + L * (k + 1) / len(ob)
+                if odc and odc[-1][0] == o: odc[-1] = (o, odc[-1][1], b)
+                else: odc.append((o, a, b))
+            poz += L
+        return odc, poz
+
+def _zrzuty(katalogi):
+    return sorted({z for k in katalogi for z in glob.glob(os.path.join(k, "zrzut_*.json"))}, key=os.path.getmtime, reverse=True)
+
+
+def wczytaj(zob_plik, katalogi, ids_gry, nazwy_gry, raport):
+    """Topologia obszaru zobrazowania: z pamięci podręcznej albo z najnowszego zrzutu logiki z sąsiadami. None – brak danych."""
+    plik_c = (zob_plik[:-len(".zob.json")] if zob_plik.endswith(".zob.json") else zob_plik) + ".topologia_gry.json"
+    try: cache = json.load(open(plik_c, encoding="utf-8"))
+    except (OSError, ValueError): cache = {}
+    zrz = _zrzuty(katalogi)
+    klucz_post = sorted({_norm(n) for n in nazwy_gry if n})
+    if cache.get("wersja") == WERSJA and cache.get("el") and (not zrz or (cache.get("zrodlo") == os.path.basename(zrz[0])
+            and cache.get("czas", 0) >= os.path.getmtime(zrz[0]))) and set(ids_gry) <= set(cache.get("ids", [])) | set(cache["el"]):
+        return Topologia({k: tuple(v) for k, v in cache["el"].items()}, cache.get("zrodlo"))
+    for z in zrz[:3]:
+        try:
+            with open(z, encoding="utf-8-sig") as f: d = json.load(f)
+        except (OSError, ValueError, MemoryError): continue
+        fiz = d.get("fizyczne") or []
+        if not any("sasiedzi" in e for e in fiz[:50]): continue
+        post_log = {e["klucz"]: e.get("posterunek") for e in d.get("logiczne") or []}
+        # obwody – tylko izolacje (LogicalIsolated); „Automat …” i inne obiekty logiczne przypięte do toru to nie obwody zajętości
+        izol = {e["klucz"] for e in d.get("logiczne") or [] if (e.get("pola") or {}).get("Type") == "LogicalIsolated"}
+        el = {}
+        for e in fiz:
+            t = TYPY.get((e.get("pola") or {}).get("Type"))
+            if not t: continue
+            dl = (e.get("pola") or {}).get("field_Public_Double_0") or 0.0
+            el[e["klucz"]] = (t, round(float(dl), 2) if isinstance(dl, (int, float)) and math.isfinite(dl) else 0.0,
+                              [s for s in e.get("sasiedzi") or [] if s], [o["nazwa"] for o in e.get("obwody") or [] if o.get("nazwa") in izol],
+                              e.get("posterunek") or "")
+        del d, fiz
+        # posterunki obszaru: z nazw (zakładka Gra / rejestr – nazwa gry na początku) i z obiektów gry w mapie
+        posty = set()
+        for n in ids_gry:
+            for x in [y.strip() for y in n.split(";")]:
+                if x in el and el[x][4]: posty.add(el[x][4])
+                elif post_log.get(x): posty.add(post_log[x])
+        nz = [_norm(n) for n in nazwy_gry if n]
+        for p in {v[4] for v in el.values() if v[4]}:
+            if any(_norm(p) == n or n.startswith(_norm(p) + " ") for n in nz): posty.add(p)
+        prefy = {m.group(1) for n in ids_gry if (m := _RE_PREF.match(n))}
+        ob_mapy = {x.strip() for n in ids_gry for x in n.split(";")}
+        ziarno = [k for k, v in el.items() if v[4] in posty or k in ob_mapy or set(v[3]) & ob_mapy
+                  or ((m := _RE_PREF.match(k)) and m.group(1) in prefy)]
+        if not ziarno:
+            raport.append(f"topologia gry: w {os.path.basename(z)} brak elementów posterunków zobrazowania – bez propozycji z topologii")
+            return None
+        # otoczenie: do OTOCZENIE_M po torach od elementów obszaru
+        dist = {k: 0.0 for k in ziarno}; q = [(0.0, k) for k in ziarno]
+        while q:
+            dd, n = heapq.heappop(q)
+            if dd > dist.get(n, 1e18): continue
+            for s in el[n][2]:
+                if s not in el: continue
+                nd = dd + max(el[s][1], 0.1)
+                if nd <= OTOCZENIE_M and nd < dist.get(s, 1e18): dist[s] = nd; heapq.heappush(q, (nd, s))
+        wyn = {k: el[k] for k in sorted(dist)}
+        cache = {"opis": "Topologia gry (zrzut logiki moda SimRailMost): element fizyczny → [typ, długość m, sąsiedzi, obwody, posterunek]. "
+                         "Pamięć podręczna zob_do_suk.py – można usunąć.",
+                 "wersja": WERSJA, "zrodlo": os.path.basename(z), "czas": os.path.getmtime(z), "posterunki": sorted(posty),
+                 "ids": sorted(ob_mapy), "el": wyn}
+        try:
+            with open(plik_c, "w", encoding="utf-8") as f: json.dump(cache, f, ensure_ascii=False, separators=(",", ":"))
+        except OSError: pass
+        raport.append(f"topologia gry z {os.path.basename(z)}: {len(wyn)} elementów fizycznych (posterunki {', '.join(sorted(posty))})")
+        return Topologia(wyn, os.path.basename(z))
+    if cache.get("el"):
+        return Topologia({k: tuple(v) for k, v in cache["el"].items()}, cache.get("zrodlo"))
+    raport.append("topologia gry: brak zrzutu logiki z sąsiadami (zrzut_*.json moda SimRailMost) – bez propozycji z topologii")
+    return None
+
+
+# ------------------------------------------------------------------ dopasowanie rysunku
+
+ELEM_GRANICY = ("semafor", "tarcza", "powtarzacz", "pk", "wykolejnica", "przerwa")
+
+
+def _nr(e): return next((d["tekst"] for d in e.get("opisy", []) if d.get("tekst")), "").strip()
+
+
+# wykolejnica gry: „l1_b_wk2” → nastawnia „b”, numer „2”
+_RE_WYK = re.compile(r"^(?:.*_)?([A-Za-z]+)_wk(\w+)$", re.IGNORECASE)
+
+
+def _nr_wyk(e):
+    """Numer wykolejnicy z opisu: „Wk2” / „wk 2” / „2” → „2”."""
+    return re.sub(r"^wk\s*", "", _nr(e), flags=re.IGNORECASE).strip().casefold()
+
+
+def dopasuj(T, o, m_el, m_odc, bez_el, bez_odc):
+    """
+    Propozycje z topologii dla obrazu o (rysunek v2). m_el / m_odc – przypięcia już znane (mapa, numer, położenie).
+    Wynik: (elementy {id: (gra, stan)}, odcinki {id: {"gra"|None, "czesci": [(obwód, t0, t1)], "punkty": [[x, y]]}}, raport [str]).
+    """
+    W = {w["id"]: w["p"] for w in o["wezly"]}
+    S = {s["id"]: s for s in o["odcinki"]}
+    inc = collections.defaultdict(list)
+    for s in o["odcinki"]: inc[s["a"]].append(s["id"]); inc[s["b"]].append(s["id"])
+    na = collections.defaultdict(list)
+    for e in o["elementy"]:
+        if e.get("na"): na[e["na"]].append(e)
+    rap = []
+    # --- kotwice: zwrotnice rysunku w węźle
+    zw_rys = {}                    # węzeł → element zwrotnicy
+    for wid in W:
+        for e in na.get(wid, []):
+            if e["typ"] == "zwrotnica": zw_rys[wid] = e
+    kotw, el_wyn = {}, {}
+    for wid, e in zw_rys.items():
+        g = m_el.get(e["id"])
+        if g and T.zwrotnica(g): kotw[wid] = g
+    # numer z opisu: jedyna zwrotnica gry o tym numerze w nastawniach obszaru (prefiks z kotwic, a bez nich – wszystkie w topologii)
+    prefy = {m.group(1) for g in kotw.values() if (m := _RE_PREF.match(g))}
+    po_nr = collections.defaultdict(set)
+    for n, v in T.el.items():
+        if v[0] in ZWROTNICE and (m := _RE_PREF.match(n)) and (not prefy or m.group(1) in prefy):
+            po_nr[n[len(m.group(0)):]].add(n)
+    uzyte = set(kotw.values())
+    for wid, e in zw_rys.items():
+        if wid in kotw or e["id"] in bez_el: continue
+        nr = _nr(e).rstrip("+").strip()
+        k = po_nr.get(nr, set()) - uzyte
+        if nr and len(k) == 1:
+            kotw[wid] = next(iter(k)); uzyte.add(kotw[wid]); el_wyn[e["id"]] = (kotw[wid], "numer")
+
+    def lancuch(w0, sid0):
+        segs, w, sid = [], w0, sid0
+        while True:
+            s = S[sid]; kier = 1 if s["a"] == w else -1
+            segs.append((sid, kier))
+            w = s["b"] if kier == 1 else s["a"]
+            if len(inc[w]) != 2 or w in zw_rys: return w, segs
+            sid = next(x for x in inc[w] if x != sid)
+
+    # rozchodzenie: zwrotnica rysunku z numerem, osiągalna od kotwicy łańcuchem, w grze sąsiednia zwrotnica o tym numerze
+    zmiana = True
+    while zmiana:
+        zmiana = False
+        for wa, za in list(kotw.items()):
+            sasg = T.sasiednie_zwrotnice(za)
+            for sid in inc[wa]:
+                wb, _ = lancuch(wa, sid)
+                if wb in kotw or wb not in zw_rys or zw_rys[wb]["id"] in bez_el: continue
+                nr = _nr(zw_rys[wb]).rstrip("+").strip()
+                k = {g for g in sasg if g.endswith("_" + nr) or g == nr} - uzyte if nr else set()
+                if len(k) == 1:
+                    kotw[wb] = next(iter(k)); uzyte.add(kotw[wb]); el_wyn[zw_rys[wb]["id"]] = (kotw[wb], "topologia"); zmiana = True
+
+    # wykolejnice po numerze (decyzja właściciela 2026-12-07): „Wk2” → wykolejnica gry „…_wk2” (PhysicalDerail) posterunku kotwic
+    # albo z tym samym prefiksem nastawni („l1_b_wk2” ↔ „z_B_18”); numer powtórzony na rysunku – bez przypięcia (do wyjaśnienia)
+    posty_k = {T.el[g][4] for g in kotw.values() if g in T.el and T.el[g][4]}
+    pref_k = {m.group(1).split("_")[-1].casefold() for g in kotw.values() if (m := _RE_PREF.match(g))}
+    wyk_nr = collections.defaultdict(set)
+    for n, v in T.el.items():
+        if v[0] == "w" and (m := _RE_WYK.match(n)) and (v[4] in posty_k or m.group(1).casefold() in pref_k):
+            wyk_nr[m.group(2).casefold()].add(n)
+    wyk_rys = [e for e in o["elementy"] if e["typ"] == "wykolejnica" and e["id"] not in bez_el and not m_el.get(e["id"])]
+    nr_rys = collections.Counter(_nr_wyk(e) for e in wyk_rys)
+    uzyte_w = {g for g in m_el.values() if g}
+    for e in wyk_rys:
+        nr = _nr_wyk(e)
+        if not nr: continue
+        if nr_rys[nr] > 1: rap.append(f"wykolejnica „{_nr(e)}” na rysunku {nr_rys[nr]} razy – bez przypięcia po numerze"); continue
+        k = wyk_nr.get(nr, set()) - uzyte_w
+        if len(k) == 1: el_wyn[e["id"]] = (next(iter(k)), "numer"); uzyte_w |= k
+
+    # --- łańcuchy między kotwicami
+    def dl_seg(sid):
+        s = S[sid]; pts = [W[s["a"]]] + [p for p in s.get("pkt") or []] + [W[s["b"]]]
+        return sum(math.dist(p, q) for p, q in zip(pts, pts[1:]))
+
+    odc_wyn, widziane, sprz = {}, set(), 0
+    uzyte_ramiona = collections.defaultdict(set)   # zwrotnica gry → pierwsze elementy dróg do innych kotwic
+    szlaki = []                                     # łańcuchy od kotwicy do wolnego końca rysunku (tor szlaku)
+    for wa, za in kotw.items():
+        for sid in inc[wa]:
+            wb, segs = lancuch(wa, sid)
+            klucz = frozenset(x for x, _ in segs)
+            if klucz in widziane or wb == wa: continue
+            if wb not in kotw:
+                if len(inc[wb]) == 1 and wb not in zw_rys: widziane.add(klucz); szlaki.append((wa, za, wb, segs))
+                continue
+            widziane.add(klucz)
+            droga = T.droga(za, kotw[wb])
+            if not droga: continue
+            uzyte_ramiona[droga[0]].add(droga[1]); uzyte_ramiona[droga[-1]].add(droga[-2])
+            ob, Lg = T.obwody_drogi(droga)
+            if not ob or Lg <= 0: continue
+            dl = [dl_seg(x) for x, _ in segs]; Lr = sum(dl)
+            if Lr <= 0: continue
+            # obwody krótsze na rysunku niż pół kroku siatki (np. własny obwód zwrotnicy końcowej) – pominięte, sąsiedni zajmuje ich miejsce
+            ob = [x for x in ob if (x[2] - x[1]) / Lg * Lr >= 4] or ob[:1]
+            ob = [x for i, x in enumerate(ob) if i == 0 or x[0] != ob[i - 1][0]]
+            # granice obwodów na łańcuchu [0, Lr] (jednostki rysunku)
+            gr = [b / Lg * Lr for _, _, b in ob[:-1]]
+            gr = _dosun(gr, segs, dl, Lr, S, W, na, inc)
+            if gr is None: sprz += 1; continue
+            # obwody każdego odcinka łańcucha
+            granice = [0.0] + gr + [Lr]
+            poz = 0.0
+            for (x, kier), L in zip(segs, dl):
+                czesci = []
+                for i, (o_, _, _) in enumerate(ob):
+                    a, b = max(granice[i], poz), min(granice[i + 1], poz + L)
+                    if b - a > 0.5:
+                        t0, t1 = (a - poz) / L, (b - poz) / L
+                        if kier == -1: t0, t1 = 1 - t1, 1 - t0
+                        czesci.append((o_, round(t0, 4), round(t1, 4)))
+                czesci.sort(key=lambda c: c[1])
+                if czesci and x not in bez_odc: odc_wyn[x] = czesci
+                poz += L
+    sz_ok, sz_bez = _szlaki(T, szlaki, kotw, uzyte_ramiona, S, W, na, inc, m_odc, bez_odc, dl_seg, odc_wyn)
+    if sz_ok or sz_bez: rap.append(f"topologia: torów szlaku (do krawędzi rysunku) z propozycją {sz_ok}" + (f", bez propozycji {sz_bez}" if sz_bez else ""))
+    if sprz: rap.append(f"topologia: {sprz} łańcuchów bez propozycji (granice obwodów zbyt gęsto na rysunku)")
+    # punkty podziału (całkowite, na linii odcinka – poziomo, pionowo, 45°)
+    wyn = {}
+    for x, cz in odc_wyn.items():
+        s = S[x]
+        if len(cz) == 1: wyn[x] = {"gra": cz[0][0], "czesci": cz, "punkty": []}; continue
+        if s.get("pkt"): continue                         # odcinek z załamaniami (stary plik) – bez podziału
+        a, b = W[s["a"]], W[s["b"]]
+        n = max(abs(b[0] - a[0]), abs(b[1] - a[1]))
+        pk, ok = [], True
+        k_el = [min(max(e.get("t", 0.0), 0.0), 1.0) * n for e in na.get(x, []) if e["typ"] in ELEM_GRANICY]
+        for _, _, t1 in cz[:-1]:
+            k = t1 * n
+            # przy symbolu – dokładnie w jego miejscu, inaczej na siatce (8 j. wzdłuż toru)
+            k = round(next((ke for ke in k_el if abs(ke - k) <= 2), round(k / 8) * 8 if 0 < round(k / 8) * 8 < n else k))
+            if k <= 0 or k >= n or (pk and k <= pk[-1][2]): ok = False; break
+            pk.append([round(a[0] + (b[0] - a[0]) * k / n), round(a[1] + (b[1] - a[1]) * k / n), k])
+        if ok: wyn[x] = {"gra": None, "czesci": cz, "punkty": [p[:2] for p in pk]}
+    rap.append(f"topologia: kotwic {len(kotw)} (zwrotnice z numerem lub mapy), odcinków z propozycją {len(wyn)}, "
+               f"do podziału {sum(1 for v in wyn.values() if v['punkty'])}")
+    return el_wyn, wyn, rap
+
+
+def _polowka(n):
+    """Druga połówka rozjazdu krzyżowego gry (z_B_40ab ↔ z_B_40cd); rysunek bywa z ab i cd zamienionymi."""
+    for a, b in (("ab", "cd"), ("cd", "ab")):
+        if n.endswith(a): return n[:-2] + b
+    return None
+
+
+def _szlaki(T, szlaki, kotw, uzyte, S, W, na, inc, m_odc, bez_odc, dl_seg, odc_wyn):
+    """
+    Tory szlaku: łańcuch rysunku od kotwicy do wolnego końca (krawędź obrazu, bez kozła). Drugiej kotwicy nie ma, więc proporcja długości
+    nic nie mówi – granice obwodów stoją na symbolach: każda przerwa izolacyjna i semafor wjazdowy (zwrócony do stacji, najdalszy przed
+    pierwszą przerwą). W grze – ramię zwrotnicy (albo drugiej połówki rozjazdu krzyżowego), które nie prowadzi do innej kotwicy;
+    kilka takich – to, którego obwody są już przypięte na łańcuchu. Obwody po kolei od zwrotnicy (bez obwodu samej zwrotnicy).
+    Wynik: (łańcuchy z propozycją, łańcuchy bez propozycji).
+    """
+    kotwice = set(kotw.values())
+    ok = bez = 0
+    for wa, za, wb, segs in szlaki:
+        # tylko tor szlaku: strzałka blokady na łańcuchu albo semafor zwrócony do stacji; kozioł na końcu – tor zwykły
+        if any(e["typ"] == "koziol" for e in na.get(wb, [])): continue
+        dl = [dl_seg(x) for x, _ in segs]; Lr = sum(dl)
+        if Lr <= 0: continue
+        zn, poz = [], 0.0                             # (położenie od zwrotnicy, typ, zwrócony do stacji)
+        for i, ((x, kier), L) in enumerate(zip(segs, dl)):
+            for e in na.get(x, []):
+                t = min(max(e.get("t", 0.0), 0.0), 1.0)
+                zn.append((poz + (t if kier == 1 else 1 - t) * L, e["typ"], e.get("kier", 1) == -kier))
+            poz += L
+            if i < len(segs) - 1:
+                w = S[x]["b"] if kier == 1 else S[x]["a"]
+                zn.extend((poz, e["typ"], False) for e in na.get(w, []))
+        if not any(t == "strzalkaBlokady" or (t == "semafor" and do_st) for _, t, do_st in zn): continue
+        # ramiona w grze
+        wlasne = {za} | ({_polowka(za)} if _polowka(za) in T.el else set())
+        kand = []
+        for g in wlasne:
+            for s in T.sas(g):
+                if s in wlasne or s in uzyte.get(g, ()) or s not in T.el: continue
+                droga, prev, cur, L = [g], g, s, 0.0
+                while cur and cur in T.el and L < LIMIT_DROGI_M:
+                    droga.append(cur)
+                    if T.zwrotnica(cur): break
+                    L += T.dl(cur)
+                    nast = [y for y in T.sas(cur) if y != prev and y in T.el]
+                    prev, cur = cur, (nast[0] if nast else None)
+                if T.zwrotnica(droga[-1]) and droga[-1] in kotwice | wlasne: continue      # do innej kotwicy – tor stacji
+                kand.append(droga)
+        if not kand: bez += 1; continue
+        if len(kand) > 1:
+            przyp = {m_odc[x] for x, _ in segs if m_odc.get(x)}
+            ocena = [len(przyp & {o for n in d for o in T.obw(n)}) for d in kand]
+            naj = max(ocena)
+            if naj == 0 or ocena.count(naj) > 1: bez += 1; continue
+            kand = [kand[ocena.index(naj)]]
+        ob, _ = T.obwody_drogi(kand[0])
+        obw_zw = {o for g in wlasne for o in T.obw(g)}
+        ob = [o for o, _, _ in ob]
+        while ob and ob[0] in obw_zw and len(ob) > 1: ob.pop(0)
+        if not ob: bez += 1; continue
+        # granice: przerwy i semafor wjazdowy; za dużo – najpierw bez semafora, potem bez dalszych przerw
+        przerwy = []
+        for p in sorted(p for p, t, _ in zn if t == "przerwa" and 0 < p < Lr):
+            if not przerwy or p - przerwy[-1] >= 1.0: przerwy.append(p)        # dwie przerwy w jednym miejscu – jedna granica
+        do_pp = przerwy[0] if przerwy else Lr
+        sem = [p for p, t, do_st in zn if t == "semafor" and do_st and 0 < p < do_pp]
+        gr = sorted(przerwy + ([max(sem)] if sem else []))
+        if len(gr) + 1 > len(ob) and sem: gr = przerwy
+        gr = gr[:len(ob) - 1]
+        granice = [0.0] + gr + [Lr]
+        if any(b - a < 8.0 for a, b in zip(granice, granice[1:])): bez += 1; continue
+        poz = 0.0
+        for (x, kier), L in zip(segs, dl):
+            czesci = []
+            for i in range(len(granice) - 1):
+                a, b = max(granice[i], poz), min(granice[i + 1], poz + L)
+                if b - a > 0.5:
+                    t0, t1 = (a - poz) / L, (b - poz) / L
+                    if kier == -1: t0, t1 = 1 - t1, 1 - t0
+                    czesci.append((ob[i], round(t0, 4), round(t1, 4)))
+            czesci.sort(key=lambda c: c[1])
+            if czesci and x not in bez_odc: odc_wyn[x] = czesci
+            poz += L
+        ok += 1
+    return ok, bez
+
+
+def _dosun(gr, segs, dl, Lr, S, W, na, inc):
+    """Granice obwodów dosunięte do symbolu na torze (sygnalizator, wykolejnica, PK, przerwa) albo węzła łańcucha w pobliżu."""
+    # miejsca na łańcuchu: węzły wewnętrzne i elementy na odcinkach (położenie od początku łańcucha)
+    el_poz, w_poz, poz = [], [], 0.0
+    for i, ((x, kier), L) in enumerate(zip(segs, dl)):
+        for e in na.get(x, []):
+            if e["typ"] in ELEM_GRANICY:
+                t = min(max(e.get("t", 0.0), 0.0), 1.0)
+                el_poz.append(poz + (t if kier == 1 else 1 - t) * L)
+        poz += L
+        if i < len(segs) - 1: w_poz.append(poz)
+    tol = max(16.0, 0.2 * Lr / (len(gr) + 1))
+    MIN = 8.0                     # najkrótsza część po podziale [j.] (jeden krok siatki)
+    wyn, pop = [], 0.0
+    for i, g in enumerate(gr):
+        gora = Lr - MIN * (len(gr) - i)
+        kand = sorted((p for p in el_poz if abs(p - g) <= tol), key=lambda p: abs(p - g))             + sorted((p for p in w_poz if abs(p - g) <= min(tol, 12.0)), key=lambda p: abs(p - g)) + [g]
+        x = next((p for p in kand if pop + MIN <= p <= gora), None)
+        if x is None: return None
+        wyn.append(x); pop = x
+    return wyn

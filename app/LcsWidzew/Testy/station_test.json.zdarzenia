@@ -1,0 +1,406 @@
+06:00:00|Polecenie|Przebieg|P102|1A|ŁW|PC|Polecenie wysłane : POCIĄG
+06:00:00|Zdarzenie|Zwrotnica|42|ŁW|System|Przestawianie do „-” (przebiegowo)
+06:00:00|Zdarzenie|Zwrotnica|47|ŁW|System|Przestawianie do „-” (przebiegowo)
+06:00:00|Zdarzenie|Zwrotnica|48|ŁW|System|Przestawianie do „-” (przebiegowo)
+06:00:00|Zdarzenie|Zwrotnica|49|ŁW|System|Przestawianie do „-” (przebiegowo)
+06:00:00|Zdarzenie|Zwrotnica|50|ŁW|System|Przestawianie do „-” (przebiegowo)
+06:00:00|Zdarzenie|Zwrotnica|51|ŁW|System|Przestawianie do „-” (przebiegowo)
+06:00:00|Zdarzenie|Zwrotnica|53|ŁW|System|Przestawianie do „-” (przebiegowo)
+06:00:00|Polecenie|Przebieg|P102|1A|ŁW|PC|Polecenie ruchowe zostało przyjęte : POCIĄG
+06:00:00|Polecenie|Przebieg|P102|1A|ŁW|PC|Polecenie poprawne : POCIĄG – przebieg P P102→1A w realizacji, V = 40 km/h
+06:00:00|Polecenie|Przebieg|L1|1C|ŁW|PC|Polecenie wysłane : POCIĄG
+06:00:00|Zdarzenie|Zwrotnica|9|ŁW|System|Przestawianie do „-” (przebiegowo)
+06:00:00|Zdarzenie|Zwrotnica|8|ŁW|System|Przestawianie do „-” (przebiegowo)
+06:00:00|Polecenie|Przebieg|L1|1C|ŁW|PC|Polecenie ruchowe zostało przyjęte : POCIĄG
+06:00:00|Polecenie|Przebieg|L1|1C|ŁW|PC|Polecenie poprawne : POCIĄG – przebieg P L1→1C w realizacji, V = 40 km/h
+06:00:00|Polecenie|Przebieg|B1|1ŁF|ŁF|PC|Polecenie wysłane : POCIĄG
+06:00:00|Polecenie|Przebieg|B1|1ŁF|ŁF|PC|Polecenie ruchowe zostało przyjęte : POCIĄG
+06:00:00|Polecenie|Przebieg|B1|1ŁF|ŁF|PC|Polecenie poprawne : POCIĄG – przebieg P B1→1ŁF w realizacji, V = 60 km/h
+06:00:00|Polecenie|Przebieg|C2|1W|ŁF|PC|Polecenie wysłane : POCIĄG
+06:00:00|Polecenie|Przebieg|C2|1W|ŁF|PC|Polecenie ruchowe zostało przyjęte : POCIĄG
+06:00:00|Polecenie|Przebieg|C2|1W|ŁF|PC|Polecenie poprawne : POCIĄG – przebieg P C2→1W w realizacji, V = 60 km/h
+06:00:00|Polecenie|Blokada liniowa|2W|LCS|PC|Polecenie wysłane : WBL
+06:00:00|Polecenie|Blokada liniowa|2W|LCS|PC|Polecenie ruchowe zostało przyjęte : WBL
+06:00:00|Polecenie|Blokada liniowa|2W|LCS|PC|Polecenie poprawne : WBL – kierunek: wyjazd z Łódź Fabryczna do Łódź Fabryczna (szlak wewnętrzny LCS)
+06:00:00|Polecenie|Blokada liniowa|W 101|LCS|PC|Polecenie wysłane : WBL
+06:00:00|Polecenie|Blokada liniowa|W 101|LCS|PC|Polecenie ruchowe zostało przyjęte : WBL
+06:00:00|Polecenie|Blokada liniowa|W 101|LCS|PC|Polecenie poprawne : WBL – kierunek: wyjazd z Łódź Fabryczna do Łódź Fabryczna (szlak wewnętrzny LCS)
+06:00:00|Polecenie|Blokada liniowa|W102|LCS|PC|Polecenie wysłane : WBL
+06:00:00|Polecenie|Blokada liniowa|W102|LCS|PC|Polecenie ruchowe zostało przyjęte : WBL
+06:00:00|Polecenie|Blokada liniowa|W102|LCS|PC|Polecenie poprawne : WBL – kierunek: wyjazd z Łódź Fabryczna do Łódź Fabryczna (szlak wewnętrzny LCS)
+06:00:00|Polecenie|Przebieg|H|E1|ŁF|PC|Polecenie wysłane : POCIĄG
+06:00:00|Zdarzenie|Zwrotnica|73|ŁF|System|Przestawianie do „-” (przebiegowo)
+06:00:00|Zdarzenie|Zwrotnica|72|ŁF|System|Przestawianie do „-” (przebiegowo)
+06:00:00|Zdarzenie|Zwrotnica|87|ŁF|System|Przestawianie do „-” (przebiegowo)
+06:00:00|Zdarzenie|Zwrotnica|86|ŁF|System|Przestawianie do „-” (przebiegowo)
+06:00:00|Polecenie|Przebieg|H|E1|ŁF|PC|Polecenie ruchowe zostało przyjęte : POCIĄG
+06:00:00|Polecenie|Przebieg|H|E1|ŁF|PC|Polecenie poprawne : POCIĄG – przebieg P H→E1 w realizacji, V = 40 km/h
+06:00:00|Polecenie|Przebieg|P102|1O|ŁW|PC|Polecenie wysłane : POCIĄG
+06:00:00|Odrzucone|Polecenie||ŁW|PC|P102 1O Pociąg – sygnalizator P102 jest już początkiem przebiegu (+11)
+06:00:00|Polecenie|Przebieg|L1|1ŁF|ŁW|PC|Polecenie wysłane : POCIĄG
+06:00:00|Odrzucone|Polecenie||ŁW|PC|L1 1ŁF Pociąg – sygnalizator L1 jest już początkiem przebiegu (+9)
+06:00:00|Polecenie|Przebieg|B1|2ŁW|ŁF|PC|Polecenie wysłane : POCIĄG
+06:00:00|Odrzucone|Polecenie||ŁF|PC|B1 2ŁW Pociąg – sygnalizator B1 jest już początkiem przebiegu (+9)
+06:00:00|Polecenie|Przebieg|C2|2W|ŁF|PC|Polecenie wysłane : POCIĄG
+06:00:00|Odrzucone|Polecenie||ŁF|PC|C2 2W Pociąg – sygnalizator C2 jest już początkiem przebiegu (+8)
+06:00:00|Polecenie|Przebieg|H|E2|ŁF|PC|Polecenie wysłane : POCIĄG
+06:00:00|Odrzucone|Polecenie||ŁF|PC|H E2 Pociąg – sygnalizator H jest już początkiem przebiegu (+9)
+06:00:00|Zdarzenie|Semafor|B1|ŁF|System|Sygnał zezwalający – P B1→1ŁF
+06:00:00|Zdarzenie|Semafor|C2|ŁF|System|Sygnał zezwalający – P C2→1W
+06:00:01|Ruch|Pociąg|SM42|LCS|System|Lokomotywa manewrowa SM42 na torze it10k – oczekuje na przebiegi manewrowe
+06:00:05|Polecenie|Semafor|B1|ŁF|PC|Polecenie wysłane : ZDP
+06:00:05|Zdarzenie|Przebieg|P B1→1ŁF|LCS|System|Zwolniono przebieg P B1→1ŁF (ZDP)
+06:00:05|Polecenie|Semafor|B1|ŁF|PC|Polecenie ruchowe zostało przyjęte : ZDP
+06:00:05|Polecenie|Semafor|B1|ŁF|PC|Polecenie poprawne : ZDP – przebieg pociągowy zwolniony natychmiast
+06:00:05|Polecenie|Semafor|C2|ŁF|PC|Polecenie wysłane : ZDP
+06:00:05|Zdarzenie|Przebieg|P C2→1W|LCS|System|Zwolniono przebieg P C2→1W (ZDP)
+06:00:05|Polecenie|Semafor|C2|ŁF|PC|Polecenie ruchowe zostało przyjęte : ZDP
+06:00:05|Polecenie|Semafor|C2|ŁF|PC|Polecenie poprawne : ZDP – przebieg pociągowy zwolniony natychmiast
+06:00:05|Polecenie|Blokada liniowa|2ŁW|LCS|PC|Polecenie wysłane : WBL
+06:00:05|Polecenie|Blokada liniowa|2ŁW|LCS|PC|Polecenie ruchowe zostało przyjęte : WBL
+06:00:05|Polecenie|Blokada liniowa|2ŁW|LCS|PC|Polecenie poprawne : WBL – kierunek: wyjazd z Łódź Fabryczna do Łódź Widzew (szlak wewnętrzny LCS)
+06:00:05|Polecenie|Przebieg|C1|2W|ŁF|PC|Polecenie wysłane : POCIĄG
+06:00:05|Polecenie|Przebieg|C1|2W|ŁF|PC|Polecenie ruchowe zostało przyjęte : POCIĄG
+06:00:05|Polecenie|Przebieg|C1|2W|ŁF|PC|Polecenie poprawne : POCIĄG – przebieg P C1→2W w realizacji, V = 60 km/h
+06:00:05|Zdarzenie|Zwrotnica|8|ŁW|System|Kontrola położenia „-”
+06:00:05|Zdarzenie|Zwrotnica|9|ŁW|System|Kontrola położenia „-”
+06:00:05|Zdarzenie|Zwrotnica|42|ŁW|System|Kontrola położenia „-”
+06:00:05|Zdarzenie|Zwrotnica|47|ŁW|System|Kontrola położenia „-”
+06:00:05|Zdarzenie|Zwrotnica|48|ŁW|System|Kontrola położenia „-”
+06:00:05|Zdarzenie|Zwrotnica|49|ŁW|System|Kontrola położenia „-”
+06:00:05|Zdarzenie|Zwrotnica|50|ŁW|System|Kontrola położenia „-”
+06:00:05|Zdarzenie|Zwrotnica|51|ŁW|System|Kontrola położenia „-”
+06:00:05|Zdarzenie|Zwrotnica|53|ŁW|System|Kontrola położenia „-”
+06:00:05|Zdarzenie|Zwrotnica|72|ŁF|System|Kontrola położenia „-”
+06:00:05|Zdarzenie|Zwrotnica|73|ŁF|System|Kontrola położenia „-”
+06:00:05|Zdarzenie|Zwrotnica|86|ŁF|System|Kontrola położenia „-”
+06:00:05|Zdarzenie|Zwrotnica|87|ŁF|System|Kontrola położenia „-”
+06:00:05|Zdarzenie|Semafor|P102|ŁW|System|Sygnał zezwalający – P P102→1A
+06:00:05|Zdarzenie|Semafor|L1|ŁW|System|Sygnał zezwalający – P L1→1C
+06:00:05|Zdarzenie|Semafor|C1|ŁF|System|Sygnał zezwalający – P C1→2W
+06:00:05|Zdarzenie|Semafor|H|ŁF|System|Sygnał zezwalający – P H→E1
+06:00:10|Polecenie|Semafor|P102|ŁW|PC|Polecenie wysłane : ZDP
+06:00:10|Zdarzenie|Przebieg|P P102→1A|LCS|System|Zwolniono przebieg P P102→1A (ZDP)
+06:00:10|Polecenie|Semafor|P102|ŁW|PC|Polecenie ruchowe zostało przyjęte : ZDP
+06:00:10|Polecenie|Semafor|P102|ŁW|PC|Polecenie poprawne : ZDP – przebieg pociągowy zwolniony natychmiast
+06:00:10|Polecenie|Semafor|L1|ŁW|PC|Polecenie wysłane : ZDP
+06:00:10|Zdarzenie|Przebieg|P L1→1C|LCS|System|Zwolniono przebieg P L1→1C (ZDP)
+06:00:10|Polecenie|Semafor|L1|ŁW|PC|Polecenie ruchowe zostało przyjęte : ZDP
+06:00:10|Polecenie|Semafor|L1|ŁW|PC|Polecenie poprawne : ZDP – przebieg pociągowy zwolniony natychmiast
+06:00:10|Polecenie|Semafor|C1|ŁF|PC|Polecenie wysłane : ZDP
+06:00:10|Zdarzenie|Przebieg|P C1→2W|LCS|System|Zwolniono przebieg P C1→2W (ZDP)
+06:00:10|Polecenie|Semafor|C1|ŁF|PC|Polecenie ruchowe zostało przyjęte : ZDP
+06:00:10|Polecenie|Semafor|C1|ŁF|PC|Polecenie poprawne : ZDP – przebieg pociągowy zwolniony natychmiast
+06:00:10|Polecenie|Semafor|H|ŁF|PC|Polecenie wysłane : ZDP
+06:00:10|Zdarzenie|Przebieg|P H→E1|LCS|System|Zwolniono przebieg P H→E1 (ZDP)
+06:00:10|Polecenie|Semafor|H|ŁF|PC|Polecenie ruchowe zostało przyjęte : ZDP
+06:00:10|Polecenie|Semafor|H|ŁF|PC|Polecenie poprawne : ZDP – przebieg pociągowy zwolniony natychmiast
+06:00:10|Polecenie|Przebieg|P102|1O|ŁW|PC|Polecenie wysłane : POCIĄG
+06:00:10|Zdarzenie|Zwrotnica|56|ŁW|System|Przestawianie do „-” (przebiegowo)
+06:00:10|Zdarzenie|Zwrotnica|57|ŁW|System|Przestawianie do „-” (przebiegowo)
+06:00:10|Zdarzenie|Zwrotnica|60|ŁW|System|Przestawianie do „-” (przebiegowo)
+06:00:10|Zdarzenie|Zwrotnica|61|ŁW|System|Przestawianie do „-” (przebiegowo)
+06:00:10|Polecenie|Przebieg|P102|1O|ŁW|PC|Polecenie ruchowe zostało przyjęte : POCIĄG
+06:00:10|Polecenie|Przebieg|P102|1O|ŁW|PC|Polecenie poprawne : POCIĄG – przebieg P P102→1O w realizacji, V = 40 km/h
+06:00:10|Polecenie|Blokada liniowa|2C|LCS|PC|Polecenie wysłane : WBL
+06:00:10|Polecenie|Blokada liniowa|2C|LCS|PC|Polecenie ruchowe zostało przyjęte : WBL
+06:00:10|Polecenie|Blokada liniowa|2C|LCS|PC|Polecenie poprawne : WBL – żądanie pozwolenia wysłane do Łódź Chojny
+06:00:10|Polecenie|Przebieg|B1|2ŁW|ŁF|PC|Polecenie wysłane : POCIĄG
+06:00:10|Zdarzenie|Zwrotnica|84|ŁF|System|Przestawianie do „-” (przebiegowo)
+06:00:10|Zdarzenie|Zwrotnica|85|ŁF|System|Przestawianie do „-” (przebiegowo)
+06:00:10|Polecenie|Przebieg|B1|2ŁW|ŁF|PC|Polecenie ruchowe zostało przyjęte : POCIĄG
+06:00:10|Polecenie|Przebieg|B1|2ŁW|ŁF|PC|Polecenie poprawne : POCIĄG – przebieg P B1→2ŁW w realizacji, V = 40 km/h
+06:00:10|Polecenie|Przebieg|J|E1|ŁF|PC|Polecenie wysłane : POCIĄG
+06:00:10|Zdarzenie|Zwrotnica|72|ŁF|System|Przestawianie do „+” (przebiegowo)
+06:00:10|Zdarzenie|Zwrotnica|73|ŁF|System|Przestawianie do „+” (przebiegowo)
+06:00:10|Polecenie|Przebieg|J|E1|ŁF|PC|Polecenie ruchowe zostało przyjęte : POCIĄG
+06:00:10|Polecenie|Przebieg|J|E1|ŁF|PC|Polecenie poprawne : POCIĄG – przebieg P J→E1 w realizacji, V = 40 km/h
+06:00:15|Zdarzenie|Zwrotnica|56|ŁW|System|Kontrola położenia „-”
+06:00:15|Zdarzenie|Zwrotnica|57|ŁW|System|Kontrola położenia „-”
+06:00:15|Zdarzenie|Zwrotnica|60|ŁW|System|Kontrola położenia „-”
+06:00:15|Zdarzenie|Zwrotnica|61|ŁW|System|Kontrola położenia „-”
+06:00:15|Zdarzenie|Zwrotnica|72|ŁF|System|Kontrola położenia „+”
+06:00:15|Zdarzenie|Zwrotnica|73|ŁF|System|Kontrola położenia „+”
+06:00:15|Zdarzenie|Zwrotnica|84|ŁF|System|Kontrola położenia „-”
+06:00:15|Zdarzenie|Zwrotnica|85|ŁF|System|Kontrola położenia „-”
+06:00:15|Zdarzenie|Semafor|J|ŁF|System|Sygnał zezwalający – P J→E1
+06:00:15|Zdarzenie|Semafor|B1|ŁF|System|Sygnał zezwalający – P B1→2ŁW
+06:00:15|Zdarzenie|Semafor|P102|ŁW|System|Sygnał zezwalający – P P102→1O
+06:00:16|Zdarzenie|Blokada liniowa|2C|LCS|System|Łódź Chojny: dano pozwolenie – kierunek WYJAZD na szlak 2C
+06:00:20|Polecenie|Semafor|J|ŁF|PC|Polecenie wysłane : ZDP
+06:00:20|Zdarzenie|Przebieg|P J→E1|LCS|System|Zwolniono przebieg P J→E1 (ZDP)
+06:00:20|Polecenie|Semafor|J|ŁF|PC|Polecenie ruchowe zostało przyjęte : ZDP
+06:00:20|Polecenie|Semafor|J|ŁF|PC|Polecenie poprawne : ZDP – przebieg pociągowy zwolniony natychmiast
+06:00:20|Polecenie|Semafor|B1|ŁF|PC|Polecenie wysłane : ZDP
+06:00:20|Zdarzenie|Przebieg|P B1→2ŁW|LCS|System|Zwolniono przebieg P B1→2ŁW (ZDP)
+06:00:20|Polecenie|Semafor|B1|ŁF|PC|Polecenie ruchowe zostało przyjęte : ZDP
+06:00:20|Polecenie|Semafor|B1|ŁF|PC|Polecenie poprawne : ZDP – przebieg pociągowy zwolniony natychmiast
+06:00:20|Polecenie|Semafor|P102|ŁW|PC|Polecenie wysłane : ZDP
+06:00:20|Zdarzenie|Przebieg|P P102→1O|LCS|System|Zwolniono przebieg P P102→1O (ZDP)
+06:00:20|Polecenie|Semafor|P102|ŁW|PC|Polecenie ruchowe zostało przyjęte : ZDP
+06:00:20|Polecenie|Semafor|P102|ŁW|PC|Polecenie poprawne : ZDP – przebieg pociągowy zwolniony natychmiast
+06:00:20|Polecenie|Blokada liniowa|2A|LCS|PC|Polecenie wysłane : WBL
+06:00:20|Polecenie|Blokada liniowa|2A|LCS|PC|Polecenie ruchowe zostało przyjęte : WBL
+06:00:20|Polecenie|Blokada liniowa|2A|LCS|PC|Polecenie poprawne : WBL – żądanie pozwolenia wysłane do Łódź Andrzejów
+06:00:20|Polecenie|Przebieg|L1|2C|ŁW|PC|Polecenie wysłane : POCIĄG
+06:00:20|Zdarzenie|Zwrotnica|7|ŁW|System|Przestawianie do „-” (przebiegowo)
+06:00:20|Zdarzenie|Zwrotnica|6|ŁW|System|Przestawianie do „-” (przebiegowo)
+06:00:20|Polecenie|Przebieg|L1|2C|ŁW|PC|Polecenie ruchowe zostało przyjęte : POCIĄG
+06:00:20|Polecenie|Przebieg|L1|2C|ŁW|PC|Polecenie poprawne : POCIĄG – przebieg P L1→2C w realizacji, V = 40 km/h
+06:00:20|Polecenie|Blokada liniowa|2O|LCS|PC|Polecenie wysłane : WBL
+06:00:20|Polecenie|Blokada liniowa|2O|LCS|PC|Polecenie ruchowe zostało przyjęte : WBL
+06:00:20|Polecenie|Blokada liniowa|2O|LCS|PC|Polecenie poprawne : WBL – żądanie pozwolenia wysłane do Łódź Olechów
+06:00:20|Polecenie|Przebieg|C1|W 101|ŁF|PC|Polecenie wysłane : POCIĄG
+06:00:20|Zdarzenie|Zwrotnica|84|ŁF|System|Przestawianie do „+” (przebiegowo)
+06:00:20|Zdarzenie|Zwrotnica|82|ŁF|System|Przestawianie do „-” (przebiegowo)
+06:00:20|Zdarzenie|Zwrotnica|81|ŁF|System|Przestawianie do „-” (przebiegowo)
+06:00:20|Zdarzenie|Zwrotnica|83|ŁF|System|Przestawianie do „-” (przebiegowo)
+06:00:20|Zdarzenie|Zwrotnica|85|ŁF|System|Przestawianie do „+” (przebiegowo)
+06:00:20|Polecenie|Przebieg|C1|W 101|ŁF|PC|Polecenie ruchowe zostało przyjęte : POCIĄG
+06:00:20|Polecenie|Przebieg|C1|W 101|ŁF|PC|Polecenie poprawne : POCIĄG – przebieg P C1→W 101 w realizacji, V = 40 km/h
+06:00:20|Polecenie|Przebieg|L|E1|ŁF|PC|Polecenie wysłane : POCIĄG
+06:00:20|Zdarzenie|Zwrotnica|69|ŁF|System|Przestawianie do „-” (przebiegowo)
+06:00:20|Zdarzenie|Zwrotnica|68|ŁF|System|Przestawianie do „-” (przebiegowo)
+06:00:20|Zdarzenie|Zwrotnica|71|ŁF|System|Przestawianie do „-” (przebiegowo)
+06:00:20|Zdarzenie|Zwrotnica|70|ŁF|System|Przestawianie do „-” (przebiegowo)
+06:00:20|Polecenie|Przebieg|L|E1|ŁF|PC|Polecenie ruchowe zostało przyjęte : POCIĄG
+06:00:20|Polecenie|Przebieg|L|E1|ŁF|PC|Polecenie poprawne : POCIĄG – przebieg P L→E1 w realizacji, V = 40 km/h
+06:00:20|Polecenie|Przebieg|A|P102|ŁW|PC|Polecenie wysłane : POCIĄG
+06:00:20|Zdarzenie|Zwrotnica|17ab|ŁW|System|Przestawianie do „-” (przebiegowo)
+06:00:20|Zdarzenie|Zwrotnica|18cd|ŁW|System|Przestawianie do „-” (przebiegowo)
+06:00:20|Zdarzenie|Zwrotnica|18ab|ŁW|System|Przestawianie do „-” (przebiegowo)
+06:00:20|Zdarzenie|Zwrotnica|24|ŁW|System|Przestawianie do „-” (przebiegowo)
+06:00:20|Zdarzenie|Zwrotnica|28N|ŁW|System|Przestawianie do „-” (przebiegowo)
+06:00:20|Zdarzenie|Zwrotnica|23|ŁW|System|Przestawianie do „-” (przebiegowo)
+06:00:20|Polecenie|Przebieg|A|P102|ŁW|PC|Polecenie ruchowe zostało przyjęte : POCIĄG
+06:00:20|Polecenie|Przebieg|A|P102|ŁW|PC|Polecenie poprawne : POCIĄG – przebieg P A→P102 w realizacji, V = 40 km/h
+06:00:25|Zdarzenie|Zwrotnica|6|ŁW|System|Kontrola położenia „-”
+06:00:25|Zdarzenie|Zwrotnica|7|ŁW|System|Kontrola położenia „-”
+06:00:25|Zdarzenie|Zwrotnica|17ab|ŁW|System|Kontrola położenia „-”
+06:00:25|Zdarzenie|Zwrotnica|18cd|ŁW|System|Kontrola położenia „-”
+06:00:25|Zdarzenie|Zwrotnica|18ab|ŁW|System|Kontrola położenia „-”
+06:00:25|Zdarzenie|Zwrotnica|24|ŁW|System|Kontrola położenia „-”
+06:00:25|Zdarzenie|Zwrotnica|23|ŁW|System|Kontrola położenia „-”
+06:00:25|Zdarzenie|Zwrotnica|28N|ŁW|System|Kontrola położenia „-”
+06:00:25|Zdarzenie|Zwrotnica|68|ŁF|System|Kontrola położenia „-”
+06:00:25|Zdarzenie|Zwrotnica|69|ŁF|System|Kontrola położenia „-”
+06:00:25|Zdarzenie|Zwrotnica|70|ŁF|System|Kontrola położenia „-”
+06:00:25|Zdarzenie|Zwrotnica|71|ŁF|System|Kontrola położenia „-”
+06:00:25|Zdarzenie|Zwrotnica|81|ŁF|System|Kontrola położenia „-”
+06:00:25|Zdarzenie|Zwrotnica|82|ŁF|System|Kontrola położenia „-”
+06:00:25|Zdarzenie|Zwrotnica|83|ŁF|System|Kontrola położenia „-”
+06:00:25|Zdarzenie|Zwrotnica|84|ŁF|System|Kontrola położenia „+”
+06:00:25|Zdarzenie|Zwrotnica|85|ŁF|System|Kontrola położenia „+”
+06:00:25|Zdarzenie|Semafor|A|ŁW|System|Sygnał zezwalający – P A→P102
+06:00:25|Zdarzenie|Semafor|L|ŁF|System|Sygnał zezwalający – P L→E1
+06:00:25|Zdarzenie|Semafor|C1|ŁF|System|Sygnał zezwalający – P C1→W 101
+06:00:25|Zdarzenie|Semafor|L1|ŁW|System|Sygnał zezwalający – P L1→2C
+06:00:26|Ruch|Blokada liniowa|2A|LCS|System|Łódź Andrzejów: odmowa pozwolenia na szlak 2A – pociąg w drodze do Łódź Widzew
+06:00:26|Zdarzenie|Blokada liniowa|2O|LCS|System|Łódź Olechów: dano pozwolenie – kierunek WYJAZD na szlak 2O
+06:00:30|Ruch|Pociąg|18100|LCS|System|Pociąg 18100 (IC) wyprawiony z posterunku Łódź Andrzejów na szlak 2A
+06:00:30|Polecenie|Semafor|A|ŁW|PC|Polecenie wysłane : ZDP
+06:00:30|Zdarzenie|Przebieg|P A→P102|LCS|System|Zwolniono przebieg P A→P102 (ZDP)
+06:00:30|Polecenie|Semafor|A|ŁW|PC|Polecenie ruchowe zostało przyjęte : ZDP
+06:00:30|Polecenie|Semafor|A|ŁW|PC|Polecenie poprawne : ZDP – przebieg pociągowy zwolniony natychmiast
+06:00:30|Polecenie|Semafor|L|ŁF|PC|Polecenie wysłane : ZDP
+06:00:30|Zdarzenie|Przebieg|P L→E1|LCS|System|Zwolniono przebieg P L→E1 (ZDP)
+06:00:30|Polecenie|Semafor|L|ŁF|PC|Polecenie ruchowe zostało przyjęte : ZDP
+06:00:30|Polecenie|Semafor|L|ŁF|PC|Polecenie poprawne : ZDP – przebieg pociągowy zwolniony natychmiast
+06:00:30|Polecenie|Semafor|C1|ŁF|PC|Polecenie wysłane : ZDP
+06:00:30|Zdarzenie|Przebieg|P C1→W 101|LCS|System|Zwolniono przebieg P C1→W 101 (ZDP)
+06:00:30|Polecenie|Semafor|C1|ŁF|PC|Polecenie ruchowe zostało przyjęte : ZDP
+06:00:30|Polecenie|Semafor|C1|ŁF|PC|Polecenie poprawne : ZDP – przebieg pociągowy zwolniony natychmiast
+06:00:30|Polecenie|Semafor|L1|ŁW|PC|Polecenie wysłane : ZDP
+06:00:30|Zdarzenie|Przebieg|P L1→2C|LCS|System|Zwolniono przebieg P L1→2C (ZDP)
+06:00:30|Polecenie|Semafor|L1|ŁW|PC|Polecenie ruchowe zostało przyjęte : ZDP
+06:00:30|Polecenie|Semafor|L1|ŁW|PC|Polecenie poprawne : ZDP – przebieg pociągowy zwolniony natychmiast
+06:00:30|Polecenie|Przebieg|P102|2O|ŁW|PC|Polecenie wysłane : POCIĄG
+06:00:30|Zdarzenie|Zwrotnica|60|ŁW|System|Przestawianie do „+” (przebiegowo)
+06:00:30|Zdarzenie|Zwrotnica|61|ŁW|System|Przestawianie do „+” (przebiegowo)
+06:00:30|Polecenie|Przebieg|P102|2O|ŁW|PC|Polecenie ruchowe zostało przyjęte : POCIĄG
+06:00:30|Polecenie|Przebieg|P102|2O|ŁW|PC|Polecenie poprawne : POCIĄG – przebieg P P102→2O w realizacji, V = 40 km/h
+06:00:30|Polecenie|Przebieg|C1|W102|ŁF|PC|Polecenie wysłane : POCIĄG
+06:00:30|Zdarzenie|Zwrotnica|83|ŁF|System|Przestawianie do „+” (przebiegowo)
+06:00:30|Polecenie|Przebieg|C1|W102|ŁF|PC|Polecenie ruchowe zostało przyjęte : POCIĄG
+06:00:30|Polecenie|Przebieg|C1|W102|ŁF|PC|Polecenie poprawne : POCIĄG – przebieg P C1→W102 w realizacji, V = 40 km/h
+06:00:30|Polecenie|Przebieg|G1|Tm22|ŁF|PC|Polecenie wysłane : MANEWR
+06:00:30|Polecenie|Przebieg|G1|Tm22|ŁF|PC|Polecenie ruchowe zostało przyjęte : MANEWR
+06:00:30|Polecenie|Przebieg|G1|Tm22|ŁF|PC|Polecenie poprawne : MANEWR – przebieg M G1→Tm22 w realizacji, V = 25 km/h
+06:00:30|Zdarzenie|Semafor|G1|ŁF|System|Sygnał zezwalający – M G1→Tm22
+06:00:35|Polecenie|Semafor|G1|ŁF|PC|Polecenie wysłane : ZDM
+06:00:35|Zdarzenie|Przebieg|M G1→Tm22|LCS|System|Zwolniono przebieg M G1→Tm22 (ZDM)
+06:00:35|Polecenie|Semafor|G1|ŁF|PC|Polecenie ruchowe zostało przyjęte : ZDM
+06:00:35|Polecenie|Semafor|G1|ŁF|PC|Polecenie poprawne : ZDM – przebieg manewrowy zwolniony
+06:00:35|Zdarzenie|Zwrotnica|60|ŁW|System|Kontrola położenia „+”
+06:00:35|Zdarzenie|Zwrotnica|61|ŁW|System|Kontrola położenia „+”
+06:00:35|Zdarzenie|Zwrotnica|83|ŁF|System|Kontrola położenia „+”
+06:00:35|Zdarzenie|Semafor|C1|ŁF|System|Sygnał zezwalający – P C1→W102
+06:00:35|Zdarzenie|Semafor|P102|ŁW|System|Sygnał zezwalający – P P102→2O
+06:00:40|Polecenie|Semafor|C1|ŁF|PC|Polecenie wysłane : ZDP
+06:00:40|Zdarzenie|Przebieg|P C1→W102|LCS|System|Zwolniono przebieg P C1→W102 (ZDP)
+06:00:40|Polecenie|Semafor|C1|ŁF|PC|Polecenie ruchowe zostało przyjęte : ZDP
+06:00:40|Polecenie|Semafor|C1|ŁF|PC|Polecenie poprawne : ZDP – przebieg pociągowy zwolniony natychmiast
+06:00:40|Polecenie|Semafor|P102|ŁW|PC|Polecenie wysłane : ZDP
+06:00:40|Zdarzenie|Przebieg|P P102→2O|LCS|System|Zwolniono przebieg P P102→2O (ZDP)
+06:00:40|Polecenie|Semafor|P102|ŁW|PC|Polecenie ruchowe zostało przyjęte : ZDP
+06:00:40|Polecenie|Semafor|P102|ŁW|PC|Polecenie poprawne : ZDP – przebieg pociągowy zwolniony natychmiast
+06:00:40|Polecenie|Przebieg|K|E1|ŁF|PC|Polecenie wysłane : POCIĄG
+06:00:40|Zdarzenie|Zwrotnica|68|ŁF|System|Przestawianie do „+” (przebiegowo)
+06:00:40|Zdarzenie|Zwrotnica|69|ŁF|System|Przestawianie do „+” (przebiegowo)
+06:00:40|Polecenie|Przebieg|K|E1|ŁF|PC|Polecenie ruchowe zostało przyjęte : POCIĄG
+06:00:40|Polecenie|Przebieg|K|E1|ŁF|PC|Polecenie poprawne : POCIĄG – przebieg P K→E1 w realizacji, V = 40 km/h
+06:00:40|Polecenie|Przebieg|D|P102|ŁW|PC|Polecenie wysłane : POCIĄG
+06:00:40|Zdarzenie|Zwrotnica|14|ŁW|System|Przestawianie do „-” (przebiegowo)
+06:00:40|Zdarzenie|Zwrotnica|17cd|ŁW|System|Przestawianie do „-” (przebiegowo)
+06:00:40|Polecenie|Przebieg|D|P102|ŁW|PC|Polecenie ruchowe zostało przyjęte : POCIĄG
+06:00:40|Polecenie|Przebieg|D|P102|ŁW|PC|Polecenie poprawne : POCIĄG – przebieg P D→P102 w realizacji, V = 40 km/h
+06:00:40|Polecenie|Przebieg|T|L1|ŁW|PC|Polecenie wysłane : POCIĄG
+06:00:40|Zdarzenie|Zwrotnica|61|ŁW|System|Przestawianie do „-” (przebiegowo)
+06:00:40|Zdarzenie|Zwrotnica|60|ŁW|System|Przestawianie do „-” (przebiegowo)
+06:00:40|Zdarzenie|Zwrotnica|53|ŁW|System|Przestawianie do „+” (przebiegowo)
+06:00:40|Zdarzenie|Zwrotnica|51|ŁW|System|Przestawianie do „+” (przebiegowo)
+06:00:40|Polecenie|Przebieg|T|L1|ŁW|PC|Polecenie ruchowe zostało przyjęte : POCIĄG
+06:00:40|Polecenie|Przebieg|T|L1|ŁW|PC|Polecenie poprawne : POCIĄG – przebieg P T→L1 w realizacji, V = 40 km/h
+06:00:45|Zdarzenie|Zwrotnica|14|ŁW|System|Kontrola położenia „-”
+06:00:45|Zdarzenie|Zwrotnica|17cd|ŁW|System|Kontrola położenia „-”
+06:00:45|Zdarzenie|Zwrotnica|51|ŁW|System|Kontrola położenia „+”
+06:00:45|Zdarzenie|Zwrotnica|53|ŁW|System|Kontrola położenia „+”
+06:00:45|Zdarzenie|Zwrotnica|60|ŁW|System|Kontrola położenia „-”
+06:00:45|Zdarzenie|Zwrotnica|61|ŁW|System|Kontrola położenia „-”
+06:00:45|Zdarzenie|Zwrotnica|68|ŁF|System|Kontrola położenia „+”
+06:00:45|Zdarzenie|Zwrotnica|69|ŁF|System|Kontrola położenia „+”
+06:00:45|Zdarzenie|Semafor|T|ŁW|System|Sygnał zezwalający – P T→L1
+06:00:45|Zdarzenie|Semafor|D|ŁW|System|Sygnał zezwalający – P D→P102
+06:00:45|Zdarzenie|Semafor|K|ŁF|System|Sygnał zezwalający – P K→E1
+06:00:50|Polecenie|Semafor|T|ŁW|PC|Polecenie wysłane : ZDP
+06:00:50|Zdarzenie|Przebieg|P T→L1|LCS|System|Zwolniono przebieg P T→L1 (ZDP)
+06:00:50|Polecenie|Semafor|T|ŁW|PC|Polecenie ruchowe zostało przyjęte : ZDP
+06:00:50|Polecenie|Semafor|T|ŁW|PC|Polecenie poprawne : ZDP – przebieg pociągowy zwolniony natychmiast
+06:00:50|Polecenie|Semafor|D|ŁW|PC|Polecenie wysłane : ZDP
+06:00:50|Zdarzenie|Przebieg|P D→P102|LCS|System|Zwolniono przebieg P D→P102 (ZDP)
+06:00:50|Polecenie|Semafor|D|ŁW|PC|Polecenie ruchowe zostało przyjęte : ZDP
+06:00:50|Polecenie|Semafor|D|ŁW|PC|Polecenie poprawne : ZDP – przebieg pociągowy zwolniony natychmiast
+06:00:50|Polecenie|Semafor|K|ŁF|PC|Polecenie wysłane : ZDP
+06:00:50|Zdarzenie|Przebieg|P K→E1|LCS|System|Zwolniono przebieg P K→E1 (ZDP)
+06:00:50|Polecenie|Semafor|K|ŁF|PC|Polecenie ruchowe zostało przyjęte : ZDP
+06:00:50|Polecenie|Semafor|K|ŁF|PC|Polecenie poprawne : ZDP – przebieg pociągowy zwolniony natychmiast
+06:00:50|Polecenie|Przebieg|E|P102|ŁW|PC|Polecenie wysłane : POCIĄG
+06:00:50|Zdarzenie|Zwrotnica|9|ŁW|System|Przestawianie do „+” (przebiegowo)
+06:00:50|Zdarzenie|Zwrotnica|10|ŁW|System|Przestawianie do „-” (przebiegowo)
+06:00:50|Zdarzenie|Zwrotnica|11|ŁW|System|Przestawianie do „-” (przebiegowo)
+06:00:50|Zdarzenie|Zwrotnica|8|ŁW|System|Przestawianie do „+” (przebiegowo)
+06:00:50|Polecenie|Przebieg|E|P102|ŁW|PC|Polecenie ruchowe zostało przyjęte : POCIĄG
+06:00:50|Polecenie|Przebieg|E|P102|ŁW|PC|Polecenie poprawne : POCIĄG – przebieg P E→P102 w realizacji, V = 40 km/h
+06:00:50|Polecenie|Przebieg|U|L1|ŁW|PC|Polecenie wysłane : POCIĄG
+06:00:50|Zdarzenie|Zwrotnica|60|ŁW|System|Przestawianie do „+” (przebiegowo)
+06:00:50|Zdarzenie|Zwrotnica|61|ŁW|System|Przestawianie do „+” (przebiegowo)
+06:00:50|Polecenie|Przebieg|U|L1|ŁW|PC|Polecenie ruchowe zostało przyjęte : POCIĄG
+06:00:50|Polecenie|Przebieg|U|L1|ŁW|PC|Polecenie poprawne : POCIĄG – przebieg P U→L1 w realizacji, V = 40 km/h
+06:00:55|Zdarzenie|Zwrotnica|8|ŁW|System|Kontrola położenia „+”
+06:00:55|Zdarzenie|Zwrotnica|9|ŁW|System|Kontrola położenia „+”
+06:00:55|Zdarzenie|Zwrotnica|10|ŁW|System|Kontrola położenia „-”
+06:00:55|Zdarzenie|Zwrotnica|11|ŁW|System|Kontrola położenia „-”
+06:00:55|Zdarzenie|Zwrotnica|60|ŁW|System|Kontrola położenia „+”
+06:00:55|Zdarzenie|Zwrotnica|61|ŁW|System|Kontrola położenia „+”
+06:00:55|Zdarzenie|Semafor|U|ŁW|System|Sygnał zezwalający – P U→L1
+06:00:55|Zdarzenie|Semafor|E|ŁW|System|Sygnał zezwalający – P E→P102
+06:01:00|Polecenie|Semafor|U|ŁW|PC|Polecenie wysłane : ZDP
+06:01:00|Zdarzenie|Przebieg|P U→L1|LCS|System|Zwolniono przebieg P U→L1 (ZDP)
+06:01:00|Polecenie|Semafor|U|ŁW|PC|Polecenie ruchowe zostało przyjęte : ZDP
+06:01:00|Polecenie|Semafor|U|ŁW|PC|Polecenie poprawne : ZDP – przebieg pociągowy zwolniony natychmiast
+06:01:00|Polecenie|Semafor|E|ŁW|PC|Polecenie wysłane : ZDP
+06:01:00|Zdarzenie|Przebieg|P E→P102|LCS|System|Zwolniono przebieg P E→P102 (ZDP)
+06:01:00|Polecenie|Semafor|E|ŁW|PC|Polecenie ruchowe zostało przyjęte : ZDP
+06:01:00|Polecenie|Semafor|E|ŁW|PC|Polecenie poprawne : ZDP – przebieg pociągowy zwolniony natychmiast
+06:01:00|Polecenie|Przebieg|G|P102|ŁW|PC|Polecenie wysłane : POCIĄG
+06:01:00|Zdarzenie|Zwrotnica|7|ŁW|System|Przestawianie do „+” (przebiegowo)
+06:01:00|Zdarzenie|Zwrotnica|8|ŁW|System|Przestawianie do „-” (przebiegowo)
+06:01:00|Zdarzenie|Zwrotnica|9|ŁW|System|Przestawianie do „-” (przebiegowo)
+06:01:00|Zdarzenie|Zwrotnica|6|ŁW|System|Przestawianie do „+” (przebiegowo)
+06:01:00|Polecenie|Przebieg|G|P102|ŁW|PC|Polecenie ruchowe zostało przyjęte : POCIĄG
+06:01:00|Polecenie|Przebieg|G|P102|ŁW|PC|Polecenie poprawne : POCIĄG – przebieg P G→P102 w realizacji, V = 40 km/h
+06:01:00|Polecenie|Przebieg|V|L1|ŁW|PC|Polecenie wysłane : POCIĄG
+06:01:00|Zdarzenie|Zwrotnica|56|ŁW|System|Przestawianie do „+” (przebiegowo)
+06:01:00|Zdarzenie|Zwrotnica|57|ŁW|System|Przestawianie do „+” (przebiegowo)
+06:01:00|Polecenie|Przebieg|V|L1|ŁW|PC|Polecenie ruchowe zostało przyjęte : POCIĄG
+06:01:00|Polecenie|Przebieg|V|L1|ŁW|PC|Polecenie poprawne : POCIĄG – przebieg P V→L1 w realizacji, V = 60 km/h
+06:01:05|Zdarzenie|Zwrotnica|6|ŁW|System|Kontrola położenia „+”
+06:01:05|Zdarzenie|Zwrotnica|7|ŁW|System|Kontrola położenia „+”
+06:01:05|Zdarzenie|Zwrotnica|8|ŁW|System|Kontrola położenia „-”
+06:01:05|Zdarzenie|Zwrotnica|9|ŁW|System|Kontrola położenia „-”
+06:01:05|Zdarzenie|Zwrotnica|56|ŁW|System|Kontrola położenia „+”
+06:01:05|Zdarzenie|Zwrotnica|57|ŁW|System|Kontrola położenia „+”
+06:01:05|Zdarzenie|Semafor|V|ŁW|System|Sygnał zezwalający – P V→L1
+06:01:05|Zdarzenie|Semafor|G|ŁW|System|Sygnał zezwalający – P G→P102
+06:01:10|Polecenie|Semafor|V|ŁW|PC|Polecenie wysłane : ZDP
+06:01:10|Zdarzenie|Przebieg|P V→L1|LCS|System|Zwolniono przebieg P V→L1 (ZDP)
+06:01:10|Polecenie|Semafor|V|ŁW|PC|Polecenie ruchowe zostało przyjęte : ZDP
+06:01:10|Polecenie|Semafor|V|ŁW|PC|Polecenie poprawne : ZDP – przebieg pociągowy zwolniony natychmiast
+06:01:10|Polecenie|Semafor|G|ŁW|PC|Polecenie wysłane : ZDP
+06:01:10|Zdarzenie|Przebieg|P G→P102|LCS|System|Zwolniono przebieg P G→P102 (ZDP)
+06:01:10|Polecenie|Semafor|G|ŁW|PC|Polecenie ruchowe zostało przyjęte : ZDP
+06:01:10|Polecenie|Semafor|G|ŁW|PC|Polecenie poprawne : ZDP – przebieg pociągowy zwolniony natychmiast
+06:01:10|Polecenie|Przebieg|H|P102|ŁW|PC|Polecenie wysłane : POCIĄG
+06:01:10|Zdarzenie|Zwrotnica|6|ŁW|System|Przestawianie do „-” (przebiegowo)
+06:01:10|Zdarzenie|Zwrotnica|7|ŁW|System|Przestawianie do „-” (przebiegowo)
+06:01:10|Polecenie|Przebieg|H|P102|ŁW|PC|Polecenie ruchowe zostało przyjęte : POCIĄG
+06:01:10|Polecenie|Przebieg|H|P102|ŁW|PC|Polecenie poprawne : POCIĄG – przebieg P H→P102 w realizacji, V = 40 km/h
+06:01:10|Polecenie|Przebieg|W|L1|ŁW|PC|Polecenie wysłane : POCIĄG
+06:01:10|Zdarzenie|Zwrotnica|63|ŁW|System|Przestawianie do „-” (przebiegowo)
+06:01:10|Zdarzenie|Zwrotnica|62|ŁW|System|Przestawianie do „-” (przebiegowo)
+06:01:10|Polecenie|Przebieg|W|L1|ŁW|PC|Polecenie ruchowe zostało przyjęte : POCIĄG
+06:01:10|Polecenie|Przebieg|W|L1|ŁW|PC|Polecenie poprawne : POCIĄG – przebieg P W→L1 w realizacji, V = 40 km/h
+06:01:15|Zdarzenie|Zwrotnica|6|ŁW|System|Kontrola położenia „-”
+06:01:15|Zdarzenie|Zwrotnica|7|ŁW|System|Kontrola położenia „-”
+06:01:15|Zdarzenie|Zwrotnica|62|ŁW|System|Kontrola położenia „-”
+06:01:15|Zdarzenie|Zwrotnica|63|ŁW|System|Kontrola położenia „-”
+06:01:15|Zdarzenie|Semafor|W|ŁW|System|Sygnał zezwalający – P W→L1
+06:01:15|Zdarzenie|Semafor|H|ŁW|System|Sygnał zezwalający – P H→P102
+06:01:20|Ruch|Blokada liniowa|2C|LCS|System|Łódź Chojny: żądanie pozwolenia na szlak 2C dla pociągu 64410 (Pzk 2C)
+06:01:20|Polecenie|Blokada liniowa|2C|LCS|PC|Polecenie wysłane : PZK
+06:01:20|Odrzucone|Polecenie||ŁW|PC|2C Pzk – semafor H nie wskazuje „Stój” (§20 ust. 4)
+06:01:20|Polecenie|Semafor|W|ŁW|PC|Polecenie wysłane : ZDP
+06:01:20|Zdarzenie|Przebieg|P W→L1|LCS|System|Zwolniono przebieg P W→L1 (ZDP)
+06:01:20|Polecenie|Semafor|W|ŁW|PC|Polecenie ruchowe zostało przyjęte : ZDP
+06:01:20|Polecenie|Semafor|W|ŁW|PC|Polecenie poprawne : ZDP – przebieg pociągowy zwolniony natychmiast
+06:01:20|Polecenie|Semafor|H|ŁW|PC|Polecenie wysłane : ZDP
+06:01:20|Zdarzenie|Przebieg|P H→P102|LCS|System|Zwolniono przebieg P H→P102 (ZDP)
+06:01:20|Polecenie|Semafor|H|ŁW|PC|Polecenie ruchowe zostało przyjęte : ZDP
+06:01:20|Polecenie|Semafor|H|ŁW|PC|Polecenie poprawne : ZDP – przebieg pociągowy zwolniony natychmiast
+06:01:25|Polecenie|Blokada liniowa|2C|LCS|PC|Polecenie wysłane : PZK
+06:01:25|Polecenie|Blokada liniowa|2C|LCS|PC|Polecenie ruchowe zostało przyjęte : PZK
+06:01:25|Polecenie|Blokada liniowa|2C|LCS|PC|Polecenie poprawne : PZK – dano pozwolenie – kierunek PRZYJAZD
+06:01:25|Polecenie|Blokada liniowa|2A|LCS|PC|Polecenie wysłane : WBL
+06:01:25|Odrzucone|Polecenie||LCS|PC|2A Wbl E – odstęp 2A-1 zajęty (§20 ust. 4)
+06:01:25|Ruch|Pociąg|64410|LCS|System|Pociąg 64410 (TOW) wyprawiony z posterunku Łódź Chojny na szlak 2C
+06:02:30|Polecenie|Blokada liniowa|2A|LCS|PC|Polecenie wysłane : WBL
+06:02:30|Odrzucone|Polecenie||LCS|PC|2A Wbl E – odstęp 2A-1 zajęty (§20 ust. 4)
+06:03:35|Polecenie|Blokada liniowa|2A|LCS|PC|Polecenie wysłane : WBL
+06:03:35|Odrzucone|Polecenie||LCS|PC|2A Wbl E – odstęp 2A-1 zajęty (§20 ust. 4)
+06:04:40|Polecenie|Blokada liniowa|2A|LCS|PC|Polecenie wysłane : WBL
+06:04:40|Odrzucone|Polecenie||LCS|PC|2A Wbl E – odstęp 2A-1 zajęty (§20 ust. 4)
+06:05:00|Ruch|Blokada liniowa|2O|LCS|System|Łódź Olechów: żądanie pozwolenia na szlak 2O dla pociągu 46021 (Pzk 2O)
+06:05:00|Polecenie|Blokada liniowa|2O|LCS|PC|Polecenie wysłane : PZK
+06:05:00|Polecenie|Blokada liniowa|2O|LCS|PC|Polecenie ruchowe zostało przyjęte : PZK
+06:05:00|Polecenie|Blokada liniowa|2O|LCS|PC|Polecenie poprawne : PZK – dano pozwolenie – kierunek PRZYJAZD
+06:05:00|Ruch|Pociąg|46021|LCS|System|Pociąg 46021 (TOW) wyprawiony z posterunku Łódź Olechów na szlak 2O
+06:05:45|Polecenie|Blokada liniowa|2A|LCS|PC|Polecenie wysłane : WBL
+06:05:45|Odrzucone|Polecenie||LCS|PC|2A Wbl E – odstęp 2A-1 zajęty (§20 ust. 4)
+06:06:50|Polecenie|Blokada liniowa|2A|LCS|PC|Polecenie wysłane : WBL
+06:06:50|Odrzucone|Polecenie||LCS|PC|2A Wbl E – odstęp 2A-1 zajęty (§20 ust. 4)
+06:07:50|Ruch|Pociąg|19213|LCS|System|Pociąg 19213 (PR) wyprawiony z posterunku Łódź Chojny na szlak 2C
+06:07:55|Polecenie|Blokada liniowa|2A|LCS|PC|Polecenie wysłane : WBL
+06:07:55|Odrzucone|Polecenie||LCS|PC|2A Wbl E – odstęp 2A-1 zajęty (§20 ust. 4)
+06:09:00|Polecenie|Blokada liniowa|2A|LCS|PC|Polecenie wysłane : WBL
+06:09:00|Odrzucone|Polecenie||LCS|PC|2A Wbl E – odstęp 2A-1 zajęty (§20 ust. 4)
+06:09:20|Ruch|Pociąg|19210|LCS|System|Pociąg 19210 (PR) wyprawiony z posterunku Łódź Andrzejów na szlak 2A
+06:10:05|Polecenie|Blokada liniowa|2A|LCS|PC|Polecenie wysłane : WBL
+06:10:05|Odrzucone|Polecenie||LCS|PC|2A Wbl E – odstęp 2A-1 zajęty (§20 ust. 4)
+06:11:10|Polecenie|Blokada liniowa|2A|LCS|PC|Polecenie wysłane : WBL
+06:11:10|Odrzucone|Polecenie||LCS|PC|2A Wbl E – odstęp 2A-1 zajęty (§20 ust. 4)
+06:12:15|Polecenie|Blokada liniowa|2A|LCS|PC|Polecenie wysłane : WBL
+06:12:15|Odrzucone|Polecenie||LCS|PC|2A Wbl E – odstęp 2A-1 zajęty (§20 ust. 4)
+06:13:20|Polecenie|Blokada liniowa|2A|LCS|PC|Polecenie wysłane : WBL
+06:13:20|Odrzucone|Polecenie||LCS|PC|2A Wbl E – odstęp 2A-1 zajęty (§20 ust. 4)
+06:14:25|Polecenie|Blokada liniowa|2A|LCS|PC|Polecenie wysłane : WBL
+06:14:25|Odrzucone|Polecenie||LCS|PC|2A Wbl E – odstęp 2A-1 zajęty (§20 ust. 4)

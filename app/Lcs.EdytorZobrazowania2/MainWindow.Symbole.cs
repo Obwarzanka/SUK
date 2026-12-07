@@ -258,6 +258,7 @@ public partial class MainWindow
             if (ObrSymbole.RolaOpisu(typ) != null) EdytujOpis(el.Id);
             else Message($"Wstawiono: {ObrSymbole.NazwaTypu(typ)}");
         };
+        View.ElementNaInnyOdcinek += (id, na, t, k) => Ch("Przesunięcie symbolu", o => { var el = o.Elementy.FirstOrDefault(x => x.Id == id); if (el == null || ObrGraf.Odcinek(o, na) == null) return; el.Na = na; el.T = t; el.Kier = k; });
         View.ElementMoved += (id, t, p) => Ch("Przesunięcie symbolu", o => { var el = o.Elementy.FirstOrDefault(x => x.Id == id); if (el == null) return; if (p != null) el.P = p; else el.T = t; });
         View.ElementResized += UstawRozmiar;
         View.OpisMoved += (id, idx, d) => Ch("Przesunięcie opisu", o => { var el = o.Elementy.FirstOrDefault(x => x.Id == id); if (el != null && idx < el.Opisy.Count) el.Opisy[idx].D = d; });

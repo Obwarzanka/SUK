@@ -28,6 +28,31 @@ public sealed class ObrMapaGry
     public static string PlikDla(string zob) => zob == null ? null
         : zob.EndsWith(".zob.json", StringComparison.OrdinalIgnoreCase) ? zob[..^".zob.json".Length] + ".simrail.json" : zob + ".simrail.json";
 
+    /// <summary>Pliki gry obok zobrazowania (mapa, stan przypięć, podręczne wyniki konwertera) – rozszerzenia po „&lt;układ&gt;”.</summary>
+    public static readonly string[] PlikiObok = { ".simrail.json", ".przypiecia_gry.json", ".topologia_gry.json", ".stacje_gry.json" };
+
+    static string Baza(string zob) => zob.EndsWith(".zob.json", StringComparison.OrdinalIgnoreCase) ? zob[..^".zob.json".Length] : zob;
+
+    /// <summary>
+    /// „Zapisz jako” zobrazowania pod inną nazwą: pliki gry (<see cref="PlikiObok"/>) idą za nim – mapa szukana jest tylko obok
+    /// zobrazowania (uwaga właściciela 2026-12-07: po zapisie pod nową nazwą zniknęła zakładka Gra). Mapa już leżąca pod nową nazwą
+    /// zostaje w .bak. Zwraca liczbę skopiowanych plików.
+    /// </summary>
+    public static int KopiujObok(string zZob, string doZob)
+    {
+        if (zZob == null || doZob == null) return 0;
+        string z = Baza(Path.GetFullPath(zZob)), d = Baza(Path.GetFullPath(doZob));
+        if (string.Equals(z, d, StringComparison.OrdinalIgnoreCase)) return 0;
+        int n = 0;
+        foreach (var r in PlikiObok)
+        {
+            if (!File.Exists(z + r)) continue;
+            if (r == ".simrail.json" && File.Exists(d + r)) File.Copy(d + r, d + r + ".bak", true);
+            File.Copy(z + r, d + r, true); n++;
+        }
+        return n;
+    }
+
     /// <summary>Mapa obok zobrazowania; null – nie ma (zobrazowanie spoza SimRail).</summary>
     public static ObrMapaGry Wczytaj(string zob)
     {
@@ -143,11 +168,15 @@ public sealed class ObrMapaGry
     {
         if (root["obrazy"] is not JsonObject ob) return;
         foreach (var (_, on) in ob)
+        {
+            // domyślny posterunek obrazu dołączonego zobrazowania idzie za kodem
+            if (on is JsonObject oo && oo["posterunek"]?.GetValue<string>() == byl) { if (nowy == null) oo.Remove("posterunek"); else oo["posterunek"] = nowy; }
             if (on?["posterunekEl"] is JsonObject pe)
                 foreach (var (_, gn) in pe)
                     if (gn is JsonObject g)
                         foreach (var id in g.Where(kv => kv.Value?.GetValue<string>() == byl).Select(kv => kv.Key).ToList())
                             if (nowy == null) g.Remove(id); else g[id] = nowy;
+        }
     }
 
     /// <summary>Posterunek elementu / odcinka wybrany ręcznie (kod) albo null – automatycznie (konwerter).</summary>
@@ -237,6 +266,124 @@ public sealed class ObrMapaGry
         if (string.IsNullOrWhiteSpace(typ)) b.Remove(k); else b[k] = typ;
     }
 
+    /// <summary>
+    /// Pamięć przypięć na przerysowanie (uwaga właściciela 2026-12-07: po usunięciu i narysowaniu toru od nowa przypięcia ginęły):
+    /// położenie każdego przypiętego odcinka („geom”: x1, y1, x2, y2) i numer każdego przypiętego elementu („numery”: „zwr:12” → ID gry).
+    /// Wpisy usuniętych odcinków / elementów zostają – konwerter daje nowemu odcinkowi w tym samym miejscu obiekt gry starego
+    /// (stan „położenie”), nowemu elementowi o tym numerze – obiekt starego („numer”). Bez zapisu (<see cref="Zapisz"/>).
+    /// </summary>
+    public void Pamietaj(ObrObraz o)
+    {
+        if (o == null) return;
+        var od = Grupa(o.Id, Odcinki, false); var el = Grupa(o.Id, Elementy, false);
+        if (od == null && el == null) return;
+        var ob = (JsonObject)root["obrazy"]![o.Id]!;
+        if (od != null)
+        {
+            if (ob["geom"] is not JsonObject g) ob["geom"] = g = new JsonObject();
+            foreach (var e in o.Odcinki)
+                if (od[e.Id]?.GetValue<string>() is string gra && gra != Bez && e.Pkt.Count == 0)
+                {
+                    var (a, b) = ObrGraf.Konce(o, e);
+                    g[e.Id] = new JsonArray(a[0], a[1], b[0], b[1]);
+                }
+        }
+        if (el != null)
+        {
+            if (ob["numery"] is not JsonObject nr) ob["numery"] = nr = new JsonObject();
+            foreach (var e in o.Elementy)
+            {
+                var rodz = RodzajElementu(e.Typ);
+                var tekst = e.Opisy.FirstOrDefault(d => !string.IsNullOrWhiteSpace(d.Tekst))?.Tekst?.Trim();
+                if (rodz is null or Blokada || string.IsNullOrEmpty(tekst) || el[e.Id]?.GetValue<string>() is not string gra || gra == Bez) continue;
+                var k = $"{rodz}:{tekst}";
+                if (nr[k] is not JsonArray l) nr[k] = l = new JsonArray();
+                if (!l.Any(x => x?.GetValue<string>() == gra)) l.Add(gra);
+            }
+        }
+    }
+
+    /// <summary>Kopia „geom” obrazu (null – brak) – do cofnięcia przeskalowania (mapa nie należy do cofania zobrazowania).</summary>
+    public JsonObject Geom(string obraz) => root["obrazy"]?[obraz]?["geom"]?.DeepClone() as JsonObject;
+
+    /// <summary>„geom” obrazu z kopii (<see cref="Geom"/>); null – usunięcie. Bez zapisu.</summary>
+    public void UstawGeom(string obraz, JsonObject g)
+    {
+        if (root["obrazy"]?[obraz] is not JsonObject o) return;
+        if (g == null) o.Remove("geom"); else o["geom"] = g.DeepClone();
+    }
+
+    /// <summary>
+    /// Przeskalowanie zapamiętanych położeń odcinków obrazu (<see cref="ObrSkala"/>) – także usuniętych, żeby konwerter po przerysowaniu
+    /// znalazł obiekt gry w nowym miejscu. Bez zapisu.
+    /// </summary>
+    public void SkalujGeom(string obraz, Func<int, int> fx, Func<int, int> fy)
+    {
+        if (root["obrazy"]?[obraz]?["geom"] is not JsonObject g) return;
+        foreach (var (_, v) in g.ToList())
+            if (v is JsonArray a)
+                for (int i = 0; i < a.Count; i++)
+                    if (a[i] is JsonValue x && x.TryGetValue<double>(out var d)) a[i] = (i % 2 == 0 ? fx : fy)((int)Math.Round(d));
+    }
+
+    /// <summary>Mapa utworzona w edytorze (brak ID gry przy torze = jeszcze nieprzypięty), nie z pulpitu gry.</summary>
+    public bool ZEdytora => root["zrodlo"]?.GetValue<string>() == "edytor" || (root["opis"]?.GetValue<string>() ?? "").Contains("Utworzona w edytorze");
+
+    /// <summary>
+    /// Dołączenie mapy innego zobrazowania (<see cref="ObrLaczenie"/>): jej posterunki (nowe kody) dochodzą do listy, mapy obrazów – pod nowymi id
+    /// (<paramref name="noweId"/>: id obrazu w <paramref name="inna"/> → id w tym zobrazowaniu) z domyślnym posterunkiem obrazu („posterunek” –
+    /// główny posterunek <paramref name="inna"/>) i źródłem („zrodlo”: gra / edytor), typy blokad – brakujące. Zapis od razu. Zwraca uwagi.
+    /// </summary>
+    public List<string> Dolacz(ObrMapaGry inna, IReadOnlyDictionary<string, string> noweId)
+    {
+        var uwagi = new List<string>();
+        var l = Posterunki; var pi = inna.Posterunki;
+        var kody = new Dictionary<string, string>();     // kod w dołączanej mapie → kod tutaj
+        foreach (var p in pi)
+        {
+            var jest = l.FirstOrDefault(x => string.Equals(x.Nazwa, p.Nazwa, StringComparison.CurrentCultureIgnoreCase));
+            if (jest != null) { kody[p.Kod] = jest.Kod; continue; }            // ten sam posterunek gry – jego kod
+            var kod = p.Kod;
+            if (l.Any(x => x.Kod == kod))
+            {
+                // ten sam kod, inny posterunek (np. „GEN” z pulpit_do_zob.py) – nowy kod z inicjałów nazwy; zmiana w zakładce Gra
+                var baza = new string(p.Nazwa.Split(new[] { ' ', '_', '-', '.' }, StringSplitOptions.RemoveEmptyEntries).Select(w => char.ToUpperInvariant(w[0])).Where(char.IsLetterOrDigit).ToArray());
+                if (baza.Length < 2) baza = new string(p.Nazwa.Where(char.IsLetter).Take(2).ToArray()).ToUpperInvariant();
+                if (baza.Length < 2) baza = kod;
+                kod = baza;
+                for (int n = 2; l.Any(x => x.Kod == kod); n++) kod = baza + n;
+                uwagi.Add($"kod {p.Kod} ma już posterunek „{l.First(x => x.Kod == p.Kod).Nazwa}” – „{p.Nazwa}” dostał kod {kod} (zmiana: zakładka Gra, Posterunki)");
+            }
+            kody[p.Kod] = kod;
+            l.Add(new PosterunekGry(p.Nazwa, kod));
+        }
+        string Kod(string k) => k != null && kody.TryGetValue(k, out var n) ? n : k;
+        if (root["obrazy"] is not JsonObject ob) root["obrazy"] = ob = new JsonObject();
+        foreach (var (stary, nowy) in noweId)
+        {
+            var o = inna.root["obrazy"]?[stary]?.DeepClone() as JsonObject ?? new JsonObject();
+            o["posterunek"] = o["posterunek"]?.GetValue<string>() is string pk ? Kod(pk) : pi.Count > 0 ? Kod(pi[0].Kod) : null;
+            if (o["posterunek"] == null) o.Remove("posterunek");
+            if (o["posterunekEl"] is JsonObject pe)
+                foreach (var (_, gn) in pe)
+                    if (gn is JsonObject g)
+                        foreach (var (id, v) in g.ToList()) g[id] = Kod(v?.GetValue<string>());
+            o["zrodlo"] ??= inna.ZEdytora ? "edytor" : "gra";
+            ob[nowy] = o;
+        }
+        if (inna.root["blokady"] is JsonObject bi && bi.Count > 0)
+        {
+            if (root["blokady"] is not JsonObject b) root["blokady"] = b = new JsonObject();
+            foreach (var (k, v) in bi)
+                if (!b.Any(x => string.Equals(x.Key, k, StringComparison.OrdinalIgnoreCase))) b[k] = v?.DeepClone();
+        }
+        ZapiszPosterunki(l);
+        return uwagi;
+    }
+
+    /// <summary>Domyślny posterunek obrazu dołączonego z innego zobrazowania (kod) albo null – główny.</summary>
+    public string PosterunekObrazu(string obraz) => root["obrazy"]?[obraz]?["posterunek"]?.GetValue<string>();
+
     public void Zapisz()
     {
         // poprzednia wersja – raz na otwarcie mapy (.bak), jak przy zapisie zobrazowania
@@ -268,8 +415,21 @@ public sealed class ObrMapaGry
 public sealed class ObrStanGry
 {
     /// <param name="Post">kod posterunku (kilka posterunków w zobrazowaniu); PostZ – skąd: reczny, gra, prefiks, sasiedzi, tor, glowny.</param>
-    public sealed record Poz(string Gra, string Stan, IReadOnlyList<string> Kandydaci, string Post = null, string PostZ = null);
-    public const string Mapa = "mapa", Numer = "numer", Polozenie = "polozenie", Sasiedzi = "sasiedzi", BezObiektu = "bez", Brak = "brak", Niejednoznaczny = "niejednoznaczny";
+    /// <param name="Podzial">propozycja podziału odcinka z topologii gry: punkty (od końca A) i obwody kolejnych części.</param>
+    /// <param name="Topologia">obwód z topologii gry inny niż w mapie (uwaga, bez zmiany).</param>
+    public sealed record Poz(string Gra, string Stan, IReadOnlyList<string> Kandydaci, string Post = null, string PostZ = null,
+                             PodzialGry Podzial = null, string Topologia = null);
+    /// <summary>
+    /// Propozycja podziału odcinka rysunku na granicach obwodów gry (zob_do_suk.py / topologia_gry.py). <paramref name="Zgodne"/> – przypięcia
+    /// z mapy zgodne z podziałem, choć to nie obwody części (import .ebis: tor gry tNNNN leżący na obwodach z propozycji).
+    /// </summary>
+    public sealed record PodzialGry(IReadOnlyList<int[]> Punkty, IReadOnlyList<string> Obwody, IReadOnlyList<string> Zgodne = null)
+    {
+        /// <summary>Przypięcie z mapy nie przeczy podziałowi: obwód jednej z części albo tor zgodny wg konwertera.</summary>
+        public bool Zgadza(string gra) => Obwody.Contains(gra) || (Zgodne?.Contains(gra) ?? false);
+    }
+    public const string Mapa = "mapa", Numer = "numer", Polozenie = "polozenie", Sasiedzi = "sasiedzi", BezObiektu = "bez", Brak = "brak", Niejednoznaczny = "niejednoznaczny",
+                        Topologia = "topologia";
 
     public string Plik { get; private init; }
     public DateTime Utworzono { get; private init; }
@@ -292,10 +452,23 @@ public sealed class ObrStanGry
                         foreach (var (id, v) in g)
                             s.poz[(oid, rodz, id)] = new Poz(v?["gra"]?.GetValue<string>(), v?["stan"]?.GetValue<string>() ?? Brak,
                                 (v?["kandydaci"] as JsonArray)?.Select(x => x?.GetValue<string>()).Where(x => x != null).ToList() ?? new List<string>(),
-                                v?["post"]?.GetValue<string>(), v?["postZ"]?.GetValue<string>());
+                                v?["post"]?.GetValue<string>(), v?["postZ"]?.GetValue<string>(), CzytajPodzial(v?["podzial"]), v?["topologia"]?.GetValue<string>());
         if (r["nieumieszczone"] is JsonArray n) s.Nieumieszczone.AddRange(n.Select(x => x?.GetValue<string>()).Where(x => x != null));
         return s;
     }
+
+    static PodzialGry CzytajPodzial(JsonNode n)
+    {
+        if (n?["punkty"] is not JsonArray p || n["obwody"] is not JsonArray ob) return null;
+        var pk = p.OfType<JsonArray>().Where(x => x.Count >= 2).Select(x => new[] { x[0]!.GetValue<int>(), x[1]!.GetValue<int>() }).ToList();
+        var o = ob.Select(x => x?.GetValue<string>()).ToList();
+        var zg = (n["zgodne"] as JsonArray)?.Select(x => x?.GetValue<string>()).Where(x => !string.IsNullOrEmpty(x)).ToList();
+        return pk.Count > 0 && o.Count == pk.Count + 1 && o.All(x => !string.IsNullOrEmpty(x)) ? new PodzialGry(pk, o, zg) : null;
+    }
+
+    /// <summary>Propozycje z topologii gry na obrazie: podziały odcinków i przypięcia całych odcinków (stan „topologia”).</summary>
+    public IEnumerable<(string Id, Poz P)> PropozycjeTopologii(string obraz) =>
+        Obrazu(obraz).Where(x => x.Rodzaj == ObrMapaGry.Odcinki && (x.P.Podzial != null || x.P.Stan == Topologia)).Select(x => (x.Id, x.P));
 
     public Poz Stan(string obraz, string rodzaj, string id) => poz.TryGetValue((obraz, rodzaj, id), out var p) ? p : null;
 
@@ -305,7 +478,13 @@ public sealed class ObrStanGry
         var p = Stan(obraz, rodzaj, id);
         poz[(obraz, rodzaj, id)] = (gra == null ? new Poz(null, Brak, p?.Kandydaci ?? Array.Empty<string>())
                                     : gra == ObrMapaGry.Bez ? new Poz(null, BezObiektu, Array.Empty<string>()) : new Poz(gra, Mapa, Array.Empty<string>()))
-                                   with { Post = p?.Post, PostZ = p?.PostZ };
+                                   with { Post = p?.Post, PostZ = p?.PostZ, Podzial = p?.Podzial, Topologia = p?.Topologia };
+    }
+
+    /// <summary>Pozycja stanu wprost (cofnięcie przyjęcia propozycji z topologii); null – usunięta.</summary>
+    public void UstawPoz(string obraz, string rodzaj, string id, Poz p)
+    {
+        if (p == null) poz.Remove((obraz, rodzaj, id)); else poz[(obraz, rodzaj, id)] = p;
     }
 
     /// <summary>Po ręcznym wyborze posterunku w edytorze (kod; null – automatycznie: do „Przelicz” posterunek nieznany).</summary>
@@ -319,7 +498,7 @@ public sealed class ObrStanGry
     public static string OpisPost(string z) => z switch
     {
         "reczny" => "wybrany ręcznie", "gra" => "z gry", "prefiks" => "po prefiksie nastawni w ID", "sasiedzi" => "po sąsiednich odcinkach",
-        "tor" => "z toru, na którym stoi", "glowny" => "główny (nic nie wskazuje innego)", null => "nieznany – Przelicz (F5)", _ => z,
+        "tor" => "z toru, na którym stoi", "glowny" => "główny (nic nie wskazuje innego)", "obraz" => "posterunek obrazu (dołączone zobrazowanie)", null => "nieznany – Przelicz (F5)", _ => z,
     };
 
     public IEnumerable<(string Rodzaj, string Id, Poz P)> Obrazu(string obraz) =>
@@ -330,7 +509,7 @@ public sealed class ObrStanGry
 
     public static string Opis(string stan) => stan switch
     {
-        Mapa => "z mapy", Numer => "po numerze z opisu", Polozenie => "po położeniu (leży na odcinku z gry)", Sasiedzi => "po sąsiadach (ten sam obwód po obu końcach)",
+        Mapa => "z mapy", Numer => "po numerze z opisu", Polozenie => "po położeniu (leży na odcinku z gry)", Topologia => "po topologii gry (droga między zwrotnicami)", Sasiedzi => "po sąsiadach (ten sam obwód po obu końcach)",
         BezObiektu => "świadomie bez obiektu gry", Niejednoznaczny => "do wyjaśnienia – numer niejednoznaczny", Brak => "brak obiektu gry", _ => stan,
     };
 }

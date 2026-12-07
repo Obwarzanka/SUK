@@ -1,0 +1,815 @@
+{
+  "version": 2,
+  "ut": "Zgierz_Północ.ut.json",
+  "utZapis": "2026-12-07T08:34:44.2197447+01:00",
+  "siatka": 8,
+  "obrazy": [
+    {
+      "id": "14b04676",
+      "nazwa": "Zgierz Północ",
+      "rodzaj": "szczegolowy",
+      "posterunki": [],
+      "szer": 1920,
+      "wys": 1080,
+      "opisyOdcinkow": "nazadanie",
+      "rzedy": [],
+      "strefy": [
+        {
+          "rodzaj": "polecenia",
+          "prost": [
+            1440,
+            0,
+            480,
+            160
+          ]
+        }
+      ],
+      "wezly": [
+        {
+          "id": "5101d4ae",
+          "p": [
+            336,
+            368
+          ]
+        },
+        {
+          "id": "c795858b",
+          "p": [
+            400,
+            464
+          ]
+        },
+        {
+          "id": "b7e7116e",
+          "p": [
+            328,
+            560
+          ]
+        },
+        {
+          "id": "bf2f5a77",
+          "p": [
+            752,
+            368
+          ]
+        },
+        {
+          "id": "57861171",
+          "p": [
+            736,
+            464
+          ]
+        },
+        {
+          "id": "85a9d485",
+          "p": [
+            888,
+            464
+          ]
+        },
+        {
+          "id": "c5fa391b",
+          "p": [
+            40,
+            368
+          ]
+        },
+        {
+          "id": "05223629",
+          "p": [
+            952,
+            368
+          ]
+        },
+        {
+          "id": "a56af0bb",
+          "p": [
+            288,
+            368
+          ]
+        },
+        {
+          "id": "80de4638",
+          "p": [
+            176,
+            368
+          ]
+        },
+        {
+          "id": "77eac557",
+          "p": [
+            136,
+            368
+          ]
+        },
+        {
+          "id": "8ba0822a",
+          "p": [
+            376,
+            368
+          ]
+        },
+        {
+          "id": "59448eb7",
+          "p": [
+            632,
+            368
+          ]
+        },
+        {
+          "id": "7f7355cb",
+          "p": [
+            384,
+            464
+          ]
+        },
+        {
+          "id": "f4cf238d",
+          "p": [
+            344,
+            376
+          ]
+        },
+        {
+          "id": "366922fb",
+          "p": [
+            344,
+            456
+          ]
+        },
+        {
+          "id": "14391839",
+          "p": [
+            352,
+            464
+          ]
+        },
+        {
+          "id": "8fc26f51",
+          "p": [
+            448,
+            464
+          ]
+        },
+        {
+          "id": "64ad0d7e",
+          "p": [
+            504,
+            464
+          ]
+        },
+        {
+          "id": "602d4a32",
+          "p": [
+            632,
+            464
+          ]
+        },
+        {
+          "id": "1942be99",
+          "p": [
+            672,
+            464
+          ]
+        },
+        {
+          "id": "13dff29d",
+          "p": [
+            392,
+            472
+          ]
+        },
+        {
+          "id": "a2a8eafe",
+          "p": [
+            392,
+            552
+          ]
+        },
+        {
+          "id": "7be71a04",
+          "p": [
+            384,
+            560
+          ]
+        },
+        {
+          "id": "435d5076",
+          "p": [
+            800,
+            368
+          ]
+        },
+        {
+          "id": "df7917b6",
+          "p": [
+            856,
+            368
+          ]
+        },
+        {
+          "id": "c6d155d0",
+          "p": [
+            744,
+            376
+          ]
+        },
+        {
+          "id": "b22407e3",
+          "p": [
+            800,
+            464
+          ]
+        },
+        {
+          "id": "5d6ada6a",
+          "p": [
+            744,
+            456
+          ]
+        },
+        {
+          "id": "48d9e4f7",
+          "p": [
+            712,
+            368
+          ]
+        },
+        {
+          "id": "2a1ae357",
+          "p": [
+            744,
+            432
+          ]
+        }
+      ],
+      "odcinki": [
+        {
+          "id": "55512e5d",
+          "a": "5101d4ae",
+          "b": "a56af0bb",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "098cc8bb",
+          "a": "a56af0bb",
+          "b": "80de4638",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "58d571f7",
+          "a": "80de4638",
+          "b": "77eac557",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "fd8d25a1",
+          "a": "77eac557",
+          "b": "c5fa391b",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "9fc60fa0",
+          "a": "5101d4ae",
+          "b": "8ba0822a",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "052af33b",
+          "a": "8ba0822a",
+          "b": "59448eb7",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "adbd4365",
+          "a": "59448eb7",
+          "b": "48d9e4f7",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "f2d34fea",
+          "a": "48d9e4f7",
+          "b": "bf2f5a77",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "aa24ae16",
+          "a": "5101d4ae",
+          "b": "f4cf238d",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "48e1c8f4",
+          "a": "f4cf238d",
+          "b": "366922fb",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "f5b7d011",
+          "a": "366922fb",
+          "b": "14391839",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "5329b7d6",
+          "a": "14391839",
+          "b": "7f7355cb",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "0bcc36cc",
+          "a": "7f7355cb",
+          "b": "c795858b",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "2e3564ff",
+          "a": "c795858b",
+          "b": "8fc26f51",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "e8f970a0",
+          "a": "8fc26f51",
+          "b": "64ad0d7e",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "8564e13e",
+          "a": "64ad0d7e",
+          "b": "602d4a32",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "d80ee25e",
+          "a": "602d4a32",
+          "b": "1942be99",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "497e4f96",
+          "a": "1942be99",
+          "b": "57861171",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "dae96a81",
+          "a": "c795858b",
+          "b": "13dff29d",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "9aa844ae",
+          "a": "13dff29d",
+          "b": "a2a8eafe",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "b9eda305",
+          "a": "a2a8eafe",
+          "b": "7be71a04",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "e99fb225",
+          "a": "7be71a04",
+          "b": "b7e7116e",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "82776c5e",
+          "a": "bf2f5a77",
+          "b": "435d5076",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "e5055ac9",
+          "a": "435d5076",
+          "b": "df7917b6",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "e548d141",
+          "a": "df7917b6",
+          "b": "05223629",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "c8c345f6",
+          "a": "bf2f5a77",
+          "b": "c6d155d0",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "52f4ffa7",
+          "a": "c6d155d0",
+          "b": "2a1ae357",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "5918371a",
+          "a": "2a1ae357",
+          "b": "5d6ada6a",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "faba447a",
+          "a": "57861171",
+          "b": "b22407e3",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "1e7262ec",
+          "a": "b22407e3",
+          "b": "85a9d485",
+          "pkt": [],
+          "styl": "ciagly"
+        },
+        {
+          "id": "e770dccc",
+          "a": "57861171",
+          "b": "5d6ada6a",
+          "pkt": [],
+          "styl": "ciagly"
+        }
+      ],
+      "elementy": [
+        {
+          "id": "3449df92",
+          "typ": "zwrotnica",
+          "na": "5101d4ae",
+          "t": 0,
+          "kier": 1,
+          "opisy": [
+            {
+              "rola": "numer",
+              "tekst": "1",
+              "d": [
+                -8,
+                -13
+              ]
+            }
+          ]
+        },
+        {
+          "id": "014ad6a3",
+          "typ": "zwrotnica",
+          "na": "c795858b",
+          "t": 0,
+          "kier": 1,
+          "opisy": [
+            {
+              "rola": "numer",
+              "tekst": "2",
+              "d": [
+                -8,
+                -13
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ea30484b",
+          "typ": "zwrotnica",
+          "na": "57861171",
+          "t": 0,
+          "kier": 1,
+          "opisy": [
+            {
+              "rola": "numer",
+              "tekst": "3",
+              "d": [
+                -8,
+                13
+              ]
+            }
+          ]
+        },
+        {
+          "id": "8e05b84c",
+          "typ": "zwrotnica",
+          "na": "bf2f5a77",
+          "t": 0,
+          "kier": 1,
+          "opisy": [
+            {
+              "rola": "numer",
+              "tekst": "4",
+              "d": [
+                -8,
+                -13
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ca23ad09",
+          "typ": "semafor",
+          "na": "e5055ac9",
+          "t": 1,
+          "kier": -1,
+          "styl": "wjazdowy",
+          "opisy": [
+            {
+              "rola": "nazwa",
+              "tekst": "P",
+              "d": [
+                0,
+                -16
+              ]
+            }
+          ]
+        },
+        {
+          "id": "220958fa",
+          "typ": "semafor",
+          "na": "58d571f7",
+          "t": 1,
+          "kier": -1,
+          "styl": "wjazdowy",
+          "opisy": [
+            {
+              "rola": "nazwa",
+              "tekst": "B",
+              "d": [
+                0,
+                17
+              ]
+            }
+          ]
+        },
+        {
+          "id": "66fd38dc",
+          "typ": "semafor",
+          "na": "9fc60fa0",
+          "t": 1,
+          "kier": -1,
+          "styl": "manewrowy",
+          "opisy": [
+            {
+              "rola": "nazwa",
+              "tekst": "E",
+              "d": [
+                0,
+                -16
+              ]
+            }
+          ]
+        },
+        {
+          "id": "e698b8ca",
+          "typ": "semafor",
+          "na": "052af33b",
+          "t": 1,
+          "kier": 1,
+          "styl": "manewrowy",
+          "opisy": [
+            {
+              "rola": "nazwa",
+              "tekst": "K",
+              "d": [
+                0,
+                17
+              ]
+            }
+          ]
+        },
+        {
+          "id": "2dc95ae4",
+          "typ": "semafor",
+          "na": "8564e13e",
+          "t": 0,
+          "kier": -1,
+          "styl": "manewrowy",
+          "opisy": [
+            {
+              "rola": "nazwa",
+              "tekst": "D",
+              "d": [
+                0,
+                -16
+              ]
+            }
+          ]
+        },
+        {
+          "id": "1081aecf",
+          "typ": "semafor",
+          "na": "8564e13e",
+          "t": 1,
+          "kier": 1,
+          "styl": "manewrowy",
+          "opisy": [
+            {
+              "rola": "nazwa",
+              "tekst": "L",
+              "d": [
+                0,
+                17
+              ]
+            }
+          ]
+        },
+        {
+          "id": "b26265e6",
+          "typ": "tarcza",
+          "na": "1e7262ec",
+          "t": 0.6364,
+          "kier": -1,
+          "opisy": [
+            {
+              "rola": "nazwa",
+              "tekst": "1",
+              "d": [
+                0,
+                -16
+              ]
+            }
+          ]
+        },
+        {
+          "id": "0338ebd3",
+          "typ": "koziol",
+          "na": "b7e7116e",
+          "t": 0,
+          "kier": 1,
+          "p": [
+            328,
+            560
+          ],
+          "opisy": []
+        },
+        {
+          "id": "a701c351",
+          "typ": "koziol",
+          "na": "85a9d485",
+          "t": 0,
+          "kier": 1,
+          "p": [
+            888,
+            464
+          ],
+          "opisy": []
+        },
+        {
+          "id": "1934d442",
+          "typ": "polePip",
+          "t": 0,
+          "kier": 1,
+          "p": [
+            64,
+            288
+          ],
+          "rozm": [
+            80,
+            64
+          ],
+          "opisy": []
+        },
+        {
+          "id": "843867e2",
+          "typ": "polePip",
+          "t": 0,
+          "kier": 1,
+          "p": [
+            848,
+            288
+          ],
+          "rozm": [
+            80,
+            64
+          ],
+          "opisy": []
+        },
+        {
+          "id": "65e0d7b8",
+          "typ": "przejazd",
+          "t": 0,
+          "kier": 1,
+          "p": [
+            216,
+            336
+          ],
+          "rozm": [
+            0,
+            96
+          ],
+          "opisy": [
+            {
+              "rola": "numer",
+              "tekst": "17.797",
+              "d": [
+                0,
+                -16
+              ]
+            }
+          ]
+        },
+        {
+          "id": "4f606cc0",
+          "typ": "napis",
+          "t": 0,
+          "kier": 1,
+          "p": [
+            54,
+            400
+          ],
+          "opisy": [
+            {
+              "rola": "numer",
+              "tekst": "Zgierz",
+              "d": [
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fa023645",
+          "typ": "napis",
+          "t": 0,
+          "kier": 1,
+          "p": [
+            967,
+            400
+          ],
+          "opisy": [
+            {
+              "rola": "numer",
+              "tekst": "Zgierz Kontrewers",
+              "d": [
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "73003329",
+          "typ": "strzalkaBlokady",
+          "na": "fd8d25a1",
+          "t": 0.5,
+          "kier": 1,
+          "opisy": [
+            {
+              "rola": "nazwa",
+              "tekst": "1Z",
+              "d": [
+                0,
+                -20
+              ]
+            }
+          ]
+        },
+        {
+          "id": "54c49448",
+          "typ": "strzalkaBlokady",
+          "na": "e548d141",
+          "t": 0.4166,
+          "kier": 1,
+          "opisy": [
+            {
+              "rola": "nazwa",
+              "tekst": "1Z",
+              "d": [
+                0,
+                -20
+              ]
+            }
+          ]
+        }
+      ],
+      "przypiecia": []
+    }
+  ]
+}

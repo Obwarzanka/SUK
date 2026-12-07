@@ -38,6 +38,9 @@ public class ZobObraz
     public const string OpisNaZadanie = "nazadanie", OpisZawsze = "zawsze", OpisNie = "nie";
     public static readonly (string Key, string Name)[] OpisyRodzaje = { (OpisNaZadanie, "na żądanie dyżurnego (Ie-104)"), (OpisZawsze, "zawsze"), (OpisNie, "nie pokazuj") };
 
+    /// <summary>Wycinki obrazu z edytora wersji 2 (<see cref="ObrObraz.Wycinki"/>) – kilka zakładek pulpitu z jednego rysunku; null – brak.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public List<ObrWycinek> Wycinki { get; set; }
     public List<ZobTor> Tory { get; set; } = new();
     public List<ZobSymbol> Zwrotnice { get; set; } = new();
     public List<ZobSymbol> Sygnalizatory { get; set; } = new();

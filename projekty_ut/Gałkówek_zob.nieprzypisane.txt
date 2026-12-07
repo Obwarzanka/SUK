@@ -1,0 +1,11 @@
+Elementy zobrazowania bez obiektu gry (nie będą sterowane/pokazywane z SimRail):
+Gałkówek: odcinek toru 866d3766 [1912, 912]–[1904, 912] – bez obwodu gry (bez zajętości)
+Gałkówek: odcinek toru 88d3b1e6 [1904, 912]–[1896, 912] – bez obwodu gry (bez zajętości)
+Gałkówek: odcinek toru 245ec9f2 [360, 336]–[448, 336] – bez obwodu gry (bez zajętości)
+Gałkówek: odcinek toru 0f687341 [944, 336]–[1064, 336] – bez obwodu gry (bez zajętości)
+Gałkówek: odcinek toru e04cbd3d [1264, 688]–[1232, 688] – bez obwodu gry (bez zajętości)
+Gałkówek: odcinek toru d20e75b8 [1360, 656]–[1264, 656] – bez obwodu gry (bez zajętości)
+Gałkówek: odcinek toru 1ef745d8 [1264, 656]–[1248, 656] – bez obwodu gry (bez zajętości)
+Gałkówek: odcinek toru a8aa1360 [1248, 656]–[1240, 664] – bez obwodu gry (bez zajętości)
+Gałkówek: odcinek toru 92531b0d [1240, 664]–[1240, 680] – bez obwodu gry (bez zajętości)
+Gałkówek: odcinek toru 28b954a9 [1232, 688]–[1240, 680] – bez obwodu gry (bez zajętości)

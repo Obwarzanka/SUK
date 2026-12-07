@@ -51,6 +51,10 @@ opcjonalnie `skalaX` (rozciągnięcie rysunku w poziomie; domyślnie 1,5). Przy 
 
 Widoczna tylko przy zobrazowaniu z mapą gry (`<układ>.simrail.json` obok). Stan każdego elementu i odcinka z konwertera
 (jedno źródło reguł: `zob_do_suk.py --tylko-przypiecia`): z mapy / po numerze / po położeniu / po sąsiadach / bez obiektu gry / brak.
+Topologia gry (`topologia_gry.py`, wołane z `zob_do_suk.py`): ze zrzutu logiki moda (`zrzut_*.json`, pola `sasiedzi` i `obwody`
+elementów fizycznych) – stan `topologia` (zwrotnica po numerze / sąsiedztwie w grze, odcinek między dwiema zwrotnicami z obiektem gry
+z jedną izolacją) i propozycje podziału (`podzial`: punkty i izolacje części) do przyjęcia w edytorze („Przyjmij podziały i izolacje”).
+Pamięć podręczna `<układ>.topologia_gry.json` obok zobrazowania. Edytor przy „Przelicz” podaje `--zrzuty` (katalog danych moda).
 
 - **Przelicz (F5)** – zapisuje zobrazowanie i liczy stan od nowa (potrzebny Python 3).
 - Zaznacz element (semafor, tarcza, zwrotnica – także klik w rozjazd) albo tor → pole ID gry z kandydatami (najpierw z konwertera,
@@ -70,7 +74,7 @@ Widoczna tylko przy zobrazowaniu z mapą gry (`<układ>.simrail.json` obok). Sta
 |---|---|
 | `posterunek.py`, `posterunek.cmd` | jedno polecenie (wyżej) |
 | `pulpit_do_zob.py` | zrzut pulpitu gry → zobrazowanie + mapa |
-| `zob_do_suk.py` | zobrazowanie + mapa → pulpit SUK; `--tylko-przypiecia`, `--zrzuty`, `--rejestr` |
+| `zob_do_suk.py` | zobrazowanie + mapa → pulpit SUK; `--tylko-przypiecia`, `--zrzuty`, `--rejestr`; obraz podzielony w edytorze na wycinki (zakładki pulpitu) – strona `{POST}{n}.{k}` na wycinek, obiekty te same |
 | `pulpit_do_suk.py`, `pulpit_png.py` | starszy pulpit z siatki EBI (bez edytora), podgląd PNG |
 | `pusty_ut.py` | pusty UT (zastąpiony przez `posterunek nowy`; zostaje dla starych skryptów) |
 | `diagnostyka\` | `zwrotnica.cmd`, `sygnal.cmd` (polecenia do gry przez mod), `przejazdy_*` (podgląd przejazdów, P0) |

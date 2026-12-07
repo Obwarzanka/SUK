@@ -127,6 +127,13 @@ public static partial class Test
         Ok(w.View.SelW.Count == 2 && w.View.SelE.Count == 0, "klik i Shift + klik – dwa końce toru 1");
         w.View.SimClick(S(w, 96, 448), MouseButton.Left, ModifierKeys.Shift);
         Ok(w.View.SelW.Count == 1, "Shift + klik drugi raz – zdjęty z zaznaczenia");
+        w.View.ClearSelection();
+        w.View.SimClick(S(w, 1000, 672), MouseButton.Left, ModifierKeys.Shift);
+        w.View.SimClick(S(w, 640, 544), MouseButton.Left, ModifierKeys.Shift);
+        Ok(w.View.SelE.Count == 2, $"Shift + klik na torach – kolejne odcinki, nie cały tor ({w.View.SelE.Count})");
+        w.View.SimClick(S(w, 640, 544), MouseButton.Left, ModifierKeys.Shift);
+        Ok(w.View.SelE.Count == 1, "Shift + klik w zaznaczony odcinek – zdjęty");
+        w.View.SimClick(S(w, 1824, 448));
         Key(w, K.Right);
         Ok(W(w, 1832, 448) != null && Jest(w, 1456, 448, 1832, 448), "strzałka w prawo – koniec toru o 8 j.");
         w.DoUndo();

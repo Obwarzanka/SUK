@@ -21,6 +21,9 @@ Użycie: python -I zob_do_suk.py koluszki.zob.json wynik.json [--zrzuty <katalog
         python -I zob_do_suk.py koluszki.zob.json --tylko-przypiecia [--zrzuty …]   (tylko stan przypięć, bez pulpitu SUK)
 """
 import json, sys, collections, re, os, shutil, csv, datetime, glob, unicodedata
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))     # -I nie dodaje katalogu skryptu
+try: import topologia_gry                                         # topologia gry – propozycje podziałów (opcjonalnie)
+except ImportError: topologia_gry = None
 
 sys.stdout.reconfigure(encoding="utf-8")
 def _opcja(n):
@@ -39,6 +42,11 @@ zob = json.load(open(zob_plik, encoding="utf-8"))
 mp = zob_plik[:-len(".zob.json")] + ".simrail.json" if zob_plik.endswith(".zob.json") else zob_plik + ".simrail.json"
 mapa = json.load(open(mp, encoding="utf-8")) if os.path.exists(mp) else {"obrazy": {}, "kod": "PO", "posterunek": "Posterunek"}
 POST = mapa.get("kod") or "PO"; NAZWA = mapa.get("posterunek") or "Posterunek"
+# tor bez obwodu w grze (pusty railNetworkName – gra rysuje go kreskami, Łazy 301→301k, 347k, tory 355/356…): linia przerywana.
+# Tylko przy mapie z pulpitu gry (pulpit_do_zob.py) – tam brak ID = gra nie ma obwodu. Mapa utworzona w edytorze („zrodlo”: „edytor”,
+# starsze – opis) ma brak ID = jeszcze nieprzypięty: tor ciągły (uwaga właściciela 2026-11-30: KGA – 202 z 210 torów przerywanych).
+# Obraz dołączony z innego zobrazowania (edytor, „Dołącz zobrazowanie…”) ma własne „zrodlo” w mapie obrazu.
+MAPA_Z_EDYTORA = mapa.get("zrodlo") == "edytor" or "Utworzona w edytorze" in (mapa.get("opis") or "")
 raport = []
 UKLAD = os.path.basename(zob_plik)[:-len(".zob.json")] if zob_plik.endswith(".zob.json") else os.path.splitext(os.path.basename(zob_plik))[0]
 def rejestr():
@@ -258,12 +266,23 @@ def kod_gry(g):
             return None, None
     return None, None
 
+# topologia gry (zrzut logiki z sąsiadami torów) – propozycje przypięć i podziałów między zwrotnicami z obiektem gry (topologia_gry.py)
+TOPO = topologia_gry and topologia_gry.wczytaj(zob_plik, katalogi_szukania(),
+                             sorted({v for mo in mapa.get("obrazy", {}).values() for g in ("elementy", "odcinki")
+                                     for v in (mo.get(g) or {}).values() if v and v != BEZ}), NAZWY_GRY, raport)
 x_off = 0
 el_suk = {}                                       # id elementu obrazu → zwrotnica / sygnalizator SUK (blokada stacyjna)
 x_obrazu = {}                                     # id obrazu → (przesunięcie x strony, posterunki strony)
+kraw_inne = set()                                 # krawędzie obrazów dołączonych z mapą innego źródła (gra / edytor) niż główna
 for oi, o in enumerate(zob.get("obrazy", [])):
     if not o.get("wezly"): continue
     m0 = mapa.get("obrazy", {}).get(o["id"], {})
+    # obraz dołączony z innego zobrazowania (edytor, „Dołącz zobrazowanie…”): domyślny posterunek obrazu („posterunek” w mapie
+    # obrazu – kod posterunku zobrazowania, z którego przyszedł) zamiast głównego, i źródło jego mapy (gra / edytor)
+    POST_O = (m0.get("posterunek") or "").strip().upper()
+    if POST_O not in KODY: POST_O = POST
+    EDYTOR_O = m0["zrodlo"] == "edytor" if m0.get("zrodlo") else MAPA_Z_EDYTORA
+    GLOWNY_O = (POST_O, "glowny" if POST_O == POST else "obraz")
     m = {"elementy": dict(m0.get("elementy", {})), "odcinki": dict(m0.get("odcinki", {}))}
     on = o.get("nazwa") or f"obraz {oi + 1}"
     # stan przypięć do edytora (zakładka Gra): skąd ID gry, kandydaci
@@ -299,6 +318,20 @@ for oi, o in enumerate(zob.get("obrazy", [])):
             if m["odcinki"].get(sid) and na_odcinku(Wp[s["a"]], g) and na_odcinku(Wp[s["b"]], g):
                 m["odcinki"][s["id"]] = m["odcinki"][sid]; przyp_obwod += 1
                 st_odc[s["id"]] = {"gra": m["odcinki"][sid], "stan": "polozenie"}; break
+    # 1a) topologia gry: zwrotnice po numerze / sąsiedztwie w grze, odcinki między nimi – obwody drogi w grze (jeden – przypięcie,
+    #     kilka – propozycja podziału do przyjęcia w edytorze; sam podział zmienia rysunek, więc tylko na życzenie człowieka)
+    topo_odc = {}
+    if TOPO:
+        t_el, topo_odc, t_rap = topologia_gry.dopasuj(TOPO, o, m["elementy"], m["odcinki"], bez_el, bez_odc)
+        raport.extend(f"{on}: {x}" for x in t_rap)
+        nowe_el = set()
+        for eid, (g, stan) in t_el.items():
+            if not m["elementy"].get(eid):
+                m["elementy"][eid] = g; st_el[eid] = {"gra": g, "stan": stan}; nowe_el.add(eid)
+        if nowe_el: nieprzypisane[:] = [x for x in nieprzypisane if not any(f"(id {i})" in x for i in nowe_el)]
+        for sid, p in topo_odc.items():
+            if p["gra"] and not m["odcinki"].get(sid):
+                m["odcinki"][sid] = p["gra"]; przyp_obwod += 1; st_odc[sid] = {"gra": p["gra"], "stan": "topologia"}
     # 2) obwód sąsiadów (ten sam po obu końcach), powtarzane dla łańcuchów nowych odcinków
     przy_w = collections.defaultdict(list)
     for s in o["odcinki"]: przy_w[s["a"]].append(s["id"]); przy_w[s["b"]].append(s["id"])
@@ -319,6 +352,19 @@ for oi, o in enumerate(zob.get("obrazy", [])):
             # kandydaci: obwody sąsiednich odcinków (po jednym końcu)
             kand = sorted({m["odcinki"][x] for w_ in (s["a"], s["b"]) for x in przy_w[w_] if x != s["id"] and m["odcinki"].get(x)})
             st_odc[s["id"]] = {"gra": None, "stan": "brak", "kandydaci": kand}
+    # propozycje z topologii do edytora: podział odcinka (punkty, obwody części), inny obwód niż w mapie
+    for sid, p in topo_odc.items():
+        st = st_odc.setdefault(sid, {"gra": None, "stan": "brak"})
+        if p["punkty"]:
+            obw = [c[0] for c in p["czesci"]]
+            st["podzial"] = {"punkty": p["punkty"], "obwody": obw}
+            # przypięcie z mapy zgodne z podziałem (import .ebis: odcinek przypięty do toru gry tNNNN leżącego na obwodach z propozycji,
+            # albo „tor;obwód” / tor z obwodem ze zrzutu) – edytor przyjmuje podział zamiast zgłaszać sprzeczność z ręcznym przypięciem
+            g = m["odcinki"].get(sid)
+            if g and g != BEZ and g not in obw:
+                t_obw = set(TOPO.obw(g.split(";", 1)[0].strip()))
+                if obwod_gry(g) in obw or (t_obw and t_obw <= set(obw)): st["podzial"]["zgodne"] = [g]
+        elif st.get("gra") and obwod_gry(st["gra"]) != p["gra"] and st["gra"] != p["gra"]: st["topologia"] = p["gra"]
     # obiekty gry z mapy (pulpit gry), których nie ma już na rysunku – usunięte w edytorze
     uzyte_gry.update(m["elementy"].values()); uzyte_gry.update(m["odcinki"].values())
     for k, g in list(m0.get("elementy", {}).items()) + list(m0.get("odcinki", {}).items()):
@@ -347,16 +393,16 @@ for oi, o in enumerate(zob.get("obrazy", [])):
             if not fala: break
             post_odc.update(fala)
         for s in o["odcinki"]:
-            if not post_odc[s["id"]][0]: post_odc[s["id"]] = (POST, "glowny")
+            if not post_odc[s["id"]][0]: post_odc[s["id"]] = GLOWNY_O
         for e in o["elementy"]:
             if e["id"] in post_el and not post_el[e["id"]][0]:
-                post_el[e["id"]] = (post_odc[e["na"]][0], "tor") if e.get("na") in post_odc else (POST, "glowny")
+                post_el[e["id"]] = (post_odc[e["na"]][0], "tor") if e.get("na") in post_odc else GLOWNY_O
         for sid, (k, z) in post_odc.items():
             if sid in st_odc: st_odc[sid].update(post=k, postZ=z)
         for eid, (k, z) in post_el.items():
             if eid in st_el: st_el[eid].update(post=k, postZ=z)
-    def PO(sid): return post_odc[sid][0] if sid in post_odc else POST
-    def PE(eid, sid=None): return post_el[eid][0] if eid in post_el else PO(sid) if sid else POST
+    def PO(sid): return post_odc[sid][0] if sid in post_odc else POST_O
+    def PE(eid, sid=None): return post_el[eid][0] if eid in post_el else PO(sid) if sid else POST_O
     post_w = {}
     for e in o["elementy"]:
         if e["typ"] == "zwrotnica" and e.get("na"): post_w[e["na"]] = PE(e["id"])
@@ -364,7 +410,7 @@ for oi, o in enumerate(zob.get("obrazy", [])):
     pref = f"{POST}:o{oi + 1}_"
     def P(p): return (round(p[0] * SKALA_X + x_off, 1), float(p[1]))
     W = {w["id"]: w for w in o["wezly"]}
-    for w in o["wezly"]: wezly[pref + w["id"]] = {"x": P(w["p"])[0], "y": P(w["p"])[1], "kind": "", "ref": "", "post": post_w.get(w["id"], POST)}
+    for w in o["wezly"]: wezly[pref + w["id"]] = {"x": P(w["p"])[0], "y": P(w["p"])[1], "kind": "", "ref": "", "post": post_w.get(w["id"], POST_O)}
     # rozciągnięcie ×SKALA_X psuje krótkie ukosy 45° (końcówki łączników „]”, narożniki): 8×8 → 12×8, końcówka wystaje
     # poza przerwę rozjazdu („∫” zamiast „]”). Węzeł po stronie poziomej przesuwa się tak, żeby ukos znów był 45° –
     # pion zostaje na swoim miejscu, rozjazd / początek narożnika przesuwa się wzdłuż toru o kilka j.
@@ -407,6 +453,7 @@ for oi, o in enumerate(zob.get("obrazy", [])):
             dl = ((pv[0] - pu[0]) ** 2 + (pv[1] - pu[1]) ** 2) ** 0.5
             krawedzie.append({"a": u, "b": v, "pts": [list(pu), list(pv)], "sec": sec, "len": round(max(5.0, dl / 2), 1), "track": "", "line": "",
                               "id": f"e{len(krawedzie)}", "_seg": s["id"], "_kier": (pv[0] - pu[0], pv[1] - pu[1])})
+            if EDYTOR_O != MAPA_Z_EDYTORA: kraw_inne.add(krawedzie[-1]["id"])
     # zwrotnice
     for e in o["elementy"]:
         if e["typ"] != "zwrotnica" or not e.get("na"): continue
@@ -475,8 +522,17 @@ for oi, o in enumerate(zob.get("obrazy", [])):
                         if k2["sec"] == k["sec"]: k2["track"] = tekst
                     break
     szer = max([w["p"][0] for w in o["wezly"]] + [o.get("szer", 1920)]) * SKALA_X
-    pages.append({"id": f"{POST}{oi + 1}", "name": o.get("nazwa") or NAZWA, "x0": round(x_off - 40), "x1": round(x_off + szer + 40),
-                  "posts": [k for k, _ in POSTY if k == POST or k in {PO(s["id"]) for s in o["odcinki"]} | {PE(x) for x in post_el}]})
+    posty_strony = [k for k, _ in POSTY if k == POST_O or k in {PO(s["id"]) for s in o["odcinki"]} | {PE(x) for x in post_el}]
+    # wycinki obrazu (jak w EbiScreen, edytor zobrazowania – zakładka Obraz): kilka zakładek pulpitu z jednego rysunku,
+    # ta sama geometria i te same obiekty, każda zakładka – inny zakres w poziomie; tory na granicy są na obu
+    wycinki = [w for w in (o.get("wycinki") or []) if w.get("x1", 0) > w.get("x0", 0)]
+    if not wycinki:
+        pages.append({"id": f"{POST}{oi + 1}", "name": o.get("nazwa") or NAZWA, "x0": round(x_off - 40), "x1": round(x_off + szer + 40), "posts": posty_strony})
+    for wi, w in enumerate(sorted(wycinki, key=lambda w: w["x0"])):
+        x0w = x_off + max(0, w["x0"]) * SKALA_X - (40 if w["x0"] <= 0 else 0)
+        x1w = x_off + min(o.get("szer", 1920), w["x1"]) * SKALA_X + (40 if w["x1"] >= o.get("szer", 1920) else 0)
+        pages.append({"id": f"{POST}{oi + 1}.{wi + 1}", "name": w.get("nazwa") or f"{o.get('nazwa') or NAZWA} {wi + 1}",
+                      "x0": round(x0w), "x1": round(x1w), "posts": posty_strony})
     x_obrazu[o["id"]] = x_off
     x_off += szer + ODSTEP
 
@@ -491,7 +547,8 @@ nieumieszczone -= uzyte_gry
 plik_p = zob_plik[:-len(".zob.json")] + ".przypiecia_gry.json" if zob_plik.endswith(".zob.json") else zob_plik + ".przypiecia_gry.json"
 licz = collections.Counter(v["stan"] for o in przypiecia_gry.values() for d_ in o.values() for v in d_.values())
 json.dump({"opis": "Stan przypięć elementów i odcinków zobrazowania do obiektów SimRail (zob_do_suk.py). Stan: mapa – z mapy, "
-                   "numer – po numerze z opisu, polozenie – leży na odcinku z gry, sasiedzi – obwód sąsiadów, bez – świadomie bez "
+                   "numer – po numerze z opisu, polozenie – leży na odcinku z gry, topologia – droga w grze między zwrotnicami (podzial – "
+                   "propozycja podziału odcinka: punkty i obwody części, topologia – inny obwód niż w mapie), sasiedzi – obwód sąsiadów, bez – świadomie bez "
                    "obiektu gry, brak / niejednoznaczny – do przypięcia. Plik tylko do odczytu – przypięcia zapisuje się w mapie.",
            "utworzono": datetime.datetime.now().isoformat(timespec="seconds"), "kod": POST, "posterunek": NAZWA,
            **({"posterunki": [{"kod": k, "nazwa": n} for k, n in POSTY]} if WIELE else {}),
@@ -833,6 +890,7 @@ def blokada_stacyjna():
         sek[klucze[b["id"]]] = {"rodzaj": b.get("rodzaj") or "nakaz", "label": b.get("label") or "", "dysp": dysp, "wyk": wyk, "sygnaly": syg,
                                 "konce": suk(b.get("konce"), "koniec przebiegu"), "zwrotnice": zwr,
                                 "wymagaZgody": [klucze[z] for z in b.get("wymagaZgody") or [] if z in klucze],
+                                "przeciwne": [klucze[z] for z in b.get("przeciwne") or [] if z in klucze],
                                 "zwrot": "reczny" if b.get("zwrot") == "reczny" else "samoczynny"}
     for o in zob.get("obrazy", []):
         if o["id"] not in x_obrazu: continue
@@ -860,12 +918,10 @@ wynik = {"name": f"{' + '.join(n for _, n in POSTY)} (zobrazowanie z SimRail –
          # jak na obrazie z edytora: przerwy w torze tylko w tych węzłach (i pod sygnalizatorami), okna PIP, wjazdowe bez trójkąta końca
          "gaps": sorted(przerwy & set(wezly)), "trainFields": train_fields, "noEndMark": bez_konca, "trackLabels": track_labels}
 if bs_sekcja: wynik["blokadaStacyjna"] = bs_sekcja
-# tor bez obwodu w grze (pusty railNetworkName – gra rysuje go kreskami, Łazy 301→301k, 347k, tory 355/356…): linia przerywana.
-# Tylko przy mapie z pulpitu gry (pulpit_do_zob.py) – tam brak ID = gra nie ma obwodu. Mapa utworzona w edytorze („zrodlo”: „edytor”,
-# starsze – opis) ma brak ID = jeszcze nieprzypięty: tor ciągły (uwaga właściciela 2026-11-30: KGA – 202 z 210 torów przerywanych).
-MAPA_Z_EDYTORA = mapa.get("zrodlo") == "edytor" or "Utworzona w edytorze" in (mapa.get("opis") or "")
+# tor bez obwodu w grze – linia przerywana tylko przy mapie z pulpitu gry (MAPA_Z_EDYTORA, wyżej); obraz dołączony – jego źródło
 for e in krawedzie:
-    if bez_obwodu(e["sec"]) and not MAPA_Z_EDYTORA: e["noDetect"] = True
+    z_edytora = MAPA_Z_EDYTORA != (e["id"] in kraw_inne)
+    if bez_obwodu(e["sec"]) and not z_edytora: e["noDetect"] = True
 json.dump(wynik, open(wyj, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 plik_m = re.sub(r"\.json$", "", wyj) + ".simrail.json"
 # posterunki gry przypisane do układu (okno „SimRail” w SUK): zachować z poprzedniej mapy, inaczej – posterunek ze zrzutu pulpitu

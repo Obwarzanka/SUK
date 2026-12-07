@@ -1,0 +1,695 @@
+{
+  "v": 1,
+  "czasPc": "2026-12-03 17:17:22",
+  "przebiegi": [
+    {
+      "id": "1269724181",
+      "typ": "P",
+      "start": "2020_KPm_G",
+      "koniec": "2020_KPm_Akps",
+      "zw": [
+        "z_2020_KPm_2=Plus",
+        "z_2020_KPm_3=Minus"
+      ]
+    },
+    {
+      "id": "-1080602823",
+      "typ": "P",
+      "start": "2020_KPm_G",
+      "koniec": "2020_KPm_Bkps",
+      "zw": [
+        "z_2020_KPm_1=Minus",
+        "z_2020_KPm_2=Minus",
+        "z_2020_KPm_3=Minus"
+      ]
+    },
+    {
+      "id": "-1083797830",
+      "typ": "P",
+      "start": "2020_KPm_G",
+      "koniec": "2020_KPm_Akps",
+      "zw": [
+        "z_2020_KPm_2=Plus",
+        "z_2020_KPm_3=Minus"
+      ]
+    },
+    {
+      "id": "-2012371282",
+      "typ": "P",
+      "start": "2020_KPm_G",
+      "koniec": "2020_KPm_Bkps",
+      "zw": [
+        "z_2020_KPm_1=Minus",
+        "z_2020_KPm_2=Minus",
+        "z_2020_KPm_3=Minus"
+      ]
+    },
+    {
+      "id": "-996099343",
+      "typ": "P",
+      "start": "2020_KPm_B",
+      "koniec": "2020_KPm_Dkps",
+      "zw": [
+        "z_2020_KPm_1=Plus",
+        "z_2020_KPm_5=Plus",
+        "z_2020_KPm_6=Minus",
+        "z_2020_KPm_7=Minus"
+      ]
+    },
+    {
+      "id": "-80618095",
+      "typ": "P",
+      "start": "2020_KPm_B",
+      "koniec": "2020_KPm_Dkps",
+      "zw": [
+        "z_2020_KPm_1=Minus",
+        "z_2020_KPm_2=Minus",
+        "z_2020_KPm_3=Plus",
+        "z_2020_KPm_4=Minus",
+        "z_2020_KPm_5=Minus",
+        "z_2020_KPm_6=Minus",
+        "z_2020_KPm_7=Minus"
+      ]
+    },
+    {
+      "id": "1534499312",
+      "typ": "P",
+      "start": "2020_KPm_B",
+      "koniec": "2020_KPm_Ekps",
+      "zw": [
+        "z_2020_KPm_1=Plus",
+        "z_2020_KPm_5=Plus",
+        "z_2020_KPm_6=Plus"
+      ]
+    },
+    {
+      "id": "326822064",
+      "typ": "P",
+      "start": "2020_KPm_B",
+      "koniec": "2020_KPm_Ekps",
+      "zw": [
+        "z_2020_KPm_1=Minus",
+        "z_2020_KPm_2=Minus",
+        "z_2020_KPm_3=Plus",
+        "z_2020_KPm_4=Minus",
+        "z_2020_KPm_5=Minus",
+        "z_2020_KPm_6=Plus"
+      ]
+    },
+    {
+      "id": "999473019",
+      "typ": "P",
+      "start": "2020_KPm_B",
+      "koniec": "2020_KPm_Fkps",
+      "zw": [
+        "z_2020_KPm_1=Minus",
+        "z_2020_KPm_2=Minus",
+        "z_2020_KPm_3=Plus",
+        "z_2020_KPm_4=Plus"
+      ]
+    },
+    {
+      "id": "-1118270569",
+      "typ": "P",
+      "start": "2020_KPm_B",
+      "koniec": "2020_KPm_Gkps",
+      "zw": [
+        "z_2020_KPm_1=Minus",
+        "z_2020_KPm_2=Minus",
+        "z_2020_KPm_3=Minus"
+      ]
+    },
+    {
+      "id": "1198228534",
+      "typ": "P",
+      "start": "2020_KPm_B",
+      "koniec": "2020_KPm_Dkps",
+      "zw": [
+        "z_2020_KPm_1=Plus",
+        "z_2020_KPm_5=Plus",
+        "z_2020_KPm_6=Minus",
+        "z_2020_KPm_7=Minus"
+      ]
+    },
+    {
+      "id": "1955748422",
+      "typ": "P",
+      "start": "2020_KPm_B",
+      "koniec": "2020_KPm_Dkps",
+      "zw": [
+        "z_2020_KPm_1=Minus",
+        "z_2020_KPm_2=Minus",
+        "z_2020_KPm_3=Plus",
+        "z_2020_KPm_4=Minus",
+        "z_2020_KPm_5=Minus",
+        "z_2020_KPm_6=Minus",
+        "z_2020_KPm_7=Minus"
+      ]
+    },
+    {
+      "id": "602730853",
+      "typ": "P",
+      "start": "2020_KPm_B",
+      "koniec": "2020_KPm_Ekps",
+      "zw": [
+        "z_2020_KPm_1=Plus",
+        "z_2020_KPm_5=Plus",
+        "z_2020_KPm_6=Plus"
+      ]
+    },
+    {
+      "id": "-915573611",
+      "typ": "P",
+      "start": "2020_KPm_B",
+      "koniec": "2020_KPm_Ekps",
+      "zw": [
+        "z_2020_KPm_1=Minus",
+        "z_2020_KPm_2=Minus",
+        "z_2020_KPm_3=Plus",
+        "z_2020_KPm_4=Minus",
+        "z_2020_KPm_5=Minus",
+        "z_2020_KPm_6=Plus"
+      ]
+    },
+    {
+      "id": "-1101166400",
+      "typ": "P",
+      "start": "2020_KPm_B",
+      "koniec": "2020_KPm_Fkps",
+      "zw": [
+        "z_2020_KPm_1=Minus",
+        "z_2020_KPm_2=Minus",
+        "z_2020_KPm_3=Plus",
+        "z_2020_KPm_4=Plus"
+      ]
+    },
+    {
+      "id": "-2050039028",
+      "typ": "P",
+      "start": "2020_KPm_B",
+      "koniec": "2020_KPm_Gkps",
+      "zw": [
+        "z_2020_KPm_1=Minus",
+        "z_2020_KPm_2=Minus",
+        "z_2020_KPm_3=Minus"
+      ]
+    },
+    {
+      "id": "-1723923711",
+      "typ": "P",
+      "start": "2020_KPm_A",
+      "koniec": "2020_KPm_Dkps",
+      "zw": [
+        "z_2020_KPm_2=Plus",
+        "z_2020_KPm_3=Plus",
+        "z_2020_KPm_4=Minus",
+        "z_2020_KPm_5=Minus",
+        "z_2020_KPm_6=Minus",
+        "z_2020_KPm_7=Minus"
+      ]
+    },
+    {
+      "id": "-349367872",
+      "typ": "P",
+      "start": "2020_KPm_A",
+      "koniec": "2020_KPm_Ekps",
+      "zw": [
+        "z_2020_KPm_2=Plus",
+        "z_2020_KPm_3=Plus",
+        "z_2020_KPm_4=Minus",
+        "z_2020_KPm_5=Minus",
+        "z_2020_KPm_6=Plus"
+      ]
+    },
+    {
+      "id": "1584485691",
+      "typ": "P",
+      "start": "2020_KPm_A",
+      "koniec": "2020_KPm_Fkps",
+      "zw": [
+        "z_2020_KPm_2=Plus",
+        "z_2020_KPm_3=Plus",
+        "z_2020_KPm_4=Plus"
+      ]
+    },
+    {
+      "id": "-804585689",
+      "typ": "P",
+      "start": "2020_KPm_A",
+      "koniec": "2020_KPm_Gkps",
+      "zw": [
+        "z_2020_KPm_2=Plus",
+        "z_2020_KPm_3=Minus"
+      ]
+    },
+    {
+      "id": "1328647910",
+      "typ": "P",
+      "start": "2020_KPm_A",
+      "koniec": "2020_KPm_Dkps",
+      "zw": [
+        "z_2020_KPm_2=Plus",
+        "z_2020_KPm_3=Plus",
+        "z_2020_KPm_4=Minus",
+        "z_2020_KPm_5=Minus",
+        "z_2020_KPm_6=Minus",
+        "z_2020_KPm_7=Minus"
+      ]
+    },
+    {
+      "id": "-1516219947",
+      "typ": "P",
+      "start": "2020_KPm_A",
+      "koniec": "2020_KPm_Ekps",
+      "zw": [
+        "z_2020_KPm_2=Plus",
+        "z_2020_KPm_3=Plus",
+        "z_2020_KPm_4=Minus",
+        "z_2020_KPm_5=Minus",
+        "z_2020_KPm_6=Plus"
+      ]
+    },
+    {
+      "id": "652717232",
+      "typ": "P",
+      "start": "2020_KPm_A",
+      "koniec": "2020_KPm_Fkps",
+      "zw": [
+        "z_2020_KPm_2=Plus",
+        "z_2020_KPm_3=Plus",
+        "z_2020_KPm_4=Plus"
+      ]
+    },
+    {
+      "id": "1136859596",
+      "typ": "P",
+      "start": "2020_KPm_A",
+      "koniec": "2020_KPm_Gkps",
+      "zw": [
+        "z_2020_KPm_2=Plus",
+        "z_2020_KPm_3=Minus"
+      ]
+    },
+    {
+      "id": "993506168",
+      "typ": "P",
+      "start": "2020_KPm_D",
+      "koniec": "2020_KPm_Akps",
+      "zw": [
+        "z_2020_KPm_2=Plus",
+        "z_2020_KPm_3=Plus",
+        "z_2020_KPm_4=Minus",
+        "z_2020_KPm_5=Minus",
+        "z_2020_KPm_6=Minus",
+        "z_2020_KPm_7=Minus"
+      ]
+    },
+    {
+      "id": "1275317788",
+      "typ": "P",
+      "start": "2020_KPm_D",
+      "koniec": "2020_KPm_Bkps",
+      "zw": [
+        "z_2020_KPm_1=Plus",
+        "z_2020_KPm_5=Plus",
+        "z_2020_KPm_6=Minus",
+        "z_2020_KPm_7=Minus"
+      ]
+    },
+    {
+      "id": "520932620",
+      "typ": "P",
+      "start": "2020_KPm_D",
+      "koniec": "2020_KPm_Bkps",
+      "zw": [
+        "z_2020_KPm_1=Minus",
+        "z_2020_KPm_2=Minus",
+        "z_2020_KPm_3=Plus",
+        "z_2020_KPm_4=Minus",
+        "z_2020_KPm_5=Minus",
+        "z_2020_KPm_6=Minus",
+        "z_2020_KPm_7=Minus"
+      ]
+    },
+    {
+      "id": "-248889507",
+      "typ": "P",
+      "start": "2020_KPm_D",
+      "koniec": "2020_KPm_Akps",
+      "zw": [
+        "z_2020_KPm_2=Plus",
+        "z_2020_KPm_3=Plus",
+        "z_2020_KPm_4=Minus",
+        "z_2020_KPm_5=Minus",
+        "z_2020_KPm_6=Minus",
+        "z_2020_KPm_7=Minus"
+      ]
+    },
+    {
+      "id": "-825321631",
+      "typ": "P",
+      "start": "2020_KPm_D",
+      "koniec": "2020_KPm_Bkps",
+      "zw": [
+        "z_2020_KPm_1=Plus",
+        "z_2020_KPm_5=Plus",
+        "z_2020_KPm_6=Minus",
+        "z_2020_KPm_7=Minus"
+      ]
+    },
+    {
+      "id": "-1737668159",
+      "typ": "P",
+      "start": "2020_KPm_D",
+      "koniec": "2020_KPm_Bkps",
+      "zw": [
+        "z_2020_KPm_1=Minus",
+        "z_2020_KPm_2=Minus",
+        "z_2020_KPm_3=Plus",
+        "z_2020_KPm_4=Minus",
+        "z_2020_KPm_5=Minus",
+        "z_2020_KPm_6=Minus",
+        "z_2020_KPm_7=Minus"
+      ]
+    },
+    {
+      "id": "-2043199571",
+      "typ": "P",
+      "start": "2020_KPm_E",
+      "koniec": "2020_KPm_Akps",
+      "zw": [
+        "z_2020_KPm_2=Plus",
+        "z_2020_KPm_3=Plus",
+        "z_2020_KPm_4=Minus",
+        "z_2020_KPm_5=Minus",
+        "z_2020_KPm_6=Plus"
+      ]
+    },
+    {
+      "id": "-1762523007",
+      "typ": "P",
+      "start": "2020_KPm_E",
+      "koniec": "2020_KPm_Bkps",
+      "zw": [
+        "z_2020_KPm_1=Plus",
+        "z_2020_KPm_5=Plus",
+        "z_2020_KPm_6=Plus"
+      ]
+    },
+    {
+      "id": "-1172635423",
+      "typ": "P",
+      "start": "2020_KPm_E",
+      "koniec": "2020_KPm_Bkps",
+      "zw": [
+        "z_2020_KPm_1=Minus",
+        "z_2020_KPm_2=Minus",
+        "z_2020_KPm_3=Plus",
+        "z_2020_KPm_4=Minus",
+        "z_2020_KPm_5=Minus",
+        "z_2020_KPm_6=Plus"
+      ]
+    },
+    {
+      "id": "1084915650",
+      "typ": "P",
+      "start": "2020_KPm_E",
+      "koniec": "2020_KPm_Akps",
+      "zw": [
+        "z_2020_KPm_2=Plus",
+        "z_2020_KPm_3=Plus",
+        "z_2020_KPm_4=Minus",
+        "z_2020_KPm_5=Minus",
+        "z_2020_KPm_6=Plus"
+      ]
+    },
+    {
+      "id": "1600675830",
+      "typ": "P",
+      "start": "2020_KPm_E",
+      "koniec": "2020_KPm_Bkps",
+      "zw": [
+        "z_2020_KPm_1=Plus",
+        "z_2020_KPm_5=Plus",
+        "z_2020_KPm_6=Plus"
+      ]
+    },
+    {
+      "id": "1879936198",
+      "typ": "P",
+      "start": "2020_KPm_E",
+      "koniec": "2020_KPm_Bkps",
+      "zw": [
+        "z_2020_KPm_1=Minus",
+        "z_2020_KPm_2=Minus",
+        "z_2020_KPm_3=Plus",
+        "z_2020_KPm_4=Minus",
+        "z_2020_KPm_5=Minus",
+        "z_2020_KPm_6=Plus"
+      ]
+    },
+    {
+      "id": "849713730",
+      "typ": "P",
+      "start": "2020_KPm_F",
+      "koniec": "2020_KPm_Akps",
+      "zw": [
+        "z_2020_KPm_2=Plus",
+        "z_2020_KPm_3=Plus",
+        "z_2020_KPm_4=Plus"
+      ]
+    },
+    {
+      "id": "-673295386",
+      "typ": "P",
+      "start": "2020_KPm_F",
+      "koniec": "2020_KPm_Bkps",
+      "zw": [
+        "z_2020_KPm_1=Minus",
+        "z_2020_KPm_2=Minus",
+        "z_2020_KPm_3=Plus",
+        "z_2020_KPm_4=Plus"
+      ]
+    },
+    {
+      "id": "-82054729",
+      "typ": "P",
+      "start": "2020_KPm_F",
+      "koniec": "2020_KPm_Akps",
+      "zw": [
+        "z_2020_KPm_2=Plus",
+        "z_2020_KPm_3=Plus",
+        "z_2020_KPm_4=Plus"
+      ]
+    },
+    {
+      "id": "1521032491",
+      "typ": "P",
+      "start": "2020_KPm_F",
+      "koniec": "2020_KPm_Bkps",
+      "zw": [
+        "z_2020_KPm_1=Minus",
+        "z_2020_KPm_2=Minus",
+        "z_2020_KPm_3=Plus",
+        "z_2020_KPm_4=Plus"
+      ]
+    }
+  ],
+  "aliasy": {
+    "1952_KG_R11": [
+      "1952_kg_r11"
+    ],
+    "1952_KG_R11bl": [
+      "1952_kg_r11bl"
+    ],
+    "1952_KG_R12": [
+      "1952_kg_r12"
+    ],
+    "1952_KG_R12bl": [
+      "1952_kg_r12bl"
+    ],
+    "1998_Ko_F": [
+      "1998_ko_f"
+    ],
+    "1998_Ko_Fbl": [
+      "1998_ko_fbl"
+    ],
+    "2020_KPm_A": [
+      "2020_kpm_a"
+    ],
+    "2020_KPm_Abl": [
+      "2020_kpm_abl"
+    ],
+    "2020_KPm_Akps": [
+      "2020_kpm_abl"
+    ],
+    "2020_KPm_B": [
+      "2020_kpm_b"
+    ],
+    "2020_KPm_Bbl": [
+      "2020_kpm_bbl"
+    ],
+    "2020_KPm_Bkps": [
+      "2020_kpm_bbl"
+    ],
+    "2020_KPm_D": [
+      "2020_kpm_d"
+    ],
+    "2020_KPm_Dbl": [
+      "2020_kpm_dbl"
+    ],
+    "2020_KPm_Dkps": [
+      "2020_kpm_dbl"
+    ],
+    "2020_KPm_E": [
+      "2020_kpm_e"
+    ],
+    "2020_KPm_Ebl": [
+      "2020_kpm_ebl"
+    ],
+    "2020_KPm_Ekps": [
+      "2020_kpm_ebl"
+    ],
+    "2020_KPm_F": [
+      "2020_kpm_f"
+    ],
+    "2020_KPm_Fbl": [
+      "2020_kpm_fbl"
+    ],
+    "2020_KPm_Fkps": [
+      "2020_kpm_fbl"
+    ],
+    "2020_KPm_G": [
+      "2020_kpm_g"
+    ],
+    "2020_KPm_Gbl": [
+      "2020_kpm_gbl"
+    ],
+    "2020_KPm_Gkps": [
+      "2020_kpm_gbl"
+    ],
+    "2020_KPm_ToA": [
+      "2020_kpm_toa"
+    ],
+    "2020_KPm_ToB": [
+      "2020_kpm_tob"
+    ],
+    "2020_KPm_ToD": [
+      "2020_kpm_tod"
+    ],
+    "5465_KGA_M": [
+      "5465_kga_m"
+    ],
+    "5465_KGA_Mbl": [
+      "5465_kga_mbl"
+    ],
+    "Knap\u00F3wka": [
+      "knap\u00F3wka"
+    ],
+    "Krak\u00F3w Przedmie\u015Bcie": [
+      "krak\u00F3w przedmie\u015Bcie"
+    ],
+    "l8_it_bt_kpm_1": [
+      "l8_it_bt_kpm_1"
+    ],
+    "l8_it_bt_kpm_2": [
+      "l8_it_bt_kpm_2"
+    ],
+    "l8_it_kpm_kg_1": [
+      "l8_it_kpm_kg_1"
+    ],
+    "l8_it_kpm_kg_2": [
+      "l8_it_kpm_kg_2"
+    ],
+    "l8_it_kpm_kg_3": [
+      "l8_it_kpm_kg_3"
+    ],
+    "l8_it_kpm_ko_1": [
+      "l8_it_kpm_ko_1"
+    ],
+    "l8_kpm_ita": [
+      "l8_kpm_ita"
+    ],
+    "l8_kpm_itb": [
+      "l8_kpm_itb"
+    ],
+    "l8_kpm_itd": [
+      "l8_kpm_itd"
+    ],
+    "l8_kpm_ite": [
+      "l8_kpm_ite"
+    ],
+    "l8_kpm_itf": [
+      "l8_kpm_itf"
+    ],
+    "l8_kpm_itg": [
+      "l8_kpm_itg"
+    ],
+    "l8_kpm_iz2": [
+      "l8_kpm_iz2"
+    ],
+    "t18065": [
+      "t18065"
+    ],
+    "t30282": [
+      "t30282"
+    ],
+    "t30284": [
+      "t30284"
+    ],
+    "t30286": [
+      "t30286"
+    ],
+    "t30287": [
+      "t30287"
+    ],
+    "t30289": [
+      "t30289"
+    ],
+    "t30290": [
+      "t30290"
+    ],
+    "t30291": [
+      "t30291"
+    ],
+    "t30293": [
+      "t30293"
+    ],
+    "t30294": [
+      "t30294"
+    ],
+    "t30295": [
+      "t30295"
+    ],
+    "t30302": [
+      "t30302"
+    ],
+    "t30304": [
+      "t30304"
+    ],
+    "t30305": [
+      "t30305"
+    ],
+    "z_2020_KPm_1": [
+      "z_2020_kpm_1"
+    ],
+    "z_2020_KPm_2": [
+      "z_2020_kpm_2"
+    ],
+    "z_2020_KPm_3": [
+      "z_2020_kpm_3"
+    ],
+    "z_2020_KPm_4": [
+      "z_2020_kpm_4"
+    ],
+    "z_2020_KPm_5": [
+      "z_2020_kpm_5"
+    ],
+    "z_2020_KPm_6": [
+      "z_2020_kpm_6"
+    ],
+    "z_2020_KPm_7": [
+      "z_2020_kpm_7"
+    ]
+  }
+}

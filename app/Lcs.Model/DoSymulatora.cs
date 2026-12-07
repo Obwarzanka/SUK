@@ -533,7 +533,16 @@ public static class DoSymulatora
             foreach (var ob in detal)
             {
                 var codes = ob.Posterunki.Select(id => ut.Posts.FirstOrDefault(p => p.Id == id)?.Kod).Where(k => k != null).ToList();
-                pages.Add(new JsonObject { ["id"] = ob.Id, ["name"] = ob.Nazwa, ["x0"] = x0, ["x1"] = x0 + ob.Szer, ["posts"] = new JsonArray(codes.Select(c => (JsonNode)c).ToArray()) });
+                // wycinki obrazu (jak w EbiScreen): kilka zakładek pulpitu z jednego rysunku – ta sama geometria, inny zakres w poziomie
+                var wyc = ObrWycinki.Poprawne(ob);
+                var stronyObrazu = new List<string>();
+                if (wyc.Count == 0) { pages.Add(new JsonObject { ["id"] = ob.Id, ["name"] = ob.Nazwa, ["x0"] = x0, ["x1"] = x0 + ob.Szer, ["posts"] = new JsonArray(codes.Select(c => (JsonNode)c).ToArray()) }); stronyObrazu.Add(ob.Id); }
+                foreach (var wy in wyc)
+                {
+                    var pid = $"{ob.Id}.{wy.Id}";
+                    pages.Add(new JsonObject { ["id"] = pid, ["name"] = wy.Nazwa.Length > 0 ? wy.Nazwa : ob.Nazwa, ["x0"] = x0 + wy.X0, ["x1"] = x0 + wy.X1, ["posts"] = new JsonArray(codes.Select(c => (JsonNode)c).ToArray()) });
+                    stronyObrazu.Add(pid);
+                }
                 var pg = PustaGeometria();
                 var dn = pg["nodes"].AsObject(); var de = pg["edges"].AsObject();
                 foreach (var ei in edgeInfo)
@@ -613,7 +622,7 @@ public static class DoSymulatora
                 var mg = main["szlakGaps"] as JsonArray ?? (JsonArray)(main["szlakGaps"] = new JsonArray());
                 foreach (var v in gaps) if (!mg.Any(x => (string)x == (string)v)) mg.Add(v.DeepClone());
                 foreach (var v in pg["dashedEdges"].AsArray()) if (!main["dashedEdges"].AsArray().Any(x => (string)x == (string)v)) main["dashedEdges"].AsArray().Add(v.DeepClone());
-                pageGeo[ob.Id] = pg;
+                foreach (var pid in stronyObrazu) pageGeo[pid] = pid == stronyObrazu[0] ? pg : pg.DeepClone();
                 x0 += ob.Szer;
             }
             int missing = edgeInfo.Count(e => !main["edges"].AsObject().ContainsKey(e.Id));
@@ -622,7 +631,7 @@ public static class DoSymulatora
             if (shared > 0) uw.Add($"{shared} kawałków torów jest na kilku obrazach – na pulpicie na każdym z nich");
             main["secLabelsMode"] = secMode ?? ZobObraz.OpisNaZadanie;
             display = main;
-            if (detal.Count > 1) display["pageGeo"] = pageGeo;
+            if (detal.Count > 1) display["pageGeo"] = pageGeo;   // jeden obraz z wycinkami – geometria główna wystarcza
         }
         else uw.Add("brak zobrazowania – pulpit pokaże plan z UT");
 

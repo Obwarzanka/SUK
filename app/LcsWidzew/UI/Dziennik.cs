@@ -18,14 +18,18 @@ namespace LcsWidzew.UI;
 public class Dziennik : DockPanel
 {
     static Brush B(byte r, byte g, byte b) { var x = new SolidColorBrush(Color.FromRgb(r, g, b)); x.Freeze(); return x; }
-    static readonly Brush Szary = B(0x88, 0x88, 0x88), Lejek = B(0x9a, 0x9a, 0x9a), LejekWl = B(0x00, 0xc0, 0xff), OnlineWl = B(0x2f, 0x7d, 0x32);
+    static readonly Brush Szary = B(0x9a, 0x9a, 0x9a), Lejek = B(0xc8, 0xc8, 0xc8), LejekWl = B(0x00, 0xc0, 0xff), OnlineWl = B(0x2f, 0x7d, 0x32);
+    /// <summary>Barwy tabel jak na stanowisku ISDR (Zrodla/ISDR_zdjecia.md § 4, klatki f2_*): jasne wiersze z ciemnym tekstem, ciemny nagłówek z lejkami.</summary>
+    public static readonly Brush TloPaska = B(0x0d, 0x0d, 0x0d), TloTabeli = B(0xd2, 0xd2, 0xd2), Wiersz = B(0xe6, 0xe6, 0xe6), WierszNaprzemian = B(0xf4, 0xf4, 0xf4),
+        TekstWiersza = B(0x16, 0x16, 0x16), Linie = B(0xb0, 0xb0, 0xb0), TloNaglowka = B(0x1e, 0x1e, 0x1e), TekstNaglowka = B(0xe8, 0xe8, 0xe8), Zaznaczenie = B(0x2f, 0x6f, 0xb0);
     /// <summary>Kolumny z filtrem (lejkiem) – jak na zdjęciach ISDR.</summary>
     static readonly string[] FiltrowaneKolumny = { "Obszar", "Stacja", "TypObiektu", "Obiekt", "Kategoria" };
 
     public readonly DataGrid Grid = new();
     public readonly CheckBox NaWierzchu = new() { Content = "Zostaw na wierzchu", IsChecked = true, VerticalAlignment = VerticalAlignment.Center, Foreground = B(0xaa, 0xaa, 0xaa), Margin = new Thickness(10, 0, 0, 0) };
-    /// <summary>Miejsce na dodatkowe przyciski (eksport, kwitowanie, „Wycisz”) – przed paskiem stron.</summary>
-    public readonly StackPanel Dodatki = new() { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+    /// <summary>Miejsce na dodatkowe przyciski: po lewej za zakresem dat (eksport), po prawej przed „Zostaw na wierzchu” („Wycisz”, kwitowanie – jak w ISDR).</summary>
+    public readonly StackPanel Dodatki = new() { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center },
+        DodatkiPrawe = new() { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
     readonly ObservableCollection<EventRecord> widok = new();
     readonly DatePicker dataOd = new() { Width = 104, Margin = new Thickness(4, 0, 2, 0) }, dataDo = new() { Width = 104, Margin = new Thickness(4, 0, 2, 0) };
     readonly TextBox godzOd = new() { Width = 42, Text = "00:00" }, godzDo = new() { Width = 42, Text = "23:59" };
@@ -54,19 +58,23 @@ public class Dziennik : DockPanel
     public Dziennik(string tytul, Brush kolor, string nazwaWpisow, (string Naglowek, string Pole, double Szer)[] kolumny)
     {
         this.nazwaWpisow = nazwaWpisow;
-        var pasek = new Border { Background = B(0x1b, 0x1b, 0x1b), BorderBrush = B(0x33, 0x33, 0x33), BorderThickness = new Thickness(0, 1, 0, 1) };
+        var pasek = new Border { Background = TloPaska };
         SetDock(pasek, Dock.Top); Children.Add(pasek);
         var dp = new DockPanel { Margin = new Thickness(4, 2, 4, 2), LastChildFill = false };
         pasek.Child = dp;
         var lewo = new StackPanel { Orientation = Orientation.Horizontal };
-        lewo.Children.Add(new Border { Background = kolor, Padding = new Thickness(8, 1, 8, 1), Child = new TextBlock { Text = tytul, Foreground = Brushes.White, FontWeight = FontWeights.SemiBold }, VerticalAlignment = VerticalAlignment.Center });
+        lewo.Children.Add(new Border
+        {
+            Background = kolor, BorderBrush = B(0xd0, 0xd0, 0xd0), BorderThickness = new Thickness(1), Padding = new Thickness(10, 1, 10, 1), MinWidth = 96, VerticalAlignment = VerticalAlignment.Center,
+            Child = new TextBlock { Text = tytul, Foreground = Brushes.White, FontWeight = FontWeights.SemiBold, HorizontalAlignment = HorizontalAlignment.Center }
+        });
         lewo.Children.Add(Etykieta("  od:")); lewo.Children.Add(dataOd); lewo.Children.Add(godzOd);
         lewo.Children.Add(Etykieta("  do:")); lewo.Children.Add(dataDo); lewo.Children.Add(godzDo);
         lewo.Children.Add(Dodatki);
         dp.Children.Add(lewo);
         var prawo = new StackPanel { Orientation = Orientation.Horizontal };
         DockPanel.SetDock(prawo, Dock.Right);
-        prawo.Children.Add(NaWierzchu); prawo.Children.Add(liczba); prawo.Children.Add(strona); prawo.Children.Add(online);
+        prawo.Children.Add(DodatkiPrawe); prawo.Children.Add(NaWierzchu); prawo.Children.Add(liczba); prawo.Children.Add(strona); prawo.Children.Add(online);
         foreach (var (t, f) in new (string, Action)[] { ("⏮", () => Idz(0)), ("◀", () => Idz(nr - 1)), ("▶", () => Idz(nr + 1)), ("⏭", () => Idz(int.MaxValue)) })
         {
             var b = new Button { Content = t, Padding = new Thickness(6, 0, 6, 0), Margin = new Thickness(1, 0, 0, 0), ToolTip = t switch { "⏮" => "Pierwsza strona (najnowsze)", "◀" => "Poprzednia strona", "▶" => "Następna strona", _ => "Ostatnia strona (najstarsze)" } };
@@ -77,10 +85,19 @@ public class Dziennik : DockPanel
 
         Grid.ItemsSource = widok;
         Grid.HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled; Grid.VerticalScrollBarVisibility = ScrollBarVisibility.Disabled;
+        Styl(Grid);
         foreach (var (h, p, w) in kolumny)
         {
             var bind = p == "Czas" ? new Binding { Converter = new CzasKonw(this) } : new Binding(p);
-            Grid.Columns.Add(new DataGridTextColumn { Header = FiltrowaneKolumny.Contains(p) ? NaglowekZLejkiem(h, p) : h, Binding = bind, Width = w > 0 ? new DataGridLength(w) : new DataGridLength(1, DataGridLengthUnitType.Star) });
+            // „?opis” – wąska kolumna znacznika bez nagłówka (opis w podpowiedzi), np. znaczniki alarmu Ie-104 § 7 ust. 5
+            object naglowek = h.StartsWith('?') ? new TextBlock { Text = "", ToolTip = h[1..], MinWidth = 8 } : FiltrowaneKolumny.Contains(p) ? NaglowekZLejkiem(h, p) : h;
+            var kol = new DataGridTextColumn { Header = naglowek, Binding = bind, Width = w > 0 ? new DataGridLength(w) : new DataGridLength(1, DataGridLengthUnitType.Star) };
+            if (h.StartsWith('?'))
+            {
+                var es = new Style(typeof(TextBlock)); es.Setters.Add(new Setter(TextBlock.TextAlignmentProperty, TextAlignment.Center)); es.Setters.Add(new Setter(TextBlock.FontWeightProperty, FontWeights.Bold));
+                kol.ElementStyle = es; kol.CanUserResize = false;
+            }
+            Grid.Columns.Add(kol);
         }
         Children.Add(Grid);
         Grid.SizeChanged += (s, e) => { brudny = true; Tick(); };
@@ -91,6 +108,27 @@ public class Dziennik : DockPanel
         godzOd.KeyDown += (s, e) => { if (e.Key == System.Windows.Input.Key.Enter) ZmianaZakresu(); };
         godzDo.KeyDown += (s, e) => { if (e.Key == System.Windows.Input.Key.Enter) ZmianaZakresu(); };
         Pokaz();
+    }
+
+    /// <summary>Tabela w barwach ISDR – jasne wiersze naprzemienne, ciemny tekst, ciemny nagłówek z jasnym napisem.</summary>
+    static void Styl(DataGrid g)
+    {
+        g.Background = TloTabeli; g.RowBackground = Wiersz; g.AlternatingRowBackground = WierszNaprzemian; g.AlternationCount = 2;
+        g.Foreground = TekstWiersza; g.BorderBrush = B(0x55, 0x55, 0x55); g.BorderThickness = new Thickness(1);
+        g.GridLinesVisibility = DataGridGridLinesVisibility.Vertical; g.VerticalGridLinesBrush = Linie;
+        g.FontFamily = new FontFamily("Segoe UI"); g.FontSize = 11.5; g.RowHeight = 18;
+        var hs = new Style(typeof(DataGridColumnHeader));
+        hs.Setters.Add(new Setter(Control.BackgroundProperty, TloNaglowka)); hs.Setters.Add(new Setter(Control.ForegroundProperty, TekstNaglowka));
+        hs.Setters.Add(new Setter(Control.BorderBrushProperty, B(0x50, 0x50, 0x50))); hs.Setters.Add(new Setter(Control.BorderThicknessProperty, new Thickness(0, 0, 1, 1)));
+        hs.Setters.Add(new Setter(Control.PaddingProperty, new Thickness(4, 2, 4, 2))); hs.Setters.Add(new Setter(Control.FontWeightProperty, FontWeights.SemiBold));
+        hs.Setters.Add(new Setter(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Center)); hs.Setters.Add(new Setter(Control.FontFamilyProperty, new FontFamily("Segoe UI")));
+        g.ColumnHeaderStyle = hs;
+        var cs = new Style(typeof(DataGridCell));
+        cs.Setters.Add(new Setter(Control.BorderThicknessProperty, new Thickness(0))); cs.Setters.Add(new Setter(Control.PaddingProperty, new Thickness(3, 0, 3, 0)));
+        var zaz = new Trigger { Property = DataGridCell.IsSelectedProperty, Value = true };
+        zaz.Setters.Add(new Setter(Control.BackgroundProperty, Zaznaczenie)); zaz.Setters.Add(new Setter(Control.ForegroundProperty, Brushes.White));
+        cs.Triggers.Add(zaz);
+        g.CellStyle = cs;
     }
 
     static TextBlock Etykieta(string t) => new() { Text = t, VerticalAlignment = VerticalAlignment.Center, Foreground = Szary };

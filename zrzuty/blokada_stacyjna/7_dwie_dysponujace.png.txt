@@ -1,0 +1,4 @@
+BS:OzLF ZZ: OK danie zgody Oz – przeblokowywanie
+LF:H LF:E1 Pociąg: OK przebieg P H→E1 w realizacji, V = 40 km/h
+BS:OzLW ZZ: ODRZUCONE czynna zgoda przeciwna Oz (Łódź Widzew → Łódź Fabryczna, wykorzystany) – najpierw jej zwrot
+@5 sygnały: 1C/1- S5, 1C/2- S2, 2C/1+ S2, 2C/2+ S5, 2A/1- S5, 2A/2- S2, 1A/1+ S2, 1A/2+ S5, Tm1 Ms1, Tm2 Ms1, Tm3 Ms1, Tm4 Ms1, Tm5 Ms1, Tm6 Ms1, Tm7 Ms1, Tm8 Ms1, Tm9 Ms1, Tm10 Ms1, Tm11 Ms1, Tm12 Ms1, Tm13 Ms1, Tm14 Ms1, Tm15 Ms1, Tm16 Ms1, Tm17 Ms1, Tm18 Ms1, Tm100 Ms1, Tm21 Ms1, Tm136 Ms1, Tm22 Ms1, Tm23 Ms1, Tm24 Ms1, Tm28 Ms1, Tm29 Ms1, Tm30 Ms1, Tm31 Ms1, Tm32 Ms1, Tm33 Ms1, Tm34 Ms1, Tm35 Ms1, Tm21 Ms1, Tm22 Ms1, Tm24 Ms1, Tm23 Ms1, Tm29 Ms1, Tm30 Ms1, Tm33 Ms1, Tm32 Ms1, Tm36 Ms1, Tm35 Ms1, Tm34 Ms1, W 101/1+ S5, W102/1+ S5, 2W/1+ S5, 1W/1- S5, Tm25 Ms1, Tm26 Ms1, Tm28 Ms1, Tm31 Ms1; pociągi: SM42 7 km/h (it10k)

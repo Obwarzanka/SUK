@@ -421,6 +421,9 @@ def obraz_z_zakladki(el, nazwa_obrazu):
             if dal["a"] == k: dal["a"] = n
             else: dal["b"] = n
             odcinki.remove(o); del wezly[k]
+            # węzeł k mógł być węzłem innej komórki (np. sąsiedniego rozjazdu – Koluszki): ta komórka ma teraz węzeł n
+            for v2, w2 in wez_v.items():
+                if w2 == k: wez_v[v2] = n
             for e in elementy:
                 if e.get("na") == o["id"]: e["na"] = dal["id"]; e["t"] = 0.0 if dal["a"] == n else 1.0
                 elif e.get("na") == k: e["na"] = n

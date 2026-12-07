@@ -121,6 +121,11 @@ public class SystemNadrzedny
         ["ONN"] = new("oNN", "odłączenie napięcia nastawczego", false),
         ["AGR"] = new("AGR", "ręczne uruchomienie agregatu (polecenie dodatkowe)", false),
         ["KW"] = new("KW", "potwierdzenie wszystkich alarmów (polecenie dodatkowe)", false),
+        // przekazywanie prawa obsługi obszaru (Ie-104 zał. – polecenia pkt 14): adresem jest posterunek (ikona nastawni)
+        ["ZPO"] = new("ZPO", "żądanie prawa obsługi obszaru (posterunku)", false),
+        ["OZPO"] = new("oZPO", "odwołanie żądania prawa obsługi", false),
+        ["OPO"] = new("OPO", "oddanie prawa obsługi (zgoda na żądanie innego stanowiska)", false),
+        ["APO"] = new("APO", "awaryjne przejęcie obsługi obszaru", true),
     };
 
     static readonly Dictionary<string, string> Aliases = new()
@@ -422,6 +427,7 @@ public class SystemNadrzedny
 
         var info = Codes[code];
         if (CheckControl(c, code, args) is string ctlErr) return Reject(c, line, ctlErr);
+        if (ObszarCodes.Contains(code) && ResolvePost(args.FirstOrDefault()) == null) return Reject(c, line, $"Nieznany posterunek „{args.FirstOrDefault()}” (podaj skrót z ikony nastawni)");
         if (info.Special && !confirm)
         {
             var (err, target, targets) = SpecialPrecheck(c, code, args);
@@ -431,6 +437,7 @@ public class SystemNadrzedny
             return new(true, "Polecenie specjalne zainicjowane – sprawdź adres i kod, potwierdź (nie wcześniej niż po 5 s)");
         }
         S.Stats.Cmds++;
+        if (ObszarCodes.Contains(code)) return PrawoObslugi(c, code, ResolvePost(args.FirstOrDefault()), line);
         var (p, adrErr) = Adresy(c, code, args);
         var (typ, obj) = ObiektPolecenia(c, code, args);
         var nazwa = NazwaPolecenia(code);
@@ -581,6 +588,7 @@ public class SystemNadrzedny
         "ZEROLO" => new() { "Stwierdź, że na odcinku nie ma pojazdu kolejowego.", "Po zerowaniu odcinek oczekuje na pierwszy przejazd – jazda na sygnał zastępczy lub rozkaz pisemny." },
         "DNSZ" => new() { "Nakaz na sygnał zastępczy – tylko po sprawdzeniu przyczyny braku sygnału zezwalającego (Ie-20 § 19).", "Odnotuj w książce przebiegów." },
         "ADN" or "AZZ" => new() { "Doraźne cofnięcie tylko w razie potrzeby (Ie-20 § 19 ust. 5); bez zezwolenia dyżurnego – wyłącznie przy zagrożeniu bezpieczeństwa (ust. 6).", "Wymagany zapis w książce kontroli urządzeń z podaniem przyczyny." },
+        "APO" => new() { "Awaryjne przejęcie – tylko gdy stanowisko obsługujące posterunek nie może oddać obsługi (OPO), po uzgodnieniu z dyspozytorem (Ie-104 zał. – polecenia pkt 14).", "Odnotuj w książce przebiegów." },
         "NN" => new() { "Upewnij się, że pracownicy utrzymania nie pracują przy napędach zwrotnicowych (§13 ust. 10)." },
         "AZK" => new() { "Normalna zmiana kierunku jest niemożliwa (§20 ust. 5 pkt 1).", "Szlak pomiędzy posterunkami jest wolny od pojazdów (§20 ust. 5 pkt 2).", "AZK wydaje posterunek, który będzie przyjmował pociągi (kierunek PRZYJAZD)." },
         _ => new()
@@ -619,7 +627,7 @@ public class SystemNadrzedny
     /// <summary>Czy stanowisko może wydać polecenie dla wskazanych obiektów (obszar sterowania).</summary>
     string CheckControl(KontekstOperatora c, string code, List<string> args)
     {
-        if (c.DeskId == null || code is "KW" or "NN" or "ONN" or "AGR") return null;
+        if (c.DeskId == null || code is "KW" or "NN" or "ONN" or "AGR" || ObszarCodes.Contains(code)) return null;
         // polecenia stacji (ISDR): adresem jest posterunek – stanowisko musi nim sterować
         if (code is "SSS" or "OSSS" or "ZSS" or "OZSS" && ResolvePost(args.FirstOrDefault()) is string ps && !Controls(c, ps))
             return $"Posterunek {PostName(ps)} nie należy do obszaru sterowania tego stanowiska – steruje nim {DeskName(Control.GetValueOrDefault(ps))}";
@@ -628,7 +636,9 @@ public class SystemNadrzedny
         {
             var k = Resolve(c, args.FirstOrDefault(), "bs"); if (k == null) return null;
             var b = L.BlokiStacyjne[k]; var post = dysp ? b.Dysp : b.Wyk;
-            return Controls(c, post) ? null : $"Polecenie {Codes[code].Code} wydaje nastawnia {(dysp ? "dysponująca" : "wykonawcza")} {PostName(post)} – steruje nią {DeskName(Control.GetValueOrDefault(post ?? ""))}";
+            // przy zgodzie: dysponująca – otrzymująca zgodę (zOz), wykonawcza – dająca (ZZ / oZZ / aZZ); między dwiema dysponującymi (Ie-20 § 19 ust. 2) obie są dysponujące
+            string rola = b.Zgoda ? (dysp ? "otrzymująca zgodę" : "dająca zgodę") : dysp ? "dysponująca" : "wykonawcza";
+            return Controls(c, post) ? null : $"Polecenie {Codes[code].Code} wydaje nastawnia {rola} {PostName(post)} – steruje nią {DeskName(Control.GetValueOrDefault(post ?? ""))}";
         }
         // nastawnia dająca nakaz może nastawić „Stój” na semaforze, którego nakaz dotyczy (KOMPUTERY.pdf Tabela 26)
         if (code == "STOJ" && Resolve(c, args.FirstOrDefault(), "sig") is string sg
@@ -694,6 +704,59 @@ public class SystemNadrzedny
             Log(c, "Zdarzenie", $"Przekazano sterowanie posterunkiem {PostName(post)}: {d.Name} → {DeskName(r.From)}", "Stanowisko", "");
         }
         else Log(c, "Zdarzenie", $"Odmowa przekazania sterowania posterunkiem {PostName(post)} dla {DeskName(r.From)}", "Stanowisko", "");
+    }
+
+    /// <summary>Polecenia przekazywania prawa obsługi obszaru (Ie-104 zał. – polecenia pkt 14, § 8 ust. 22).</summary>
+    static readonly HashSet<string> ObszarCodes = new() { "ZPO", "OZPO", "OPO", "APO" };
+
+    /// <summary>
+    /// ZPO – żądanie prawa obsługi (posterunek nieobsadzony – przydział od razu, obsadzony – czeka na zgodę stanowiska, które nim steruje);
+    /// oZPO – odwołanie własnego żądania; OPO – oddanie obsługi (przy żądaniu innego stanowiska – zgoda, bez żądania – posterunek nieobsadzony);
+    /// APO – awaryjne przejęcie (polecenie specjalne, bez zgody stanowiska obsługującego).
+    /// </summary>
+    CmdResult PrawoObslugi(KontekstOperatora c, string code, string post, string line)
+    {
+        if (c.DeskId == null || !Desks.TryGetValue(c.DeskId, out var d)) return Reject(c, line, "Stanowisko bez obszaru sterowania – polecenie dotyczy gry wieloosobowej");
+        var nazwa = NazwaPolecenia(code); var obj = PostName(post);
+        Log(c, "Polecenie", "Polecenie wysłane : " + nazwa, "Posterunek", obj, "PC");
+        var owner = Control.GetValueOrDefault(post);
+        bool obsadzony = owner != null && Desks.ContainsKey(owner);
+        string err = null, msg = "";
+        switch (code)
+        {
+            case "ZPO":
+                err = RequestControl(d, post);
+                if (err == null) msg = Control.GetValueOrDefault(post) == d.Id ? "przydzielono obsługę posterunku " + obj : "żądanie wysłane – czeka na zgodę stanowiska " + DeskName(owner);
+                break;
+            case "OZPO":
+                if (ControlReqs.RemoveAll(r => r.Post == post && r.From == d.Id) == 0) err = "Brak żądania przejęcia obsługi tego posterunku";
+                else { Log(c, "Zdarzenie", $"Odwołano żądanie przekazania sterowania posterunkiem {obj} ({d.Name})", "Stanowisko", ""); msg = "odwołano żądanie"; }
+                break;
+            case "OPO":
+                if (owner != d.Id) { err = $"Stanowisko nie obsługuje posterunku {obj}"; break; }
+                var req = ControlReqs.FirstOrDefault(r => r.Post == post && r.To == d.Id);
+                if (req != null) { AnswerControl(d, post, true); msg = "obsługę przejmuje " + DeskName(req.From); }
+                else
+                {
+                    // bez żądania – posterunek nieobsadzony (Ie-104 § 8 ust. 22: nazwa czerwona migająca), przejęcie poleceniem ZPO (decyzja właściciela 2026-12-03)
+                    Control[post] = null;
+                    Log(c, "Zdarzenie", $"Oddano obsługę posterunku {obj} ({d.Name}) – posterunek nieobsadzony", "Stanowisko", "");
+                    msg = "posterunek nieobsadzony";
+                }
+                break;
+            case "APO":
+                if (owner == d.Id) { err = "Stanowisko już obsługuje ten posterunek"; break; }
+                Control[post] = d.Id;
+                ControlReqs.RemoveAll(r => r.Post == post);
+                Log(c, "Zdarzenie", $"Awaryjne przejęcie obsługi posterunku {obj}: {d.Name}{(obsadzony ? " – od " + DeskName(owner) : "")}", "Stanowisko", "");
+                msg = "przejęto obsługę posterunku " + obj;
+                break;
+        }
+        if (err != null) return Reject(c, line, err);
+        Log(c, "Polecenie", "Polecenie ruchowe zostało przyjęte : " + nazwa, "Posterunek", obj, "PC");
+        Log(c, "Polecenie", "Polecenie poprawne : " + nazwa + (msg != "" ? " – " + msg : ""), "Posterunek", obj, "PC");
+        if (Codes[code].Special) { S.Stats.Special++; BookDrafts.Add(new Pending { Code = code, Arg = post, Line = line, Until = T, Desc = Codes[code].Desc, Desk = c.DeskId }); S.ZglosWykonanieSpecjalnego(c.DeskId, line); }
+        return new(true, msg);
     }
 
     public void ReleaseControl(Desk d, string post)

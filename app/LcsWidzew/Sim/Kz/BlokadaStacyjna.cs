@@ -7,7 +7,8 @@ namespace LcsWidzew.Sim;
 /// <summary>
 /// Blokada stacyjna (Ie-20 § 19, Ie-104 § 8 pkt 20 i zał. – polecenia pkt 8, KOMPUTERY.pdf Tabela 26). Nastawnia dysponująca i wykonawcza
 /// to osobne posterunki; obsługują je stanowiska jednego serwera (lokalnie albo przez LAN), uprawnienia daje obszar sterowania stanowiska.
-/// Polecenia: Dn / oDn / DnSz / oDnSz / zOz (dysponująca), ZZ / oZZ (wykonawcza), aDn / aZZ – doraźne cofnięcie (specjalne, Ie-20 § 19 ust. 5;
+/// Między dwiema nastawniami dysponującymi tylko zgody (Ie-20 § 19 ust. 2) – para Dz-Oz w każdą stronę, zgody przeciwne wzajemnie się wykluczają.
+/// Polecenia: Dn / oDn / DnSz / oDnSz / zOz (dysponująca, otrzymująca zgodę), ZZ / oZZ (wykonawcza, dająca zgodę), aDn / aZZ – doraźne cofnięcie (specjalne, Ie-20 § 19 ust. 5;
 /// skróty ustalone z właścicielem 2026-11-29, Ie-104 ich nie podaje).
 /// </summary>
 public partial class KomputerZaleznosci
@@ -188,6 +189,10 @@ public partial class KomputerZaleznosci
         }
         foreach (var z in b.WymagaZgody)
             if (BlokiSt.TryGetValue(z, out var zs) && zs.Stan != StanBs.Dany) why.Add($"brak zgody {L.BlokiStacyjne[z].Label} nastawni {PostNazwa(L.BlokiStacyjne[z].Wyk)}");
+        // dwie nastawnie dysponujące (Ie-20 § 19 ust. 2): czynna zgoda przeciwna wyklucza danie zgody w drugą stronę (para Dz-Oz w każdą stronę)
+        foreach (var o in BlokadaStacyjnaJson.Przeciwne(L, b))
+            if (BsCzynny(BlokiSt[o.Id]))
+                why.Add($"czynna zgoda przeciwna {o.Label} ({PostNazwa(o.Wyk)} → {PostNazwa(o.Dysp)}, {Opis(BlokiSt[o.Id])}) – najpierw jej zwrot");
         // nakazy wzajemnie się wykluczające (Ie-104 pkt 20 ust. 3 lit. i): ten sam sygnalizator – czynny tylko jeden blok tego rodzaju
         foreach (var o in L.BlokiStacyjne.Values)
             if (o.Id != b.Id && o.Rodzaj == b.Rodzaj && o.Sygnaly.Intersect(b.Sygnaly).Any() && BsCzynny(BlokiSt[o.Id]))

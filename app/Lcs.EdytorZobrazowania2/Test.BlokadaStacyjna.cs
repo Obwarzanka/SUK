@@ -83,6 +83,34 @@ public static partial class Test
         var st = LcsWidzew.Model.Station.Load(plik);
         Ok(st.BlokiStacyjne.Count == 2 && st.View.RamkiBs.Count == 2 && LcsWidzew.Model.BlokadaStacyjnaJson.Uwagi(st).Count == 0,
             $"model pulpitu: bloki {st.BlokiStacyjne.Count}, ramki {st.View.RamkiBs.Count}, uwagi: {string.Join("; ", LcsWidzew.Model.BlokadaStacyjnaJson.Uwagi(st))}");
+
+        // --- dwie nastawnie dysponujące (Ie-20 § 19 ust. 2): „Para zgód” – Dz-Oz w obie strony, przeciwne; nakaz między nimi – uwaga
+        Click(w.BsBtns["para"]); await Settle(w);
+        var pa = w.Doc.P.BlokiStacyjne[^2]; var pb = w.Doc.P.BlokiStacyjne[^1];
+        Ok(pa.Rodzaj == ObrBlokStacyjny.Zgoda && pb.Rodzaj == ObrBlokStacyjny.Zgoda && pa.Dysp == pb.Wyk && pa.Wyk == pb.Dysp && pa.Przeciwne.Contains(pb.Id) && pb.Przeciwne.Contains(pa.Id) && w.WybranyBs == pa.Id,
+            "Para zgód – dwie zgody w przeciwne strony, powiązane");
+        Ok(ObrBlokadaStacyjna.DwieDysponujace(w.Doc.P.BlokiStacyjne, u.Posts[0].Id, u.Posts[1].Id), "nastawnie z parą zgód – dwie dysponujące");
+        Ok(ObrBlokadaStacyjna.Uwagi(u, nk, w.Doc.P.BlokiStacyjne).Any(x => x.Contains("tylko zgody")), "nakaz między dwiema dysponującymi – uwaga");
+        var cbp = w.BsPola.TryGetValue("przec:" + pb.Id, out var cpo) ? (CheckBox)cpo : null;
+        Ok(cbp?.IsChecked == true, "formularz zgody – zgoda przeciwna zaznaczona");
+        if (cbp != null) { cbp.IsChecked = false; Click(cbp); await Settle(w); }
+        ObrBlokStacyjny Bl(string bid) => w.Doc.P.BlokiStacyjne.First(q => q.Id == bid);
+        Ok(Bl(pa.Id).Przeciwne.Count == 0 && Bl(pb.Id).Przeciwne.Count == 0, "odznaczenie zgody przeciwnej – w obu blokach");
+        w.DoUndo(); await Settle(w);
+        Ok(Bl(pa.Id).Przeciwne.Contains(pb.Id) && Bl(pb.Id).Przeciwne.Contains(pa.Id), "Ctrl+Z – para znów powiązana");
+        foreach (var bx in new[] { Bl(pa.Id), Bl(pb.Id) }) { w.Doc.Change("test", p => p.BlokiStacyjne.First(q => q.Id == bx.Id).Sygnaly.Add(u.Devices.First(d => d.Kind == UtDevice.Semafor && Posterunki.Of(u, d.Track)?.Id == bx.Dysp && d.Funkcja is not (UtDevice.FOdstepowy or UtDevice.FPowtarzacz)).Id)); }
+        var wyn2 = DoSymulatora.Buduj(w.Doc.Ut, w.Kompiluj().Zob, "test");
+        var bl2 = wyn2.Json["blokadaStacyjna"]?["bloki"] as JsonObject;
+        Ok(bl2?.Count(x => x.Value["przeciwne"]?.AsArray().Count == 1) == 2, $"eksport: para zgód z polem „przeciwne” ({string.Join(", ", bl2?.Where(x => x.Value["przeciwne"]?.AsArray().Count > 0).Select(x => x.Key) ?? new string[0])})");
+        var plik2 = Path.Combine(dir, "lcs_bs_para.json");
+        File.WriteAllText(plik2, wyn2.Json.ToJsonString());
+        var st2 = LcsWidzew.Model.Station.Load(plik2);
+        var zA = st2.BlokiStacyjne.Values.First(b => b.Zgoda && b.Przeciwne.Count > 0);
+        Ok(LcsWidzew.Model.BlokadaStacyjnaJson.Przeciwne(st2, zA).Count() == 1 && LcsWidzew.Model.BlokadaStacyjnaJson.DwieDysponujace(st2, zA.Dysp, zA.Wyk)
+           && LcsWidzew.Model.BlokadaStacyjnaJson.Uwagi(st2).Count(x => x.Contains("tylko zgody")) == 1,
+            $"model pulpitu: para zgód, uwagi: {string.Join("; ", LcsWidzew.Model.BlokadaStacyjnaJson.Uwagi(st2))}");
+        foreach (var x in new[] { pa.Id, pb.Id }) w.Doc.Change("test", p => p.BlokiStacyjne.RemoveAll(q => q.Id == x));
+        await Settle(w);
         w.Doc.Save(); await Settle(w);
         var json = File.ReadAllText(w.Doc.Path);
         Ok(json.Contains("\"BlokiStacyjne\"") && json.Contains("\"RamkiBs\"") || json.Contains("\"blokiStacyjne\"") && json.Contains("\"ramkiBs\""), "zapis zobrazowania – bloki i ramki w pliku");

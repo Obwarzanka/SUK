@@ -40,7 +40,7 @@ public partial class MainWindow : Window
     Station layout;
     /// <summary>Dzienniki ZDARZENIA i ALARMY wg ISDR (zakres dat, filtry kolumn, strony, Online).</summary>
     Dziennik zdarzenia, alarmy;
-    CheckBox ChkMute; TextBlock AlCount;
+    CheckBox ChkMute;
     readonly List<string> history = new(); int histIdx;
     SpecialConfirmWindow confirmWin;
     NetWindow netWin;
@@ -180,6 +180,9 @@ public partial class MainWindow : Window
     }
 
     // ------------------------------------------------------------------ tryb zrzutu (testy wyglądu)
+    /// <summary>Tryb zrzutu: żądania przejęcia obsługi czekają na OPO (bez samoczynnej zgody).</summary>
+    bool ShotBezZgody;
+    double[] shotLupa;   // „#lupa=x,y,skala” – powiększenie zrzutu
     public string ShotPath; public string[] ShotCmds = Array.Empty<string>(); public double ShotSeconds = 60;
     void Demo()
     {
@@ -227,6 +230,7 @@ public partial class MainWindow : Window
             if (c.StartsWith("#phone=")) { ses.Phone("*", c[7..]); continue; }
             if (c.StartsWith("#kz=")) { kzShots.Add(int.Parse(c[4..])); continue; }
             if (c.StartsWith("#tablica=")) { routesShot = c[9..]; continue; }
+            if (c == "#menu") { menuShot = true; continue; }
             if (c.StartsWith("#plan")) { planShot = c.Length > 6 ? c[6..] : ""; continue; }
             if (c.StartsWith("#edrprzyj=") || c.StartsWith("#edrwypr=") || c.StartsWith("#edrpole=")) { EdrShotCmd(c); continue; }
             if (c.StartsWith("#edrklik=")) { edrKlik.Add(c[9..]); continue; }
@@ -258,6 +262,11 @@ public partial class MainWindow : Window
             if (c.StartsWith("#edrtelokno=")) { var a = c[12..].Split('|'); edrTelOkno = int.Parse(a[0]); edrTelWzor = a.Length > 1 ? a[1] : null; continue; }
             if (c == "#edrtelefoniczny") { edrTelefoniczny = true; continue; }
             if (c.StartsWith("#edr")) { edrShot = c.Length > 5 ? int.Parse(c[5..]) : 0; continue; }
+            // „#lupa=x,y,skala” – pulpit powiększony (skala jak kółkiem myszy) i wyśrodkowany na punkcie układu [j.]
+            if (c.StartsWith("#lupa="))
+            {
+                shotLupa = c[6..].Split(',').Select(v => double.Parse(v, System.Globalization.CultureInfo.InvariantCulture)).ToArray(); continue;
+            }
             if (c.StartsWith("#sw=")) { Panel.SelSwitch = station.Switches.Values.First(x => x.Label == c[4..] && Panel.Page.Posts.Contains(x.Post)).Num; continue; }
             if (c.StartsWith("#via=")) { ToggleVia(station.Switches.Values.First(x => x.Label == c[5..] && Panel.Page.Posts.Contains(x.Post)).Num); continue; }
             if (c.StartsWith("#koniec="))
@@ -285,6 +294,16 @@ public partial class MainWindow : Window
             if (c.StartsWith("#start=")) { SetStart(station.Signals.Values.First(x => x.Label == c[7..] && Panel.Page.Posts.Contains(x.Post)).Name); continue; }
             // „#potwierdz=adres” – potwierdzenie polecenia specjalnego (jak wpis adresu w oknie potwierdzenia; po 5 s od inicjacji – „@t”)
             if (c.StartsWith("#potwierdz=")) { var r = ses.Confirm(c[11..]); File.AppendAllText(ShotPath + ".txt", $"{c}: {(r.Ok ? "OK" : "ODRZUCONE")} {r.Msg}\n"); continue; }
+            if (c.StartsWith("#dzienniki=")) { DziennikiZrzut(c[11..]); UpdateLayout(); continue; }
+            if (c == "#bezzgody") { ShotBezZgody = true; continue; }
+            // „#jako=Nazwa|polecenie” – polecenie z drugiego stanowiska (dodanego w tej chwili, jak przez LAN), np. „#jako=Stanowisko 2|LW ZPO”
+            if (c.StartsWith("#jako=") && sim != null)
+            {
+                var a = c[6..].Split('|', 2); var id = "T:" + a[0];
+                var d = sim.Desks.GetValueOrDefault(id) ?? sim.AddDesk(id, a[0], false); d.User ??= new User { Name = a[0], Role = "dyżurny" };
+                var r = a.Length > 1 ? sim.ExecAs(d, a[1]) : new CmdResult(true, "");
+                File.AppendAllText(ShotPath + ".txt", $"[{a[0]}] {(a.Length > 1 ? a[1] : "dołączone")}: {(r.Ok ? "OK" : "ODRZUCONE")} {r.Msg}\n"); continue;
+            }
             if (c.StartsWith("#ctl=")) { var r = ses.RequestControl(c[5..]); File.AppendAllText(ShotPath + ".txt", $"przejęcie {c[5..]}: {r ?? "OK"}\n"); continue; }
             var res = Run(c);
             File.AppendAllText(ShotPath + ".txt", $"{c}: {(res.Ok ? "OK" : "ODRZUCONE")} {res.Msg}\n");
@@ -296,13 +315,14 @@ public partial class MainWindow : Window
         UpdateTop(); RefreshPanel(); TrackHistory(); zdarzenia.Tick(); alarmy.Tick(); Panel.InvalidateVisual();
         Dispatcher.BeginInvoke(() =>
         {
-            Panel.FitPage(); UpdateLayout();
+            Panel.FitPage(); if (shotLupa is { Length: 3 } lu) { Panel.SetZoom(lu[2]); Panel.CenterOn(lu[0], lu[1]); } UpdateLayout();
             Dispatcher.BeginInvoke(() =>
             {
                 var rtb = new System.Windows.Media.Imaging.RenderTargetBitmap((int)ActualWidth, (int)ActualHeight, 96, 96, PixelFormats.Pbgra32);
                 rtb.Render(this);
                 var enc = new System.Windows.Media.Imaging.PngBitmapEncoder(); enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(rtb));
                 using (var f = File.Create(ShotPath)) enc.Save(f);
+                if (menuShot) ZrzutMenu(rtb);
                 if (planShot != null)
                 {
                     var pw = new PlanStationWindow(() => sim) { Owner = this, Width = 1500, Height = 820 }; pw.Show(); pw.UpdateLayout();
@@ -429,7 +449,21 @@ public partial class MainWindow : Window
     public double ShotHold;
     string edrKonf, edrOpis; bool edrBezWyp;
     readonly List<int> kzShots = new();
-    string planShot, routesShot;
+    string planShot, routesShot; bool menuShot;
+    /// <summary>Tryb zrzutu „#menu”: pulpit z rozwiniętym „☰ Menu” do „zrzut.png.menu.png” (menu to osobne okienko, więc składamy obraz).</summary>
+    void ZrzutMenu(System.Windows.Media.Imaging.RenderTargetBitmap tlo)
+    {
+        Menu_Click(BtnMenu, null); MenuGlowne.UpdateLayout(); Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+        var rm = new System.Windows.Media.Imaging.RenderTargetBitmap((int)MenuGlowne.ActualWidth, (int)MenuGlowne.ActualHeight, 96, 96, PixelFormats.Pbgra32); rm.Render(MenuGlowne);
+        var p = BtnMenu.TranslatePoint(new Point(0, BtnMenu.ActualHeight), this);
+        double x = Math.Min(p.X, ActualWidth - rm.Width);
+        var dv = new DrawingVisual();
+        using (var dc = dv.RenderOpen()) { dc.DrawImage(tlo, new Rect(0, 0, tlo.Width, tlo.Height)); dc.DrawImage(rm, new Rect(x, p.Y, rm.Width, rm.Height)); }
+        var r = new System.Windows.Media.Imaging.RenderTargetBitmap((int)ActualWidth, (int)ActualHeight, 96, 96, PixelFormats.Pbgra32); r.Render(dv);
+        var e = new System.Windows.Media.Imaging.PngBitmapEncoder(); e.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(r));
+        using (var f = File.Create(ShotPath + ".menu.png")) e.Save(f);
+        MenuGlowne.IsOpen = false;
+    }
     /// <summary>Tryb zrzutu: „#edr” / „#edr=i” – zrzut okna EDR z zakładką dziennika i (−1 – bez zrzutu).</summary>
     int edrShot = -1;
     /// <summary>Tryb zrzutu: „#edrklik=nr” – dwuklik na pociągu w wykazie (po upływie czasu zrzutu), „#edrszlaki” – zrzut okna „Szlaki posterunku”.</summary>
@@ -701,35 +735,42 @@ public partial class MainWindow : Window
     /// <summary>Kolejność na liście alarmów: niepotwierdzone, trwające potwierdzone, nietrwające potwierdzone (Ie-104 § 7 ust. 5).</summary>
     void SortAlarms() => alarmy.Przelicz();
 
-    /// <summary>ZDARZENIA i ALARMY (kolumny jak dotąd; Czas – data i godzina jak w ISDR).</summary>
+    /// <summary>ZDARZENIA i ALARMY – kolumny, barwy i układ paska jak na stanowisku ISDR (Zrodla/ISDR_zdjecia.md § 4); Czas – data i godzina.</summary>
     void BudujDzienniki()
     {
-        zdarzenia = new Dziennik("ZDARZENIA", new SolidColorBrush(Color.FromRgb(0x1f, 0x3d, 0x8a)), "zdarzeń", new (string, string, double)[]
+        Brush Kolor(byte r, byte g, byte b) { var x = new SolidColorBrush(Color.FromRgb(r, g, b)); x.Freeze(); return x; }
+        zdarzenia = new Dziennik("ZDARZENIA", Kolor(0x24, 0x48, 0xb0), "zdarzeń", new (string, string, double)[]
         {
-            ("Czas", "Czas", 128), ("Obszar", "Obszar", 100), ("Stacja", "Stacja", 72), ("Typ obiektu", "TypObiektu", 120), ("Obiekt", "Obiekt", 92), ("Kategoria", "Kategoria", 104),
-            ("Zdarzenie", "Zdarzenie", 0), ("Operator", "Operator", 100), ("Notatka", "Notatka", 80), ("Źródło", "Zrodlo", 60)
+            ("Czas", "Czas", 130), ("Obszar", "Obszar", 120), ("Stacja", "Stacja", 100), ("Typ obiektu", "TypObiektu", 140), ("Obiekt", "Obiekt", 100), ("Kategoria", "Kategoria", 130),
+            ("Zdarzenie", "Zdarzenie", 0), ("Operator", "Operator", 80), ("Notatka", "Notatka", 90), ("Źródło", "Zrodlo", 64)
         });
         var exp = new Button { Content = "Eksport CSV", Margin = new Thickness(10, 0, 0, 0) }; exp.Click += Export_Click;
         zdarzenia.Dodatki.Children.Add(exp);
         HostZdarzenia.Content = zdarzenia;
-        alarmy = new Dziennik("ALARMY", new SolidColorBrush(Color.FromRgb(0x9a, 0x10, 0x10)), "alarmów", new (string, string, double)[]
+        // dwa znaczniki na początku (Ie-104 § 7 ust. 5): potwierdzenie i trwanie stanu alarmowego; dalej kolumny jak w ISDR (bez Notatki)
+        alarmy = new Dziennik("ALARMY", Kolor(0xc0, 0x20, 0x26), "alarmów", new (string, string, double)[]
         {
-            ("Czas", "Czas", 128), ("Obszar", "Obszar", 100), ("Stacja", "Stacja", 72), ("Typ obiektu", "TypObiektu", 120), ("Obiekt", "Obiekt", 92), ("Kategoria", "Kategoria", 104),
-            ("Zdarzenie", "Zdarzenie", 0), ("Operator", "Operator", 100), ("Stan alarmu", "Stan", 130)
+            ("?Potwierdzenie: „!” – niepotwierdzony, „✓” – potwierdzony (dwuklik na wierszu potwierdza)", "ZnPotw", 20), ("?Stan alarmowy: „●” – trwa, „○” – ustąpił", "ZnTrwa", 20),
+            ("Czas", "Czas", 130), ("Obszar", "Obszar", 120), ("Stacja", "Stacja", 100), ("Typ obiektu", "TypObiektu", 140), ("Obiekt", "Obiekt", 100), ("Kategoria", "Kategoria", 130),
+            ("Zdarzenie", "Zdarzenie", 0), ("Operator", "Operator", 80), ("Źródło", "Zrodlo", 64)
         });
         // kolejność: niepotwierdzone, trwające potwierdzone, nietrwające potwierdzone (Ie-104 § 7 ust. 5)
         alarmy.Porzadek = x => x.OrderBy(a => a.Ack ? (a.Active ? 1 : 2) : 0).ThenByDescending(a => a.T);
+        // barwa tekstu: niepotwierdzony – czerwony pogrubiony, potwierdzony trwający – czarny, potwierdzony nietrwający – szary
         var rs = new Style(typeof(DataGridRow));
-        rs.Setters.Add(new Setter(ForegroundProperty, new SolidColorBrush(Color.FromRgb(0xff, 0x80, 0x80))));
-        var tr = new DataTrigger { Binding = new System.Windows.Data.Binding("Ack"), Value = true }; tr.Setters.Add(new Setter(ForegroundProperty, new SolidColorBrush(Color.FromRgb(0x77, 0x77, 0x77))));
-        rs.Triggers.Add(tr);
+        rs.Setters.Add(new Setter(ForegroundProperty, Kolor(0xc0, 0x00, 0x00))); rs.Setters.Add(new Setter(FontWeightProperty, FontWeights.SemiBold));
+        var tr = new MultiDataTrigger(); tr.Conditions.Add(new Condition(new System.Windows.Data.Binding("Ack"), true)); tr.Conditions.Add(new Condition(new System.Windows.Data.Binding("Active"), true));
+        tr.Setters.Add(new Setter(ForegroundProperty, Dziennik.TekstWiersza)); tr.Setters.Add(new Setter(FontWeightProperty, FontWeights.Normal));
+        var tr2 = new MultiDataTrigger(); tr2.Conditions.Add(new Condition(new System.Windows.Data.Binding("Ack"), true)); tr2.Conditions.Add(new Condition(new System.Windows.Data.Binding("Active"), false));
+        tr2.Setters.Add(new Setter(ForegroundProperty, Kolor(0x80, 0x80, 0x80))); tr2.Setters.Add(new Setter(FontWeightProperty, FontWeights.Normal));
+        rs.Triggers.Add(tr); rs.Triggers.Add(tr2);
         alarmy.Grid.RowStyle = rs;
         alarmy.Grid.MouseDoubleClick += GridAlarms_DoubleClick;
-        var kw = new Button { Content = "Kwituj wszystkie (KW)", Margin = new Thickness(10, 0, 4, 0) }; kw.Click += Ack_Click;
-        ChkMute = new CheckBox { Content = "Wycisz", Foreground = new SolidColorBrush(Color.FromRgb(0xaa, 0xaa, 0xaa)), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 0, 0) };
-        AlCount = new TextBlock { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 0), Foreground = new SolidColorBrush(Color.FromRgb(0xff, 0x70, 0x70)) };
-        alarmy.Dodatki.Children.Add(kw); alarmy.Dodatki.Children.Add(ChkMute); alarmy.Dodatki.Children.Add(AlCount);
+        var kw = new Button { Content = "Kwituj wszystkie (KW)", Margin = new Thickness(0, 0, 8, 0), ToolTip = "Potwierdzenie wszystkich alarmów (KW)" }; kw.Click += Ack_Click;
+        ChkMute = new CheckBox { Content = "Wycisz", Foreground = new SolidColorBrush(Color.FromRgb(0xaa, 0xaa, 0xaa)), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 4, 0) };
+        alarmy.DodatkiPrawe.Children.Add(kw); alarmy.DodatkiPrawe.Children.Add(ChkMute);
         HostAlarmy.Content = alarmy;
+        Dzienniki_Init();
     }
 
     void ShowLogin()
@@ -793,7 +834,8 @@ public partial class MainWindow : Window
         TxtNet.Text = (ses is RemoteSession rs ? $"Stanowisko sieciowe „{ses.DeskName}” – serwer {rs.Server}" : server != null ? $"Serwer – port {server.Port}, stanowisk: {server.Count}" : $"{station.Name} ({string.Join(", ", station.Posts.Keys.Select(p => Simulator.PostShort(station, p)))})")
             + (I.Desks.Count > 1 || ses is RemoteSession ? " · steruje: " + (mine.Count > 0 ? string.Join(", ", mine) : "–") : "");
         var n = ses.Alarms.Count(a => !a.Ack);
-        AlCount.Text = n > 0 ? $"Niepotwierdzone: {n}" : "";
+        Panel.DeskId = ses.DeskId;
+        PrzyciskiDziennikow(n);
         if (I.Pending == null) panelInit = null;
         // polecenie specjalne zainicjowane w panelu (SZI, ZDP) wykonuje się przyciskiem w panelu (SZ / NSZ, ZDPP) – bez okna potwierdzenia
         if (I.Pending != null && confirmWin == null && I.Pending.Line != panelInit)
@@ -803,16 +845,18 @@ public partial class MainWindow : Window
             confirmWin.Show();
         }
         // żądania przekazania obszaru sterowania od innych stanowisk
-        foreach (var r in I.ControlReqs)
+        foreach (var r in I.ControlReqs.Where(x => x.To == ses.DeskId))
         {
             var key = r.Post + "|" + r.From + "|" + r.At;
             if (!ctlPrompted.Add(key)) continue;
             var from = I.Desks.FirstOrDefault(d => d.Id == r.From);
             var rr = r;
-            if (ShotPath != null) { ses.AnswerControl(rr.Post, true); continue; }   // tryb testu – zgoda bez pytania
+            if (ShotPath != null) { if (!ShotBezZgody) ses.AnswerControl(rr.Post, true); continue; }   // tryb testu – zgoda bez pytania („#bezzgody” – czeka na OPO)
             Dispatcher.BeginInvoke(() =>
             {
-                var yes = MessageBox.Show(this, $"Stanowisko {from?.Name ?? r.From} ({from?.User ?? "bez obsługi"}) żąda przekazania sterowania posterunkiem {station.Posts.GetValueOrDefault(rr.Post) ?? rr.Post}.\n\nPrzekazać?", "Przekazanie obszaru sterowania", MessageBoxButton.YesNo) == MessageBoxResult.Yes;
+                // zgodę można wyrazić też poleceniem OPO na ikonie nastawni (Ie-104 § 8 ust. 22) – wtedy żądania już nie ma
+                if (!(ses.Receive()?.ControlReqs.Any(x => x.Post == rr.Post && x.To == ses.DeskId) ?? false)) return;
+                var yes = MessageBox.Show(this, $"Stanowisko {from?.Name ?? r.From} ({from?.User ?? "bez obsługi"}) żąda przekazania sterowania posterunkiem {station.Posts.GetValueOrDefault(rr.Post) ?? rr.Post} (ZPO).\n\nPrzekazać (OPO)?", "Przekazanie obszaru sterowania", MessageBoxButton.YesNo) == MessageBoxResult.Yes;
                 ses.AnswerControl(rr.Post, yes);
             });
         }
@@ -1099,8 +1143,11 @@ public partial class MainWindow : Window
     (string, List<PolecenieBtn>, string) SwitchCmds(string num)
     {
         var I = Ind; if (!I.Sws.TryGetValue(num, out var w)) return (null, null, null);
-        var lb = station.Switches[num].Label;
-        var m = NewMenu($"Zwrotnica {lb} (położenie {w.Pos})");
+        var sd = station.Switches[num];
+        var m = NewMenu($"Zwrotnica {sd.Label} (położenie {w.Pos})");
+        // adres w poleceniu: opis, a gdy w posterunku jest druga zwrotnica o tym samym opisie (np. „4” stacji i „4” sąsiedniej
+        // stacji na jednym obrazie, GA:4 i GA:4~2) – pełna nazwa, inaczej polecenie trafiałoby w pierwszą z nich
+        var lb = station.Switches.Values.Count(x => x.Post == sd.Post && x.Label == sd.Label) > 1 ? num : sd.Label;
         Add(m, "Przestawienie do „+” (Plus)", $"{lb} Plus", enabled: w.Pos != "+" || w.Moving != null);
         Add(m, "Przestawienie do „−” (Minus)", $"{lb} Minus", enabled: w.Pos != "-" || w.Moving != null);
         // kolejność jak na filmie ISDR z 2026-10-27: PLUS MINUS ZMK OZM… / MINUSBZ KSR KSRP …; STOP, OSTOP, ZEROLO – z dawnego menu (spoza filmu)
@@ -1114,7 +1161,7 @@ public partial class MainWindow : Window
         Add(m, "Zastopowanie (Stop)", $"{lb} Stop", enabled: !w.Stopped);
         Add(m, "Odwołanie zastopowania (oStop)", $"{lb} oStop", enabled: w.Stopped);
         Add(m, "Zerowanie licznika osi (ZeroLO)", $"{lb} ZeroLO", special: true, enabled: sc.Fault != null || ses is SimRailSession);   // pulpit zdalny SimRail: stan licznika zna gra – decyduje serwer
-        return (lb, m, $"{menuTitle}{(w.Flank ? ", zamknięta w ochronie bocznej" : "")}");
+        return (sd.Label, m, $"{menuTitle}{(w.Flank ? ", zamknięta w ochronie bocznej" : "")}");
     }
 
     (string, List<PolecenieBtn>, string) SecCmds(string sec)
@@ -1128,9 +1175,10 @@ public partial class MainWindow : Window
 
     (string, List<PolecenieBtn>, string) DerCmds(string name)
     {
-        if (!Ind.Ders.TryGetValue(name, out var d)) return (null, null, null); var lb = station.Derailers[name].Label; var m = NewMenu("Wykolejnica " + lb);
+        if (!Ind.Ders.TryGetValue(name, out var d)) return (null, null, null); var dd = station.Derailers[name]; var m = NewMenu("Wykolejnica " + dd.Label);
+        var lb = station.Derailers.Values.Count(x => x.Post == dd.Post && x.Label == dd.Label) > 1 ? name : dd.Label;   // jak w SwitchCmds
         Add(m, "Założenie na tor (Plus)", $"{lb} Plus", enabled: !d.On); Add(m, "Zdjęcie z toru (Minus)", $"{lb} Minus", enabled: d.On);
-        return (lb, m, menuTitle);
+        return (dd.Label, m, menuTitle);
     }
 
     /// <summary>Przejazd ze stanem z gry (pulpit zdalny SimRail): ZAMK – zamknięcie, OTW – otwarcie.</summary>
@@ -1168,6 +1216,16 @@ public partial class MainWindow : Window
             new("OZSS", $"{post} OZSS", zss, false, "Odwołanie zastopowania wszystkich zwrotnic stacji"),
             new("OSZ", $"{post} OSZ", true, false, "Odświeżenie stanu komputera zobrazowania"),
         };
+        // prawo obsługi obszaru (Ie-104 zał. – polecenia pkt 14) – tylko przy obszarach sterowania (pulpit zdalny SimRail ich nie ma)
+        if (I.Control.Count > 0)
+        {
+            var owner = I.Control.GetValueOrDefault(post); bool moj = owner == ses.DeskId;
+            bool zadanieMoje = I.ControlReqs.Any(r => r.Post == post && r.From == ses.DeskId), zadanieDoMnie = I.ControlReqs.Any(r => r.Post == post && r.To == ses.DeskId);
+            list.Add(new("ZPO", $"{post} ZPO", !moj && !zadanieMoje, false, "Żądanie prawa obsługi obszaru (posterunek nieobsadzony – przydział od razu)"));
+            list.Add(new("OZPO", $"{post} OZPO", zadanieMoje, false, "Odwołanie żądania prawa obsługi"));
+            list.Add(new("OPO", $"{post} OPO", moj, false, zadanieDoMnie ? "Oddanie prawa obsługi – zgoda na żądanie innego stanowiska" : "Oddanie prawa obsługi – posterunek zostaje nieobsadzony"));
+            list.Add(new("APO", $"{post} APO", !moj, true, "Awaryjne przejęcie obsługi obszaru (polecenie specjalne)"));
+        }
         return (label, list, "Nastawnia " + (station.Posts.GetValueOrDefault(post) ?? post));
     }
 
@@ -1183,11 +1241,13 @@ public partial class MainWindow : Window
         bool brak = s.Stan == StanBs.Brak, dany = s.Stan == StanBs.Dany || (s.Stan == StanBs.Przeblok && s.Cel == StanBs.Dany);
         bool doZwrotu = s.Stan == StanBs.Awaryjny || (s.Stan == StanBs.Wykorzystany && s.UzycieZakonczone);
         var list = new List<PolecenieBtn>();
+        string P(string p) => station.Posts.GetValueOrDefault(p ?? "") ?? p;
         if (b.Zgoda)
         {
-            list.Add(new("ZZ", $"{id} ZZ", wyk && brak, false, "Danie zgody (nastawnia wykonawcza)"));
+            bool dd = BlokadaStacyjnaJson.DwieDysponujace(station, b.Dysp, b.Wyk);   // Ie-20 § 19 ust. 2: dwie dysponujące – tylko zgody
+            list.Add(new("ZZ", $"{id} ZZ", wyk && brak, false, dd ? "Danie zgody (Dz) nastawni dysponującej " + P(b.Dysp) : "Danie zgody (nastawnia wykonawcza)"));
             list.Add(new("OZZ", $"{id} oZZ", wyk && (dany || doZwrotu), false, "Odwołanie dania zgody (niewykorzystanej) albo zwrot po wykorzystaniu"));
-            list.Add(new("ZOZ", $"{id} zOz", dysp && dany, false, "Zwrot otrzymanej zgody (niewykorzystanej) – nastawnia dysponująca"));
+            list.Add(new("ZOZ", $"{id} zOz", dysp && dany, false, "Zwrot otrzymanej zgody (niewykorzystanej) – nastawnia " + (dd ? "otrzymująca zgodę (Oz)" : "dysponująca")));
             list.Add(new("AZZ", $"{id} aZZ", wyk && !brak && s.Stan != StanBs.Awaryjny, true, "Doraźne cofnięcie zgody – polecenie specjalne (Ie-20 § 19 ust. 5)"));
         }
         else if (b.NaSz)
@@ -1202,7 +1262,6 @@ public partial class MainWindow : Window
             list.Add(new("ODN", $"{id} oDn", dysp && (dany || doZwrotu), false, "Odwołanie dania nakazu (niewykorzystanego) albo zwrot po wykorzystaniu"));
             list.Add(new("ADN", $"{id} aDn", dysp && !brak && s.Stan != StanBs.Awaryjny, true, "Doraźne cofnięcie nakazu – polecenie specjalne (Ie-20 § 19 ust. 5)"));
         }
-        string P(string p) => station.Posts.GetValueOrDefault(p ?? "") ?? p;
         var stan = s.Stan switch
         {
             StanBs.Przeblok => "przeblokowywanie", StanBs.Dany => b.Zgoda ? "zgoda" : "nakaz", StanBs.Wykorzystany => "wykorzystany",
@@ -1345,6 +1404,13 @@ public partial class MainWindow : Window
         Panel.InvalidateVisual();
     }
     void FitAll_Click(object s, RoutedEventArgs e) => Panel.FitPage();
+    // „☰ Menu” – lista okien programu rozwijana pod przyciskiem
+    void Menu_Click(object s, RoutedEventArgs e)
+    {
+        MenuGlowne.PlacementTarget = BtnMenu;
+        MenuGlowne.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
+        MenuGlowne.IsOpen = true;
+    }
     void Plan_Click(object s, RoutedEventArgs e) => new PlanWindow(ses) { Owner = this }.Show();
     void Routes_Click(object s, RoutedEventArgs e) => new RoutesWindow(ses.RouteTable, ses.IsHost ? sim : null) { Owner = this }.Show();
     void Book_Click(object s, RoutedEventArgs e) => new BookWindow(ses) { Owner = this }.Show();

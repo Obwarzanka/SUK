@@ -1,0 +1,168 @@
+{
+ "opis": "Stan przypięć elementów i odcinków zobrazowania do obiektów SimRail (zob_do_suk.py). Stan: mapa – z mapy, numer – po numerze z opisu, polozenie – leży na odcinku z gry, topologia – droga w grze między zwrotnicami (podzial – propozycja podziału odcinka: punkty i obwody części, topologia – inny obwód niż w mapie), sasiedzi – obwód sąsiadów, bez – świadomie bez obiektu gry, brak / niejednoznaczny – do przypięcia. Plik tylko do odczytu – przypięcia zapisuje się w mapie.",
+ "utworzono": "2026-12-07T08:39:36",
+ "kod": "GEN",
+ "posterunek": "Zgierz Kontrewers",
+ "liczby": {
+  "mapa": 35
+ },
+ "obrazy": {
+  "6852e613": {
+   "elementy": {
+    "f19b82b9": {
+     "gra": "z3874",
+     "stan": "mapa"
+    },
+    "af3ce348": {
+     "gra": "z3875",
+     "stan": "mapa"
+    },
+    "c3ba693e": {
+     "gra": "z3876",
+     "stan": "mapa"
+    },
+    "86f0e189": {
+     "gra": "5313_ZK_P",
+     "stan": "mapa"
+    },
+    "9be31cd0": {
+     "gra": "5313_ZK_A",
+     "stan": "mapa"
+    },
+    "403eed8c": {
+     "gra": "5313_ZK_E",
+     "stan": "mapa"
+    },
+    "339096fd": {
+     "gra": "5313_ZK_K",
+     "stan": "mapa"
+    },
+    "b0a316c7": {
+     "gra": "5313_ZK_D",
+     "stan": "mapa"
+    },
+    "981eedb6": {
+     "gra": "5313_ZK_L",
+     "stan": "mapa"
+    },
+    "8554b2d9": {
+     "gra": "5313_ZK_Abl",
+     "stan": "mapa"
+    },
+    "b81ade8a": {
+     "gra": "5313_ZK_Pbl",
+     "stan": "mapa"
+    }
+   },
+   "odcinki": {
+    "c308ec37": {
+     "gra": "t58645",
+     "stan": "mapa",
+     "topologia": "5313_zk_ita"
+    },
+    "98dc5d60": {
+     "gra": "l16_it_zp_zk_1",
+     "stan": "mapa"
+    },
+    "367f5154": {
+     "gra": "t58644",
+     "stan": "mapa"
+    },
+    "ac19b2c9": {
+     "gra": "5313_zk_it1",
+     "stan": "mapa"
+    },
+    "38b4cb21": {
+     "gra": "t58654",
+     "stan": "mapa"
+    },
+    "f1ae2fc3": {
+     "gra": "t58650",
+     "stan": "mapa",
+     "topologia": "5313_zk_iz1"
+    },
+    "fee376d5": {
+     "gra": "5313_zk_iz1",
+     "stan": "mapa"
+    },
+    "bffab562": {
+     "gra": "t58650",
+     "stan": "mapa",
+     "topologia": "5313_zk_it3"
+    },
+    "dcf501f9": {
+     "gra": "t58650",
+     "stan": "mapa",
+     "topologia": "5313_zk_it3"
+    },
+    "ae80b2c5": {
+     "gra": "t58648",
+     "stan": "mapa",
+     "topologia": "5313_zk_it3"
+    },
+    "aee42ecc": {
+     "gra": "t58649",
+     "stan": "mapa",
+     "topologia": "5313_zk_it3"
+    },
+    "29e9354b": {
+     "gra": "5313_zk_it3",
+     "stan": "mapa"
+    },
+    "edb64ade": {
+     "gra": "5313_zk_it3",
+     "stan": "mapa"
+    },
+    "54abe360": {
+     "gra": "t58664",
+     "stan": "mapa",
+     "topologia": "5313_zk_itp"
+    },
+    "ac6ddfc3": {
+     "gra": "t58662",
+     "stan": "mapa",
+     "topologia": "5313_zk_itp"
+    },
+    "a7dea3d9": {
+     "gra": "5313_zk_itp",
+     "stan": "mapa"
+    },
+    "91f8fd30": {
+     "gra": "l16_it_zk_ch_1",
+     "stan": "mapa"
+    },
+    "b552f699": {
+     "gra": "t58665",
+     "stan": "mapa",
+     "topologia": "5313_zk_iz12"
+    },
+    "925ed967": {
+     "gra": "5313_zk_iz12",
+     "stan": "mapa"
+    },
+    "51b8c5e6": {
+     "gra": "t58661",
+     "stan": "mapa"
+    },
+    "c1cd7099": {
+     "gra": "t58665",
+     "stan": "mapa",
+     "topologia": "5313_zk_iz11"
+    },
+    "541381a1": {
+     "gra": "5313_zk_it3",
+     "stan": "mapa"
+    },
+    "349f9a57": {
+     "gra": "5313_zk_iz11",
+     "stan": "mapa"
+    },
+    "2b901fb0": {
+     "gra": "5313_zk_iz11",
+     "stan": "mapa"
+    }
+   }
+  }
+ },
+ "nieumieszczone": []
+}

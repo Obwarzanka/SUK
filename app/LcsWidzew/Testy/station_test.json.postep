@@ -1,0 +1,24 @@
+0,0s start
+0,1s wczytano
+0,2s tablica przebiegów
+0,3s krok 0 T=0 pociągi 0 nastawione 5/26
+0,5s krok 200 T=50 pociągi 2 nastawione 21/26
+0,8s krok 400 T=100 pociągi 3 nastawione 25/26
+1,2s krok 600 T=150 pociągi 3 nastawione 25/26
+1,4s krok 800 T=200 pociągi 3 nastawione 25/26
+1,7s krok 1000 T=250 pociągi 3 nastawione 25/26
+1,8s krok 1200 T=300 pociągi 3 nastawione 25/26
+1,9s krok 1400 T=350 pociągi 4 nastawione 25/26
+2,0s krok 1600 T=400 pociągi 4 nastawione 25/26
+2,1s krok 1800 T=450 pociągi 4 nastawione 25/26
+2,1s krok 2000 T=500 pociągi 5 nastawione 25/26
+2,2s krok 2200 T=550 pociągi 5 nastawione 25/26
+2,3s krok 2400 T=600 pociągi 6 nastawione 25/26
+2,4s krok 2600 T=650 pociągi 6 nastawione 25/26
+2,4s krok 2800 T=700 pociągi 6 nastawione 25/26
+2,5s krok 3000 T=750 pociągi 6 nastawione 25/26
+2,6s krok 3200 T=800 pociągi 6 nastawione 25/26
+2,6s krok 3400 T=850 pociągi 6 nastawione 25/26
+2,7s koniec pętli
+2,9s blokada stacyjna
+3,0s blokada stacyjna – koniec
