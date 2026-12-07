@@ -335,7 +335,7 @@ def dopasuj(T, o, m_el, m_odc, bez_el, bez_odc):
     skala = sorted(skale)[len(skale) // 2] if skale else None
     napisy = [((e["p"][0] + (e.get("opisy") or [{}])[0].get("d", [0, 0])[0], e["p"][1] + (e.get("opisy") or [{}])[0].get("d", [0, 0])[1]), _nr(e))
               for e in o["elementy"] if e["typ"] == "napis" and e.get("p") and _nr(e)]
-    sz_ok, sz_bez = _szlaki(T, szlaki, kotw, uzyte_ramiona, S, W, na, inc, m_odc, bez_odc, dl_seg, odc_wyn, zaj_el, skala, napisy)
+    sz_ok, sz_bez = _szlaki(T, szlaki, kotw, uzyte_ramiona, S, W, na, inc, m_odc, bez_odc, dl_seg, odc_wyn, zaj_el, skala, napisy, m_el)
     if sz_ok or sz_bez: rap.append(f"topologia: torów szlaku (do krawędzi rysunku) z propozycją {sz_ok}" + (f", bez propozycji {sz_bez}" if sz_bez else ""))
     if sprz: rap.append(f"topologia: {sprz} łańcuchów bez propozycji (granice obwodów zbyt gęsto na rysunku)")
     # punkty podziału (całkowite, na linii odcinka – poziomo, pionowo, 45°)
@@ -402,7 +402,7 @@ def _polowka(n):
     return None
 
 
-def _szlaki(T, szlaki, kotw, uzyte, S, W, na, inc, m_odc, bez_odc, dl_seg, odc_wyn, zaj_el, skala=None, napisy=()):
+def _szlaki(T, szlaki, kotw, uzyte, S, W, na, inc, m_odc, bez_odc, dl_seg, odc_wyn, zaj_el, skala=None, napisy=(), m_el=None):
     """
     Tory szlaku: łańcuch rysunku od kotwicy do wolnego końca (krawędź obrazu, bez kozła). Tor ślepy (kozioł albo bez strzałki blokady
     i semafora wjazdowego, np. tory dworca czołowego) – ramię gry kończące się ślepo, granice jak między kotwicami (proporcja + _dosun). Drugiej kotwicy nie ma, więc proporcja długości
@@ -457,8 +457,11 @@ def _szlaki(T, szlaki, kotw, uzyte, S, W, na, inc, m_odc, bez_odc, dl_seg, odc_w
         obw_zw0 = {o for g in wlasne for o in T.obw(g)}
         zaj_obw = {y.strip() for sid, g in m_odc.items() if sid in S and sid not in wlasne_odc and g for y in g.split(";")} \
             | {o for sid, cz in odc_wyn.items() if sid not in wlasne_odc for o, _, _ in cz}
+        # obiekty gry przypięte na tym samym łańcuchu (np. Wk128 na krótkim torze 128 w Koluszkach) – nie „gdzie indziej”
+        wezly_l = {S[x][k] for x, _ in segs for k in ("a", "b")}
+        wlasne_el = {(m_el or {}).get(e["id"], "").casefold() for x in wlasne_odc | wezly_l for e in na.get(x, [])} - {""}
         def cudzy(d):
-            if any(n.casefold() in zaj_el for n in d[1:] if n not in wlasne): return True
+            if any(n.casefold() in zaj_el and n.casefold() not in wlasne_el for n in d[1:] if n not in wlasne): return True
             pierwszy = next((set(T.obw(n)) - obw_zw0 for n in d[1:] if n not in wlasne and set(T.obw(n)) - obw_zw0), set())
             return bool(pierwszy & zaj_obw)          # dalsze odstępy szlaku bywają narysowane na innych kawałkach toru
         kand = [d for d in kand if not cudzy(d)]
