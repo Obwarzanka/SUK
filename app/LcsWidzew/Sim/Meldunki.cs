@@ -9,11 +9,18 @@ namespace LcsWidzew.Sim;
 // Utrata łączności: brak meldunków – wszystkie obiekty w stanie „brak danych” (biały), polecenia nie są przyjmowane.
 // ---------------------------------------------------------------------------------------------------------------------------
 
-public class SecInd { public bool TrainOcc, Closed, NoData; public string Fault, LockType, Lock; public double? TimeRel; public List<string> Shared; }
+public class SecInd
+{
+    public bool TrainOcc, Closed, NoData; public string Fault, LockType, Lock; public double? TimeRel; public List<string> Shared;
+    /// <summary>Zaznaczanie (markowanie) elementów przebiegu w trakcie nastawiania przez nastawnicę: „P” – pociągowy, „M” – manewrowy (Ie-104 § 8 pkt 1 ust. 2 lit. m).</summary>
+    public string Mark;
+    /// <summary>Odcinek chwilowo bez kontroli niezajętości (ze źródła stanów) – linia przerywana (Ie-104 § 8 pkt 1 ust. 1).</summary>
+    public bool BezKontroli;
+}
 public class MoveInd { public string Target; public double Started; }
 public class SwInd { public string Pos = "+", Lock; public MoveInd Moving; public bool Stopped, Rozpr, NoCtrl, Frozen, NoData, Local; /** <summary>Zamknięta w ochronie bocznej nastawionego przebiegu (ISDR: żółta kreska na torze przy zwrotnicy).</summary> */ public bool Flank; }
-public class SigInd { public string Sig; public Aspect Aspect; public bool Closed, LampFault, FailAlarm, NoData, Dark; public string Route, RouteEnd; public double SzLeft; /** <summary>Przebieg od tego sygnalizatora w trakcie nastawiania (zwrotnice się przekładają).</summary> */ public bool Setting; /** <summary>Sygnał zastępczy z W24 (NSZ).</summary> */ public bool W24; /** <summary>Zastopowany w ochronie bocznej nastawionego przebiegu (ISDR: czerwony).</summary> */ public bool Flank; /** <summary>Pulpit zdalny SimRail: barwa symbolu w grze („rrggbb”; powtarzacze WJ / WY – szary 666666, czerwony e50000, zielony 00cc7f).</summary> */ public string BarwaGry; }
-public class DerInd { public bool On; public bool? MovingTo; public string Lock; public bool Flank; }
+public class SigInd { public string Sig; public Aspect Aspect; public bool Closed, LampFault, FailAlarm, NoData, Dark; public string Route, RouteEnd; public double SzLeft; /** <summary>Przebieg od tego sygnalizatora w trakcie nastawiania (zwrotnice się przekładają).</summary> */ public bool Setting; /** <summary>Sygnał zastępczy z W24 (NSZ).</summary> */ public bool W24; /** <summary>Zastopowany w ochronie bocznej nastawionego przebiegu (ISDR: czerwony).</summary> */ public bool Flank; /** <summary>Przekazany do nastawiania miejscowego (turkusowy, Ie-104 § 8 pkt 3 lit. j).</summary> */ public bool Local; /** <summary>Pulpit zdalny SimRail: barwa symbolu w grze („rrggbb”; powtarzacze WJ / WY – szary 666666, czerwony e50000, zielony 00cc7f).</summary> */ public string BarwaGry; }
+public class DerInd { public bool On; public bool? MovingTo; public string Lock; public bool Flank; /** <summary>Brak danych, brak kontroli położenia, rozprucie, zastopowanie, nastawianie miejscowe (Ie-104 § 8 pkt 10).</summary> */ public bool NoData, NoCtrl, Rozpr, Stopped, Local; }
 public class ReqInd { public int EndIdx; }
 public class BlockInd
 {
@@ -56,6 +63,10 @@ public class DeskInd { public string Id, Name, User; public bool Host; }
 public class Indication
 {
     public long Seq; public double T; public bool NoLink;
+    /// <summary>Licznik odebranych danych z nastawnicy (zmienia się tylko przy nowych danych) – element odświeżania symbolu kontroli łączności (Ie-104 § 4 ust. 16); −1 – źródło bez licznika.</summary>
+    public long Zycie = -1;
+    /// <summary>Posterunki, o których informacja jest niekompletna – status obsługi biały (Ie-104 § 8 pkt 26 ust. 1 lit. a).</summary>
+    public List<string> PostyBezDanych = new();
     public string Clock;
     public User User;
     public Dictionary<string, SecInd> Secs = new();
@@ -114,7 +125,7 @@ public class KzLink
         Secs = L.Sections.Keys.ToDictionary(k => k, _ => new SecInd { NoData = true }),
         Sws = L.Switches.Keys.ToDictionary(k => k, k => new SwInd { NoData = true, Pos = last?.Sws.GetValueOrDefault(k)?.Pos ?? "+" }),
         Sigs = L.Signals.Keys.ToDictionary(k => k, _ => new SigInd { NoData = true }),
-        Ders = L.Derailers.Keys.ToDictionary(k => k, _ => new DerInd { On = true }),
+        Ders = L.Derailers.Keys.ToDictionary(k => k, _ => new DerInd { On = true, NoData = true }),
         Blocks = L.Blocks.Keys.ToDictionary(k => k, _ => new BlockInd { NoData = true }),
         BlokiSt = L.BlokiStacyjne.Keys.ToDictionary(k => k, _ => new BlokStInd { NoData = true }),
     };

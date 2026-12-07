@@ -625,7 +625,7 @@ public partial class MainWindow : Window
         ses = x;
         station = x.L;
         var area = station.Name ?? "LCS";
-        TxtArea.Text = area; Title = $"Symulator {area} – komputerowe urządzenia srk (Ie-20)";
+        Title = $"Symulator {area} – komputerowe urządzenia srk (Ie-20)";
         ctlPrompted.Clear();
         zdarzenia.Zrodlo = () => x.Events; alarmy.Zrodlo = () => x.Alarms; zdarzenia.Reset(); alarmy.Reset();
         x.EventAdded += e => { if (ses == x) zdarzenia.NowyWpis(e); };

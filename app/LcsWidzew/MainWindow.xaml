@@ -117,7 +117,6 @@
                 <Rectangle Width="10"/>
                 <Button x:Name="BtnLogin" Content="Logowanie" Click="BtnLogin_Click"/>
                 <Border x:Name="ChipRole" Background="#2f7d32" Padding="10,2" Margin="6,0" CornerRadius="2"><TextBlock x:Name="TxtRole" Text="Dyżurny" Foreground="White"/></Border>
-                <Border Background="#8a7a12" Padding="10,2" CornerRadius="2"><TextBlock x:Name="TxtArea" Text="LCS" Foreground="White"/></Border>
                 <StackPanel Orientation="Horizontal" Margin="14,0,0,0" ToolTip="Wskaźnik kontroli kolorów i „życia” wizualizacji (Ie-20 §7 ust. 3)">
                     <Rectangle Width="11" Height="11" Fill="Red" Margin="1"/><Rectangle Width="11" Height="11" Fill="Lime" Margin="1"/><Rectangle Width="11" Height="11" Fill="Blue" Margin="1"/>
                     <Ellipse x:Name="Life" Width="6" Height="6" Fill="#333" Margin="4,0"/>
@@ -134,13 +133,6 @@
                 <TextBlock x:Name="TxtNet" Text="" Foreground="#aaa" FontSize="11" HorizontalAlignment="Center"/>
             </StackPanel>
             <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="6,4" VerticalAlignment="Center">
-                <TextBlock Text="Tempo:" VerticalAlignment="Center" Margin="0,0,4,0" Foreground="#888"/>
-                <Button Content="⏸" Tag="0" Click="Speed_Click"/>
-                <Button Content="1×" Tag="1" Click="Speed_Click"/>
-                <Button Content="2×" Tag="2" Click="Speed_Click"/>
-                <Button Content="5×" Tag="5" Click="Speed_Click"/>
-                <Button Content="10×" Tag="10" Click="Speed_Click"/>
-                <Rectangle Width="12"/>
                 <Button Content="Dopasuj obraz" Click="FitStation_Click" ToolTip="Kółko myszy – powiększenie, przeciąganie LPM – przesuwanie"/>
                 <Button x:Name="BtnOpisy" Content="Opisy" Click="Opisy_Click" ToolTip="Opisy odcinków wyświetlane na żądanie dyżurnego ruchu (Ie-104 § 5 ust. 2); numery torów i nazwy posterunków są widoczne stale"/>
                 <Rectangle Width="12"/>

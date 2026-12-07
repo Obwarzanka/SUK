@@ -54,7 +54,9 @@ public sealed class SimRailSession : ILcsSession, IDisposable
     {
         this.uklad = uklad; this.ui = ui; L = uklad.View;
         // tablica przebiegów układu – do wyboru początku i końca na pulpicie (wysyłanie przebiegów do gry jeszcze nieobsługiwane)
-        try { RouteTable = new Simulator(uklad).RouteTable; } catch { RouteTable = new(); }
+        // serwer SRK bezpośrednio: tablica przebiegów wyłącznie z SRK (dane stacji, warianty) – do jej nadejścia pusta; SUK nie liczy
+        // własnej tablicy zależności, bo jest tylko interfejsem nastawnicy (2026-12-07, Ie-104)
+        try { RouteTable = odb.Srk != null ? new() : new Simulator(uklad).RouteTable; } catch { RouteTable = new(); }
         var mapa = SimRailMapa.Wczytaj(SimRailMapa.PlikDla(uklad.SourcePath));
         foreach (var (sr, suk) in mapa.Mapa)
         {
@@ -70,7 +72,7 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         posterunkiUkladu = mapa;
         // katalog przebiegów gry zapamiętany przy poprzednim połączeniu (<układ>.przebiegi_gry.json): przebiegi, których SUK sam nie wyliczy
         // (np. R1 → S3, U1 → P1 – koniec na semaforze przeciwnego kierunku), są od razu, także gdy gra jest w menu; świeży katalog z gry zastępuje go
-        if (KatalogZapamietany() is string kz && File.Exists(kz))
+        if (odb.Srk == null && KatalogZapamietany() is string kz && File.Exists(kz))
             try { ScalKatalog(File.ReadAllText(kz), kz, zPamieci: true); } catch (Exception ex) { Zdarz("Zdarzenie", "", "Zapamiętany katalog przebiegów gry – błąd: " + ex.Message); }
         if (!odb.Dziala) odb.Start(port);
         Aktywna = true;
@@ -99,6 +101,10 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         if (obcy) return Last = KzLink.NoData(L, Last);
         PobierzKatalog();
         var I = new Indication { Seq = ++seq, User = user, Clock = Zegar(odb.CzasGry) };
+        bool srk = odb.Srk != null;
+        // symbol kontroli łączności (Ie-104 § 4 ust. 16): element odświeżania zmienia się tylko przy nowych danych z nastawnicy
+        if (odb.OstatniPakiet != ostatniPakiet && (DateTime.Now - zmianaZycia).TotalSeconds >= 1) { ostatniPakiet = odb.OstatniPakiet; zycie++; zmianaZycia = DateTime.Now; }
+        I.Zycie = zycie;
         I.T = TimeSpan.TryParse(I.Clock, out var ts) ? ts.TotalSeconds : 0;
         foreach (var k in L.Sections.Keys) I.Secs[k] = new SecInd();
         foreach (var k in L.Switches.Keys) I.Sws[k] = new SwInd { Pos = Last?.Sws.GetValueOrDefault(k)?.Pos ?? "+" };
@@ -111,9 +117,19 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         // mod ≥ 0.10.2 podaje posterunek obiektu – obiekty posterunków spoza układu pomijane (starszy mod: pusty, bez filtra)
         var wPrzebiegu = new Dictionary<string, (string Typ, bool Czasowe)>(StringComparer.Ordinal);
         var obiekty = odb.Obiekty().Where(o => o.Stacja.Length == 0 || posterunkiUkladu.Posterunki.Count == 0 || posterunkiUkladu.Obejmuje(o.Stacja)).ToList();
+        var zeStanem = new HashSet<string>(StringComparer.Ordinal);
         foreach (var o in obiekty)
         {
             if (!doSuk.TryGetValue(o.Nazwa, out var id)) continue;
+            zeStanem.Add(id);
+            // serwer SRK: flagi BasicState / BlockingState / BreakableCode wprost (Ie-104 § 8 pkt 1, 8, 9)
+            bool sb = srk && o.Bs >= 0;
+            bool nieznany = sb && (o.Bs & 1) != 0;                                              // Unknown – brak aktualnych danych
+            bool usterka = sb && (o.Bs & (8 | 16)) != 0 || srk && o.Dev > 0 && (o.Dev & (1 | 64 | 256)) != 0;   // Broken, NoControl; NoControl, ConstantOccupancy, AxleCounterFail
+            bool zerowanie = sb && (o.Bs & 128) != 0;                                            // CounterResetRequest
+            bool pierwszy = sb && (o.Bs & 32) != 0;                                              // WaitingForFirstTrain
+            bool lokalny = sb && (o.Bs & 4) != 0;                                                // Local
+            bool bezKontroliZaj = srk && (o.Bln >= 0 && (o.Bln & 32) != 0 || o.Dev > 0 && (o.Dev & 2) != 0);   // WithoutOccupancyControl
             // stany liczbowo (mod ≥ 0.9) – nazwy wyliczeń gry mają polskie aliasy; starszy mod – po tekście
             // przebieg na pulpicie dopiero, gdy gra go potwierdzi (Confirmed / ConfirmedInRoute) – samo wybranie
             // albo budowanie przebiegu (ChoosedRoute, BuildingRoute) nie jest jeszcze przebiegiem ustawionym w grze
@@ -128,8 +144,15 @@ public sealed class SimRailSession : ILcsSession, IDisposable
             // droga ochronna za semaforem końcowym i ochrona boczna przebiegu – w grze bity BlockingState (Overlap, FlankProtection)
             bool ochronna = o.Bln >= 0 ? (o.Bln & BsOverlap) != 0 : o.Blokada.Contains("Overlap") || o.Blokada.Contains("DrogaOchronna");
             bool boczna = o.Bln >= 0 ? (o.Bln & BsFlankProtection) != 0 : o.Blokada.Contains("FlankProtection") || o.Blokada.Contains("OchronaBoczna");
+            // przebieg w trakcie nastawiania w SRK (wybrany / budowany / potwierdzany, jeszcze nieutwierdzony) – zaznaczanie
+            // (markowanie) elementów przez system zależnościowy: linie nad i pod odcinkiem, zielone / żółte (Ie-104 § 8 pkt 1 ust. 2 lit. m)
+            string znacz = srk && !potw && o.Pn >= 0 && (o.Pn & (RsChoosed | RsConfirming | RsBuilding)) != 0 ? ((o.Pn & RsShuntingRoute) != 0 ? "M" : "P") : null;
             if (I.Secs.TryGetValue(id, out var s))
             {
+                if (nieznany) s.NoData = true;
+                s.Fault = Wyzsza(s.Fault, usterka ? "usterka" : zerowanie ? "reset" : pierwszy ? "await" : null);
+                s.Mark ??= znacz;
+                s.BezKontroli |= bezKontroliZaj;
                 s.TrainOcc |= o.Zajety;
                 if (pociagowy) { s.LockType = "train"; s.Lock = "simrail"; }
                 else if (manewrowy && s.LockType == null) { s.LockType = "shunt"; s.Lock = "simrail"; }
@@ -153,21 +176,32 @@ public sealed class SimRailSession : ILcsSession, IDisposable
                 else if (o.Zwrotnica is "NoDir" && zwrZPolozeniem.Contains(o.Nazwa))
                     w.Moving = Last?.Sws.GetValueOrDefault(id)?.Moving ?? new MoveInd { Target = w.Pos == "+" ? "-" : "+", Started = I.T };
                 w.Rozpr = o.Zwrotnica is "Rozprucie" or "Broken";
+                if (srk) ZwrotnicaZSrk(I, id, w, o, nieznany, lokalny);
                 w.Stopped = zastopowany;
                 if (pociagowy || manewrowy || ochronna) w.Lock = "simrail";
                 w.Flank = boczna;
-                w.NoCtrl = o.Basic.Contains("NoControl") || o.Basic.Contains("BrakKontroli");
+                if (!srk) w.NoCtrl = o.Basic.Contains("NoControl") || o.Basic.Contains("BrakKontroli");
                 // zajętość i przebieg zwrotnicy z gry barwią jej odcinek na pulpicie
                 if (sw.Sec != null && I.Secs.TryGetValue(sw.Sec, out var ss))
                 {
                     ss.TrainOcc |= o.Zajety;
                     ss.Closed |= zamkniety;
+                    if (srk)
+                    {
+                        zeStanem.Add(sw.Sec);
+                        ss.Fault = Wyzsza(ss.Fault, usterka ? "usterka" : zerowanie ? "reset" : pierwszy ? "await" : null);
+                        ss.Mark ??= znacz;
+                    }
                     if (pociagowy) { ss.LockType = "train"; ss.Lock = "simrail"; }
                     else if (manewrowy && ss.LockType == null) { ss.LockType = "shunt"; ss.Lock = "simrail"; }
                     if (ochronna && ss.LockType == null) { ss.LockType = "overlap"; ss.Lock = "simrail"; }
                 }
             }
-            if (I.Ders.TryGetValue(id, out var d)) { d.Flank = boczna; if (pociagowy || manewrowy || ochronna) d.Lock = "simrail"; }
+            if (I.Ders.TryGetValue(id, out var d))
+            {
+                d.Flank = boczna; if (pociagowy || manewrowy || ochronna) d.Lock = "simrail";
+                if (srk) WykolejnicaZSrk(d, o, nieznany, lokalny, zastopowany);
+            }
             if (o.Rodzaj is "sygnalizator" or "" && I.Sigs.TryGetValue(id, out var g))
             {
                 if (pociagowy || manewrowy) wPrzebiegu[id] = (pociagowy ? "P" : "M", czasowe);
@@ -175,6 +209,14 @@ public sealed class SimRailSession : ILcsSession, IDisposable
                 else if (sygnal) g.Aspect = manewrowy && !pociagowy ? Aspect.Shunt : Aspect.Train;
                 g.Closed = zastopowany;
                 g.Flank = boczna;
+                if (srk)
+                {
+                    g.NoData |= nieznany;
+                    g.Local = lokalny;
+                    // uszkodzona żarówka światła zabraniającego (BreakableCode BrokenProhibitingLight) – czerwony migający (Ie-104 § 8 pkt 3 lit. g)
+                    if (o.Dev > 0 && (o.Dev & 16) != 0) { g.LampFault = true; g.FailAlarm = true; }
+                    g.Setting = znacz != null;
+                }
                 // mod ≥ 0.12.3: barwa symbolu w grze – powtarzacz sąsiedniej stacji (WJ / WY) gra barwi na zielono bez bitu Signal
                 if (L.Signals.TryGetValue(id, out var sd) && sd.Type is "to" or "sp")
                 {
@@ -186,6 +228,9 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         }
         BlokadyZGry(I, obiekty);
         PrzejazdyZGry(I, obiekty);
+        if (srk) BrakDanychSrk(I, zeStanem);
+        foreach (var k in odb.PobierzKomunikaty())
+            Zdarz(k.Alarm ? "Alarm" : "Zdarzenie", k.Posterunek, $"SRK: {k.Nazwa}{(k.Tresc.Length > 0 ? " – " + k.Tresc : "")}");
         foreach (var h in odb.PobierzHistorie())
         {
             bool odrz = (h.S1 + " " + h.S2).Contains("odrzuc", StringComparison.OrdinalIgnoreCase) || (h.S1 + " " + h.S2).Contains("reject", StringComparison.OrdinalIgnoreCase);
@@ -441,6 +486,68 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         }
     }
 
+    // ------------------------------------------------------------------ serwer SRK bezpośrednio: stany wprost z SRK (Ie-104)
+    DateTime ostatniPakiet, zmianaZycia; long zycie;
+
+    /// <summary>Usterka ma pierwszeństwo przed zerowaniem i oczekiwaniem na pierwszy przejazd (Ie-104 § 8 pkt 1 ust. 2 lit. b–d).</summary>
+    static string Wyzsza(string a, string b)
+    {
+        static int P(string f) => f switch { "usterka" => 4, "reset" => 3, "await" => 2, "occ" => 1, _ => 0 };
+        return P(b) > P(a) ? b : a;
+    }
+
+    /// <summary>
+    /// Zwrotnica ze stanu SRK, bez domysłów: położenie końcowe – z pola 8/12; przekładanie – cel z pola 9 (wizualizacja), początek
+    /// z pola 10 (ostatnie znane położenie); położenie nieznane bez przekładania – niespodziewany brak kontroli położenia (biały
+    /// migający, Ie-104 § 8 pkt 8 ust. 2 lit. a); BlockingState NoPositionControl – brak kontroli; Broken – rozprucie (przypuszczenie,
+    /// nazwa flagi); Local – nastawianie miejscowe (turkusowy).
+    /// </summary>
+    void ZwrotnicaZSrk(Indication I, string id, SwInd w, SimRailOdbiornik.Obiekt o, bool nieznany, bool lokalny)
+    {
+        w.Moving = null; w.NoCtrl = false;
+        if (nieznany) { w.NoData = true; return; }
+        static string Suk(string p) => p == "Plus" ? "+" : p == "Minus" ? "-" : null;
+        if (Suk(o.Zwrotnica) is string poz) w.Pos = poz;
+        else if (Suk(o.Cel) is string cel)
+        {
+            if (Suk(o.Ostatnie) is string od) w.Pos = od;
+            var pop = Last?.Sws.GetValueOrDefault(id)?.Moving;
+            w.Moving = pop != null && pop.Target == cel ? pop : new MoveInd { Target = cel, Started = I.T };
+        }
+        else w.NoCtrl = true;
+        if (w.Moving == null && o.Bln >= 0 && (o.Bln & 1) != 0) w.NoCtrl = true;
+        w.Rozpr = o.Bln >= 0 && (o.Bln & 2) != 0;
+        w.Local = lokalny;
+    }
+
+    /// <summary>Wykolejnica ze stanu SRK: „Plus” – założona (położenie zasadnicze, przypuszczenie), przekładanie, brak kontroli, rozprucie.</summary>
+    static void WykolejnicaZSrk(DerInd d, SimRailOdbiornik.Obiekt o, bool nieznany, bool lokalny, bool zastopowana)
+    {
+        d.NoData = nieznany; d.Local = lokalny; d.Stopped = zastopowana;
+        d.MovingTo = null; d.NoCtrl = false;
+        if (o.Zwrotnica is "Plus" or "Minus") d.On = o.Zwrotnica == "Plus";
+        else if (o.Cel is "Plus" or "Minus") d.MovingTo = o.Cel == "Plus";
+        else d.NoCtrl = true;
+        d.Rozpr = o.Bln >= 0 && (o.Bln & 2) != 0;
+    }
+
+    /// <summary>
+    /// Obiekty pulpitu, o których SRK nic nie podał – brak aktualnych danych (biały, Ie-104 § 4 ust. 11 pkt 5). Odcinki: tylko te
+    /// z obiektem SRK w mapie (tory bez obwodu w grze łączą obwody – barwi je droga / zajętość). Przejazdy bez stanu – biały.
+    /// Status obsługi posterunku: dopóki nie przyszły dane wszystkich posterunków układu – informacja niekompletna (biały, § 8 pkt 26).
+    /// </summary>
+    void BrakDanychSrk(Indication I, HashSet<string> zeStanem)
+    {
+        bool Ma(string k) => zeStanem.Contains(k) || zeStanem.Contains(Baza(k));
+        foreach (var (k, s) in I.Secs) if (!Ma(k) && (doSimRail.ContainsKey(k) || doSimRail.ContainsKey(Baza(k)))) s.NoData = true;
+        foreach (var (k, w) in I.Sws) if (!Ma(k)) { w.NoData = true; w.Moving = null; }
+        foreach (var (k, g) in I.Sigs) if (!Ma(k) && L.Signals.TryGetValue(k, out var sd) && sd.Type is not ("odstepowy" or "pk" or "to" or "sp")) g.NoData = true;
+        foreach (var (k, d) in I.Ders) if (!Ma(k)) d.NoData = true;
+        foreach (var c in L.Crossings) if (c.Name != null && !I.Crossings.ContainsKey(c.Name)) I.Crossings[c.Name] = new CrossInd { Stan = null, Info = "brak danych z SRK" };
+        var srkK = odb.Srk;
+        if (srkK != null && srkK.Stacje.Any(st => !srkK.MaDaneStacji(st))) I.PostyBezDanych = L.Posts.Keys.ToList();
+    }
+
     /// <summary>Polecenie specjalne zainicjowane z tego pulpitu (ZDP, SZI) – w meldunku jako Pending, wykonanie po 5 s (ZDPP / SZ / NSZ), OPS – odwołanie.</summary>
     PendingInd pending;
     /// <summary>Semafor SUK → koniec (id SUK) i rodzaj ostatniego przebiegu nastawionego z pulpitu SUK.</summary>
@@ -454,6 +561,7 @@ public sealed class SimRailSession : ILcsSession, IDisposable
     static string Zegar(string czasGry) => czasGry != null && czasGry.Length >= 19 ? czasGry[11..19] : "--:--:--";
 
     // wartości wyliczeń gry (Il2Cpp.RouteState, BlockingState, LineBlockState, TrafficControl.CrossingState)
+    const int RsChoosed = 1, RsConfirming = 4, RsBuilding = 8192;
     const int RsConfirmedInRoute = 2, RsConfirmed = 8, RsTimeRelease = 16, RsTrainRoute = 32, RsShuntingRoute = 64, RsSignal = 128, RsSubsidiary = 256;
     const int BsStopped = 8, BsGlobalStopped = 16, BsOverlap = 64, BsFlankProtection = 128, BsIndividualClose = 256;
     const int LbArrivalRequest = 1, LbDepartureRequest = 2, LbArrivalApproved = 4, LbDepartureApproved = 8, LbDepartureSignal = 16,
@@ -669,8 +777,10 @@ public sealed class SimRailSession : ILcsSession, IDisposable
     /// </summary>
     // ------------------------------------------------------------------ katalog przebiegów gry
     /// <summary>Przebiegi dopisane z katalogu gry: Id RouteDef → nazwy gry (początek, koniec, zwrotnice „z1985=Plus”) do wysłania bez tłumaczenia.</summary>
-    readonly Dictionary<string, (string Start, string Koniec, List<string> Zw)> zKatalogu = new(StringComparer.Ordinal);
+    readonly Dictionary<string, (string Start, string Koniec, List<string> Zw, string Wariant)> zKatalogu = new(StringComparer.Ordinal);
     DateTime katalogProba; bool katalogGotowy; volatile bool katalogTrwa;
+    /// <summary>Serwer SRK: wersja tablicy przebiegów SRK wczytana do <see cref="RouteTable"/> (−1 – jeszcze żadna).</summary>
+    int wersjaScalona = -1;
 
     /// <summary>
     /// Tablica przebiegów pulpitu zdalnego uzupełniana z katalogu gry (mod: „RouteCatalog”). Tablica z zobrazowania (Simulator)
@@ -679,8 +789,13 @@ public sealed class SimRailSession : ILcsSession, IDisposable
     /// </summary>
     void PobierzKatalog()
     {
-        if (katalogGotowy || katalogTrwa || (DateTime.Now - katalogProba).TotalSeconds < 15) return;
+        var srk = odb.Srk;
+        if (katalogTrwa) return;
+        // SRK: tablica przebiegów z danych stacji – wczytywana ponownie przy każdej nowej wersji (np. po ponownym połączeniu)
+        if (srk != null) { if (srk.WersjaKatalogu == wersjaScalona || (DateTime.Now - katalogProba).TotalSeconds < 3) return; }
+        else if (katalogGotowy || (DateTime.Now - katalogProba).TotalSeconds < 15) return;
         katalogProba = DateTime.Now; katalogTrwa = true;
+        int wersja = srk?.WersjaKatalogu ?? 0;
         Task.Run(() =>
         {
             try
@@ -688,7 +803,11 @@ public sealed class SimRailSession : ILcsSession, IDisposable
                 var (ok, msg) = odb.WyslijKatalogPrzebiegow();
                 if (!ok || !File.Exists(msg)) return;
                 var tekst = File.ReadAllText(msg);
-                ui.BeginInvoke(() => { try { ScalKatalog(tekst, msg); } catch (Exception ex) { Zdarz("Zdarzenie", "", "Katalog przebiegów gry – błąd: " + ex.Message); } });
+                ui.BeginInvoke(() =>
+                {
+                    try { ScalKatalog(tekst, msg); if (srk != null) wersjaScalona = wersja; }
+                    catch (Exception ex) { Zdarz("Zdarzenie", "", "Katalog przebiegów gry – błąd: " + ex.Message); }
+                });
             }
             catch { }
             finally { katalogTrwa = false; }
@@ -701,10 +820,12 @@ public sealed class SimRailSession : ILcsSession, IDisposable
     void ScalKatalog(string json, string plik, bool zPamieci = false)
     {
         using var doc = System.Text.Json.JsonDocument.Parse(json);
-        // ponowne scalenie (świeży katalog po zapamiętanym): bez podwójnych przebiegów „gra:”
-        foreach (var lista in RouteTable.Values) lista.RemoveAll(r => (r.Id ?? "").StartsWith("gra:"));
+        bool srk = odb.Srk != null;
+        // ponowne scalenie (świeży katalog po zapamiętanym): bez podwójnych przebiegów „gra:”; SRK – tablica w całości z SRK
+        foreach (var lista in RouteTable.Values) lista.RemoveAll(r => srk || (r.Id ?? "").StartsWith("gra:"));
         zKatalogu.Clear();
-        if (!zPamieci && KatalogZapamietany() is string kz)
+        var domyslne = new HashSet<string>(StringComparer.Ordinal);
+        if (!srk && !zPamieci && KatalogZapamietany() is string kz)
             try { File.WriteAllText(kz, json); } catch { }
         var k = doc.RootElement;
         var aliasy = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
@@ -758,8 +879,9 @@ public sealed class SimRailSession : ILcsSession, IDisposable
             foreach (var st in L.Signals.Keys.Where(x => x == s || Baza(x) == s).ToList())
             {
                 var lista = RouteTable.GetValueOrDefault(st);
-                // ten sam przebieg (te same położenia zwrotnic) już jest – w SUK albo wcześniej z katalogu (gra podaje go kilka razy)
-                if (lista != null && lista.Any(x => x.Type == typ && x.End == e && Kanon(x.Sw) == kan)) continue;
+                // ten sam przebieg (te same położenia zwrotnic) już jest – w SUK albo wcześniej z katalogu (gra podaje go kilka razy);
+                // SRK – każdy wariant tablicy osobno (rozróżnia je id, nie tylko zwrotnice)
+                if (!srk && lista != null && lista.Any(x => x.Type == typ && x.End == e && Kanon(x.Sw) == kan)) continue;
                 if (lista == null) RouteTable[st] = lista = new();
                 var rd = new RouteDef
                 {
@@ -767,7 +889,8 @@ public sealed class SimRailSession : ILcsSession, IDisposable
                     Minus = sw.Count(x => x.Item2 == "-"), Variant = lista.Count(x => x.Type == typ && x.End == e),
                 };
                 lista.Add(rd); nowe.Add(rd);
-                zKatalogu[rd.Id] = (gStart, gKoniec, zwGry);
+                zKatalogu[rd.Id] = (gStart, gKoniec, zwGry, srk ? S("id") : null);
+                if (r.TryGetProperty("domyslny", out var dv) && dv.ValueKind == System.Text.Json.JsonValueKind.True) domyslne.Add(rd.Id);
                 if (st == s) { dodane++; raport.Add($"{typ} {Station.Lbl(s)} → {Station.Lbl(e)}  [{string.Join(" ", zwGry)}]{(pelne ? "" : " (część zwrotnic bez mapy)")}"); }
             }
         }
@@ -787,7 +910,10 @@ public sealed class SimRailSession : ILcsSession, IDisposable
             foreach (var g in lista.GroupBy(r => (r.Type, r.End)).Where(g => g.Any(r => (r.Id ?? "").StartsWith("gra:"))))
             {
                 int v = 0;
-                foreach (var r in g.OrderBy(r => r.Minus).ThenBy(r => r.Sw.Count).ThenBy(r => Kanon(r.Sw), StringComparer.Ordinal)) r.Variant = v++;
+                // SRK: wariant zasadniczy (default) pierwszy – jak w tablicy SRK; potem kolejność tablicy
+                var kolej = srk ? g.OrderBy(r => domyslne.Contains(r.Id ?? "") ? 0 : 1).ThenBy(r => r.Variant)
+                                : g.OrderBy(r => r.Minus).ThenBy(r => r.Sw.Count).ThenBy(r => Kanon(r.Sw), StringComparer.Ordinal);
+                foreach (var r in kolej.ToList()) r.Variant = v++;
             }
         if (usuniete > 0) Zdarz("Zdarzenie", "", $"Katalog przebiegów gry: {usuniete} wariantów SUK, których gra nie ma, usunięto z tablicy pulpitu");
         if (zPamieci)
@@ -797,6 +923,13 @@ public sealed class SimRailSession : ILcsSession, IDisposable
             return;
         }
         katalogGotowy = true;
+        if (srk)
+        {
+            foreach (var lista in RouteTable.Values) lista.Sort((a, b) => a.Variant.CompareTo(b.Variant));
+            Zdarz("Zdarzenie", "", $"Tablica przebiegów z SRK: {wszystkie} przebiegów od semaforów tego pulpitu ({domyslne.Count} zasadniczych, reszta wariantowe)" +
+                                   (bezMapy.Count > 0 ? $", pominięto {bezMapy.Count} (koniec bez mapy)" : "") + $" – {plik}");
+            return;
+        }
         try
         {
             File.WriteAllLines(Path.ChangeExtension(plik, ".dodane.txt"),
@@ -816,7 +949,8 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         var rodzaje = odb.Obiekty().ToDictionary(o => o.Nazwa, o => o.Rodzaj, StringComparer.OrdinalIgnoreCase);
         var r = l.FirstOrDefault(n => rodzaje.TryGetValue(n, out var rr) && rr == rodzaj);
         if (r != null) return r;
-        bool Zwr(string n) => n.StartsWith("z", StringComparison.OrdinalIgnoreCase) && n.Length > 1 && char.IsDigit(n[1]);
+        // „z1991” i „z_GW_1” (LCS_CMK: GW:1 to zwrotnica z_GW_1 i tarcza GW_Tm1, Ps:2 – z_Ps_2 i Ps_Tm2)
+        bool Zwr(string n) => n.StartsWith("z", StringComparison.OrdinalIgnoreCase) && n.Length > 1 && (char.IsDigit(n[1]) || n[1] == '_');
         return rodzaj == "zwrotnica" ? l.FirstOrDefault(Zwr) ?? l[0] : l.FirstOrDefault(n => !Zwr(n)) ?? l[0];
     }
     /// <summary>Ten sam obiekt gry na drugim obrazie pulpitu ma w SUK nazwę z „~2” (zob_do_suk.py) – baza bez przyrostka.</summary>
@@ -909,7 +1043,8 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         var kod = SystemNadrzedny.KodPolecenia(t[ik]);
         var obiekty = t.Where((x, i) => i != ik).ToList();
         if (kod is "POCIAG" or "MANEWR") return Przebieg(obiekty, kod == "POCIAG" ? "P" : "M");
-        if (kod is "WBL" or "OWBL" or "PZK" or "ZWBL" or "AZK" or "ZKB" or "OZKB" or "PZM" or "BKON" or "PO" or "DKO" or "DPO" || (kod is "STOP" or "OSTOP" && obiekty.Any(o => L.Blocks.ContainsKey(o))))
+        if (kod is "SSS" or "OSSS" or "ZSS" or "OZSS") return Stacyjne(kod);
+        if (kod is "WBL" or "OWBL" or "PZK" or "POZ" or "ZWBL" or "AZK" or "ZKB" or "OZKB" or "PZM" or "BKON" or "PO" or "DKO" or "DPO" || (kod is "STOP" or "OSTOP" && obiekty.Any(o => L.Blocks.ContainsKey(o))))
             return Blokada(obiekty, kod);
         if (kod is "SZ" or "SZI" or "NSZ" or "OSZ") return SygnalZastepczy(obiekty, kod, line);
         if (kod is "ZD" or "ZDM" or "ZDP" or "ZDPP" or "ZCZ" or "OZCZ" or "OPS") return ZwolnieniePrzebiegu(obiekty, kod, line);
@@ -1040,6 +1175,18 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         return new CmdResult(ok, msg);
     }
 
+    /// <summary>
+    /// Polecenia dodatkowe całego posterunku (serwer SRK, StationOrder): SSS / oSSS – zastopowanie wszystkich sygnalizatorów,
+    /// ZSS / oZSS – wszystkich zwrotnic; dla wszystkich posterunków układu. Wynik widać w stanach urządzeń z SRK.
+    /// </summary>
+    CmdResult Stacyjne(string kod)
+    {
+        var order = kod switch { "SSS" => "SetSemaphorGlobalStop", "OSSS" => "UnsetSemaphorGlobalStop", "ZSS" => "SetSwitchesGlobalStop", _ => "UnsetSwitchesGlobalStop" };
+        var (ok, msg) = odb.WyslijStacyjne(null, order);
+        Zdarz("Polecenie", "", $"{kod} → SRK: {(ok ? "wysłano" : "odrzucono")} ({msg})");
+        return new CmdResult(ok, msg);
+    }
+
     /// <summary>Zamknięcie / otwarcie przejazdu w grze (obiekt – nazwa przejazdu z rysunku, np. „103.742”).</summary>
     CmdResult Przejazd(List<string> obiekty, string kod)
     {
@@ -1082,7 +1229,7 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         {
             "WBL" => new[] { przyjazd ? "ChangeBlockDirection" : "ChooseBlockDirection" },
             "OWBL" => new[] { przyjazd ? "RevokeChangeBlockDirection" : "RevokeChooseBlockDirection" },
-            "PZK" => new[] { "BlockDirectionApproval" },
+            "PZK" or "POZ" => new[] { "BlockDirectionApproval" },
             "ZWBL" => new[] { "ReleaseBlockDirection" },
             "AZK" => new[] { "EmergencyBlockDirectionChangeInit", "EmergencyBlockDirectionChangeConfirm" },
             "ZKB" => new[] { "ChangeBlockDirection" },
@@ -1138,13 +1285,14 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         if (zKatalogu.TryGetValue(rd.Id ?? "", out var pg))
         {
             // przebieg z katalogu gry (brak go w tablicy odtworzonej z zobrazowania) – do gry dokładnie jej nazwy i zwrotnice
-            var (ok1, msg1) = odb.WyslijPrzebieg(pg.Start, pg.Koniec, rodzaj, pg.Zw);
+            var (ok1, msg1) = odb.WyslijPrzebieg(pg.Start, pg.Koniec, rodzaj, pg.Zw, wariant: pg.Wariant);
             if (ok1) nastawioneZSuk[start.Name] = (rd.End, rodzaj, Teraz);
             Zdarz("Polecenie", start.Label, $"{(rodzaj == "P" ? "POCIĄG" : "MANEWR")} {obiekty[0]} → {obiekty[^1]} (z katalogu gry) → gra: {(ok1 ? "wysłano" : "odrzucono")} ({msg1})");
             return new CmdResult(ok1, msg1);
         }
         var sStart = NazwaGry(start.Name, "sygnalizator");   // alias „~2” → ten sam semafor gry
         if (sStart == null) return new CmdResult(false, $"{start.Label}: brak w mapie SimRail");
+        if (odb.Srk != null) return new CmdResult(false, "Przebiegu nie ma w tablicy przebiegów SRK");
         // wyjazd na szlak: koniec w grze = „<semafor wjazdowy toru szlaku na tej stacji>kps” (Ps_A → Ps_Akps, jak w katalogu
         // przebiegów gry); bez semafora wjazdowego w mapie – koniec nieznany (mod wybiera po zwrotnicach, SRK odrzuci)
         string koniecSr = rd.End != null && L.Signals.ContainsKey(rd.End) ? NazwaGry(rd.End, "sygnalizator") ?? "" : KoniecNaSzlak(rd.End, start);

@@ -25,7 +25,17 @@ public sealed class SimRailOdbiornik : IDisposable
     public sealed record Obiekt(string Nazwa, string Rodzaj, bool Zajety, string Basic, string Przebieg, string Blokada,
                                 string Zwrotnica, string Pociagi, int Pn = -1, int Bln = -1, int Lb = -1, int Pz = -1, string WidokBlokady = "", string WidokPrzejazdu = "",
                                 int? GrotBlokady = null, bool MigaBlokada = false, string Stacja = "",
-                                string SzczegolyPrzejazdu = "", string BarwaSygnalu = "");   // mod ≥ 0.12 „pzd”: „s=8;wj=8;wy=8;c=1;m=0;uzk=1;sw=0;top=0;aut=0;zd=0;tw=”
+                                string SzczegolyPrzejazdu = "", string BarwaSygnalu = "",   // mod ≥ 0.12 „pzd”: „s=8;wj=8;wy=8;c=1;m=0;uzk=1;sw=0;top=0;aut=0;zd=0;tw=”
+                                int Bs = -1, int Dev = -1, string Cel = "", string Ostatnie = "", int SpecInit = -1);
+    // serwer SRK bezpośrednio (SrkKlient): Bs – BasicState, Dev – deviceState (BreakableCode), Cel – położenie docelowe przekładanej
+    // zwrotnicy (Plus / Minus), Ostatnie – ostatnie znane położenie (switchPositionLastKnown), SpecInit – rozpoczęte polecenie specjalne (Order)
+
+    /// <summary>Komunikat serwera SRK dla dyżurnego (kod 35 StatusInfo).</summary>
+    public sealed record KomunikatSrk(DateTime Odebrano, string CzasGry, int Kod, string Nazwa, string Posterunek, string Tresc, bool Alarm);
+    readonly Queue<KomunikatSrk> _komunikaty = new();
+    internal void DodajKomunikatSrk(KomunikatSrk k) { lock (_blokada) { _komunikaty.Enqueue(k); while (_komunikaty.Count > 500) _komunikaty.Dequeue(); } }
+    /// <summary>Komunikaty SRK od ostatniego wywołania (kolejka jest opróżniana).</summary>
+    public List<KomunikatSrk> PobierzKomunikaty() { lock (_blokada) { var l = _komunikaty.ToList(); _komunikaty.Clear(); return l; } }
 
     /// <summary>Wpis historii poleceń pulpitu EBI w grze (mod ≥ 0.9.1): polecenie i odpowiedź serwera (przyjęte / odrzucone).</summary>
     public sealed record WpisHistorii(DateTime Odebrano, string CzasGry, string Data, string Polecenie, string S1, string S2);
@@ -93,7 +103,7 @@ public sealed class SimRailOdbiornik : IDisposable
         }
     }
 
-    /// <summary>Serwer SRK odpowiada (dowolna wiadomość) – pulpit nie przechodzi w „brak danych”, gdy nic się nie zmienia.</summary>
+    /// <summary>Wiadomość od serwera SRK (każda – stan, czas, ping, pociąg) – świeżość danych pulpitu; klient woła ją tylko przy odbiorze.</summary>
     internal void ZyjeSrk(string czasGry)
     {
         lock (_blokada) { OstatniPakiet = DateTime.Now; if (czasGry.Length > 0) CzasGry = czasGry; }
@@ -204,8 +214,14 @@ public sealed class SimRailOdbiornik : IDisposable
     /// Przebieg do gry (RouteOrder): początek i koniec – nazwy SimRail (koniec może być pusty, gdy nieznany – np. wyjazd na szlak),
     /// rodzaj P / M, zwrotnice przebiegu jako „z1985=Plus” (wybór wariantu z katalogu przebiegów gry).
     /// </summary>
-    public (bool Ok, string Msg) WyslijPrzebieg(string start, string koniec, string rodzaj, IEnumerable<string> zwrotnice, int port = DomyslnyPortPolecen)
-        => Wyslij(new() { ["kod"] = "RouteOrder", ["start"] = start, ["koniec"] = koniec ?? "", ["rodzaj"] = rodzaj, ["zwrotnice"] = zwrotnice.ToList() }, port);
+    /// <param name="wariant">serwer SRK: id wariantu z tablicy przebiegów SRK (wariant niezasadniczy – ramka 7 RouteOrder)</param>
+    public (bool Ok, string Msg) WyslijPrzebieg(string start, string koniec, string rodzaj, IEnumerable<string> zwrotnice, int port = DomyslnyPortPolecen, string wariant = null)
+        => Wyslij(new() { ["kod"] = "RouteOrder", ["start"] = start, ["koniec"] = koniec ?? "", ["rodzaj"] = rodzaj, ["zwrotnice"] = zwrotnice.ToList(), ["wariant"] = wariant ?? "" }, port);
+
+    /// <summary>Polecenie posterunku (serwer SRK, StationOrder): np. SetSemaphorGlobalStop; pusty posterunek – wszystkie posterunki układu.</summary>
+    public (bool Ok, string Msg) WyslijStacyjne(string posterunek, string order, string argument = null)
+        => Srk != null ? Srk.Polecenie(new() { ["kod"] = "StationOrder", ["posterunek"] = posterunek ?? "", ["order"] = order, ["argument"] = argument ?? "" })
+                       : (false, "Polecenia posterunku – tylko przy połączeniu z serwerem SRK");
 
     /// <summary>
     /// Polecenie przebiegowe ISDR (mod ≥ 0.11, „RouteSpecial”): zwolnienia ZD / ZDM / ZDP / ZDPP / ZCZ i OPS dla pary początek–koniec.
@@ -273,7 +289,7 @@ public sealed class SimRailOdbiornik : IDisposable
         }
     }
 
-    public void Wyczysc() { lock (_blokada) { _obiekty.Clear(); _zdarzenia.Clear(); Pakiety = 0; Bledy = 0; } }
+    public void Wyczysc() { lock (_blokada) { _obiekty.Clear(); _zdarzenia.Clear(); _komunikaty.Clear(); Pakiety = 0; Bledy = 0; } }
 
     static string Tekst(JsonElement e, string p) => e.TryGetProperty(p, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() ?? "" : "";
     static bool Logiczna(JsonElement e, string p) => e.TryGetProperty(p, out var v) && v.ValueKind == JsonValueKind.True;

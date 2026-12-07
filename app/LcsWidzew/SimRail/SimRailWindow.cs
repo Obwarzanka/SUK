@@ -215,18 +215,31 @@ public class SimRailWindow : DarkWindow
                     foreach (var kv in mapa.Mapa)
                     {
                         var i = kv.Value.IndexOf('~');
-                        if ((i > 0 ? kv.Value[..i] : kv.Value) == en.EntrySig && !mapa.Mapa.ContainsKey(kv.Key + "bl")) blokadySrk.Add(kv.Key + "bl");
+                        // także gdy „…bl” jest w mapie: mapa LCS_CMK wiąże kn_bbl, wp_tbl… z powtarzaczami WY (test 2026-12-07 – blokady
+                        // Włoszczowa Płn – Knapówka szare, bez kierunku, bo szły jako sygnalizatory)
+                        if ((i > 0 ? kv.Value[..i] : kv.Value) == en.EntrySig) blokadySrk.Add(kv.Key + "bl");
                     }
                 }
         // nazwy przychodzą w pisowni SRK (inna wielkość liter niż w mapie) – słownik bez rozróżniania wielkości liter
         var mapaBezWielkosci = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         foreach (var kv in mapa.Mapa) mapaBezWielkosci.TryAdd(kv.Key, kv.Value);
+        string IdSuk(string nazwaGry)
+        {
+            if (!mapaBezWielkosci.TryGetValue(nazwaGry, out var id)) return null;
+            var i = id.IndexOf('~'); return i > 0 ? id[..i] : id;
+        }
         string Rodzaj(string nazwaGry)
         {
             if (blokadySrk.Contains(nazwaGry)) return "blokada";
-            if (v == null || !mapaBezWielkosci.TryGetValue(nazwaGry, out var id)) return "odcinek";
-            var i = id.IndexOf('~'); if (i > 0) id = id[..i];
-            return v.Switches.ContainsKey(id) ? "zwrotnica" : v.Signals.ContainsKey(id) ? "sygnalizator" : v.Blocks.ContainsKey(id) ? "blokada"
+            var id = v == null ? null : IdSuk(nazwaGry);
+            if (id == null) return "odcinek";
+            // blokada liniowa SRK „<semafor>bl” (Kn_Bbl, WP_Tbl), choć w mapie wskazuje powtarzacz – semafor bez „bl” też jest w mapie
+            if (nazwaGry.Length > 2 && nazwaGry.EndsWith("bl", StringComparison.OrdinalIgnoreCase) && IdSuk(nazwaGry[..^2]) is { } sem && v.Signals.ContainsKey(sem))
+                return "blokada";
+            bool zw = v.Switches.ContainsKey(id), sg = v.Signals.ContainsKey(id);
+            // ten sam identyfikator SUK dla zwrotnicy i tarczy (GW:1 – z_GW_1 i GW_Tm1): tarcza manewrowa po nazwie gry
+            if (zw && sg) return System.Text.RegularExpressions.Regex.IsMatch(nazwaGry, @"_tm\d", System.Text.RegularExpressions.RegexOptions.IgnoreCase) ? "sygnalizator" : "zwrotnica";
+            return zw ? "zwrotnica" : sg ? "sygnalizator" : v.Blocks.ContainsKey(id) ? "blokada"
                  : v.Derailers.ContainsKey(id) ? "wykolejnica" : "odcinek";
         }
         // Posterunek obiektu (pulpit LCS z kilku stacji): kod z identyfikatora SUK („PS:12” → PS) → nazwa z „posts” układu

@@ -65,11 +65,14 @@ public partial class PanelView : FrameworkElement
     Point? dragFrom; Point dragOff; bool dragged;
 
     static Brush B(byte r, byte g, byte b) { var x = new SolidColorBrush(Color.FromRgb(r, g, b)); x.Freeze(); return x; }
-    // barwy wg Ie-104 § 4 ust. 13
+    // barwy wg Ie-104 § 4 ust. 12, tabela 1 (składowe RGB 0–255): czerwony 255/0/0, żółty 255/255/0, zielony 0/255/0, turkusowy 0/255/255,
+    // różowy 255/0/255, szary 191/191/191, ciemny szary 128/128/128, pomarańczowy 255/191/0, odcień brązowego 204/89/0,
+    // bladoturkusowy 0/191/191, lazurowy 0/191/255, ciemnoczerwony 128/0/0
     // barwy wspólne z edytorem zobrazowania – PulpitSymbole
-    public static readonly Brush Bg = PulpitSymbole.Bg, BgSz = B(0x10, 0x18, 0x40), Grey = PulpitSymbole.Grey, Red = B(0xff, 0x10, 0x10), Green = B(0x00, 0xe6, 0x00),
-        Yellow = B(0xff, 0xf0, 0x00), Magenta = B(0xff, 0x40, 0xff), White = B(0xff, 0xff, 0xff), DarkRed = B(0x90, 0x00, 0x00), Cyan = B(0x00, 0xd0, 0xd0),
-        Azure = B(0x00, 0xa0, 0xff), Orange = B(0xff, 0x8c, 0x00), Dim = B(0x40, 0x40, 0x40), Label = PulpitSymbole.Label, SwLabel = PulpitSymbole.SwLabel,
+    public static readonly Brush Bg = PulpitSymbole.Bg, BgSz = B(0x10, 0x18, 0x40), Grey = PulpitSymbole.Grey, Red = B(255, 0, 0), Green = B(0, 255, 0),
+        Yellow = B(255, 255, 0), Magenta = B(255, 0, 255), White = B(255, 255, 255), DarkRed = B(128, 0, 0), Cyan = B(0, 255, 255),
+        PaleCyan = B(0, 191, 191), Brown = B(204, 89, 0), Szary = B(191, 191, 191),
+        Azure = B(0, 191, 255), Orange = B(255, 191, 0), Dim = B(0x40, 0x40, 0x40), Label = PulpitSymbole.Label, SwLabel = PulpitSymbole.SwLabel,
         PlatformLine = PulpitSymbole.PlatformLine, SigName = PulpitSymbole.SigName, TmName = PulpitSymbole.TmName, CrossPink = PulpitSymbole.CrossPink, Dim2 = PulpitSymbole.Dim2;
     static readonly Brush SetFrame = B(0x20, 0xe0, 0xc0);
     static readonly Brush TargetSym = B(0x3a, 0x3a, 0x3a);
@@ -360,10 +363,10 @@ public partial class PanelView : FrameworkElement
         var S = Ind; var bs = S.Blocks[b.Id]; var (mp, u) = BlockMid(b);
         Brush sa = Grey, sb = Grey; int arrowDir;
         bool closed = bs.StopEnd[0] || bs.StopEnd[1];
-        if (bs.AzkUntil != null) { arrowDir = bs.AzkDir; sa = sb = BlinkOn ? Red : Dim; }
-        else if (bs.Req != null) { arrowDir = b.Ends[bs.Req.EndIdx >= 0 ? bs.Req.EndIdx : 0].Outward; sa = BlinkOn ? Yellow : Dim; sb = Yellow; }
+        if (bs.AzkUntil != null) { arrowDir = bs.AzkDir; sa = sb = BlinkOn ? Red : Bg; }
+        else if (bs.Req != null) { arrowDir = b.Ends[bs.Req.EndIdx >= 0 ? bs.Req.EndIdx : 0].Outward; sa = BlinkOn ? Yellow : Bg; sb = Yellow; }
         else if (bs.Dir == 0) arrowDir = 0;
-        else { arrowDir = bs.Dir; sa = sb = Yellow; if (bs.ReleaseUntil != null) sb = BlinkOn ? Yellow : Dim; if (closed) sa = sb = Magenta; }
+        else { arrowDir = bs.Dir; sa = sb = Yellow; if (bs.ReleaseUntil != null) sb = BlinkOn ? Yellow : Bg; if (closed) sa = sb = Magenta; }
         // pulpit zdalny SimRail: czerwień grota / trzonu jak w grze (pociąg na szlaku, zajęty odstęp …)
         if (arrowDir != 0 && bs.AzkUntil == null) { if (bs.TrzonGry == "e50000") sb = Red; if (bs.GrotGry == "e50000" && sa != Dim) sa = Red; }
         if (bs.NoData) { arrowDir = 0; sa = sb = White; }
@@ -475,11 +478,11 @@ public partial class PanelView : FrameworkElement
         var post = L.Posts.Keys.FirstOrDefault(k => SystemNadrzedny.Fold(k) == f || SystemNadrzedny.Fold(L.Posts[k] ?? "") == f || SystemNadrzedny.Fold(Simulator.PostShort(L, k)) == f)
             ?? (Page?.Posts.Count == 1 ? Page.Posts[0] : null);
         if (post == null) return Dim2;
-        if (I.NoLink) return White;
+        if (I.NoLink || I.PostyBezDanych.Contains(post)) return White;
         var owner = I.Control.GetValueOrDefault(post);
         if (owner == null || !I.Desks.Any(d => d.Id == owner)) return BlinkOn ? Red : Bg;
         if (owner == DeskId) return I.ControlReqs.Any(r => r.Post == post && r.To == DeskId) && !BlinkOn ? Bg : Yellow;
-        return I.ControlReqs.Any(r => r.Post == post && r.From == DeskId) && !BlinkOn ? Bg : Grey;
+        return I.ControlReqs.Any(r => r.Post == post && r.From == DeskId) && !BlinkOn ? Bg : Szary;   // § 8 pkt 26 lit. c, d – szary (191)
     }
 
     // ------------------------------------------------------------------ rysowanie
@@ -663,11 +666,18 @@ public partial class PanelView : FrameworkElement
             }
             if (pasy.Count > 0) dc.PushClip(PulpitSymbole.Bez(pasy, PulpitSymbole.Obwiednia(pts)));
             if (pend.Contains(e.Sec)) DrawPoly(dc, new Pen(Orange, 11), pts);
+            if (S.Secs[e.Sec].Mark is string mk && !S.Secs[e.Sec].NoData)
+            {
+                // Ie-104 § 8 pkt 1 lit. f i ust. 2 lit. m: równoległe linie nad i pod odcinkiem (wysokość i odstęp ok. 0,25 grubości toru),
+                // zielone – przebieg pociągowy, żółte – manewrowy
+                DrawPoly(dc, new Pen(mk == "M" ? Yellow : Green, 4.6 + 4 * 1.2) { LineJoin = PenLineJoin.Miter }, pts);
+                DrawPoly(dc, new Pen(bgBrush, 4.6 + 2 * 1.2) { LineJoin = PenLineJoin.Miter }, pts);
+            }
             bool closed = S.Secs[e.Sec].Closed;
             // zamknięty dla ruchu – linia podwójna (Ie-104 § 8 pkt 1 ust. 1, symbole 52.3/52.4): dwie cienkie linie z wyraźną szczeliną
             var pen = new Pen(c, closed ? ZamkSzer : 4.6) { StartLineCap = PenLineCap.Flat, EndLineCap = PenLineCap.Flat, LineJoin = PenLineJoin.Miter };
             if (e.Dismantled) pen = new Pen(Dim2, 4.6) { DashStyle = new DashStyle(new double[] { 2.2, 1.4 }, 0), LineJoin = PenLineJoin.Miter };
-            else if (e.NoDetect) pen.DashStyle = new DashStyle(new double[] { 2.2, 1.6 }, 0);       // Ie-104 § 8 ust. 1 – bez kontroli niezajętości
+            else if (e.NoDetect || S.Secs[e.Sec].BezKontroli) pen.DashStyle = new DashStyle(new double[] { 2.2, 1.6 }, 0);       // Ie-104 § 8 ust. 1 – bez kontroli niezajętości
             // odstęp blokowy wolny przy nieustawionym kierunku – szary migający (Ie-104 § 8 pkt 17 ust. 2 lit. d)
             if (e.Szlak && !S.NoLink && S.Blocks.TryGetValue(e.Sec.Split('-')[0], out var bsz) && bsz.Dir == 0 && !S.SecOcc(e.Sec) && !BlinkOn) pen = new Pen(Dim, 4.6) { LineJoin = PenLineJoin.Miter };
             DrawPoly(dc, pen, pts);
@@ -746,7 +756,7 @@ public partial class PanelView : FrameworkElement
             Brush mark = null;
             if (w.NoData) mark = White;
             else if (w.Rozpr) mark = BlinkOn ? Red : null;
-            else if (w.NoCtrl || (w.Moving != null && w.Frozen && S.T - w.Moving.Started > Simulator.Cfg.SwTimeout)) mark = BlinkOn ? White : Red;
+            else if (w.NoCtrl || (w.Moving != null && w.Frozen && S.T - w.Moving.Started > Simulator.Cfg.SwTimeout)) mark = BlinkOn ? White : null;   // Ie-104 § 8 pkt 8 ust. 2 lit. a – biały migający
             else if (w.Stopped) mark = Magenta;
             else if (w.Local) mark = Cyan;
             if (S.Secs.TryGetValue(sw.Sec, out var zsec) && zsec.Closed && w.Moving == null && !w.NoCtrl && !w.NoData)
@@ -777,10 +787,10 @@ public partial class PanelView : FrameworkElement
             if (sw.Lbl != null) { lx = n.X + sw.Lbl[0]; ly = n.Y + sw.Lbl[1]; }     // położenie z edytora zobrazowania
             if (pend.Contains(sw.Num)) dc.DrawRectangle(Orange, null, new Rect(lx - 14, ly - 7, 28, 14));
             if (mark != null) dc.DrawRectangle(mark, null, new Rect(n.X - 4, n.Y - 4, 8, 8));
-            Text(dc, sw.Label, lx, ly, 9.5, w.Lock != null ? Green : White, true, dpi, Mono);
+            Text(dc, sw.Label, lx, ly, 9.5, Grey, true, dpi, Mono);         // Ie-104 § 8 pkt 8 ust. 3 – stan podstawowy ciemny szary
             // „+” – położenie zasadnicze, od strony odgałęzienia zasadniczego
             int pd = L.EdgeDir(sw.Plus, sw.Node); if (pd == 0) pd = -sw.TipDir;
-            Text(dc, "+", lx + pd * (5 + sw.Label.Length * 3.2), ly - 2, 8, White, true, dpi, Mono);
+            Text(dc, "+", lx + pd * (5 + sw.Label.Length * 3.2), ly - 2, 8, Grey, true, dpi, Mono);
             if (SelVia.Contains(sw.Num) || SelVia.Contains(sw.Num + "+") || SelVia.Contains(sw.Num + "-"))
             {
                 // wariant przebiegu przez tę zwrotnicę – turkusowy prostokąt na torze
@@ -799,8 +809,11 @@ public partial class PanelView : FrameworkElement
         {
             var n = L.Nodes[d.Node]; if (!OnPage(n.X) || L.HiddenSyms.Contains(d.Name)) continue;
             var st = S.Ders[d.Name];
-            var c = st.MovingTo != null ? (BlinkOn ? White : Grey) : st.Lock != null || st.Flank ? Yellow : st.On ? Grey : Dim;
-            PulpitSymbole.Wykolejnica(dc, n.X, n.Y, c);
+            // Ie-104 § 8 pkt 10 (jak pole „Z” zwrotnicy): brak danych – biały, rozprucie – czerwony migający, niespodziewany brak kontroli
+            // – biały migający, przekładanie – niewidoczna, utwierdzona / w ochronie – żółty, zastopowana – różowy, miejscowa – turkusowy
+            Brush c = st.NoData ? White : st.Rozpr ? (BlinkOn ? Red : null) : st.NoCtrl ? (BlinkOn ? White : null) : st.MovingTo != null ? null
+                    : st.Lock != null || st.Flank ? Yellow : st.Stopped ? Magenta : st.Local ? Cyan : st.On ? Grey : Dim;
+            if (c != null) PulpitSymbole.Wykolejnica(dc, n.X, n.Y, c);
             Text(dc, d.Label, n.X, n.Y + 17, 9, SwLabel, true, dpi, Mono);
         }
         // kozły oporowe – sam symbol: nawias zamykający koniec toru, otwarty w stronę toru
@@ -862,7 +875,9 @@ public partial class PanelView : FrameworkElement
         dc.DrawRectangle(B(0xff, 0, 0), null, new Rect(x, y, 12, 12)); dc.DrawRectangle(B(0, 0xff, 0), null, new Rect(x + 14, y, 12, 12));
         dc.DrawRectangle(B(0, 0, 0xff), null, new Rect(x + 28, y, 12, 12));
         dc.DrawRectangle(Grey, null, new Rect(x + 44, y, 14, 12)); dc.DrawRectangle(White, null, new Rect(x + 48, y + 3, 6, 6));
-        dc.DrawEllipse(BlinkOn ? White : Dim, null, new Point(x + 68, y + 6), 4, 4);
+        // element odświeżania (Ie-104 § 4 ust. 16): zmienia się w takt danych z nastawnicy (licznik Zycie), bez danych – nie zmienia się
+        var zy = Ind?.Zycie ?? -1;
+        dc.DrawEllipse(Ind?.NoLink == true ? Dim : zy >= 0 ? (zy % 2 == 0 ? White : Dim) : BlinkOn ? White : Bg, null, new Point(x + 68, y + 6), 4, 4);
     }
 
     /// <summary>
@@ -878,13 +893,13 @@ public partial class PanelView : FrameworkElement
         int outward = en.Outward;
         Brush sa = Grey, sb = Grey; int arrowDir;
         bool closedHere = bs.StopEnd[ei], closedThere = b.Internal ? bs.StopEnd[1 - ei] : bs.NbrStop;
-        if (bs.AzkUntil != null) { arrowDir = bs.AzkDir; sa = sb = BlinkOn ? Red : Dim; }
-        else if (bs.Req != null) { arrowDir = bs.Req.EndIdx == ei ? outward : -outward; sa = BlinkOn ? Yellow : Dim; sb = Yellow; }
+        if (bs.AzkUntil != null) { arrowDir = bs.AzkDir; sa = sb = BlinkOn ? Red : Bg; }
+        else if (bs.Req != null) { arrowDir = bs.Req.EndIdx == ei ? outward : -outward; sa = BlinkOn ? Yellow : Bg; sb = Yellow; }
         else if (bs.Dir == 0) arrowDir = 0;
         else
         {
             arrowDir = bs.Dir; sa = sb = Yellow;
-            if (bs.ReleaseUntil != null) sb = BlinkOn ? Yellow : Dim;
+            if (bs.ReleaseUntil != null) sb = BlinkOn ? Yellow : Bg;
             if (closedHere || closedThere) { sa = sb = Magenta; }
         }
         // pulpit zdalny SimRail: czerwień grota / trzonu jak w grze (pociąg na szlaku, zajęty odstęp …)
@@ -1080,6 +1095,7 @@ public partial class PanelView : FrameworkElement
     {
         var s = Ind.Secs[sec];
         if (s.NoData) return White;
+        if (s.Fault == "usterka") return BlinkOn ? White : Red;      // uszkodzone urządzenie kontroli niezajętości (Ie-104 § 8 pkt 1 ust. 2 lit. b)
         if (s.Fault == "reset") return BlinkOn ? Red : Grey;
         if (s.Fault == "await") return DarkRed;
         if (s.TrainOcc || s.Fault == "occ") return Red;
@@ -1143,13 +1159,14 @@ public partial class PanelView : FrameworkElement
         }
         Brush c;
         if (st.NoData) c = White;
-        else if (st.Aspect == Aspect.Sz) c = BlinkOn ? White : Dim;
+        else if (st.Aspect == Aspect.Sz) c = BlinkOn ? White : Bg;
         else if (st.Aspect == Aspect.Train) c = Green;
         else if (st.Aspect == Aspect.Shunt) c = Yellow;
-        else if (st.LampFault && st.FailAlarm) c = BlinkOn ? Red : Dim;
-        else if (st.Route != null || st.RouteEnd != null) c = Red;
-        else if (st.Closed) c = Magenta;
-        else if (st.Flank) c = Red;                 // „Stój” w ochronie bocznej nastawionego przebiegu – czerwony (film ISDR 2026-10-27)
+        else if (st.Route != null || st.RouteEnd != null) c = Red;                // e) początkowy / końcowy utwierdzonego przebiegu
+        else if (st.Flank) c = DarkRed;                                           // f) utwierdzony ochronnie w ochronie bocznej
+        else if (st.LampFault && st.FailAlarm || st.Dark) c = BlinkOn ? Red : Bg; // g) uszkodzona żarówka światła zabraniającego / ciemny
+        else if (st.Closed) c = Magenta;                                          // h) zamknięty indywidualnie
+        else if (st.Local) c = Cyan;                                              // j) nastawianie miejscowe
         else c = Grey;
         if (c == Grey && Targets.Contains(s.Name) && !Targets.Contains("blk:" + s.Node)) c = TargetSym;      // symbol na turkusowym polu – ciemny
         double tipX = PulpitSymbole.Ostrze(cx, d);

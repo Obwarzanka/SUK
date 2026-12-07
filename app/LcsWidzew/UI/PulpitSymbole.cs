@@ -12,9 +12,10 @@ namespace LcsWidzew.UI;
 public static class PulpitSymbole
 {
     static Brush B(byte r, byte g, byte b) { var x = new SolidColorBrush(Color.FromRgb(r, g, b)); x.Freeze(); return x; }
-    // barwy wg Ie-104 § 4 ust. 13
-    public static readonly Brush Bg = B(0, 0, 0), Grey = B(0x9a, 0x9a, 0x9a), SwLabel = B(0xb4, 0xb4, 0xb4), PlatformLine = B(0xb0, 0xb0, 0xb0),
-        SigName = B(0xe8, 0xc0, 0x00), TmName = B(0x18, 0xc0, 0xc0), CrossPink = B(0xf0, 0x80, 0xf0), Label = B(0xd0, 0xd0, 0xd0), White = B(0xff, 0xff, 0xff), Dim2 = B(0x80, 0x80, 0x80);
+    // barwy wg Ie-104 § 4 ust. 12 tabela 1: stan podstawowy i opisy – ciemny szary 128/128/128; oznaczenia sygnalizatorów pociągowych
+    // – żółty 255/255/0, tarcz manewrowych – turkusowy 0/255/255 (§ 8 pkt 3 ust. 3); przejazd otwarty – różowy 255/0/255 (§ 8 pkt 13)
+    public static readonly Brush Bg = B(0, 0, 0), Grey = B(128, 128, 128), SwLabel = B(128, 128, 128), PlatformLine = B(0xb0, 0xb0, 0xb0),
+        SigName = B(255, 255, 0), TmName = B(0, 255, 255), CrossPink = B(255, 0, 255), Label = B(0xd0, 0xd0, 0xd0), White = B(0xff, 0xff, 0xff), Dim2 = B(0x80, 0x80, 0x80);
 
     /// <summary>Połowa wysokości symbolu sygnalizatora [j.].</summary>
     public const double H = 6.2;
