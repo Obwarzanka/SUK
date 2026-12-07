@@ -279,6 +279,15 @@ x_off = 0
 el_suk = {}                                       # id elementu obrazu → zwrotnica / sygnalizator SUK (blokada stacyjna)
 x_obrazu = {}                                     # id obrazu → (przesunięcie x strony, posterunki strony)
 kraw_inne = set()                                 # krawędzie obrazów dołączonych z mapą innego źródła (gra / edytor) niż główna
+# wzorce: ta sama stacja na kilku obrazach – klucz elementu (typ, opis, sąsiednie zwrotnice) → ID gry z mapy innych obrazów
+WZORCE = collections.defaultdict(set)
+m0_wszystkie = {v for mo_ in mapa.get("obrazy", {}).values() for v in (mo_.get("elementy") or {}).values() if v}
+if topologia_gry:
+    for o_ in zob.get("obrazy", []):
+        if not o_.get("wezly"): continue
+        me_ = mapa.get("obrazy", {}).get(o_["id"], {}).get("elementy", {})
+        for eid, k in topologia_gry.klucze_elementow(o_).items():
+            if me_.get(eid) and me_[eid] != BEZ: WZORCE[k].add(me_[eid].casefold())
 for oi, o in enumerate(zob.get("obrazy", [])):
     if not o.get("wezly"): continue
     m0 = mapa.get("obrazy", {}).get(o["id"], {})
@@ -304,6 +313,13 @@ for oi, o in enumerate(zob.get("obrazy", [])):
         if sid in ids_odc: st_odc[sid] = {"gra": g, "stan": "mapa"}
     for k in bez_el & ids_el: st_el[k] = {"gra": None, "stan": "bez"}
     for k in bez_odc & ids_odc: st_odc[k] = {"gra": None, "stan": "bez"}
+    # elementy bez ID gry → z tej samej stacji na innym obrazie (klucz: typ, opis, sąsiednie zwrotnice), jeden obiekt gry
+    if WZORCE:
+        for eid, k in topologia_gry.klucze_elementow(o).items():
+            if m["elementy"].get(eid) or eid in bez_el or len(WZORCE.get(k, ())) != 1: continue
+            g = next(iter(WZORCE[k]))
+            g = next((x for x in m0_wszystkie if x.casefold() == g), g)
+            m["elementy"][eid] = g; st_el[eid] = {"gra": g, "stan": "numer"}
     # elementy bez ID gry → po numerze
     for e in o["elementy"]:
         if e["typ"] not in RODZ_EL or m["elementy"].get(e["id"]) or e["id"] in bez_el: continue
