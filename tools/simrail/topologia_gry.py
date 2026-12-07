@@ -407,13 +407,18 @@ def _szlaki(T, szlaki, kotw, uzyte, S, W, na, inc, m_odc, bez_odc, dl_seg, odc_w
     Tory szlaku: łańcuch rysunku od kotwicy do wolnego końca (krawędź obrazu, bez kozła). Tor ślepy (kozioł albo bez strzałki blokady
     i semafora wjazdowego, np. tory dworca czołowego) – ramię gry kończące się ślepo, granice jak między kotwicami (proporcja + _dosun). Drugiej kotwicy nie ma, więc proporcja długości
     nic nie mówi – granice obwodów stoją na symbolach: każda przerwa izolacyjna i semafor wjazdowy (zwrócony do stacji, najdalszy przed
-    pierwszą przerwą). W grze – ramię zwrotnicy (albo drugiej połówki rozjazdu krzyżowego), które nie prowadzi do innej kotwicy;
-    kilka takich – to, którego obwody są już przypięte na łańcuchu; ramię przez obiekt gry albo obwód przypięty gdzie indziej na rysunku
-    (zaj_el, mapa i propozycje) – odpada. Obwody po kolei od zwrotnicy (bez obwodu samej zwrotnicy).
+    pierwszą przerwą). W grze – ramię zwrotnicy (albo drugiej połówki rozjazdu krzyżowego), które nie prowadzi do innej kotwicy.
+    Wszystkie łańcuchy jednej zwrotnicy dostają ramiona razem (każde ramię najwyżej raz, największa suma ocen): obiekt gry z łańcucha
+    na ramieniu (+100), obiekt ramienia przypięty gdzie indziej (−100), numer toru (+30), obwody z mapy na łańcuchu (+10 każdy), litera
+    strzałki blokady (±15), napis sąsiedniej stacji (+5), pierwszy obwód zajęty gdzie indziej (propozycja −50, mapa −20). Remis – bez
+    propozycji. Obwody po kolei od zwrotnicy (bez obwodu samej zwrotnicy).
     Wynik: (łańcuchy z propozycją, łańcuchy bez propozycji).
     """
     kotwice = set(kotw.values())
     ok = bez = 0
+    m_el = m_el or {}
+    # --- 1. łańcuchy i ramiona gry, które w ogóle pasują (tryb, nie do innej kotwicy)
+    dane = []
     for wa, za, wb, segs in szlaki:
         # tor szlaku: strzałka blokady na łańcuchu albo semafor zwrócony do stacji; inaczej (kozioł na końcu, tor kończący się na krawędzi
         # rysunku – np. tory dworca czołowego) – tor ślepy: w grze ramię kończące się ślepo, granice z proporcji długości dosunięte do symboli
@@ -435,8 +440,6 @@ def _szlaki(T, szlaki, kotw, uzyte, S, W, na, inc, m_odc, bez_odc, dl_seg, odc_w
         nr_toru = any(t == "numerToru" for _, t, _ in zn)
         szlak = not koziol and any(t == "strzalkaBlokady" or (t == "semafor" and do_st and not nr_toru) for _, t, do_st in zn)
         tryb = "szlak" if szlak else "koziol" if koziol else "krawedz"
-        slepy = tryb == "koziol"
-        # ramiona w grze
         wlasne = {za} | ({_polowka(za)} if _polowka(za) in T.el else set())
         kand = []
         for g in wlasne:
@@ -452,45 +455,77 @@ def _szlaki(T, szlaki, kotw, uzyte, S, W, na, inc, m_odc, bez_odc, dl_seg, odc_w
                 if T.zwrotnica(droga[-1]) and droga[-1] in kotwice | wlasne: continue      # do innej kotwicy – tor stacji
                 if tryb == "koziol" and (T.zwrotnica(droga[-1]) or [y for y in T.sas(droga[-1]) if y in T.el and y != droga[-2]]): continue
                 kand.append(droga)
-        # ramię z obiektem gry albo obwodem przypiętym już do innego miejsca rysunku (np. wykolejnica sąsiedniego toru stacji) – nie ten tor
+        dane.append(dict(wb=wb, segs=segs, dl=dl, Lr=Lr, zn=zn, tryb=tryb, wlasne=wlasne, kand=kand))
+
+    # --- 2. ocena każdej pary łańcuch – ramię gry (wszystkie dowody naraz, bez kolejności reguł)
+    # Przypięcia z mapy na łańcuchach tej samej zwrotnicy rozstrzyga się wspólnie – przyjęta kiedyś błędna propozycja (Koluszki: obwód
+    # toru M na krótkim torze 128) nie blokuje już toru obok. Odcinki łańcuchów szlaku nie liczą się jako „przypięte gdzie indziej”.
+    odc_szl = {x for c in dane for x, _ in c["segs"]}
+    zaj_obw_mapa = {y.strip() for sid, g in m_odc.items() if sid in S and sid not in odc_szl and g for y in g.split(";")}
+    zaj_obw_prop = {o for sid, cz in odc_wyn.items() if sid not in odc_szl for o, _, _ in cz}
+    def post_k(d): return _norm(T.el.get(d[-1], (0, 0, 0, 0, ""))[4])
+    for c in dane:
+        segs, wlasne = c["segs"], c["wlasne"]
         wlasne_odc = {x for x, _ in segs}
-        obw_zw0 = {o for g in wlasne for o in T.obw(g)}
-        zaj_obw = {y.strip() for sid, g in m_odc.items() if sid in S and sid not in wlasne_odc and g for y in g.split(";")} \
-            | {o for sid, cz in odc_wyn.items() if sid not in wlasne_odc for o, _, _ in cz}
-        # obiekty gry przypięte na tym samym łańcuchu (np. Wk128 na krótkim torze 128 w Koluszkach) – nie „gdzie indziej”
         wezly_l = {S[x][k] for x, _ in segs for k in ("a", "b")}
-        wlasne_el = {(m_el or {}).get(e["id"], "").casefold() for x in wlasne_odc | wezly_l for e in na.get(x, [])} - {""}
-        def cudzy(d):
-            if any(n.casefold() in zaj_el and n.casefold() not in wlasne_el for n in d[1:] if n not in wlasne): return True
+        obw_zw0 = {o for g in wlasne for o in T.obw(g)}
+        # obiekty gry przypięte na tym łańcuchu (wykolejnica, PK…) – bez zwrotnicy-kotwicy
+        el_l = {m_el.get(e["id"], "").casefold() for x in wlasne_odc | wezly_l for e in na.get(x, []) if e["typ"] != "zwrotnica"} - {"", "-"}
+        przyp = {y.strip() for x, _ in segs if m_odc.get(x) and m_odc[x] != "-" for y in m_odc[x].split(";")} - obw_zw0
+        nr_t = {_nr(e) for x, _ in segs for e in na.get(x, []) if e["typ"] == "numerToru" and _nr(e)}
+        lit = {_norm(re.sub(r"^\d+", "", _nr(e)).strip()) for x, _ in segs for e in na.get(x, []) if e["typ"] == "strzalkaBlokady"} - {""}
+        nap = min(napisy, key=lambda x: math.dist(x[0], W[c["wb"]]))[1] if napisy else None
+        # litera strzałki liczy się tylko, gdy pasuje do któregoś ramienia (nieznany skrót nie karze wszystkich)
+        if not any(post_k(d) and any(post_k(d).startswith(t) for t in lit) for d in c["kand"]): lit = set()
+        oceny = []
+        for d in c["kand"]:
+            el_d = {n.casefold() for n in d[1:] if n not in wlasne}
+            obw_d = {o for n in d for o in T.obw(n)} - obw_zw0
             pierwszy = next((set(T.obw(n)) - obw_zw0 for n in d[1:] if n not in wlasne and set(T.obw(n)) - obw_zw0), set())
-            return bool(pierwszy & zaj_obw)          # dalsze odstępy szlaku bywają narysowane na innych kawałkach toru
-        kand = [d for d in kand if not cudzy(d)]
-        if not kand: bez += 1; continue
-        if len(kand) > 1:
-            przyp = {m_odc[x] for x, _ in segs if m_odc.get(x)} - obw_zw0
-            # numer toru z rysunku („4”) ↔ obwód toru w grze („…_it4”, „…_it4a”) – mocniej niż przypięcia
-            nr_t = {_nr(e) for x, _ in segs for e in na.get(x, []) if e["typ"] == "numerToru" and _nr(e)}
-            def nr_ok(o): return any(re.search(rf"(?:^|_)it{re.escape(n)}[a-z]?$", o, re.IGNORECASE) for n in nr_t)
-            ocena = [len(przyp & {o for n in d for o in T.obw(n)}) + 10 * any(nr_ok(o) for n in d for o in T.obw(n)) for d in kand]
-            naj = max(ocena)
-            if naj == 0 or ocena.count(naj) > 1:
-                def post_k(d): return _norm(T.el.get(d[-1], (0, 0, 0, 0, ""))[4])
-                # strzałka blokady na torze („1K”, „2Ż”, „1S”): litery po numerze = początek nazwy posterunku na drugim końcu
-                # ramienia (Słotwiny: tor A „1K” do Koluszek, choć bliżej końca stoi napis „Żakowice Południowe”)
-                lit = {re.sub(r"^\d+", "", _nr(e)).strip() for x, _ in segs for e in na.get(x, []) if e["typ"] == "strzalkaBlokady"}
-                lit = {_norm(t) for t in lit if t}
-                if lit:
-                    kn = [d for d in kand if post_k(d) and any(post_k(d).startswith(t) for t in lit)]
-                    if len(kn) == 1: kand = kn
-                # bez strzałki (albo litera niejednoznaczna): napis sąsiedniej stacji najbliższy końcowi toru ↔ posterunek
-                # zwrotnicy gry na drugim końcu ramienia
-                if len(kand) > 1 and napisy:
-                    p_k = W[wb]; nap = min(napisy, key=lambda x: math.dist(x[0], p_k))[1]
-                    kn = [d for d in kand if T.el.get(d[-1], (0, 0, 0, 0, ""))[4] and
-                          (_norm(T.el[d[-1]][4]) == _norm(nap) or _norm(nap).startswith(_norm(T.el[d[-1]][4])))]
-                    if len(kn) == 1: kand = kn
-                if len(kand) > 1: bez += 1; continue
-            else: kand = [kand[ocena.index(naj)]]
+            o = 1.0                                                        # samo ramię – lepsze niż nic
+            o += 100 * len(el_l & el_d)                                    # obiekt gry z tego łańcucha leży na ramieniu
+            o -= 100 * len((el_d & zaj_el) - el_l)                         # obiekt ramienia przypięty gdzie indziej na rysunku
+            o -= 50 * bool(pierwszy & zaj_obw_prop)                        # pierwszy obwód w propozycji między kotwicami
+            o -= 20 * bool(pierwszy & zaj_obw_mapa)                        # pierwszy obwód przypięty gdzie indziej (mapa)
+            o += 30 * any(re.search(rf"(?:^|_)it{re.escape(n)}[a-z]?$", ob, re.IGNORECASE) for n in nr_t for ob in obw_d)
+            o += 10 * len(przyp & obw_d)                                   # obwody z mapy na tym łańcuchu
+            if lit and post_k(d):                                          # strzałka „1K” ↔ posterunek na drugim końcu ramienia
+                o += 15 if any(post_k(d).startswith(t) for t in lit) else -15
+            if nap and post_k(d) and (post_k(d) == _norm(nap) or _norm(nap).startswith(post_k(d))): o += 5
+            oceny.append(o)
+        c["oceny"] = oceny
+
+    # --- 3. wspólne przydzielanie przy każdej zwrotnicy (obie połówki rozjazdu krzyżowego razem): każde ramię najwyżej raz,
+    # suma ocen największa; para z oceną ≤ 0 – bez ramienia. Łańcuch, który w równie dobrych przydziałach dostaje różne ramiona – bez propozycji.
+    grupy = collections.defaultdict(list)
+    for c in dane: grupy[frozenset(c["wlasne"])].append(c)
+    for gr_ in grupy.values():
+        ramiona = []
+        for c in gr_:
+            for d in c["kand"]:
+                if tuple(d) not in ramiona: ramiona.append(tuple(d))
+        naj, wybory = None, []
+        def szukaj(i, uz, suma, wyb):
+            nonlocal naj, wybory
+            if i == len(gr_):
+                if naj is None or suma > naj + 1e-9: naj, wybory = suma, [list(wyb)]
+                elif abs(suma - naj) <= 1e-9: wybory.append(list(wyb))
+                return
+            wyb.append(None); szukaj(i + 1, uz, suma, wyb); wyb.pop()
+            for d, o in zip(gr_[i]["kand"], gr_[i]["oceny"]):
+                k = ramiona.index(tuple(d))
+                if o <= 0 or k in uz: continue
+                wyb.append(k); szukaj(i + 1, uz | {k}, suma + o, wyb); wyb.pop()
+        if len(gr_) <= 6 and len(ramiona) <= 8: szukaj(0, frozenset(), 0.0, [])
+        for i, c in enumerate(gr_):
+            w = {wy[i] for wy in wybory}
+            c["wybor"] = list(ramiona[next(iter(w))]) if len(w) == 1 and None not in w else None
+
+    for c in dane:
+        segs, dl, Lr, zn, tryb, wlasne = c["segs"], c["dl"], c["Lr"], c["zn"], c["tryb"], c["wlasne"]
+        slepy = tryb == "koziol"
+        if not c["wybor"]: bez += 1; continue
+        kand = [c["wybor"]]
         ob, Lg = T.obwody_drogi(kand[0])
         obw_zw = {o for g in wlasne for o in T.obw(g)}
         if tryb == "szlak":
