@@ -3479,7 +3479,8 @@
    "len": 78.0,
    "track": "",
    "line": "",
-   "id": "e111"
+   "id": "e111",
+   "szlak": true
   },
   {
    "a": "GA:o1_92de853d",
@@ -3498,7 +3499,8 @@
    "len": 36.0,
    "track": "",
    "line": "",
-   "id": "e112"
+   "id": "e112",
+   "szlak": true
   },
   {
    "a": "GA:o1_c2f6ba08",
@@ -3517,7 +3519,8 @@
    "len": 36.0,
    "track": "",
    "line": "",
-   "id": "e113"
+   "id": "e113",
+   "szlak": true
   },
   {
    "a": "GA:o1_6c7e2812",
@@ -3536,7 +3539,8 @@
    "len": 36.0,
    "track": "",
    "line": "",
-   "id": "e114"
+   "id": "e114",
+   "szlak": true
   },
   {
    "a": "GA:o1_df2b7f7f",
@@ -3555,7 +3559,8 @@
    "len": 78.0,
    "track": "",
    "line": "",
-   "id": "e115"
+   "id": "e115",
+   "szlak": true
   },
   {
    "a": "GA:o1_dc0548fc",
@@ -3783,7 +3788,8 @@
    "len": 78.0,
    "track": "",
    "line": "",
-   "id": "e127"
+   "id": "e127",
+   "szlak": true
   },
   {
    "a": "GA:o1_d29696fb",
@@ -3802,7 +3808,8 @@
    "len": 36.0,
    "track": "",
    "line": "",
-   "id": "e128"
+   "id": "e128",
+   "szlak": true
   },
   {
    "a": "GA:o1_935990cc",
@@ -3821,7 +3828,8 @@
    "len": 36.0,
    "track": "",
    "line": "",
-   "id": "e129"
+   "id": "e129",
+   "szlak": true
   },
   {
    "a": "GA:o1_55f9878f",
@@ -3840,7 +3848,8 @@
    "len": 36.0,
    "track": "",
    "line": "",
-   "id": "e130"
+   "id": "e130",
+   "szlak": true
   },
   {
    "a": "GA:o1_1f3cc4ac",
@@ -3859,7 +3868,8 @@
    "len": 78.0,
    "track": "",
    "line": "",
-   "id": "e131"
+   "id": "e131",
+   "szlak": true
   },
   {
    "a": "GA:o1_f0f9e1c8",
@@ -5945,7 +5955,8 @@
     -16
    ],
    "ahead": "e110",
-   "dir": -1
+   "dir": -1,
+   "szlak": "sz2A-2G"
   },
   "GA:H~2": {
    "name": "GA:H~2",
@@ -5958,7 +5969,8 @@
     17
    ],
    "ahead": "e116",
-   "dir": 1
+   "dir": 1,
+   "szlak": "sz2A-2G"
   },
   "GA:4": {
    "name": "GA:4",
@@ -5984,7 +5996,8 @@
     -16
    ],
    "ahead": "e126",
-   "dir": -1
+   "dir": -1,
+   "szlak": "sz1A-1G"
   },
   "GA:G~2": {
    "name": "GA:G~2",
@@ -5997,7 +6010,8 @@
     17
    ],
    "ahead": "e132",
-   "dir": 1
+   "dir": 1,
+   "szlak": "sz1A-1G"
   },
   "GA:1": {
    "name": "GA:1",
@@ -6455,6 +6469,98 @@
    "line": "",
    "label": "szS"
   },
+  "sz2A-2G": {
+   "id": "sz2A-2G",
+   "type": "sbl",
+   "nbr": "Gałkówek",
+   "internal": true,
+   "ends": [
+    {
+     "boundary": "GA:o1_7a68a0ef",
+     "outward": 1,
+     "entrySig": "GA:A~2",
+     "post": "GA",
+     "label": "2A",
+     "markX": 1679.1,
+     "markY": 880.0,
+     "lbl": [
+      0,
+      -20
+     ]
+    },
+    {
+     "boundary": "GA:o1_dc0548fc",
+     "outward": -1,
+     "entrySig": "GA:H~2",
+     "post": "GA",
+     "label": "2G",
+     "markX": 2076.0,
+     "markY": 880.0,
+     "lbl": [
+      0,
+      -20
+     ]
+    }
+   ],
+   "far": null,
+   "secsWE": [
+    "GA:l17_it180",
+    "GA:l17_it166",
+    "GA:l17_it152",
+    "GA:l17_it138",
+    "GA:l17_it124"
+   ],
+   "defDir": 1,
+   "tor": "1",
+   "line": "",
+   "label": "sz2A-2G"
+  },
+  "sz1A-1G": {
+   "id": "sz1A-1G",
+   "type": "sbl",
+   "nbr": "Gałkówek",
+   "internal": true,
+   "ends": [
+    {
+     "boundary": "GA:o1_e2b2871f",
+     "outward": 1,
+     "entrySig": "GA:B~2",
+     "post": "GA",
+     "label": "1A",
+     "markX": 1680.0,
+     "markY": 784.0,
+     "lbl": [
+      0,
+      -20
+     ]
+    },
+    {
+     "boundary": "GA:o1_f0f9e1c8",
+     "outward": -1,
+     "entrySig": "GA:G~2",
+     "post": "GA",
+     "label": "1G",
+     "markX": 2076.0,
+     "markY": 784.0,
+     "lbl": [
+      0,
+      -20
+     ]
+    }
+   ],
+   "far": null,
+   "secsWE": [
+    "GA:l17_it167",
+    "GA:l17_it151",
+    "GA:l17_it137",
+    "GA:l17_it121",
+    "GA:l17_it107"
+   ],
+   "defDir": 1,
+   "tor": "1",
+   "line": "",
+   "label": "sz1A-1G"
+  },
   "szC": {
    "id": "szC",
    "type": "sbl",
@@ -6649,6 +6755,18 @@
   "GA:o1_43ebcceb": {
    "szlak": "szS"
   },
+  "GA:o1_7a68a0ef": {
+   "szlak": "sz2A-2G"
+  },
+  "GA:o1_dc0548fc": {
+   "szlak": "sz2A-2G"
+  },
+  "GA:o1_e2b2871f": {
+   "szlak": "sz1A-1G"
+  },
+  "GA:o1_f0f9e1c8": {
+   "szlak": "sz1A-1G"
+  },
   "GA:o1_5e3e3811": {
    "szlak": "szC"
   },
@@ -6805,17 +6923,29 @@
   "GA:o1_07448410",
   "GA:o1_09b42a3d",
   "GA:o1_0e9fc1fe",
+  "GA:o1_1f3cc4ac",
   "GA:o1_28e7c6ce",
   "GA:o1_33d44a5e",
   "GA:o1_43ebcceb",
   "GA:o1_43f9cd97",
   "GA:o1_4f4bd301",
+  "GA:o1_55f9878f",
   "GA:o1_5e3e3811",
+  "GA:o1_6c7e2812",
   "GA:o1_7681632e",
+  "GA:o1_7a68a0ef",
   "GA:o1_8b60f803",
   "GA:o1_8e5e15e6",
   "GA:o1_92b11f88",
-  "GA:o1_c0a9c8c2"
+  "GA:o1_92de853d",
+  "GA:o1_935990cc",
+  "GA:o1_c0a9c8c2",
+  "GA:o1_c2f6ba08",
+  "GA:o1_d29696fb",
+  "GA:o1_dc0548fc",
+  "GA:o1_df2b7f7f",
+  "GA:o1_e2b2871f",
+  "GA:o1_f0f9e1c8"
  ],
  "trainFields": [
   {
@@ -6861,14 +6991,14 @@
    "h": 64.0
   },
   {
-   "block": "szC",
+   "block": "sz2A-2G",
    "x": 1632.0,
    "y": 960.0,
    "w": 120.0,
    "h": 64.0
   },
   {
-   "block": "szC",
+   "block": "sz1A-1G",
    "x": 1632.0,
    "y": 704.0,
    "w": 120.0,

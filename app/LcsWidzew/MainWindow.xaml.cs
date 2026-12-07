@@ -1309,13 +1309,19 @@ public partial class MainWindow : Window
         if (b.Internal && bothMine)
         {
             // szlak wewnętrzny LCS – oba końce u tego dyżurnego: kierunek wybierany wprost
+            // oba końce w jednym posterunku (Gałkówek z Andrzejowem) – koniec rozróżnia oznaczenie szlaku na obrazie (1A / 1G)
+            string KN(BlockEnd en) => PN(en.Post) + (b.Ends.Count(x => x.Post == en.Post) > 1 && !string.IsNullOrEmpty(en.Label) ? $" ({en.Label})" : "");
             var mi = NewMenu($"Szlak {id} (wewnętrzny LCS) – {(bs.Dir > 0 ? "kierunek → na wschód" : bs.Dir < 0 ? "kierunek ← na zachód" : "stan neutralny")}");
             foreach (var en in b.Ends)
-                Add(mi, $"Kierunek {(en.Outward > 0 ? "→ na wschód" : "← na zachód")} – wyjazd z {PN(en.Post)}", $"{id} Wbl {(en.Outward > 0 ? "E" : "W")}", enabled: bs.Dir != en.Outward);
-            Add(mi, "Zwolnienie kierunku (Zwbl)", $"{id} Zwbl", enabled: bs.Dir != 0);
-            if (b.SemiAuto) foreach (var (en, i) in b.Ends.Select((x, i) => (x, i))) SemiItems(mi, id, b, bs, i, $" {(en.Outward > 0 ? "E" : "W")}", " – " + PN(en.Post));
+                Add(mi, $"Kierunek {(en.Outward > 0 ? "→ na wschód" : "← na zachód")} – wyjazd z {KN(en)}", $"{id} Wbl {(en.Outward > 0 ? "E" : "W")}", enabled: bs.Dir != en.Outward);
+            // żądanie kierunku czeka na pozwolenie drugiego końca (pulpit zdalny SimRail: w grze każda stacja ma swoją blokadę szlaku)
             foreach (var (en, i) in b.Ends.Select((x, i) => (x, i)))
-                Add(mi, (bs.StopEnd[i] ? "Odwołanie zamknięcia wyjazdu z " : "Zamknięcie wyjazdu na szlak z ") + PN(en.Post), $"{id} {(bs.StopEnd[i] ? "oStop" : "Stop")} {(en.Outward > 0 ? "E" : "W")}");
+                if (bs.Req != null && bs.Req.EndIdx != i)
+                    Add(mi, $"Pozwolenie – kierunek PRZYJAZD do {KN(en)} (Pzk {(en.Outward > 0 ? "E" : "W")})", $"{id} Pzk {(en.Outward > 0 ? "E" : "W")}");
+            Add(mi, "Zwolnienie kierunku (Zwbl)", $"{id} Zwbl", enabled: bs.Dir != 0);
+            if (b.SemiAuto) foreach (var (en, i) in b.Ends.Select((x, i) => (x, i))) SemiItems(mi, id, b, bs, i, $" {(en.Outward > 0 ? "E" : "W")}", " – " + KN(en));
+            foreach (var (en, i) in b.Ends.Select((x, i) => (x, i)))
+                Add(mi, (bs.StopEnd[i] ? "Odwołanie zamknięcia wyjazdu z " : "Zamknięcie wyjazdu na szlak z ") + KN(en), $"{id} {(bs.StopEnd[i] ? "oStop" : "Stop")} {(en.Outward > 0 ? "E" : "W")}");
             foreach (var en in b.Ends) Add(mi, $"Awaryjna zmiana kierunku na {(en.Outward > 0 ? "zachód (←)" : "wschód (→)")}", $"{id} AZK {(en.Outward > 0 ? "E" : "W")}", special: true);
             return (id, mi, menuTitle);
         }

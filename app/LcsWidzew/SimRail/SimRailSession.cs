@@ -608,6 +608,21 @@ public sealed class SimRailSession : ILcsSession, IDisposable
     }
 
     /// <summary>
+    /// Blokada gry przy końcu e szlaku: semafor wjazdowy tego końca + „bl”. Szlak wewnętrzny (obie stacje na jednym obrazie,
+    /// Andrzejów – Gałkówek) ma w grze osobną blokadę przy każdej stacji (2422_LA_Gbl i 924_G_Bbl); szlak zwykły – jak <see cref="BlokadaGry"/>.
+    /// </summary>
+    string BlokadaGryKonca(BlockDef b, int e, ICollection<string> nazwyBlokad)
+    {
+        if (!b.Internal || b.Ends.Count < 2 || e < 0 || e >= b.Ends.Count) return BlokadaGry(b, nazwyBlokad);
+        var klucz = b.Id + "#" + e;
+        if (blokadaGry.TryGetValue(klucz, out var n)) return n;
+        var en = b.Ends[e];
+        n = en.EntrySig != null && doSimRail.TryGetValue(en.EntrySig, out var sygn) ? sygn.Select(x => x + "bl").FirstOrDefault(nazwyBlokad.Contains) : null;
+        if (n != null) blokadaGry[klucz] = n;
+        return n;
+    }
+
+    /// <summary>
     /// Stan blokady z gry (LineBlockState) na meldunek szlaku: kierunek z „DepartureApproved” (WYJAZD) / „ArrivalApproved” (PRZYJAZD),
     /// żądanie z „DepartureRequest” (nasze) / „ArrivalRequest” (od sąsiada), pociąg na szlaku, zwalnianie kierunku.
     /// </summary>
@@ -620,21 +635,25 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         foreach (var b in L.Blocks.Values)
         {
             if (b.Ends.Count == 0 || !I.Blocks.TryGetValue(b.Id, out var bi)) continue;
-            var ng = BlokadaGry(b, nazwy); if (ng == null || !blokady.TryGetValue(ng, out var o)) continue;
-            int lb = o.Lb, outw = b.Ends[0].Outward;
+            // szlak wewnętrzny: stan z blokady gry przy końcu 0, a bez niej – przy końcu 1 (każda widzi szlak od swojej stacji)
+            int e = 0; string ng = null; SimRailOdbiornik.Obiekt o = null;
+            for (int k = 0; k < (b.Internal ? Math.Min(2, b.Ends.Count) : 1) && o == null; k++)
+                if ((ng = BlokadaGryKonca(b, k, nazwy)) != null && blokady.TryGetValue(ng, out o)) e = k;
+            if (o == null) continue;
+            int lb = o.Lb, outw = b.Ends[e].Outward, inny = b.Ends.Count > 1 ? 1 - e : 1;
             if (o.GrotBlokady is int grot)
             {
                 // mod ≥ 0.9.4: grot strzałki na pulpicie gry (+1 w prawo / −1 w lewo). Rysunek Koluszek pochodzi z pulpitu gry,
                 // więc strzałka SUK ma wskazywać tę samą stronę: grot na zewnątrz stacji (VOut) = kierunek WYJAZD.
-                int vout = b.Ends[0].VOut != 0 ? b.Ends[0].VOut : outw;
+                int vout = b.Ends[e].VOut != 0 ? b.Ends[e].VOut : outw;
                 bi.Dir = grot == 0 ? 0 : grot == vout ? outw : -outw;
                 // miganie grota – żądanie / zmiana / zwalnianie kierunku
-                bi.Req = o.MigaBlokada && bi.Dir != 0 ? new ReqInd { EndIdx = bi.Dir == outw ? 0 : 1 } : null;
+                bi.Req = o.MigaBlokada && bi.Dir != 0 ? new ReqInd { EndIdx = bi.Dir == outw ? e : inny } : null;
             }
             else
             {
                 bi.Dir = (lb & (LbDepartureApproved | LbDepartureSignal)) != 0 ? outw : (lb & LbArrivalApproved) != 0 ? -outw : 0;
-                bi.Req = (lb & LbDepartureRequest) != 0 ? new ReqInd { EndIdx = 0 } : (lb & LbArrivalRequest) != 0 ? new ReqInd { EndIdx = 1 } : null;
+                bi.Req = (lb & LbDepartureRequest) != 0 ? new ReqInd { EndIdx = e } : (lb & LbArrivalRequest) != 0 ? new ReqInd { EndIdx = inny } : null;
             }
             bi.TrainOn = (lb & LbTrainOnRoute) != 0;
             // mod ≥ 0.11.3: barwy grota i trzonu z pulpitu gry („… grot=e50000 trzon=e50000”); grot migający – ostatni widoczny
@@ -647,7 +666,7 @@ public sealed class SimRailSession : ILcsSession, IDisposable
                 bi.TrzonGry = t != "-" ? t : null;
             }
             if ((lb & LbReleasing) != 0) bi.ReleaseUntil = I.T + 1;
-            if (b.TypC) PolsamoczynnaZGry(b, bi, lb, outw);      // tylko typ C – Eap (pol) bez zmian, barwy jak w grze
+            if (b.TypC) PolsamoczynnaZGry(b, bi, lb, outw, e);      // tylko typ C – Eap (pol) bez zmian, barwy jak w grze
             bi.Info = $"gra {ng}: {OpisBlokady(lb)}{(o.WidokBlokady.Length > 0 ? $", strzałka w grze {o.WidokBlokady}" : "")}";
             if (stanBlokady.TryGetValue(b.Id, out var poprz) && poprz != lb) Zdarz("Zdarzenie", b.Label ?? b.Id, $"blokada liniowa (gra): {OpisBlokady(lb)}");
             stanBlokady[b.Id] = lb;
@@ -663,14 +682,14 @@ public sealed class SimRailSession : ILcsSession, IDisposable
     /// czerwona w całości (Ie-104 § 8 pkt 19: czerwony / czerwony), „TrainOnRoute” albo jedna z dwóch flag wyżej.
     /// Gra sama decyduje o poleceniach – te meldunki służą tylko do zobrazowania.
     /// </summary>
-    static void PolsamoczynnaZGry(BlockDef b, BlockInd bi, int lb, int outw)
+    static void PolsamoczynnaZGry(BlockDef b, BlockInd bi, int lb, int outw, int e = 0)
     {
-        bi.Pwl[0] = (lb & LbDepartureSignal) != 0;
-        bi.DKo[0] = (lb & LbArrivalConfirmedManually) != 0;
-        bi.KoReady[0] = (lb & LbTrainArrivalConfirmed) != 0;
+        bi.Pwl[e] = (lb & LbDepartureSignal) != 0;
+        bi.DKo[e] = (lb & LbArrivalConfirmedManually) != 0;
+        bi.KoReady[e] = (lb & LbTrainArrivalConfirmed) != 0;
         bool czerwona = bi.GrotGry == "e50000" && bi.TrzonGry == "e50000";
-        if (bi.KoReady[0] || bi.DKo[0]) bi.AwaitEnd = 0;
-        else if (czerwona || (lb & LbTrainOnRoute) != 0) bi.AwaitEnd = bi.Dir == outw ? (b.Ends.Count > 1 ? 1 : -1) : bi.Dir == -outw ? 0 : null;
+        if (bi.KoReady[e] || bi.DKo[e]) bi.AwaitEnd = e;
+        else if (czerwona || (lb & LbTrainOnRoute) != 0) bi.AwaitEnd = bi.Dir == outw ? (b.Ends.Count > 1 ? 1 - e : -1) : bi.Dir == -outw ? e : null;
         else bi.AwaitEnd = null;
     }
 
@@ -1230,10 +1249,20 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         if (id == null) return new CmdResult(false, "Brak szlaku w poleceniu");
         var b = L.Blocks[id];
         var nazwy = odb.Obiekty().Where(o => o.Lb >= 0 || o.Rodzaj == "blokada" || o.Nazwa.EndsWith("bl", StringComparison.OrdinalIgnoreCase)).Select(o => o.Nazwa).ToList();
-        var ng = BlokadaGry(b, new HashSet<string>(nazwy, StringComparer.OrdinalIgnoreCase));
-        if (ng == null) return new CmdResult(false, $"Szlak {id}: brak blokady w stanach z gry");
         var bi = Last?.Blocks.GetValueOrDefault(id);
-        int outw = b.Ends.Count > 0 ? b.Ends[0].Outward : 1;
+        // szlak wewnętrzny: polecenie do blokady gry przy końcu wskazanym stroną („E” / „W” z menu), bez strony – Zwbl przy końcu
+        // z kierunkiem WYJAZD, inne przy końcu 0
+        int e = 0;
+        if (b.Internal && b.Ends.Count > 1)
+        {
+            var strona = obiekty.Select(x => x.Trim().ToUpperInvariant()).FirstOrDefault(x => x is "E" or "W");
+            int ei = strona != null ? b.Ends.FindIndex(x => x.Outward == (strona == "E" ? 1 : -1))
+                     : kod == "ZWBL" && bi != null && bi.Dir != 0 ? b.Ends.FindIndex(x => x.Outward == bi.Dir) : -1;
+            if (ei >= 0) e = ei;
+        }
+        var ng = BlokadaGryKonca(b, e, new HashSet<string>(nazwy, StringComparer.OrdinalIgnoreCase));
+        if (ng == null) return new CmdResult(false, $"Szlak {id}: brak blokady w stanach z gry{(b.Internal ? $" (koniec {Station.Lbl(b.Ends[e].EntrySig)})" : "")}");
+        int outw = b.Ends.Count > 0 ? b.Ends[e].Outward : 1;
         bool przyjazd = bi != null && bi.Dir == -outw;
         string[] polecenia = kod switch
         {
@@ -1264,7 +1293,7 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         }
         var opis = string.Join("; ", wyniki);
         Zdarz("Polecenie", b.Label ?? id, $"{kod} → gra: {(wszystkieOk ? "wysłano" : "odrzucono")} ({opis})");
-        return new CmdResult(wszystkieOk, $"szlak {id}: {opis}");
+        return new CmdResult(wszystkieOk, $"szlak {id}{(b.Internal ? $" ({ng})" : "")}: {opis}");
     }
 
     /// <summary>

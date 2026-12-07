@@ -749,16 +749,42 @@ for pref_, seg, bl_gry, _ in strzalki_bl:
             if len(dalej) != 1: n = None; break
             i = dalej[0]; odw.add(i); e = krawedzie[i]; n = e["b"] if e["a"] == n else e["a"]
         if n in syg_wezla: z_strzalek.setdefault(syg_wezla[n], (bl_gry, i))   # i – krawędź od strony strzałki
+def powtorka(nm):
+    """Ten sam obiekt gry drugi raz na rysunku (inny obraz) – „~n” bez własnego ID gry. Inny obiekt o tej samej nazwie
+    w posterunku (Gałkówek: A Andrzejowa = GA:A, A Gałkówka = GA:A~2) ma własne ID gry i nie jest powtórką."""
+    return "~" in nm and nm not in gra_syg
+syg_przy = collections.defaultdict(list)          # węzeł → sygnalizatory (szlak wewnętrzny: semafor wjazdowy drugiej stacji)
+for nm, s in signals.items():
+    if not powtorka(nm): syg_przy[s["node"]].append(nm)
+def lbt_syg(nm):
+    return typ_bl.get((gra_syg.get(nm) or "").lower() + "bl") or typ_bl.get(z_strzalek.get(nm, ("",))[0].lower())
+def nazwa_szl_syg(nm):
+    return nazwa_bl.get((gra_syg.get(nm) or "").lower() + "bl") or nazwa_bl.get(z_strzalek.get(nm, ("",))[0].lower())
+def miejsce_syg(nm):
+    return miejsce_bl.get((gra_syg.get(nm) or "").lower() + "bl") or miejsce_bl.get(z_strzalek.get(nm, ("",))[0].lower())
+def unikalny_szlak(bid):
+    if bid not in blocks: return bid
+    k = 2
+    while f"{bid}~{k}" in blocks: k += 1
+    return f"{bid}~{k}"
+wewnetrzne = set()                                # pary semaforów wjazdowych szlaków wewnętrznych już zrobionych
 for nm, s in signals.items():
     # semafor wjazdowy albo inny sygnalizator z blokadą liniową w grze (Łazy: P3/P7 typu Stop, Q123/Q125 semafory z manewrową)
-    if "~" in nm or s["type"] != "wjazdowy" and (gra_syg.get(nm) or "").lower() + "bl" not in typ_bl and nm not in z_strzalek: continue
+    # „~n” – dotąd zawsze pomijane; teraz tylko powtórki, a z innych obiektów o tej samej nazwie – semafory wjazdowe
+    if powtorka(nm) or "~" in nm and s["type"] != "wjazdowy" or s["type"] != "wjazdowy" and (gra_syg.get(nm) or "").lower() + "bl" not in typ_bl and nm not in z_strzalek: continue
     n0 = s["node"]; poza = [i for i in przy[n0] if krawedzie[i]["id"] != s.get("ahead")]
     if nm in z_strzalek and (s["type"] == "pk" or len(poza) != 1): poza = [z_strzalek[nm][1]]        # PK blokady bez semafora (224ŁA): w stronę strzałki
     if len(poza) != 1: continue
-    lan = []; n = n0; i = poza[0]; ok = True; odw = set()
+    lan = []; n = n0; i = poza[0]; ok = True; odw = set(); drugi = None
     while True:
         if i in odw: ok = False; break
         odw.add(i); e = krawedzie[i]; lan.append(i); n = e["b"] if e["a"] == n else e["a"]
+        # szlak wewnętrzny (obie stacje na jednym obrazie, np. Andrzejów – Gałkówek): tor dochodzi do semafora wjazdowego
+        # drugiej stacji zwróconego w stronę szlaku (jego tor „przed nim” prowadzi w głąb stacji, nie na tę krawędź)
+        # Z blokadą w grze tego posterunku przy obu końcach (semafor wjazdowy sąsiada spoza posterunku – szlak zwykły)
+        drugi = next((m for m in syg_przy.get(n, ()) if m != nm and s["type"] == "wjazdowy" and signals[m]["type"] == "wjazdowy"
+                      and signals[m].get("ahead") != e["id"] and (not typ_bl or lbt_syg(nm) and lbt_syg(m))), None)
+        if drugi: break
         if wezly[n]["kind"] == "switch": ok = False; break
         dalej = [j for j in przy[n] if j != i]
         if not dalej:
@@ -785,9 +811,43 @@ for nm, s in signals.items():
     for i in lan:
         if not secs or secs[-1] != krawedzie[i]["sec"]: secs.append(krawedzie[i]["sec"])
     w_lewo = wezly[n]["x"] < wezly[n0]["x"]
+    if drugi:
+        if frozenset((nm, drugi)) in wewnetrzne: continue
+        wewnetrzne.add(frozenset((nm, drugi)))
+        # koniec 0 – stacja na zachodzie (tor szlaku od niej na wschód), koniec 1 – na wschodzie; odstępy z zachodu na wschód
+        konce = [(nm, n0, lan[0]), (drugi, n, lan[-1])]
+        if w_lewo: konce.reverse(); secs = secs[::-1]
+        ends = []
+        for sn, wz, kr in konce:
+            en = {"boundary": wz, "outward": 1 if krawedzie[kr]["a"] == wz else -1, "entrySig": sn, "post": signals[sn]["post"]}
+            if (ns := nazwa_szl_syg(sn)): en["label"] = ns
+            if (mb := miejsce_syg(sn)):
+                en["markX"], en["markY"] = mb[0], mb[1]
+                if mb[2]: en["lbl"] = mb[2]
+            ends.append(en)
+        # nazwa szlaku z oznaczeń obu końców na pulpicie gry (1G – 1A), bez nich – z semaforów
+        ozn = [e_.get("label") or signals[e_["entrySig"]]["label"] or e_["entrySig"].split(":")[-1] for e_ in ends]
+        bid = unikalny_szlak(f"sz{ozn[0]}-{ozn[1]}")
+        lbts = [lbt_syg(e_["entrySig"]) for e_ in ends]
+        lbt = next((t for t in lbts if t), None)
+        typ = TYPY_BLOKAD.get((lbt or "").lower(), "sbl")
+        if typ_bl and not all(lbts): raport.append(f"szlak {bid}: brak blokady w grze przy " + ", ".join(gra_syg.get(e_["entrySig"]) or e_["entrySig"] for e_, t in zip(ends, lbts) if not t))
+        if len({(t or "").lower() for t in lbts if t}) > 1: raport.append(f"szlak {bid}: różne rodzaje blokady na końcach {lbts} – przyjęto {typ}")
+        po = [signals[e_["entrySig"]]["post"] for e_ in ends]
+        nazwy_p = [dict(POSTY).get(p) or p for p in po]
+        blocks[bid] = {"id": bid, "type": typ, "nbr": nazwy_p[1] if po[0] == POST else nazwy_p[0], "internal": True, "ends": ends, "far": None,
+                       "secsWE": secs, "defDir": ends[0]["outward"], "tor": "1", "line": "", "label": bid}
+        for e_ in ends: boundaries[e_["boundary"]] = {"szlak": bid}
+        for i in lan: krawedzie[i]["szlak"] = True
+        s["szlak"] = bid; signals[drugi]["szlak"] = bid
+        blk_pkt[bid] = [p for i in lan for p in krawedzie[i]["pts"]]
+        raport.append(f"szlak wewnętrzny {bid}: {ends[0]['entrySig']} ({gra_syg.get(ends[0]['entrySig'])}) – {ends[1]['entrySig']} "
+                      f"({gra_syg.get(ends[1]['entrySig'])}), {typ}, odstępy {secs}")
+        continue
     # PK blokady bez nazwy (224): szlak nazwany jak blokada w grze – „sz224ŁA”
     bid = f"sz{s['label'] or (nazwa_bl.get((gra_syg.get(nm) or '').lower()) or nm).split(':')[-1]}"
     if WIELE and bid in blocks: bid = f"{bid}~{s['post']}"        # ta sama nazwa szlaku na dwóch posterunkach
+    bid = unikalny_szlak(bid)
     lbt = typ_bl.get((gra_syg.get(nm) or "").lower() + "bl") or typ_bl.get(z_strzalek.get(nm, ("",))[0].lower())
     typ = TYPY_BLOKAD.get((lbt or "").lower(), "sbl")
     if typ_bl and not lbt: raport.append(f"szlak {bid}: brak blokady {gra_syg.get(nm)}bl w grze – SBL")
@@ -815,7 +875,7 @@ kreski = collections.defaultdict(list)
 for e in krawedzie:
     if len(przy[e["a"]]) != 1 or len(przy[e["b"]]) != 1 or e.get("szlak"): continue
     sx, sy = (e["pts"][0][0] + e["pts"][-1][0]) / 2, (e["pts"][0][1] + e["pts"][-1][1]) / 2
-    odl = [((wezly[b["far"]]["x"] - sx) ** 2 + (wezly[b["far"]]["y"] - sy) ** 2, bid) for bid, b in blocks.items()]
+    odl = [((wezly[b["far"]]["x"] - sx) ** 2 + (wezly[b["far"]]["y"] - sy) ** 2, bid) for bid, b in blocks.items() if b["far"]]
     if odl and min(odl)[0] <= 200 ** 2: kreski[min(odl)[1]].append((min(odl)[0], e["sec"]))
 for bid, kk in kreski.items():
     dalej = [s for _, s in sorted(kk) if s not in blocks[bid]["secsWE"]]
