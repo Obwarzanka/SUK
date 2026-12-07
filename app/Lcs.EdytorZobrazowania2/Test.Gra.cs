@@ -213,6 +213,9 @@ public static partial class Test
             var r = w.NowaStacjaZEbis(ebis, zobE);
             Ok(r == null && File.Exists(zobE) && File.Exists(ObrMapaGry.PlikDla(zobE)) && File.Exists(Path.Combine(dir, "ebis", "edytor", "S.ut.json")) && w.Doc.Path == zobE && w.StanGry != null,
                 $"Z .ebis: zobrazowanie, mapa gry, pusty UT, przypięcia przeliczone ({r ?? "OK"}; {w.Obraz?.Elementy.Count} elementów)");
+            Ok(w.OstatnieZEbis.Count >= 1 && w.OstatnieZEbis.Distinct(StringComparer.OrdinalIgnoreCase).Count() == w.OstatnieZEbis.Count
+               && w.OstatnieZEbis.All(z => File.Exists(z) && File.Exists(ObrMapaGry.PlikDla(z)) && File.Exists(z[..^".zob.json".Length] + ".ut.json")),
+                $"Z .ebis: każdy ekran pliku jako osobne zobrazowanie ({string.Join(", ", w.OstatnieZEbis.Select(Path.GetFileName))})");
             if (shot != null) { w.View.Fit(); await Settle(w); Save(w, Path.ChangeExtension(shot, null) + "_ebis.png"); }
             Ok(w.BudujPulpit() == null && File.Exists(Path.Combine(dir, "ebis", "S_zob.json")), "Z .ebis → Buduj pulpit SUK: S_zob.json");
             Ok(w.NowaStacjaZEbis(ebis, zobE) == null && w.Doc.Path.EndsWith("S_z_gry_nowy.zob.json"), "Z .ebis drugi raz – zobrazowanie nie nadpisane, wersja z gry obok");

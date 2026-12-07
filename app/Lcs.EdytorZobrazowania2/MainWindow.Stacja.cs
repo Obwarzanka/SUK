@@ -17,6 +17,9 @@ public partial class MainWindow
     /// <summary>Wynik ostatniego skryptu (wyjście) – dla testu i komunikatów.</summary>
     public string OstatnieWyjscie { get; private set; } = "";
 
+    /// <summary>Zobrazowania z ostatniego „Z .ebis” – po jednym na ekran pliku (pierwsze otwarte) – dla testu.</summary>
+    public List<string> OstatnieZEbis { get; private set; } = new();
+
     /// <summary>Skrypt narzędzi stacji: SUK_NARZEDZIA, potem w górę od programu – tools\simrail, tools\release\pakiet\stacje\narzedzia (repozytorium) albo stacje\narzedzia (paczka).</summary>
     static string SkryptNarzedzia(string nazwa)
     {
@@ -193,20 +196,57 @@ public partial class MainWindow
                     zob = Path.Combine(stacje, nazwa, "edytor", Path.GetFileName(zob));
             }
             zob = NazwaZob(zob);
-            var dir = Path.GetDirectoryName(Path.GetFullPath(zob)); Directory.CreateDirectory(dir);
-            var baza = Path.GetFileName(zob)[..^".zob.json".Length];
-            string uwaga = "";
-            if (File.Exists(zob)) { zob = Path.Combine(dir, baza + "_z_gry_nowy.zob.json"); uwaga = $" Zobrazowanie {baza}.zob.json już było – wersja z gry obok, poprawek nie ruszam."; }
-            // zrzut pulpitu obok zobrazowania – zob_do_suk.py szuka go tam (obwody torów, rodzaje blokad liniowych)
-            var zrzut = Path.Combine(dir, ekrany[0][1]);
-            foreach (var e in ekrany) File.Copy(Path.Combine(tmp, e[1]), Path.Combine(dir, e[1]), true);
-            var ut = Path.Combine(dir, baza + ".ut.json");
-            if (!File.Exists(ut) && (blad = Python("pusty_ut.py", post, ut)) != null) { Message("Z .ebis – pusty UT: " + blad); return blad; }
-            if ((blad = Python("pulpit_do_zob.py", zrzut, zob, Path.GetFileName(ut))) != null) { Message("Z .ebis – zobrazowanie: " + blad); return blad; }
-            if (!OpenPath(zob)) return "nie można otworzyć";
+            // kilka ekranów w pliku (np. dwa posterunki jednego pulpitu) – każdy jako osobne zobrazowanie: pierwszy pod wybraną nazwą,
+            // następne z nazwy posterunku – w układzie stacje\X\edytor w swoim folderze stacji, inaczej obok pierwszego
+            var dir0 = Path.GetDirectoryName(Path.GetFullPath(zob));
+            var ukladStacji = string.Equals(Path.GetFileName(dir0), "edytor", StringComparison.OrdinalIgnoreCase) && Path.GetDirectoryName(Path.GetDirectoryName(dir0)) is { } korzen ? korzen : null;
+            var uzyte = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var cele = new List<(string Post, string Zrzut, string Zob)>();
+            for (int i = 0; i < ekrany.Count; i++)
+            {
+                var pi = ekrany[i][0];
+                string zi = zob;
+                if (i > 0)
+                {
+                    var n = NazwaPliku(pi); if (n.Length == 0) n = "ekran";
+                    for (int k = 1; ; k++)
+                    {
+                        var nk = k == 1 ? n : $"{n}_{k}";
+                        zi = ukladStacji != null ? Path.Combine(ukladStacji, nk, "edytor", nk + ".zob.json") : Path.Combine(dir0, nk + ".zob.json");
+                        if (!uzyte.Contains(Path.GetFullPath(zi))) break;
+                    }
+                }
+                uzyte.Add(Path.GetFullPath(zi));
+                cele.Add((pi, ekrany[i][1], zi));
+            }
+            var wyniki = new List<string>(); var zapisane = new List<string>(); string uwaga = ""; string zobPierwszy = null;
+            foreach (var (pi, plik, zi0) in cele)
+            {
+                var zi = zi0;
+                var dir = Path.GetDirectoryName(Path.GetFullPath(zi)); Directory.CreateDirectory(dir);
+                var baza = Path.GetFileName(zi)[..^".zob.json".Length];
+                if (File.Exists(zi)) { zi = Path.Combine(dir, baza + "_z_gry_nowy.zob.json"); uwaga += $" Zobrazowanie {baza}.zob.json już było – wersja z gry obok, poprawek nie ruszam."; }
+                // zrzut pulpitu obok zobrazowania – zob_do_suk.py szuka go tam (obwody torów, rodzaje blokad liniowych)
+                var zrzut = Path.Combine(dir, plik);
+                File.Copy(Path.Combine(tmp, plik), zrzut, true);
+                var ut = Path.Combine(dir, baza + ".ut.json");
+                if (!File.Exists(ut) && (blad = Python("pusty_ut.py", pi, ut)) != null) { Message($"Z .ebis – pusty UT ({pi}): " + blad); return blad; }
+                if ((blad = Python("pulpit_do_zob.py", zrzut, zi, Path.GetFileName(ut))) != null) { Message($"Z .ebis – zobrazowanie ({pi}): " + blad); return blad; }
+                zapisane.Add(zi);
+                if (zobPierwszy == null) { zobPierwszy = zi; continue; }
+                // następne ekrany – przypięcia przeliczone od razu (bez otwierania), otwierasz je potem z listy
+                var kz = KatalogZrzutow();
+                var przelI = kz != null ? Python("zob_do_suk.py", zi, "--tylko-przypiecia", "--zrzuty", kz) : Python("zob_do_suk.py", zi, "--tylko-przypiecia");
+                wyniki.Add($"{pi}: {zi}" + (przelI == null ? "" : $" (Przelicz: {przelI})"));
+            }
+            if (!OpenPath(zobPierwszy)) return "nie można otworzyć";
             var przel = PrzeliczGre();
-            Message($"Nowa stacja {post}: {Path.GetFileName(zob)}" + (ekrany.Count > 1 ? $" (z pierwszego ekranu „{ekrany[0][1]}”, ekranów w pliku: {ekrany.Count})" : "")
-                    + (przel == null ? " – przypięcia do gry przeliczone" : $" – Przelicz: {przel}") + "." + uwaga);
+            Message($"Nowa stacja {post}: {Path.GetFileName(zobPierwszy)}" + (przel == null ? " – przypięcia do gry przeliczone" : $" – Przelicz: {przel}")
+                    + (wyniki.Count > 0 ? $". Pozostałe ekrany pliku ({wyniki.Count}) jako osobne zobrazowania: {string.Join("; ", wyniki)}" : "") + "." + uwaga);
+            OstatnieZEbis = zapisane;
+            if (wyniki.Count > 0 && !NoPrompt)
+                MessageBox.Show(this, $"Plik .ebis ma {cele.Count} ekrany – każdy zapisany jako osobne zobrazowanie:\n\n{Path.GetFileName(zobPierwszy)} ({post}) – otwarte\n"
+                                      + string.Join("\n", wyniki), "Nowa stacja z .ebis");
             return null;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Message("Z .ebis: " + ex.Message); return ex.Message; }
