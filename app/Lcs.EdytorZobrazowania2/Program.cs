@@ -9,6 +9,7 @@ namespace Lcs.EdytorZobrazowania2;
 ///   EdytorZobrazowania2.exe [plik.zob.json | plik.ut.json]
 ///   EdytorZobrazowania2.exe --test wynik.txt [zrzut.png]   – test automatyczny (operacje jak użytkownik), zrzut okna
 ///   EdytorZobrazowania2.exe --shot zrzut.png plik.zob.json  – sam zrzut okna z całym obrazem
+///   EdytorZobrazowania2.exe --przelicz wynik.txt plik.zob.json – bez okna: Przelicz, przyjęcie podziałów we wszystkich obrazach, pulpit SUK
 /// </summary>
 public static class Program
 {
@@ -43,6 +44,19 @@ public static class Program
             double k = args.Length > 3 && double.TryParse(args[3], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var kk) ? kk : 1;
             Test.OffScreenPublic(w);
             w.ContentRendered += (s, e) => w.Dispatcher.BeginInvoke(() => { w.SavePng(args[1], k); Application.Current.Shutdown(); }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        }
+        else if (args.Length > 2 && args[0] == "--przelicz")
+        {
+            // bez okna: przypięcia i podziały z topologii gry we wszystkich obrazach, zapis, pulpit SUK: --przelicz wynik.txt plik.zob.json
+            w = new MainWindow(args[2]) { NoPrompt = true };
+            Test.OffScreenPublic(w);
+            w.ContentRendered += (s, e) => w.Dispatcher.BeginInvoke(() =>
+            {
+                string wynik;
+                try { wynik = w.PrzeliczCalyPulpit() ?? "OK"; } catch (Exception ex) { wynik = "błąd: " + ex; }
+                File.WriteAllText(args[1], $"{wynik}\n{w.LastMessage}\n{w.OstatnieWyjscie}");
+                Application.Current.Shutdown();
+            }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
         }
         else w = new MainWindow(args.Length > 0 ? args[0] : null);
         app.Run(w);

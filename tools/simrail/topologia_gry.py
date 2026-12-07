@@ -40,7 +40,9 @@ class Topologia:
     def typ(self, n): return self.el[n][0] if n in self.el else None
     def dl(self, n): return self.el[n][1] if n in self.el else 0.0
     def sas(self, n): return self.el[n][2] if n in self.el else []
-    def obw(self, n): return self.el[n][3] if n in self.el else []
+    def obw(self, n):
+        """Obwody (izolacje) elementu; „Automat …” (LogicalIsolated do samoczynnego zwalniania tarcz, sygnałów) – nie obwód zajętości."""
+        return [o for o in self.el[n][3] if not o.startswith("Automat ")] if n in self.el else []
     def zwrotnica(self, n): return self.typ(n) in ZWROTNICE
 
     def droga(self, a, b, limit=LIMIT_DROGI_M):
@@ -311,7 +313,8 @@ def dopasuj(T, o, m_el, m_odc, bez_el, bez_odc):
                 czesci.sort(key=lambda c: c[1])
                 if czesci and x not in bez_odc: odc_wyn[x] = czesci
                 poz += L
-    sz_ok, sz_bez = _szlaki(T, szlaki, kotw, uzyte_ramiona, S, W, na, inc, m_odc, bez_odc, dl_seg, odc_wyn)
+    zaj_el = {g.casefold() for g in m_el.values() if g} | {g.casefold() for g, _ in el_wyn.values()}   # mapa bywa małymi literami
+    sz_ok, sz_bez = _szlaki(T, szlaki, kotw, uzyte_ramiona, S, W, na, inc, m_odc, bez_odc, dl_seg, odc_wyn, zaj_el)
     if sz_ok or sz_bez: rap.append(f"topologia: torów szlaku (do krawędzi rysunku) z propozycją {sz_ok}" + (f", bez propozycji {sz_bez}" if sz_bez else ""))
     if sprz: rap.append(f"topologia: {sprz} łańcuchów bez propozycji (granice obwodów zbyt gęsto na rysunku)")
     # punkty podziału (całkowite, na linii odcinka – poziomo, pionowo, 45°)
@@ -343,19 +346,22 @@ def _polowka(n):
     return None
 
 
-def _szlaki(T, szlaki, kotw, uzyte, S, W, na, inc, m_odc, bez_odc, dl_seg, odc_wyn):
+def _szlaki(T, szlaki, kotw, uzyte, S, W, na, inc, m_odc, bez_odc, dl_seg, odc_wyn, zaj_el):
     """
-    Tory szlaku: łańcuch rysunku od kotwicy do wolnego końca (krawędź obrazu, bez kozła). Drugiej kotwicy nie ma, więc proporcja długości
+    Tory szlaku: łańcuch rysunku od kotwicy do wolnego końca (krawędź obrazu, bez kozła). Tor ślepy (kozioł albo bez strzałki blokady
+    i semafora wjazdowego, np. tory dworca czołowego) – ramię gry kończące się ślepo, granice jak między kotwicami (proporcja + _dosun). Drugiej kotwicy nie ma, więc proporcja długości
     nic nie mówi – granice obwodów stoją na symbolach: każda przerwa izolacyjna i semafor wjazdowy (zwrócony do stacji, najdalszy przed
     pierwszą przerwą). W grze – ramię zwrotnicy (albo drugiej połówki rozjazdu krzyżowego), które nie prowadzi do innej kotwicy;
-    kilka takich – to, którego obwody są już przypięte na łańcuchu. Obwody po kolei od zwrotnicy (bez obwodu samej zwrotnicy).
+    kilka takich – to, którego obwody są już przypięte na łańcuchu; ramię przez obiekt gry albo obwód przypięty gdzie indziej na rysunku
+    (zaj_el, mapa i propozycje) – odpada. Obwody po kolei od zwrotnicy (bez obwodu samej zwrotnicy).
     Wynik: (łańcuchy z propozycją, łańcuchy bez propozycji).
     """
     kotwice = set(kotw.values())
     ok = bez = 0
     for wa, za, wb, segs in szlaki:
-        # tylko tor szlaku: strzałka blokady na łańcuchu albo semafor zwrócony do stacji; kozioł na końcu – tor zwykły
-        if any(e["typ"] == "koziol" for e in na.get(wb, [])): continue
+        # tor szlaku: strzałka blokady na łańcuchu albo semafor zwrócony do stacji; inaczej (kozioł na końcu, tor kończący się na krawędzi
+        # rysunku – np. tory dworca czołowego) – tor ślepy: w grze ramię kończące się ślepo, granice z proporcji długości dosunięte do symboli
+        koziol = any(e["typ"] == "koziol" for e in na.get(wb, []))
         dl = [dl_seg(x) for x, _ in segs]; Lr = sum(dl)
         if Lr <= 0: continue
         zn, poz = [], 0.0                             # (położenie od zwrotnicy, typ, zwrócony do stacji)
@@ -367,7 +373,13 @@ def _szlaki(T, szlaki, kotw, uzyte, S, W, na, inc, m_odc, bez_odc, dl_seg, odc_w
             if i < len(segs) - 1:
                 w = S[x]["b"] if kier == 1 else S[x]["a"]
                 zn.extend((poz, e["typ"], False) for e in na.get(w, []))
-        if not any(t == "strzalkaBlokady" or (t == "semafor" and do_st) for _, t, do_st in zn): continue
+        # tryb: „szlak” (strzałka blokady / semafor wjazdowy), „koziol” (tor ślepy z kozłem – w grze też ślepy, proporcja długości),
+        # „krawedz” (tor stacji do krawędzi obrazu, w grze ciągnie się dalej – np. połówka dworca na drugim obrazie): granice na symbolach
+        # semafor zwrócony do stacji bez strzałki blokady – szlak tylko bez numeru toru (tor stacji z numerem: G4 zwrócony do zwrotnicy)
+        nr_toru = any(t == "numerToru" for _, t, _ in zn)
+        szlak = not koziol and any(t == "strzalkaBlokady" or (t == "semafor" and do_st and not nr_toru) for _, t, do_st in zn)
+        tryb = "szlak" if szlak else "koziol" if koziol else "krawedz"
+        slepy = tryb == "koziol"
         # ramiona w grze
         wlasne = {za} | ({_polowka(za)} if _polowka(za) in T.el else set())
         kand = []
@@ -382,28 +394,62 @@ def _szlaki(T, szlaki, kotw, uzyte, S, W, na, inc, m_odc, bez_odc, dl_seg, odc_w
                     nast = [y for y in T.sas(cur) if y != prev and y in T.el]
                     prev, cur = cur, (nast[0] if nast else None)
                 if T.zwrotnica(droga[-1]) and droga[-1] in kotwice | wlasne: continue      # do innej kotwicy – tor stacji
+                if tryb == "koziol" and (T.zwrotnica(droga[-1]) or [y for y in T.sas(droga[-1]) if y in T.el and y != droga[-2]]): continue
                 kand.append(droga)
+        # ramię z obiektem gry albo obwodem przypiętym już do innego miejsca rysunku (np. wykolejnica sąsiedniego toru stacji) – nie ten tor
+        wlasne_odc = {x for x, _ in segs}
+        obw_zw0 = {o for g in wlasne for o in T.obw(g)}
+        zaj_obw = {y.strip() for sid, g in m_odc.items() if sid not in wlasne_odc and g for y in g.split(";")} \
+            | {o for sid, cz in odc_wyn.items() if sid not in wlasne_odc for o, _, _ in cz}
+        def cudzy(d):
+            if any(n.casefold() in zaj_el for n in d[1:] if n not in wlasne): return True
+            pierwszy = next((set(T.obw(n)) - obw_zw0 for n in d[1:] if n not in wlasne and set(T.obw(n)) - obw_zw0), set())
+            return bool(pierwszy & zaj_obw)          # dalsze odstępy szlaku bywają narysowane na innych kawałkach toru
+        kand = [d for d in kand if not cudzy(d)]
         if not kand: bez += 1; continue
         if len(kand) > 1:
-            przyp = {m_odc[x] for x, _ in segs if m_odc.get(x)}
-            ocena = [len(przyp & {o for n in d for o in T.obw(n)}) for d in kand]
+            przyp = {m_odc[x] for x, _ in segs if m_odc.get(x)} - obw_zw0
+            # numer toru z rysunku („4”) ↔ obwód toru w grze („…_it4”, „…_it4a”) – mocniej niż przypięcia
+            nr_t = {_nr(e) for x, _ in segs for e in na.get(x, []) if e["typ"] == "numerToru" and _nr(e)}
+            def nr_ok(o): return any(re.search(rf"(?:^|_)it{re.escape(n)}[a-z]?$", o, re.IGNORECASE) for n in nr_t)
+            ocena = [len(przyp & {o for n in d for o in T.obw(n)}) + 10 * any(nr_ok(o) for n in d for o in T.obw(n)) for d in kand]
             naj = max(ocena)
             if naj == 0 or ocena.count(naj) > 1: bez += 1; continue
             kand = [kand[ocena.index(naj)]]
-        ob, _ = T.obwody_drogi(kand[0])
+        ob, Lg = T.obwody_drogi(kand[0])
         obw_zw = {o for g in wlasne for o in T.obw(g)}
-        ob = [o for o, _, _ in ob]
-        while ob and ob[0] in obw_zw and len(ob) > 1: ob.pop(0)
-        if not ob: bez += 1; continue
+        if tryb == "szlak":
+            while ob and ob[0][0] in obw_zw and len(ob) > 1: ob.pop(0)
+        if not ob or Lg <= 0: bez += 1; continue
+        if slepy:
+            # tor ślepy: koniec toru w grze ≈ koniec łańcucha na rysunku, więc proporcja długości od zwrotnicy do końca
+            ob = [x for x in ob if (x[2] - x[1]) / Lg * Lr >= 4] or ob[:1]
+            ob = [x for i, x in enumerate(ob) if i == 0 or x[0] != ob[i - 1][0]]
+            gr = _dosun([b / Lg * Lr for _, _, b in ob[:-1]], segs, dl, Lr, S, W, na, inc) if len(ob) > 1 else []
+            if gr is None: bez += 1; continue
+            ob = [o for o, _, _ in ob]
+        else:
+            ob = [o for o, _, _ in ob]
+        if tryb == "krawedz":
+            # izolacja zwrotnicy sięga do pierwszego sygnału, dalej obwody po kolei na sygnałach i przerwach (za dużo symboli –
+            # najpierw bez tarcz); pierwszy obwód to izolacja zwrotnicy tylko wtedy, gdy przed pierwszym symbolem jest miejsce
+            sym = []
+            for p, t in sorted((p, t) for p, t, _ in zn if t in ("przerwa", "semafor", "tarcza") and 8 <= p <= Lr - 0.5):
+                if not sym or p - sym[-1][0] >= 8: sym.append((p, t))
+            if len(sym) > len(ob) - 1: sym = [x for x in sym if x[1] != "tarcza"]
+            gr = [p for p, _ in sym][:len(ob) - 1]
+            if not gr: bez += 1; continue                  # bez symbolu nie wiadomo, gdzie kończy się izolacja zwrotnicy
+            ob = ob[:len(gr) + 1]
         # granice: przerwy i semafor wjazdowy; za dużo – najpierw bez semafora, potem bez dalszych przerw
-        przerwy = []
-        for p in sorted(p for p, t, _ in zn if t == "przerwa" and 0 < p < Lr):
-            if not przerwy or p - przerwy[-1] >= 1.0: przerwy.append(p)        # dwie przerwy w jednym miejscu – jedna granica
-        do_pp = przerwy[0] if przerwy else Lr
-        sem = [p for p, t, do_st in zn if t == "semafor" and do_st and 0 < p < do_pp]
-        gr = sorted(przerwy + ([max(sem)] if sem else []))
-        if len(gr) + 1 > len(ob) and sem: gr = przerwy
-        gr = gr[:len(ob) - 1]
+        przerwy = [] if tryb == "szlak" else None
+        if tryb == "szlak":
+            for p in sorted(p for p, t, _ in zn if t == "przerwa" and 0 < p < Lr):
+                if not przerwy or p - przerwy[-1] >= 1.0: przerwy.append(p)    # dwie przerwy w jednym miejscu – jedna granica
+            do_pp = przerwy[0] if przerwy else Lr
+            sem = [p for p, t, do_st in zn if t == "semafor" and do_st and 0 < p < do_pp]
+            gr = sorted(przerwy + ([max(sem)] if sem else []))
+            if len(gr) + 1 > len(ob) and sem: gr = przerwy
+            gr = gr[:len(ob) - 1]
         granice = [0.0] + gr + [Lr]
         if any(b - a < 8.0 for a, b in zip(granice, granice[1:])): bez += 1; continue
         poz = 0.0
