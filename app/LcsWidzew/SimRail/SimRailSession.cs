@@ -1019,14 +1019,21 @@ public sealed class SimRailSession : ILcsSession, IDisposable
     // (semafor T w Górze Włodowskiej i w Psarach) – najpierw obiekt z posterunków wyświetlanego obrazu; na obrazie
     // poglądowym przy kilku stacjach polecenie jest odrzucane (wcześniej szło do pierwszej stacji układu).
     HashSet<string> postyStrony = new();
+    /// <summary>
+    /// Posterunek, którego obraz jest wyświetlany (nazwa strony = nazwa posterunku, np. „Gałkówek”, „Koluszki 1”). Strona obejmuje też
+    /// posterunki sąsiadów (powtarzacze WJ / WY na obrazie Gałkówka: ŻP, KO, LW, ŁOŁ2) – „H” z obrazu Gałkówka trafiało w H Żakowic.
+    /// </summary>
+    string postStrony;
     string niejednoznaczne;
 
     T Wybierz<T>(IEnumerable<T> zbior, Func<T, string> post, Func<T, bool> pasuje, string ozn) where T : class
     {
         var l = zbior.Where(pasuje).ToList();
         if (l.Count <= 1) return l.FirstOrDefault();
-        var naStronie = l.FirstOrDefault(x => postyStrony.Contains(post(x) ?? ""));
-        if (naStronie != null) return naStronie;
+        if (postStrony != null && l.FirstOrDefault(x => post(x) == postStrony) is { } glowny) return glowny;
+        var naStronie = l.Where(x => postyStrony.Contains(post(x) ?? "")).ToList();
+        if (naStronie.Select(x => post(x) ?? "").Distinct().Count() == 1) return naStronie[0];
+        if (naStronie.Count > 1) l = naStronie;
         var posty = l.Select(x => post(x) ?? "").Distinct().ToList();
         if (posty.Count < 2) return l[0];
         niejednoznaczne = $"„{ozn}” jest na kilku stacjach ({string.Join(", ", posty.Select(p => L.Posts.GetValueOrDefault(p) ?? p))}) – " +
@@ -1401,7 +1408,15 @@ public sealed class SimRailSession : ILcsSession, IDisposable
     public void Cancel() { if (pending != null) Exec($"{Station.Lbl(pending.Arg)} OPS"); }
     public void AckAlarm(long id) { }
     public void Login(User u) => user = u;
-    public void SetPage(string page) => postyStrony = L.Pages.FirstOrDefault(p => p.Id == page)?.Posts.ToHashSet() ?? new HashSet<string>();
+    public void SetPage(string page)
+    {
+        var pd = L.Pages.FirstOrDefault(p => p.Id == page);
+        postyStrony = pd?.Posts.ToHashSet() ?? new HashSet<string>();
+        var nazwa = SystemNadrzedny.Fold(pd?.Name ?? "");
+        postStrony = pd == null ? null : pd.Posts.Count == 1 ? pd.Posts[0]
+            : pd.Posts.FirstOrDefault(p => SystemNadrzedny.Fold(L.Posts.GetValueOrDefault(p) ?? p) == nazwa)
+              ?? pd.Posts.FirstOrDefault(p => nazwa.Length > 0 && nazwa.StartsWith(SystemNadrzedny.Fold(L.Posts.GetValueOrDefault(p) ?? p)));
+    }
     public string RequestControl(string post) => null;
     public void ReleaseControl(string post) { }
     public void AnswerControl(string post, bool yes) { }

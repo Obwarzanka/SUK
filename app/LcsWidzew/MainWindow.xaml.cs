@@ -909,6 +909,11 @@ public partial class MainWindow : Window
     }
 
     static string L(string key) => Station.Lbl(key);
+    /// <summary>
+    /// Sygnalizator w poleceniu: sam napis, a gdy ten sam napis ma inny sygnalizator układu (LCS: H Gałkówka, H Andrzejowa = GA:H~2,
+    /// H Żakowic) – pełna nazwa z kodem posterunku, żeby polecenie nie trafiło w inną stację.
+    /// </summary>
+    string Oz(string key) => key != null && station.Signals.ContainsKey(key) && station.Signals.Keys.Any(k => k != key && Station.Lbl(k) == Station.Lbl(key)) ? key : L(key);
     bool Ctrl => Keyboard.Modifiers.HasFlag(ModifierKeys.Control);
     Indication Ind => ses.Receive() ?? new Indication();
 
@@ -1070,7 +1075,7 @@ public partial class MainWindow : Window
     {
         var I = Ind; if (!I.Sigs.TryGetValue(name, out var s) || !station.Signals.TryGetValue(name, out var d)) return (null, null, null);
         var p = I.Pending; bool szi = p?.Code == "SZI" && p.Arg == name, po5 = szi && I.T >= p.NotBefore;
-        var n = L(name);
+        var n = Oz(name);
         var list = new List<PolecenieBtn>
         {
             new("STOP", $"{n} Stop", !s.Closed, false, "Zastopowanie sygnalizatora (Stop)"),
@@ -1104,21 +1109,21 @@ public partial class MainWindow : Window
         string Line(RouteDef r, string kod)
         {
             var via = ViaFor(r, selAll.Where(x => x.End == r.End).ToList());
-            return $"{L(start)} {string.Join(" ", via.Select(L))}{(via.Count > 0 ? " " : "")}{L(r.End)} {kod}";
+            return $"{Oz(start)} {string.Join(" ", via.Select(L))}{(via.Count > 0 ? " " : "")}{Oz(r.End)} {kod}";
         }
         var ends = selAll.Select(r => r.End).Append(selEndKey).ToHashSet();
         // pulpit zdalny SimRail: przebieg nastawiony w grze ma koniec nieznany (End null) – pasuje do każdego wybranego końca
         var cur = I.Routes.Values.FirstOrDefault(r => r.Start == start && (ends.Contains(r.End) || r.End == null && ses is SimRailSession));
         bool zdp = p?.Code == "ZDP" && p.Arg == start;
-        var e = L(selEndKey);
+        var e = Oz(selEndKey);
         var list = new List<PolecenieBtn>
         {
             new("POCIĄG", rp != null ? Line(rp, "Pociąg") : "", rp != null && cur == null, false, rp != null ? $"Przebieg pociągowy {(rp.Variant == 0 ? "zasadniczy" : "wariantowy " + rp.Variant)} [{rp.SwText}]" : null),
-            new("MANEWR", rm != null ? Line(rm, "Manewr") : $"{L(start)} {e} Manewr", cur == null && (rm != null || (selAll.Count == 0 && station.Signals.ContainsKey(selEndKey))), false, rm != null ? $"Przebieg manewrowy {(rm.Variant == 0 ? "zasadniczy" : "wariantowy " + rm.Variant)} [{rm.SwText}]" : "Przebieg manewrowy złożony"),
-            new("ZD", $"{L(start)} {e} ZD", cur != null && !cur.TimeRel, false, "Zwolnienie doraźne – przy pociągu w strefie zbliżania ze zwłoką 90 s"),
-            new("ZDP", $"{L(start)} ZDP", cur?.Type == "P" && !cur.TimeRel && p == null, false, "Inicjalizacja zwolnienia doraźnego przebiegu pociągowego (1. etap), wykonanie – ZDPP po 5 s (zwolnienie natychmiastowe)"),
-            new("OPS", $"{L(start)} {e} OPS", p != null, false, "Odwołanie zainicjowanego polecenia specjalnego"),
-            new("ZDPP", $"{L(start)} ZDPP", zdp && I.T >= p.NotBefore, false, "Wykonanie zwolnienia doraźnego po ZDP – przebieg zwolniony natychmiast"),
+            new("MANEWR", rm != null ? Line(rm, "Manewr") : $"{Oz(start)} {e} Manewr", cur == null && (rm != null || (selAll.Count == 0 && station.Signals.ContainsKey(selEndKey))), false, rm != null ? $"Przebieg manewrowy {(rm.Variant == 0 ? "zasadniczy" : "wariantowy " + rm.Variant)} [{rm.SwText}]" : "Przebieg manewrowy złożony"),
+            new("ZD", $"{Oz(start)} {e} ZD", cur != null && !cur.TimeRel, false, "Zwolnienie doraźne – przy pociągu w strefie zbliżania ze zwłoką 90 s"),
+            new("ZDP", $"{Oz(start)} ZDP", cur?.Type == "P" && !cur.TimeRel && p == null, false, "Inicjalizacja zwolnienia doraźnego przebiegu pociągowego (1. etap), wykonanie – ZDPP po 5 s (zwolnienie natychmiastowe)"),
+            new("OPS", $"{Oz(start)} {e} OPS", p != null, false, "Odwołanie zainicjowanego polecenia specjalnego"),
+            new("ZDPP", $"{Oz(start)} ZDPP", zdp && I.T >= p.NotBefore, false, "Wykonanie zwolnienia doraźnego po ZDP – przebieg zwolniony natychmiast"),
         };
         return ($"{L(start)} {e}", list, $"Przebieg {L(start)} → {e}{(cur != null ? " – nastawiony" : "")}");
     }
