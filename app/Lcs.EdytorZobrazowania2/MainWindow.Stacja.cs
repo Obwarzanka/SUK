@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
+using System.Windows.Input;
 using Microsoft.Win32;
 using Lcs.Model;
 
@@ -104,6 +105,27 @@ public partial class MainWindow
         ZnacznikiGry();
         if (graZbudowana) RefreshGra();
         return null;
+    }
+
+    /// <summary>
+    /// Cały pulpit od nowa: zapis zobrazowania, przypięcia obiektów gry dla wszystkich obrazów (<see cref="PrzeliczGre"/>) i pulpit SUK
+    /// (<see cref="BudujPulpit"/>) – obrazy w kolejności zakładek. Zobrazowanie bez mapy gry – „Do symulatora…”.
+    /// </summary>
+    public string PrzeliczCalyPulpit()
+    {
+        if (Doc == null) return "brak zobrazowania";
+        if (MapaGry == null) { Message("Przelicz cały pulpit: zobrazowanie bez mapy gry SimRail – pulpit z UT buduje „Do symulatora…”"); return "brak mapy gry"; }
+        Mouse.OverrideCursor = Cursors.Wait;
+        try
+        {
+            var p = PrzeliczPodzialOdcinkow();   // przypięcia i podział odcinków z topologii gry – wszystkie obrazy
+            if (p != null) return p;
+            var b = BudujPulpit();
+            if (b != null) return b;
+            Message($"Cały pulpit przeliczony na nowo: obrazy {string.Join(", ", Doc.P.Obrazy.Select(o => o.Nazwa))}" + $" → {Path.GetFileName(PulpitDla(Doc.Path))}");
+            return null;
+        }
+        finally { Mouse.OverrideCursor = null; }
     }
 
     /// <summary>LcsWidzew.exe: SUK_PROGRAMY\SUK, potem w górę od programu – programy\SUK (paczka) albo app\LcsWidzew\bin\Release (repozytorium).</summary>

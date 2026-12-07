@@ -70,6 +70,8 @@ public partial class MainWindow
         GraPanel.Children.Add(Note($"Posterunek gry: {MapaGry.Posterunek} ({MapaGry.Kod}). Mapa: {Path.GetFileName(MapaGry.Plik)} – przypięcie zapisuje się od razu."));
         var bp = new WrapPanel { Margin = new Thickness(0, 0, 0, 6) };
         bp.Children.Add(Btn("Przelicz (F5)", (s, e) => PrzeliczGre(), "Stan przypięć z konwertera (zob_do_suk.py --tylko-przypiecia): po numerze, położeniu, sąsiadach. Zobrazowanie zapisuje się najpierw."));
+        bp.Children.Add(Btn("Przelicz podział odcinków", (s, e) => PrzeliczPodzialOdcinkow(), "Podział odcinków do przypisania od nowa, we wszystkich obrazach: Przelicz (F5), potem „Przyjmij podziały i izolacje” w każdym obrazie"));
+        bp.Children.Add(Btn("Podział odcinków od nowa", (s, e) => PodzialOdcinkowOdNowa(), "Scal wszystkie dotychczasowe podziały torów na prostej (bez elementów w węźle), zdejmij przypięcia scalonych torów i podziel je od nowa wg topologii gry – wszystkie obrazy"));
         bp.Children.Add(Btn("Buduj pulpit SUK", (s, e) => BudujPulpit(), "Pulpit SUK do pulpitu zdalnego SimRail z tego zobrazowania (zob_do_suk.py) – plik <stacja>_zob.json obok folderu edytor. Zobrazowanie zapisuje się najpierw."));
         bp.Children.Add(Btn("Uruchom pulpit", (s, e) => UruchomPulpit(), "Buduj pulpit SUK i uruchom go jako pulpit zdalny SimRail (LcsWidzew --simrail)"));
         GraPanel.Children.Add(bp);
@@ -585,6 +587,67 @@ public partial class MainWindow
         if (iz.Count > 0) GraPanel.Children.Add(Note($"Izolacje całych odcinków: {iz.Count} (już działają w pulpicie SUK; „Przyjmij” zapisze je w mapie)."));
         foreach (var x in inne.Take(10))
             GraPanel.Children.Add(Note($"• odcinek {x.Id}: w mapie {MapaGry.Gra(o.Id, ObrMapaGry.Odcinki, x.Id) ?? x.P.Gra}, topologia gry wskazuje {x.P.Topologia} – sprawdź"));
+    }
+
+    /// <summary>
+    /// Podział odcinków do przypisania od nowa, we wszystkich obrazach: <see cref="PrzeliczGre"/> (stan przypięć i propozycje z topologii gry
+    /// wg obecnego rysunku), potem <see cref="PrzyjmijTopologieGry"/> w każdym obrazie, i jeszcze raz Przelicz – stan po podziałach.
+    /// Wcześniejszych podziałów nie scala. null – OK, inaczej opis błędu.
+    /// </summary>
+    public string PrzeliczPodzialOdcinkow()
+    {
+        if (MapaGry == null || Doc == null) { Message("Przelicz podział odcinków: zobrazowanie bez mapy obiektów gry (SimRail)"); return "brak mapy gry"; }
+        var p = PrzeliczGre();
+        if (p != null) return p;
+        var keep = Current; int podz = 0, obr = 0; var pominiete = 0;
+        foreach (var id in Doc.P.Obrazy.Select(o => o.Id).ToList())
+        {
+            ShowImage(id);
+            pominiete += PodzialyDoPrzyjecia(true).Count(x => x.Powod != null);
+            int n = PrzyjmijTopologieGry();
+            if (n >= 0) { podz += n; obr++; }
+        }
+        ShowImage(keep);
+        if (obr > 0 && (p = PrzeliczGre()) != null) return p;
+        Message(obr == 0 ? "Podział odcinków: brak propozycji z topologii gry do przyjęcia (wszystko podzielone albo brak zwrotnic z obiektem gry)"
+                         : $"Podział odcinków przeliczony: podzielono {podz} odcinków w {obr} obrazach" + (pominiete > 0 ? $"; pominięto {pominiete} (lista w zakładce Gra)" : "") + " – Ctrl+Z cofa podziały obrazu");
+        return null;
+    }
+
+    /// <summary>
+    /// Podział odcinków do przypisania od zera, we wszystkich obrazach: dotychczasowe podziały torów na prostej scalone
+    /// (<see cref="ObrGraf.PolaczWszystkie"/>, bez względu na przypięcia; węzeł z elementem zostaje), przypięcia scalonych torów zdjęte,
+    /// potem <see cref="PrzeliczPodzialOdcinkow"/>. Scalenie każdego obrazu – Ctrl+Z (przypięć w mapie cofnięcie nie przywraca).
+    /// </summary>
+    public string PodzialOdcinkowOdNowa()
+    {
+        if (MapaGry == null || Doc == null) { Message("Podział odcinków od nowa: zobrazowanie bez mapy obiektów gry (SimRail)"); return "brak mapy gry"; }
+        if (!NoPrompt && MessageBox.Show(this, "Wszystkie dotychczasowe podziały torów na prostej (poza węzłami z elementami) zostaną scalone we wszystkich obrazach, "
+                + "a przypięcia scalonych torów do obiektów gry – usunięte.\nPotem tory zostaną podzielone i przypięte od nowa wg topologii gry.\n\nKontynuować?",
+                "Podział odcinków od nowa", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK) return "anulowano";
+        var keep = Current; int scalone = 0, zostalo = 0;
+        foreach (var id in Doc.P.Obrazy.Select(o => o.Id).ToList())
+        {
+            ShowImage(id);
+            var o = Obraz;
+            var ids = o.Odcinki.Select(e => e.Id).ToList();
+            (int Polaczone, int Pominiete, string Powod) r = default;
+            var dotkniete = new HashSet<string>();
+            Ch("Scalenie podziałów odcinków", x =>
+            {
+                r = ObrGraf.PolaczWszystkie(x, ids);
+                foreach (var (zost, znika) in x.Polaczenia) { dotkniete.Add(zost); dotkniete.Add(znika); }
+            });
+            scalone += r.Polaczone; zostalo += r.Pominiete;
+            // przypięcia scalonych torów – od nowa z topologii
+            foreach (var e in dotkniete) { MapaGry.Ustaw(id, ObrMapaGry.Odcinki, e, null); StanGry?.Ustaw(id, ObrMapaGry.Odcinki, e, null); }
+        }
+        try { ZapiszMape(); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Message("Nie można zapisać mapy gry: " + ex.Message); return ex.Message; }
+        ShowImage(keep);
+        var w = PrzeliczPodzialOdcinkow();
+        if (w == null) Message($"Podział odcinków od nowa: scalono {scalone} podziałów" + (zostalo > 0 ? $" (zostało {zostalo} – np. element w węźle)" : "") + " – " + stMsg.Text);
+        return w;
     }
 
     /// <summary>Cofnięcie / ponowienie podziałów z topologii: nazwa zmiany → przypięcia w mapie przed i po (mapa nie należy do cofania zobrazowania).</summary>

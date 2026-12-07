@@ -127,6 +127,9 @@ public partial class MainWindow : Window
         PrzebiegiBtn.Click += (s, e) => Przebiegi(); tb.Items.Add(PrzebiegiBtn);
         PodgladBtn.Click += (s, e) => Podglad(); tb.Items.Add(PodgladBtn);
         SymBtn.Click += (s, e) => DoSymulatora(); tb.Items.Add(SymBtn);
+        tb.Items.Add(Btn("Przelicz podział odcinków", (s, e) => PrzeliczPodzialOdcinkow(), "Podział odcinków do przypisania od nowa, we wszystkich obrazach: Przelicz (F5) – stan przypięć i propozycje z topologii gry wg obecnego rysunku, potem „Przyjmij podziały i izolacje” w każdym obrazie (Ctrl+Z cofa podziały obrazu)"));
+        tb.Items.Add(Btn("Podział odcinków od nowa", (s, e) => PodzialOdcinkowOdNowa(), "Scal wszystkie dotychczasowe podziały torów na prostej (bez elementów w węźle), zdejmij przypięcia scalonych torów i podziel je od nowa wg topologii gry – wszystkie obrazy"));
+        tb.Items.Add(Btn("Przelicz cały pulpit", (s, e) => PrzeliczCalyPulpit(), "Całe zobrazowanie od nowa (wszystkie obrazy / posterunki, w kolejności zakładek): zapis, przypięcia obiektów gry i podział odcinków z topologii gry (Przelicz podział odcinków) i pulpit SUK (Buduj pulpit SUK)"));
         tb.Items.Add(Btn("Uruchom pulpit", (s, e) => UruchomPulpitZEdytora(), "Pulpit SUK z całego zobrazowania (wszystkie obrazy): stacja SimRail – zob_do_suk.py i pulpit zdalny (jak w zakładce Gra), inaczej – układ z UT (jak „Do symulatora…”) w LcsWidzew"));
         tb.Items.Add(Btn("PNG…", (s, e) => ExportPng(), "Obraz jak na pulpicie do pliku PNG (1 j. = 1 piksel, bez siatki i znaczników edytora)"));
         tb.Items.Add(Btn("Drukuj…", (s, e) => PrintObraz(), "Wydruk obrazu na jednej kartce, poziomo"));
@@ -377,7 +380,31 @@ public partial class MainWindow : Window
                 IsChecked = id == Current, Padding = new Thickness(10, 3, 10, 3), Margin = new Thickness(0, 0, 4, 0),
                 Background = id == Current ? TabOn : Brushes.White, ToolTip = ZobObraz.RodzajName(o.Rodzaj),
             };
-            b.Click += (s, e) => ShowImage(id);
+            b.Click += (s, e) => { if (!tabPrzeciagnieta) ShowImage(id); tabPrzeciagnieta = false; };
+            // kolejność zakładek (posterunków) na pasku: PPM – przesunięcie, przeciągnięcie myszą na inną zakładkę
+            var cm = new ContextMenu();
+            void Poz(string t, Func<int, int> cel) { var mi = new MenuItem { Header = t }; mi.Click += (s, e) => MoveImageTo(id, cel(Doc.P.Obrazy.FindIndex(x => x.Id == id))); cm.Items.Add(mi); }
+            Poz("◀  Przesuń w lewo", i => i - 1);
+            Poz("▶  Przesuń w prawo", i => i + 1);
+            Poz("⏮  Na początek", i => 0);
+            Poz("⏭  Na koniec", i => Doc.P.Obrazy.Count - 1);
+            b.ContextMenu = cm;
+            b.AllowDrop = true;
+            b.PreviewMouseLeftButtonDown += (s, e) => { tabStart = e.GetPosition(Tabs); tabCiagnieta = id; };
+            b.PreviewMouseMove += (s, e) =>
+            {
+                if (tabCiagnieta != id || e.LeftButton != MouseButtonState.Pressed) return;
+                var d = e.GetPosition(Tabs) - tabStart;
+                if (Math.Abs(d.X) < SystemParameters.MinimumHorizontalDragDistance) return;
+                tabPrzeciagnieta = true; tabCiagnieta = null;
+                DragDrop.DoDragDrop(b, new DataObject("obraz-zakladka", id), DragDropEffects.Move);
+            };
+            b.Drop += (s, e) =>
+            {
+                if (e.Data.GetData("obraz-zakladka") is not string co || co == id) return;
+                MoveImageTo(co, Doc.P.Obrazy.FindIndex(x => x.Id == id));
+                e.Handled = true;
+            };
             Tabs.Children.Add(b);
         }
         Tabs.Children.Add(Btn("+ obraz szczegółowy", (s, e) => AddImage(ZobObraz.Szczegolowy), "Nowy obraz szczegółowy (Ie-104 § 5) – posterunki wybierasz w zakładce Obraz"));
@@ -602,6 +629,19 @@ public partial class MainWindow : Window
         Doc.Change("Usunięcie obrazu", p => p.Obrazy.RemoveAll(o => o.Id == id));
         ShowImage(Doc.P.Obrazy[Math.Max(0, i - 1)].Id);
         Message($"Usunięto obraz „{name}” (Ctrl+Z przywraca)");
+    }
+
+    Point tabStart; string tabCiagnieta; bool tabPrzeciagnieta;
+
+    /// <summary>Obraz (zakładka pulpitu) <paramref name="id"/> na pozycję <paramref name="j"/> – Ctrl+Z cofa.</summary>
+    public void MoveImageTo(string id, int j)
+    {
+        if (Doc == null) return;
+        int i = Doc.P.Obrazy.FindIndex(o => o.Id == id);
+        j = Math.Clamp(j, 0, Doc.P.Obrazy.Count - 1);
+        if (i < 0 || i == j) return;
+        Doc.Change("Kolejność obrazów", p => { var o = p.Obrazy[i]; p.Obrazy.RemoveAt(i); p.Obrazy.Insert(j, o); });
+        Message($"Kolejność zakładek: {string.Join(", ", Doc.P.Obrazy.Select(o => o.Nazwa))} (zapisz, potem „Przelicz cały pulpit”)");
     }
 
     void MoveImage(int d)

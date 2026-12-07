@@ -1,6 +1,6 @@
 {
  "opis": "Stan przypięć elementów i odcinków zobrazowania do obiektów SimRail (zob_do_suk.py). Stan: mapa – z mapy, numer – po numerze z opisu, polozenie – leży na odcinku z gry, topologia – droga w grze między zwrotnicami (podzial – propozycja podziału odcinka: punkty i obwody części, topologia – inny obwód niż w mapie), sasiedzi – obwód sąsiadów, bez – świadomie bez obiektu gry, brak / niejednoznaczny – do przypięcia. Plik tylko do odczytu – przypięcia zapisuje się w mapie.",
- "utworzono": "2026-12-07T05:46:16",
+ "utworzono": "2026-12-07T14:13:19",
  "kod": "GA",
  "posterunek": "Gałkówek",
  "liczby": {
@@ -559,6 +559,9 @@
       "obwody": [
        "l17_g_iz38",
        "l17_g_iz29/31"
+      ],
+      "zgodne": [
+       "t39490"
       ]
      }
     },
@@ -622,6 +625,9 @@
       "obwody": [
        "l17_g_iz32",
        "l17_g_iz29/31"
+      ],
+      "zgodne": [
+       "t39460"
       ]
      }
     },
@@ -666,6 +672,9 @@
       "obwody": [
        "l17_g_iz25",
        "l17_g_it2"
+      ],
+      "zgodne": [
+       "t39452"
       ]
      }
     },
@@ -686,6 +695,9 @@
       "obwody": [
        "l17_g_it2",
        "l17_g_iz12"
+      ],
+      "zgodne": [
+       "t39419"
       ]
      }
     },
@@ -707,6 +719,9 @@
       "obwody": [
        "l17_g_iz25",
        "l17_g_iz26"
+      ],
+      "zgodne": [
+       "t39456"
       ]
      }
     },
@@ -728,6 +743,9 @@
       "obwody": [
        "l17_g_iz27",
        "l17_g_iz26"
+      ],
+      "zgodne": [
+       "t39467"
       ]
      }
     },
@@ -753,6 +771,9 @@
       "obwody": [
        "l17_g_it1",
        "l17_g_iz14"
+      ],
+      "zgodne": [
+       "t39425"
       ]
      }
     },
@@ -784,6 +805,9 @@
       "obwody": [
        "l17_g_iz27",
        "l17_g_iz24/28"
+      ],
+      "zgodne": [
+       "t39464"
       ]
      }
     },
@@ -830,6 +854,9 @@
       "obwody": [
        "l17_g_iz33",
        "l17_g_iz34"
+      ],
+      "zgodne": [
+       "t39486"
       ]
      }
     },
@@ -856,6 +883,9 @@
       "obwody": [
        "l17_g_iz24/28",
        "l17_g_it3"
+      ],
+      "zgodne": [
+       "t39451"
       ]
      }
     },
@@ -876,6 +906,9 @@
       "obwody": [
        "l17_g_it3",
        "l17_g_iz13"
+      ],
+      "zgodne": [
+       "t39417"
       ]
      }
     },
@@ -892,6 +925,9 @@
       "obwody": [
        "l17_g_iz24/28",
        "l17_g_iz22/23"
+      ],
+      "zgodne": [
+       "t39470"
       ]
      }
     },
@@ -962,6 +998,9 @@
       "obwody": [
        "l17_g_iz22/23",
        "l17_g_iz21"
+      ],
+      "zgodne": [
+       "t39476"
       ]
      }
     },
@@ -1003,6 +1042,9 @@
       "obwody": [
        "l17_g_it7",
        "l17_g_iz10"
+      ],
+      "zgodne": [
+       "t39427"
       ]
      }
     },
@@ -1029,6 +1071,9 @@
       "obwody": [
        "l17_g_iz7/9",
        "l17_g_iz10"
+      ],
+      "zgodne": [
+       "t39415"
       ]
      }
     },
@@ -1065,6 +1110,9 @@
       "obwody": [
        "l17_g_iz7/9",
        "l17_g_iz8"
+      ],
+      "zgodne": [
+       "t39409"
       ]
      }
     },
@@ -1096,6 +1144,9 @@
       "obwody": [
        "l17_g_iz13",
        "l17_g_iz14"
+      ],
+      "zgodne": [
+       "t39423"
       ]
      }
     },
@@ -1112,6 +1163,9 @@
       "obwody": [
        "l17_g_iz14",
        "l17_g_iz11"
+      ],
+      "zgodne": [
+       "t39421"
       ]
      }
     },
@@ -1143,6 +1197,9 @@
       "obwody": [
        "l17_g_iz11",
        "l17_g_iz12"
+      ],
+      "zgodne": [
+       "t39420"
       ]
      }
     },
@@ -1210,6 +1267,9 @@
       "obwody": [
        "l17_g_iz3",
        "l17_g_iz4/6"
+      ],
+      "zgodne": [
+       "t39363"
       ]
      }
     },
@@ -1231,6 +1291,9 @@
       "obwody": [
        "l17_g_iz8",
        "l17_g_iz5"
+      ],
+      "zgodne": [
+       "t39402"
       ]
      }
     },
@@ -1252,6 +1315,9 @@
       "obwody": [
        "l17_g_iz4/6",
        "l17_g_iz5"
+      ],
+      "zgodne": [
+       "t39368"
       ]
      }
     },
@@ -1309,6 +1375,9 @@
       "obwody": [
        "l17_g_iz1",
        "l17_g_iz5"
+      ],
+      "zgodne": [
+       "t39401"
       ]
      }
     },
@@ -1338,6 +1407,9 @@
       "obwody": [
        "l17_g_iz1",
        "l17_g_iz2"
+      ],
+      "zgodne": [
+       "t39405"
       ]
      }
     },
@@ -1359,6 +1431,9 @@
       "obwody": [
        "l17_la_iz1",
        "l17_la_iz4"
+      ],
+      "zgodne": [
+       "t39072"
       ]
      }
     },
@@ -1380,6 +1455,9 @@
       "obwody": [
        "l17_la_iz1",
        "l17_la_iz2"
+      ],
+      "zgodne": [
+       "t39065"
       ]
      }
     },
@@ -1401,6 +1479,9 @@
       "obwody": [
        "l17_la_iz6",
        "l17_la_iz8"
+      ],
+      "zgodne": [
+       "t39082"
       ]
      }
     },
@@ -1426,6 +1507,9 @@
       "obwody": [
        "l17_la_iz6",
        "l17_la_iz3/5"
+      ],
+      "zgodne": [
+       "t39070"
       ]
      }
     },
@@ -1447,6 +1531,9 @@
       "obwody": [
        "l17_g_iz26",
        "l17_g_iz29/31"
+      ],
+      "zgodne": [
+       "t39455"
       ]
      }
     },
@@ -1493,6 +1580,9 @@
       "obwody": [
        "l17_la_iz2",
        "l17_la_iz3/5"
+      ],
+      "zgodne": [
+       "t39066"
       ]
      }
     },
@@ -1519,6 +1609,9 @@
       "obwody": [
        "l17_la_iz3/5",
        "l17_la_iz4"
+      ],
+      "zgodne": [
+       "t39075"
       ]
      }
     },

@@ -422,24 +422,72 @@ def _szlaki(T, szlaki, kotw, uzyte, S, W, na, inc, m_odc, bez_odc, dl_seg, odc_w
     return ok, bez
 
 
+# Kara za symbol na łańcuchu bez granicy obwodu (w krokach dopasowania, jeden krok = KROK_DOP j. rysunku): w srk izolacja ma styk
+# przy każdym semaforze, tarczy i przerwie izolacyjnej, przy wykolejnicy zwykle; PK i powtarzacz stoją gdziekolwiek.
+KARA_SYMBOLU = {"przerwa": 4.0, "semafor": 2.5, "tarcza": 2.0, "wykolejnica": 1.0, "pk": 0.3, "powtarzacz": 0.2}
+KARA_GRANICY = 2.0          # granica z gry bez symbolu (np. styk przy zwrotnicy) – tyle co odchyłka 2 kroków
+KROK_DOP = 16.0
+
+
 def _dosun(gr, segs, dl, Lr, S, W, na, inc):
-    """Granice obwodów dosunięte do symbolu na torze (sygnalizator, wykolejnica, PK, przerwa) albo węzła łańcucha w pobliżu."""
-    # miejsca na łańcuchu: węzły wewnętrzne i elementy na odcinkach (położenie od początku łańcucha)
-    el_poz, w_poz, poz = [], [], 0.0
+    """
+    Granice obwodów (z proporcji długości w grze) dosunięte do symboli na torze. Rysunek jest schematyczny (głowice szersze, tory
+    krótsze niż w grze), więc granica „za semaforem” wypadała kilkadziesiąt jednostek przed nim albo za nim, a dosuwanie po kolei
+    do najbliższego symbolu brało cudzy semafor. Dlatego dopasowanie całego łańcucha naraz (programowanie dynamiczne, kolejność
+    zachowana): granica ↔ symbol (przerwa, semafor, tarcza, wykolejnica, PK, powtarzacz), koszt = odchyłka od położenia z proporcji,
+    symbol bez granicy i granica bez symbolu – kara (KARA_SYMBOLU, KARA_GRANICY). Granice
+    bez symbolu przesuwają się razem z kotwicami po obu stronach (liniowo), potem do węzła łańcucha w pobliżu albo na siatkę.
+    """
+    el, w_poz, poz = [], [], 0.0                 # el: (położenie od początku łańcucha, kara za pominięcie)
     for i, ((x, kier), L) in enumerate(zip(segs, dl)):
         for e in na.get(x, []):
             if e["typ"] in ELEM_GRANICY:
                 t = min(max(e.get("t", 0.0), 0.0), 1.0)
-                el_poz.append(poz + (t if kier == 1 else 1 - t) * L)
+                el.append((poz + (t if kier == 1 else 1 - t) * L, KARA_SYMBOLU.get(e["typ"], 0.5)))
         poz += L
         if i < len(segs) - 1: w_poz.append(poz)
-    tol = max(16.0, 0.2 * Lr / (len(gr) + 1))
+    # dwa symbole w jednym miejscu (semafory w obu kierunkach przy jednym styku) – jedno miejsce, większa kara
+    el.sort()
+    sym = []
+    for p, k in el:
+        if sym and p - sym[-1][0] < 1.0: sym[-1] = (sym[-1][0], max(sym[-1][1], k))
+        else: sym.append((p, k))
     MIN = 8.0                     # najkrótsza część po podziale [j.] (jeden krok siatki)
-    wyn, pop = [], 0.0
-    for i, g in enumerate(gr):
-        gora = Lr - MIN * (len(gr) - i)
-        kand = sorted((p for p in el_poz if abs(p - g) <= tol), key=lambda p: abs(p - g))             + sorted((p for p in w_poz if abs(p - g) <= min(tol, 12.0)), key=lambda p: abs(p - g)) + [g]
-        x = next((p for p in kand if pop + MIN <= p <= gora), None)
-        if x is None: return None
-        wyn.append(x); pop = x
+    n, m = len(gr), len(sym)
+    tol = max(48.0, min(96.0, 0.12 * Lr))        # dalej niż tyle od miejsca z proporcji – nie ten symbol
+    G = [0.0] + list(gr) + [Lr]; P = [0.0] + [p for p, _ in sym] + [Lr]; K = [0.0] + [k for _, k in sym] + [0.0]
+    pref_k = [0.0]
+    for k in K[1:]: pref_k.append(pref_k[-1] + k)
+    def kara_sym(j0, j1): return pref_k[j1 - 1] - pref_k[j0] if j1 - 1 > j0 else 0.0   # symbole j0+1 … j1-1
+    # dp[(i, j)] – granica i (1…n) na symbolu j (1…m); (0, 0) początek, (n+1, m+1) koniec łańcucha
+    dp, skad = {(0, 0): 0.0}, {}
+    stany = [(0, 0)] + [(i, j) for i in range(1, n + 1) for j in range(1, m + 1)] + [(n + 1, m + 1)]
+    for i, j in stany[1:]:
+        best = None
+        for (i0, j0), c0 in dp.items():
+            if i0 >= i or j0 >= j: continue
+            odch = 0.0 if (i, j) == (n + 1, m + 1) else abs(P[j] - G[i])
+            if odch > tol: continue
+            if P[j] - P[j0] < MIN * (i - i0): continue
+            c = c0 + odch / KROK_DOP + KARA_GRANICY * (i - i0 - 1) + kara_sym(j0, j)
+            if best is None or c < best: best, skad[(i, j)] = c, (i0, j0)
+        if best is not None: dp[(i, j)] = best
+    if (n + 1, m + 1) not in dp: return None
+    kotw, s = {}, (n + 1, m + 1)
+    while s != (0, 0): kotw[s[0]] = P[s[1]]; s = skad[s]
+    kotw[0] = 0.0
+    # granice bez symbolu: przesunięcie interpolowane między kotwicami, potem węzeł łańcucha (do 12 j.) albo siatka
+    ki = sorted(kotw)
+    wyn = []
+    for i in range(1, n + 1):
+        if i in kotw: wyn.append(kotw[i]); continue
+        a = max(k for k in ki if k < i); b = min(k for k in ki if k > i)
+        ga, gb = G[a], G[b]; oa, ob_ = kotw[a] - ga, kotw[b] - gb
+        x = G[i] + oa + (ob_ - oa) * ((G[i] - ga) / (gb - ga) if gb > ga else 0.0)
+        wz = min(w_poz, key=lambda p: abs(p - x), default=None)
+        wyn.append(wz if wz is not None and abs(wz - x) <= 12.0 else x)
+    pop = 0.0
+    for i, x in enumerate(wyn):
+        if not (pop + MIN <= x <= Lr - MIN * (n - i)): return None
+        pop = x
     return wyn
