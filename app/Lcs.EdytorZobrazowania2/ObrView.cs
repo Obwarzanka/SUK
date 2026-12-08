@@ -632,7 +632,7 @@ public partial class ObrView : FrameworkElement
     /// </summary>
     void DrawTracks(DrawingContext dc, ObrObraz o)
     {
-        var pen = new Pen(Grey, Math.Max(1, 4.6 * Zoom)) { StartLineCap = PenLineCap.Flat, EndLineCap = PenLineCap.Flat };
+        var pen = new Pen(Grey, Math.Max(1, PulpitSymbole.Tor * Zoom)) { StartLineCap = PenLineCap.Flat, EndLineCap = PenLineCap.Flat };
         var dash = new Pen(Grey, Math.Max(1, 4.5 * Zoom)) { DashStyle = new DashStyle(new double[] { 2.2, 1.6 }, 0) };
         var selPen = pen.Thickness + 7 <= SelPen.Thickness ? SelPen : new Pen(SelPen.Brush, pen.Thickness + 8) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
         var w = o.Wezly.ToDictionary(x => x.Id);

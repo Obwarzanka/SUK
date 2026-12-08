@@ -19,8 +19,12 @@ public static class PulpitSymbole
 
     /// <summary>Połowa wysokości symbolu sygnalizatora [j.].</summary>
     public const double H = 6.2;
-    /// <summary>Grubość toru w stanie zasadniczym [j.].</summary>
-    public const double Tor = 4.6;
+    /// <summary>
+    /// Grubość toru w stanie zasadniczym [j.]: jak w EbiScreen – GrM ok. 7 px przy odstępie torów 128 px na ekranie 2560 px, po przeliczeniu
+    /// na jednostki obrazu gry (szer. 1920) ok. 5,3 j. (było 4,6 – uwaga właściciela 2026-12-08: „tory za cienkie”). Pulpit przy pomniejszeniu
+    /// pogrubia tor, żeby na ekranie nie był cieńszy niż <c>PanelView.MinTorPx</c>.
+    /// </summary>
+    public const double Tor = 5.4;
 
     public static Geometry Tri(double tipX, double cy, double d, double h, bool filled)
     {
@@ -139,10 +143,10 @@ public static class PulpitSymbole
 
     // ---- skosy rozjazdów jak w EbiScreen (zrzuty GrM SimRail, klatki ISDR Anastazów; 2026-12-03) ----
 
-    /// <summary>Odległość cięcia nieczynnego ramienia od osi toru [j.]: pół grubości toru i przerwa ok. 1,7 grubości (GrM: 3 + 10 px przy torze 6 px).</summary>
-    public const double CiecieOdst = 10;
-    /// <summary>Wysokość stopki 45° na końcu uciętego ramienia [j.] (GrM: ok. 5 px przy torze 6 px).</summary>
-    public const double Stopka = 4;
+    /// <summary>Odległość cięcia nieczynnego ramienia od osi toru [j.] przy grubości <paramref name="g"/>: pół grubości toru i przerwa ok. 1,7 grubości (GrM: 3 + 10 px przy torze 6 px).</summary>
+    public static double CiecieOdst(double g = Tor) => 2.2 * g;
+    /// <summary>Wysokość stopki 45° na końcu uciętego ramienia [j.] przy grubości <paramref name="g"/> (GrM: ok. 5 px przy torze 6 px).</summary>
+    public static double Stopka(double g = Tor) => 0.87 * g;
 
     /// <summary>
     /// Przedłużenie końca toru [j.] w węźle bez przerwy, gdy tor skręca. Oba tory przedłużone tak (płaski koniec) schodzą się w ostry
@@ -163,12 +167,13 @@ public static class PulpitSymbole
     /// Wynik: pas do wycięcia z rysunku ramienia, a gdy cięcie wypada na pionie (krótki ukos) – stopka do dorysowania (ta sama barwa
     /// i grubość) z własnym pasem. null – ramię wychodzi poziomo albo jest za krótkie (wtedy zwykła przerwa wzdłuż toru).
     /// </summary>
-    public static (Rect Pas, List<Point> Stopka, Rect PasStopki)? Ciecie(IList<Point> odWezla, double odst = CiecieOdst)
+    public static (Rect Pas, List<Point> Stopka, Rect PasStopki)? Ciecie(IList<Point> odWezla, double odst, double g = Tor)
     {
+        double stopkaH = Stopka(g);
         if (odWezla.Count < 2) return null;
         var p0 = odWezla[0]; var s0 = odWezla[1] - p0;
         if (s0.Length < 1e-6 || Math.Abs(s0.Y) < 0.3 * Math.Abs(s0.X)) return null;
-        double v = Math.Sign(s0.Y), t = odst + Stopka;
+        double v = Math.Sign(s0.Y), t = odst + stopkaH;
         Rect Pas(double h, double x) => new(Math.Min(p0.X, x) - 30, p0.Y - h, Math.Abs(p0.X - x) + 60, 2 * h);
         for (int i = 0; i + 1 < odWezla.Count; i++)
         {
@@ -182,8 +187,8 @@ public static class PulpitSymbole
             double sx = Math.Sign(p0.X - j.X);
             if (sx == 0) return (Pas(odst, j.X), null, Rect.Empty);
             // cięcie na pionie (ukos krótszy niż przerwa): pion ucięty na wysokości stopki, stopka 45° w stronę rozjazdu
-            double k = Stopka + Tor;
-            var stopka = new List<Point> { new(j.X + sx * k, j.Y - v * k), j, new(j.X, j.Y + v * Tor) };
+            double k = stopkaH + g;
+            var stopka = new List<Point> { new(j.X + sx * k, j.Y - v * k), j, new(j.X, j.Y + v * g) };
             return (Pas(t, j.X), stopka, Pas(odst, j.X));
         }
         return null;
@@ -193,8 +198,8 @@ public static class PulpitSymbole
     /// Odległość cięcia dla ramienia o zasięgu w pionie <paramref name="zasieg"/> [j.] uciętego na <paramref name="ciec"/> końcach: przy torach
     /// blisko siebie (np. 2 kroki siatki) przerwa maleje, żeby z ramienia został widoczny kawałek ukosu – inaczej łącznik znika.
     /// </summary>
-    public static double OdstCiecia(double zasieg, int ciec) =>
-        Math.Min(CiecieOdst, Math.Max(Tor / 2 + 1.5, zasieg / Math.Max(1, ciec) - Stopka - Tor / 2));
+    public static double OdstCiecia(double zasieg, int ciec, double g = Tor) =>
+        Math.Min(CiecieOdst(g), Math.Max(g / 2 + 1.5, zasieg / Math.Max(1, ciec) - Stopka(g) - g / 2));
 
     /// <summary>Prostokąt obejmujący punkty (obszar do <see cref="Bez"/>).</summary>
     public static Rect Obwiednia(IEnumerable<Point> pts)

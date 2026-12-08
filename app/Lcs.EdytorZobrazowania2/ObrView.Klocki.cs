@@ -81,7 +81,7 @@ public partial class ObrView
         }
         finally { dc.Pop(); }
     }
-    const double PulpitSymbole_Tor = 4.6;
+    const double PulpitSymbole_Tor = LcsWidzew.UI.PulpitSymbole.Tor;
 
     /// <summary>Warstwa szkicu (część warstwy obrazu).</summary>
     void DrawKlocki(DrawingContext dc)

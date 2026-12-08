@@ -497,6 +497,7 @@ public partial class PanelView : FrameworkElement
         // przycięcie do strony w poziomie; w pionie cała wysokość obrazu (pulpit gry na kilka monitorów ma kilka tysięcy j.)
         dc.PushClip(new RectangleGeometry(new Rect(Page.X0, -100, Page.X1 - Page.X0, Math.Max(1400, L.Height + 300))));
         fontK = Math.Clamp(0.95 / scale, 0.9, 1.7) * TekstK;
+        torW = Math.Max(PulpitSymbole.Tor, MinTorPx / scale);
         double dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
         double cxPage = (Page.X0 + Page.X1) / 2;
         try
@@ -622,8 +623,8 @@ public partial class PanelView : FrameworkElement
                     eid = dalej[0]; cur = o;
                 }
                 if (lp.Count < 2) continue;
-                double odst = PulpitSymbole.OdstCiecia(lp.Max(q => q.Y) - lp.Min(q => q.Y), ciec);
-                if (PulpitSymbole.Ciecie(lp, odst) is not { } ct) continue;
+                double odst = PulpitSymbole.OdstCiecia(lp.Max(q => q.Y) - lp.Min(q => q.Y), ciec, torW);
+                if (PulpitSymbole.Ciecie(lp, odst, torW) is not { } ct) continue;
                 ucieteKonce.Add((leg, def.Node));
                 foreach (var x in lan) { if (!pasyT.TryGetValue(x, out var l)) pasyT[x] = l = new(); l.Add(ct.Pas); }
                 if (ct.Stopka != null) { if (!stopkiT.TryGetValue(leg, out var l)) stopkiT[leg] = l = new(); l.Add((ct.Stopka, ct.PasStopki)); }
@@ -661,26 +662,26 @@ public partial class PanelView : FrameworkElement
             foreach (var n in new[] { e.A, e.B })
             {
                 if ((n == e.A ? gapA : gapB) != 0 || Sasiad(e, n) is not string sid) continue;
-                var t1 = Tangent(e, n); double ext = PulpitSymbole.Naroznik(t1, Tangent(L.Edges[sid], n));
+                var t1 = Tangent(e, n); double ext = PulpitSymbole.Naroznik(t1, Tangent(L.Edges[sid], n), torW);
                 if (ext <= 0) continue;
                 if (n == e.A) pts[0] -= t1 * ext; else pts[^1] -= t1 * ext;
             }
             if (pasy.Count > 0) dc.PushClip(PulpitSymbole.Bez(pasy, PulpitSymbole.Obwiednia(pts)));
-            if (pend.Contains(e.Sec)) DrawPoly(dc, new Pen(Orange, 11), pts);
+            if (pend.Contains(e.Sec)) DrawPoly(dc, new Pen(Orange, torW + 6.4), pts);
             if (S.Secs[e.Sec].Mark is string mk && !S.Secs[e.Sec].NoData && znaczone.Contains(e.Id))
             {
                 // Ie-104 § 8 pkt 1 lit. f i ust. 2 lit. m: równoległe linie nad i pod odcinkiem (wysokość i odstęp ok. 0,25 grubości toru),
                 // zielone – przebieg pociągowy, żółte – manewrowy
-                DrawPoly(dc, new Pen(mk == "M" ? Yellow : Green, 4.6 + 4 * 1.2) { LineJoin = PenLineJoin.Miter }, pts);
-                DrawPoly(dc, new Pen(bgBrush, 4.6 + 2 * 1.2) { LineJoin = PenLineJoin.Miter }, pts);
+                DrawPoly(dc, new Pen(mk == "M" ? Yellow : Green, torW + 4 * 1.2) { LineJoin = PenLineJoin.Miter }, pts);
+                DrawPoly(dc, new Pen(bgBrush, torW + 2 * 1.2) { LineJoin = PenLineJoin.Miter }, pts);
             }
             bool closed = S.Secs[e.Sec].Closed;
             // zamknięty dla ruchu – linia podwójna (Ie-104 § 8 pkt 1 ust. 1, symbole 52.3/52.4): dwie cienkie linie z wyraźną szczeliną
-            var pen = new Pen(c, closed ? ZamkSzer : 4.6) { StartLineCap = PenLineCap.Flat, EndLineCap = PenLineCap.Flat, LineJoin = PenLineJoin.Miter };
-            if (e.Dismantled) pen = new Pen(Dim2, 4.6) { DashStyle = new DashStyle(new double[] { 2.2, 1.4 }, 0), LineJoin = PenLineJoin.Miter };
+            var pen = new Pen(c, closed ? ZamkSzer : torW) { StartLineCap = PenLineCap.Flat, EndLineCap = PenLineCap.Flat, LineJoin = PenLineJoin.Miter };
+            if (e.Dismantled) pen = new Pen(Dim2, torW) { DashStyle = new DashStyle(new double[] { 2.2, 1.4 }, 0), LineJoin = PenLineJoin.Miter };
             else if (e.NoDetect || S.Secs[e.Sec].BezKontroli) pen.DashStyle = new DashStyle(new double[] { 2.2, 1.6 }, 0);       // Ie-104 § 8 ust. 1 – bez kontroli niezajętości
             // odstęp blokowy wolny przy nieustawionym kierunku – szary migający (Ie-104 § 8 pkt 17 ust. 2 lit. d)
-            if (e.Szlak && !S.NoLink && S.Blocks.TryGetValue(e.Sec.Split('-')[0], out var bsz) && bsz.Dir == 0 && !S.SecOcc(e.Sec) && !BlinkOn) pen = new Pen(Dim, 4.6) { LineJoin = PenLineJoin.Miter };
+            if (e.Szlak && !S.NoLink && S.Blocks.TryGetValue(e.Sec.Split('-')[0], out var bsz) && bsz.Dir == 0 && !S.SecOcc(e.Sec) && !BlinkOn) pen = new Pen(Dim, torW) { LineJoin = PenLineJoin.Miter };
             DrawPoly(dc, pen, pts);
             if (closed) DrawPoly(dc, new Pen(bgBrush, ZamkSzczel) { LineJoin = PenLineJoin.Miter }, pts);
             if (pasy.Count > 0) dc.Pop();
@@ -767,20 +768,20 @@ public partial class PanelView : FrameworkElement
                 var act = w.Pos == "+" ? sw.Plus : sw.Minus;
                 var zp = Along(L, sw.Tip, sw.Node, 10); zp.Reverse(); zp.AddRange(Along(L, act, sw.Node, 10).Skip(1));
                 DrawPoly(dc, new Pen(bgBrush, ZamkSzer + 1) { LineJoin = PenLineJoin.Miter }, zp);
-                DrawPoly(dc, new Pen(LockedEdge(L.Edges[sw.Tip], SecBrush(sw.Sec)), 4.6) { LineJoin = PenLineJoin.Miter }, zp);
+                DrawPoly(dc, new Pen(LockedEdge(L.Edges[sw.Tip], SecBrush(sw.Sec)), torW) { LineJoin = PenLineJoin.Miter }, zp);
             }
             if (w.Flank && w.Lock == null && w.Moving == null && !w.NoCtrl && !w.NoData)
             {
                 // zamknięta w ochronie bocznej (film ISDR 2026-10-27): krótka żółta kreska na torze – iglica i ułożona gałąź przy zwrotnicy
                 var act = w.Pos == "+" ? sw.Plus : sw.Minus;
                 var fp = Along(L, sw.Tip, sw.Node, 7); fp.Reverse(); fp.AddRange(Along(L, act, sw.Node, 7).Skip(1));
-                DrawPoly(dc, new Pen(Yellow, 4.6) { LineJoin = PenLineJoin.Miter }, fp);
+                DrawPoly(dc, new Pen(Yellow, torW) { LineJoin = PenLineJoin.Miter }, fp);
             }
             if (mark == Magenta && w.Moving == null && w.Pos is "+" or "-")
             {
                 // zastopowana zwrotnica (jak w pulpicie gry): różowy odcinek na ułożonej gałęzi przy rozjeździe zamiast kwadratu
                 var act = w.Pos == "+" ? sw.Plus : sw.Minus;
-                DrawPoly(dc, new Pen(Magenta, 4.6) { StartLineCap = PenLineCap.Flat, EndLineCap = PenLineCap.Flat, LineJoin = PenLineJoin.Miter }, Along(L, act, sw.Node, 14));
+                DrawPoly(dc, new Pen(Magenta, torW) { StartLineCap = PenLineCap.Flat, EndLineCap = PenLineCap.Flat, LineJoin = PenLineJoin.Miter }, Along(L, act, sw.Node, 14));
                 mark = null;
             }
             bool minusDown = L.Edges[sw.Minus].Pts.Any(p => p.Y > n.Y + 1);
@@ -868,7 +869,13 @@ public partial class PanelView : FrameworkElement
     }
     public string RenderError;
     /// <summary>Linia podwójna toru zamkniętego: szerokość całkowita i szczelina (dwie linie po ok. 2,8 px – wg symbolu 52.4 Ie-104).</summary>
-    const double ZamkSzer = 8.6, ZamkSzczel = 3.0;
+    /// <summary>Tor zamknięty – linia podwójna: cała szerokość i szczelina (przy torze 4,6 j. było 8,6 i 3,0).</summary>
+    double ZamkSzer => torW + 4;
+    double ZamkSzczel => torW * 0.65;
+    /// <summary>Grubość toru w tym rysowaniu [j.]: <see cref="PulpitSymbole.Tor"/>, przy pomniejszeniu nie mniej niż <see cref="MinTorPx"/> na ekranie.</summary>
+    double torW = PulpitSymbole.Tor;
+    /// <summary>Najmniejsza grubość toru na ekranie [px, DIP] – duże stacje dopasowane do okna (Koluszki ok. 0,45) miały tor 2 px (uwaga właściciela 2026-12-08).</summary>
+    const double MinTorPx = 3;
 
     /// <summary>Symbol kontrolny (Ie-104 § 4 ust. 16): wzorzec barw, biały na szarym, symbol migania.</summary>
     void DrawControlSymbol(DrawingContext dc, double x, double y)
