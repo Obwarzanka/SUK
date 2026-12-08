@@ -1,6 +1,6 @@
 {
  "opis": "Stan przypięć elementów i odcinków zobrazowania do obiektów SimRail (zob_do_suk.py). Stan: mapa – z mapy, numer – po numerze z opisu, polozenie – leży na odcinku z gry, topologia – droga w grze między zwrotnicami (podzial – propozycja podziału odcinka: punkty i obwody części, topologia – inny obwód niż w mapie), sasiedzi – obwód sąsiadów, bez – świadomie bez obiektu gry, brak / niejednoznaczny – do przypięcia. Plik tylko do odczytu – przypięcia zapisuje się w mapie.",
- "utworzono": "2026-12-07T08:44:17",
+ "utworzono": "2026-12-08T07:03:51",
  "kod": "LZ",
  "posterunek": "Łódź Żabieniec",
  "posterunki": [
@@ -46,8 +46,9 @@
   }
  ],
  "liczby": {
-  "brak": 10,
-  "mapa": 2528
+  "brak": 3,
+  "mapa": 2528,
+  "topologia": 7
  },
  "obrazy": {
   "bc1c8e29": {
@@ -689,6 +690,7 @@
     "d249c1c3": {
      "gra": "2463_lz_it2b",
      "stan": "mapa",
+     "topologia": "2463_lz_iz35",
      "post": "LZ",
      "postZ": "gra"
     },
@@ -767,12 +769,14 @@
     "a53aeeb1": {
      "gra": "2463_lz_it1c",
      "stan": "mapa",
+     "topologia": "2463_lz_iz40",
      "post": "LZ",
      "postZ": "gra"
     },
     "8e06dd29": {
      "gra": "t52448",
      "stan": "mapa",
+     "topologia": "2463_lz_iz34",
      "post": "LZ",
      "postZ": "gra"
     },
@@ -836,6 +840,7 @@
     "c83172e3": {
      "gra": "t52453",
      "stan": "mapa",
+     "topologia": "2463_lz_iz38/39",
      "post": "LZ",
      "postZ": "gra"
     },
@@ -849,18 +854,7 @@
     "5a6b724c": {
      "gra": "t52462",
      "stan": "mapa",
-     "podzial": {
-      "punkty": [
-       [
-        840,
-        688
-       ]
-      ],
-      "obwody": [
-       "2463_lz_iz32/33",
-       "2463_lz_it8"
-      ]
-     },
+     "topologia": "2463_lz_iz32/33",
      "post": "LZ",
      "postZ": "gra"
     },
@@ -968,6 +962,7 @@
     "9be0da77": {
      "gra": "t52472",
      "stan": "mapa",
+     "topologia": "2463_lz_iz31",
      "post": "LZ",
      "postZ": "gra"
     },
@@ -1062,6 +1057,7 @@
     "4aaa5373": {
      "gra": "2463_lz_it7",
      "stan": "mapa",
+     "topologia": "2463_lz_iz10",
      "post": "LZ",
      "postZ": "gra"
     },
@@ -1130,18 +1126,21 @@
     "43f41523": {
      "gra": "t58775",
      "stan": "mapa",
+     "topologia": "2463_lz_iz36/37",
      "post": "LZ",
      "postZ": "gra"
     },
     "79c97452": {
      "gra": "t58775",
      "stan": "mapa",
+     "topologia": "2463_lz_iz36/37",
      "post": "LZ",
      "postZ": "gra"
     },
     "3f6506ba": {
      "gra": "t58775",
      "stan": "mapa",
+     "topologia": "2463_lz_iz36/37",
      "post": "LZ",
      "postZ": "gra"
     },
@@ -1151,23 +1150,18 @@
      "podzial": {
       "punkty": [
        [
-        744,
+        760,
         592
        ],
        [
-        768,
-        592
-       ],
-       [
-        816,
+        792,
         592
        ]
       ],
       "obwody": [
        "2463_lz_iz35",
        "2463_lz_iz34",
-       "2463_lz_iz32/33",
-       "2463_lz_it8"
+       "2463_lz_iz32/33"
       ]
      },
      "post": "LZ",
@@ -1186,16 +1180,11 @@
      "podzial": {
       "punkty": [
        [
-        1248,
-        592
-       ],
-       [
         1304,
         592
        ]
       ],
       "obwody": [
-       "2463_lz_it8",
        "2463_lz_iz13",
        "2463_lz_iz7/12"
       ]
@@ -1280,6 +1269,7 @@
     "ab6e0c1a": {
      "gra": "t52432",
      "stan": "mapa",
+     "topologia": "2463_lz_iz3/5/103",
      "post": "LZ",
      "postZ": "gra"
     },
@@ -1472,6 +1462,7 @@
     "0119c325": {
      "gra": "t52406",
      "stan": "mapa",
+     "topologia": "2463_lz_iz9",
      "post": "LZ",
      "postZ": "gra"
     },
@@ -1498,6 +1489,18 @@
     "cf4f8f22": {
      "gra": "2463_lz_iz14",
      "stan": "mapa",
+     "podzial": {
+      "punkty": [
+       [
+        1377,
+        688
+       ]
+      ],
+      "obwody": [
+       "2463_lz_iz14",
+       "2463_lz_it6a"
+      ]
+     },
      "post": "LZ",
      "postZ": "gra"
     },
@@ -1511,24 +1514,28 @@
     "a68783a7": {
      "gra": "t52443",
      "stan": "mapa",
+     "topologia": "2463_lz_iz14",
      "post": "LZ",
      "postZ": "gra"
     },
     "76291563": {
      "gra": "t52443",
      "stan": "mapa",
+     "topologia": "2463_lz_iz14",
      "post": "LZ",
      "postZ": "gra"
     },
     "f2ba0cb6": {
      "gra": "t52443",
      "stan": "mapa",
+     "topologia": "2463_lz_iz14",
      "post": "LZ",
      "postZ": "gra"
     },
     "279f49f4": {
      "gra": "t52443",
      "stan": "mapa",
+     "topologia": "2463_lz_iz14",
      "post": "LZ",
      "postZ": "gra"
     },
@@ -1542,48 +1549,56 @@
     "09c6a986": {
      "gra": "t58733",
      "stan": "mapa",
+     "topologia": "2463_lz_iz3/5/103",
      "post": "LZ",
      "postZ": "gra"
     },
     "760dbc7a": {
      "gra": "t58733",
      "stan": "mapa",
+     "topologia": "2463_lz_iz3/5/103",
      "post": "LZ",
      "postZ": "gra"
     },
     "18007994": {
      "gra": "t58733",
      "stan": "mapa",
+     "topologia": "2463_lz_iz3/5/103",
      "post": "LZ",
      "postZ": "gra"
     },
     "44b7af5e": {
      "gra": "t58733",
      "stan": "mapa",
+     "topologia": "2463_lz_iz3/5/103",
      "post": "LZ",
      "postZ": "gra"
     },
     "3c5154c2": {
      "gra": "t52435",
      "stan": "mapa",
+     "topologia": "2463_lz_iz3/5/103",
      "post": "LZ",
      "postZ": "gra"
     },
     "0c7c5a39": {
      "gra": "t52435",
      "stan": "mapa",
+     "topologia": "2463_lz_iz3/5/103",
      "post": "LZ",
      "postZ": "gra"
     },
     "260edfa0": {
      "gra": "t52435",
      "stan": "mapa",
+     "topologia": "2463_lz_iz3/5/103",
      "post": "LZ",
      "postZ": "gra"
     },
     "0d7d8554": {
      "gra": "t52435",
      "stan": "mapa",
+     "topologia": "2463_lz_iz3/5/103",
      "post": "LZ",
      "postZ": "gra"
     },
@@ -1618,6 +1633,7 @@
     "25d59687": {
      "gra": "t58775",
      "stan": "mapa",
+     "topologia": "2463_lz_iz36/37",
      "post": "LZ",
      "postZ": "gra"
     },
@@ -1698,6 +1714,7 @@
     "7b58c652": {
      "gra": "2463_lz_it8",
      "stan": "mapa",
+     "topologia": "2463_lz_iz32/33",
      "post": "LZ",
      "postZ": "gra"
     },
@@ -1786,13 +1803,46 @@
      "postZ": "gra"
     },
     "e2ed9104": {
-     "gra": null,
-     "stan": "brak",
-     "kandydaci": [
-      "t52472"
-     ],
+     "gra": "2463_lz_iz31",
+     "stan": "topologia",
      "post": "LZ",
-     "postZ": "sasiedzi"
+     "postZ": "gra"
+    },
+    "03da697b": {
+     "gra": "2463_lz_iz36/37",
+     "stan": "topologia",
+     "post": "LZ",
+     "postZ": "gra"
+    },
+    "d15f51c4": {
+     "gra": "2463_lz_iz3/5/103",
+     "stan": "topologia",
+     "post": "LZ",
+     "postZ": "gra"
+    },
+    "a5044f80": {
+     "gra": "2463_lz_iz9",
+     "stan": "topologia",
+     "post": "LZ",
+     "postZ": "gra"
+    },
+    "9898f103": {
+     "gra": "2463_lz_iz14",
+     "stan": "topologia",
+     "post": "LZ",
+     "postZ": "gra"
+    },
+    "93fa73c3": {
+     "gra": "2463_lz_iz3/5/103",
+     "stan": "topologia",
+     "post": "LZ",
+     "postZ": "gra"
+    },
+    "955f1365": {
+     "gra": "2463_lz_iz3/5/103",
+     "stan": "topologia",
+     "post": "LZ",
+     "postZ": "gra"
     },
     "a0fa764e": {
      "gra": null,
@@ -1808,60 +1858,6 @@
      "stan": "brak",
      "kandydaci": [
       "t52475"
-     ],
-     "post": "LZ",
-     "postZ": "sasiedzi"
-    },
-    "03da697b": {
-     "gra": null,
-     "stan": "brak",
-     "kandydaci": [
-      "t58775"
-     ],
-     "post": "LZ",
-     "postZ": "sasiedzi"
-    },
-    "d15f51c4": {
-     "gra": null,
-     "stan": "brak",
-     "kandydaci": [
-      "t52432"
-     ],
-     "post": "LZ",
-     "postZ": "sasiedzi"
-    },
-    "a5044f80": {
-     "gra": null,
-     "stan": "brak",
-     "kandydaci": [
-      "t52406"
-     ],
-     "post": "LZ",
-     "postZ": "sasiedzi"
-    },
-    "9898f103": {
-     "gra": null,
-     "stan": "brak",
-     "kandydaci": [
-      "t52443"
-     ],
-     "post": "LZ",
-     "postZ": "sasiedzi"
-    },
-    "93fa73c3": {
-     "gra": null,
-     "stan": "brak",
-     "kandydaci": [
-      "t58733"
-     ],
-     "post": "LZ",
-     "postZ": "sasiedzi"
-    },
-    "955f1365": {
-     "gra": null,
-     "stan": "brak",
-     "kandydaci": [
-      "t52435"
      ],
      "post": "LZ",
      "postZ": "sasiedzi"
@@ -2475,7 +2471,7 @@
      "podzial": {
       "punkty": [
        [
-        1336,
+        1344,
         976
        ]
       ],
@@ -2653,7 +2649,7 @@
     "8d92e4f3": {
      "gra": "t50039",
      "stan": "mapa",
-     "topologia": "5311_zg_it7a",
+     "topologia": "5311_zg_iz11",
      "post": "GEN",
      "postZ": "gra"
     },
@@ -2888,7 +2884,21 @@
     "07a33088": {
      "gra": "t50027",
      "stan": "mapa",
-     "topologia": "5311_zg_iz22",
+     "podzial": {
+      "punkty": [
+       [
+        1824,
+        1072
+       ]
+      ],
+      "obwody": [
+       "5311_zg_it4",
+       "5311_zg_iz22"
+      ],
+      "zgodne": [
+       "t50027"
+      ]
+     },
      "post": "GEN",
      "postZ": "gra"
     },
@@ -3980,42 +3990,36 @@
     "9addf042": {
      "gra": "t50218",
      "stan": "mapa",
-     "topologia": "Automat 5311_Zg_Tm23-1",
      "post": "GEN",
      "postZ": "gra"
     },
     "ccd063b6": {
      "gra": "t50218",
      "stan": "mapa",
-     "topologia": "Automat 5311_Zg_Tm23-1",
      "post": "GEN",
      "postZ": "gra"
     },
     "a9efe98d": {
      "gra": "t50218",
      "stan": "mapa",
-     "topologia": "Automat 5311_Zg_Tm23-1",
      "post": "GEN",
      "postZ": "gra"
     },
     "cac47295": {
      "gra": "t50225",
      "stan": "mapa",
-     "topologia": "Automat 5311_Zg_Tm23-1",
      "post": "GEN",
      "postZ": "gra"
     },
     "91489a02": {
      "gra": "t50224",
      "stan": "mapa",
-     "topologia": "Automat 5311_Zg_Tm23-1",
      "post": "GEN",
      "postZ": "gra"
     },
     "26835d4f": {
      "gra": "t50219",
      "stan": "mapa",
-     "topologia": "Automat 5311_Zg_Tm23-1",
      "post": "GEN",
      "postZ": "gra"
     },
@@ -4282,21 +4286,21 @@
     "b96a19b8": {
      "gra": "t50158",
      "stan": "mapa",
-     "topologia": "Automat 5311_Zg_Tm1-1",
+     "topologia": "5311_zg_iz1/111",
      "post": "GEN",
      "postZ": "gra"
     },
     "5aa7d057": {
      "gra": "t50159",
      "stan": "mapa",
-     "topologia": "Automat 5311_Zg_Tm1-1",
+     "topologia": "5311_zg_iz1/111",
      "post": "GEN",
      "postZ": "gra"
     },
     "c1f32a47": {
      "gra": "t50167",
      "stan": "mapa",
-     "topologia": "Automat 5311_Zg_Tm1-1",
+     "topologia": "5311_zg_iz1/111",
      "post": "GEN",
      "postZ": "gra"
     },
@@ -4422,7 +4426,6 @@
     "a006e7f7": {
      "gra": "t50218",
      "stan": "mapa",
-     "topologia": "Automat 5311_Zg_Tm23-1",
      "post": "GEN",
      "postZ": "gra"
     },
@@ -4814,24 +4817,28 @@
     "dae96a81": {
      "gra": "t50593",
      "stan": "mapa",
+     "topologia": "5314_zp_iz2",
      "post": "ZP",
      "postZ": "gra"
     },
     "9aa844ae": {
      "gra": "t50593",
      "stan": "mapa",
+     "topologia": "5314_zp_iz2",
      "post": "ZP",
      "postZ": "gra"
     },
     "b9eda305": {
      "gra": "t50593",
      "stan": "mapa",
+     "topologia": "5314_zp_iz2",
      "post": "ZP",
      "postZ": "gra"
     },
     "e99fb225": {
      "gra": "t50593",
      "stan": "mapa",
+     "topologia": "5314_zp_iz2",
      "post": "ZP",
      "postZ": "gra"
     },
@@ -4871,6 +4878,21 @@
     "faba447a": {
      "gra": "t50611",
      "stan": "mapa",
+     "podzial": {
+      "punkty": [
+       [
+        768,
+        464
+       ]
+      ],
+      "obwody": [
+       "5314_zp_iz3",
+       "5314_zp_it3b"
+      ],
+      "zgodne": [
+       "t50611"
+      ]
+     },
      "post": "ZP",
      "postZ": "gra"
     },
@@ -4987,18 +5009,32 @@
     "367f5154": {
      "gra": "t58644",
      "stan": "mapa",
+     "topologia": "5313_zk_iz1",
      "post": "ZK",
      "postZ": "gra"
     },
     "ac19b2c9": {
      "gra": "5313_zk_it1",
      "stan": "mapa",
+     "podzial": {
+      "punkty": [
+       [
+        440,
+        368
+       ]
+      ],
+      "obwody": [
+       "5313_zk_it3",
+       "5313_zk_iz11"
+      ]
+     },
      "post": "ZK",
      "postZ": "gra"
     },
     "38b4cb21": {
      "gra": "t58654",
      "stan": "mapa",
+     "topologia": "5313_zk_iz12",
      "post": "ZK",
      "postZ": "gra"
     },
@@ -5097,6 +5133,7 @@
     "51b8c5e6": {
      "gra": "t58661",
      "stan": "mapa",
+     "topologia": "5313_zk_iz11",
      "post": "ZK",
      "postZ": "gra"
     },
@@ -5754,6 +5791,7 @@
     "46af9561": {
      "gra": "3089_ch_it1",
      "stan": "mapa",
+     "topologia": "3089_ch_iz25/26",
      "post": "OZ",
      "postZ": "gra"
     },
@@ -5881,42 +5919,49 @@
     "9af2fd2a": {
      "gra": "t62347",
      "stan": "mapa",
+     "topologia": "3089_ch_iz11",
      "post": "OZ",
      "postZ": "gra"
     },
     "70db722a": {
      "gra": "t62347",
      "stan": "mapa",
+     "topologia": "3089_ch_iz11",
      "post": "OZ",
      "postZ": "gra"
     },
     "c58e0942": {
      "gra": "t62347",
      "stan": "mapa",
+     "topologia": "3089_ch_iz11",
      "post": "OZ",
      "postZ": "gra"
     },
     "4e660ac3": {
      "gra": "t62347",
      "stan": "mapa",
+     "topologia": "3089_ch_iz11",
      "post": "OZ",
      "postZ": "gra"
     },
     "30e37b88": {
      "gra": "t62348",
      "stan": "mapa",
+     "topologia": "3089_ch_iz11",
      "post": "OZ",
      "postZ": "gra"
     },
     "1791672b": {
      "gra": "t62349",
      "stan": "mapa",
+     "topologia": "3089_ch_iz11",
      "post": "OZ",
      "postZ": "gra"
     },
     "473fb5f4": {
      "gra": "t62350",
      "stan": "mapa",
+     "topologia": "3089_ch_iz11",
      "post": "OZ",
      "postZ": "gra"
     },
@@ -5947,12 +5992,14 @@
     "0cf702b4": {
      "gra": "t62320",
      "stan": "mapa",
+     "topologia": "3089_ch_iz22/23",
      "post": "OZ",
      "postZ": "gra"
     },
     "652a41ce": {
      "gra": "t62319",
      "stan": "mapa",
+     "topologia": "3089_ch_it3c",
      "post": "OZ",
      "postZ": "gra"
     },
@@ -6292,6 +6339,18 @@
     "e545536a": {
      "gra": "2385_le_it2",
      "stan": "mapa",
+     "podzial": {
+      "punkty": [
+       [
+        792,
+        368
+       ]
+      ],
+      "obwody": [
+       "2385_le_it2",
+       "2385_le_iz11"
+      ]
+     },
      "post": "ŁĘ",
      "postZ": "gra"
     },
@@ -6318,18 +6377,21 @@
     "932fc408": {
      "gra": "t62466",
      "stan": "mapa",
+     "topologia": "2385_le_iz7",
      "post": "ŁĘ",
      "postZ": "gra"
     },
     "97fcb8d4": {
      "gra": "t62491",
      "stan": "mapa",
+     "topologia": "2385_le_iz7",
      "post": "ŁĘ",
      "postZ": "gra"
     },
     "575e881e": {
      "gra": "t62452",
      "stan": "mapa",
+     "topologia": "2385_le_iz7",
      "post": "ŁĘ",
      "postZ": "gra"
     },
@@ -6582,42 +6644,63 @@
     "39120e0f": {
      "gra": "t62441",
      "stan": "mapa",
+     "topologia": "2385_le_it5",
      "post": "ŁĘ",
      "postZ": "gra"
     },
     "ab628e70": {
      "gra": "t62416",
      "stan": "mapa",
+     "topologia": "2385_le_it5",
      "post": "ŁĘ",
      "postZ": "gra"
     },
     "04386eab": {
      "gra": "t62416",
      "stan": "mapa",
+     "topologia": "2385_le_it5",
      "post": "ŁĘ",
      "postZ": "gra"
     },
     "a103337e": {
      "gra": "t62416",
      "stan": "mapa",
+     "podzial": {
+      "punkty": [
+       [
+        392,
+        592
+       ]
+      ],
+      "obwody": [
+       "2385_le_it5",
+       "2385_le_iz4"
+      ],
+      "zgodne": [
+       "t62416"
+      ]
+     },
      "post": "ŁĘ",
      "postZ": "gra"
     },
     "3d1783d8": {
      "gra": "t62416",
      "stan": "mapa",
+     "topologia": "2385_le_iz4",
      "post": "ŁĘ",
      "postZ": "gra"
     },
     "52ecc7ca": {
      "gra": "t62412",
      "stan": "mapa",
+     "topologia": "2385_le_iz4",
      "post": "ŁĘ",
      "postZ": "gra"
     },
     "7b7b8fc9": {
      "gra": "t62406",
      "stan": "mapa",
+     "topologia": "2385_le_it11",
      "post": "ŁĘ",
      "postZ": "gra"
     },
@@ -6816,6 +6899,7 @@
     "60ffd055": {
      "gra": "4971_wi_it1",
      "stan": "mapa",
+     "topologia": "4971_wi_iiz1",
      "post": "WI",
      "postZ": "gra"
     },
@@ -6894,6 +6978,7 @@
     "f26d62f3": {
      "gra": "4971_wi_it3",
      "stan": "mapa",
+     "topologia": "4971_wi_iz2",
      "post": "WI",
      "postZ": "gra"
     },
@@ -8544,7 +8629,6 @@
     "836c072c": {
      "gra": "t63402",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_T-2",
      "post": "KU",
      "postZ": "gra"
     },
@@ -8557,42 +8641,36 @@
     "65fab149": {
      "gra": "t63401",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_T-1",
      "post": "KU",
      "postZ": "gra"
     },
     "8215bf01": {
      "gra": "t63400",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_T-1",
      "post": "KU",
      "postZ": "gra"
     },
     "b6872ae9": {
      "gra": "t63433",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_T-1",
      "post": "KU",
      "postZ": "gra"
     },
     "43bde862": {
      "gra": "t63431",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_T-1",
      "post": "KU",
      "postZ": "gra"
     },
     "9128049f": {
      "gra": "t63432",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_T-1",
      "post": "KU",
      "postZ": "gra"
     },
     "babfd841": {
      "gra": "t63429",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_T-1",
      "post": "KU",
      "postZ": "gra"
     },
@@ -8605,7 +8683,6 @@
     "13e9b8a6": {
      "gra": "t63399",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_T-2",
      "post": "KU",
      "postZ": "gra"
     },
@@ -8618,49 +8695,42 @@
     "0ad7f5b9": {
      "gra": "t63096",
      "stan": "mapa",
-     "topologia": "Automat z4194",
      "post": "KU",
      "postZ": "gra"
     },
     "12498e95": {
      "gra": "t63096",
      "stan": "mapa",
-     "topologia": "Automat z4194",
      "post": "KU",
      "postZ": "gra"
     },
     "699e2790": {
      "gra": "t63096",
      "stan": "mapa",
-     "topologia": "Automat z4184",
      "post": "KU",
      "postZ": "gra"
     },
     "0a04d35f": {
      "gra": "t63363",
      "stan": "mapa",
-     "topologia": "Automat z4194",
      "post": "KU",
      "postZ": "gra"
     },
     "0f9f9411": {
      "gra": "t63362",
      "stan": "mapa",
-     "topologia": "Automat z4194",
      "post": "KU",
      "postZ": "gra"
     },
     "dd8e1d88": {
      "gra": "t63377",
      "stan": "mapa",
-     "topologia": "Automat z4194",
      "post": "KU",
      "postZ": "gra"
     },
     "d1cacbf7": {
      "gra": "t63381",
      "stan": "mapa",
-     "topologia": "Automat z4194",
      "post": "KU",
      "postZ": "gra"
     },
@@ -8673,42 +8743,36 @@
     "f968d6b3": {
      "gra": "t63381",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm75-2",
      "post": "KU",
      "postZ": "gra"
     },
     "a14fb015": {
      "gra": "t63381",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm75-2",
      "post": "KU",
      "postZ": "gra"
     },
     "8a583128": {
      "gra": "t63382",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm75-2",
      "post": "KU",
      "postZ": "gra"
     },
     "b106a871": {
      "gra": "t63360",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm75-2",
      "post": "KU",
      "postZ": "gra"
     },
     "27ff202e": {
      "gra": "t63356",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm75-2",
      "post": "KU",
      "postZ": "gra"
     },
     "8407a69c": {
      "gra": "t63380",
      "stan": "mapa",
-     "topologia": "Automat z4194",
      "post": "KU",
      "postZ": "gra"
     },
@@ -8721,49 +8785,42 @@
     "4b64f532": {
      "gra": "t63380",
      "stan": "mapa",
-     "topologia": "Automat z4198",
      "post": "KU",
      "postZ": "gra"
     },
     "ae69b826": {
      "gra": "t63313",
      "stan": "mapa",
-     "topologia": "Automat z4184",
      "post": "KU",
      "postZ": "gra"
     },
     "1427694a": {
      "gra": "t63315",
      "stan": "mapa",
-     "topologia": "Automat z4185",
      "post": "KU",
      "postZ": "gra"
     },
     "cdee72c2": {
      "gra": "t63312",
      "stan": "mapa",
-     "topologia": "Automat z4184",
      "post": "KU",
      "postZ": "gra"
     },
     "fd281073": {
      "gra": "t63310",
      "stan": "mapa",
-     "topologia": "Automat z4184",
      "post": "KU",
      "postZ": "gra"
     },
     "d28e6edd": {
      "gra": "t63345",
      "stan": "mapa",
-     "topologia": "Automat z4184",
      "post": "KU",
      "postZ": "gra"
     },
     "c7ccdd2a": {
      "gra": "t63311",
      "stan": "mapa",
-     "topologia": "Automat z4184",
      "post": "KU",
      "postZ": "gra"
     },
@@ -8776,70 +8833,60 @@
     "214d8394": {
      "gra": "t63311",
      "stan": "mapa",
-     "topologia": "Automat z4115",
      "post": "KU",
      "postZ": "gra"
     },
     "f4fb006b": {
      "gra": "t63311",
      "stan": "mapa",
-     "topologia": "Automat z4115",
      "post": "KU",
      "postZ": "gra"
     },
     "ad5d9e3a": {
      "gra": "t63063",
      "stan": "mapa",
-     "topologia": "Automat z4115",
      "post": "KU",
      "postZ": "gra"
     },
     "3f03320a": {
      "gra": "t63062",
      "stan": "mapa",
-     "topologia": "Automat z4115",
      "post": "KU",
      "postZ": "gra"
     },
     "cdab15c3": {
      "gra": "t63060",
      "stan": "mapa",
-     "topologia": "Automat z4115",
      "post": "KU",
      "postZ": "gra"
     },
     "c33b6af8": {
      "gra": "t63061",
      "stan": "mapa",
-     "topologia": "Automat z4115",
      "post": "KU",
      "postZ": "gra"
     },
     "16a7d7f1": {
      "gra": "t63059",
      "stan": "mapa",
-     "topologia": "Automat z4115",
      "post": "KU",
      "postZ": "gra"
     },
     "0fd37b32": {
      "gra": "t63058",
      "stan": "mapa",
-     "topologia": "Automat z4115",
      "post": "KU",
      "postZ": "gra"
     },
     "f0ec9156": {
      "gra": "t63347",
      "stan": "mapa",
-     "topologia": "Automat z4184",
      "post": "KU",
      "postZ": "gra"
     },
     "f33a715d": {
      "gra": "t63347",
      "stan": "mapa",
-     "topologia": "Automat z4184",
      "post": "KU",
      "postZ": "gra"
     },
@@ -8852,35 +8899,30 @@
     "09175910": {
      "gra": "t63347",
      "stan": "mapa",
-     "topologia": "Automat z4193",
      "post": "KU",
      "postZ": "gra"
     },
     "bf29e893": {
      "gra": "t62692",
      "stan": "mapa",
-     "topologia": "Automat z4115",
      "post": "KU",
      "postZ": "gra"
     },
     "28893223": {
      "gra": "t62691",
      "stan": "mapa",
-     "topologia": "Automat z4115",
      "post": "KU",
      "postZ": "gra"
     },
     "bb50c17e": {
      "gra": "t62698",
      "stan": "mapa",
-     "topologia": "Automat z4115",
      "post": "KU",
      "postZ": "gra"
     },
     "e5df8879": {
      "gra": "t62697",
      "stan": "mapa",
-     "topologia": "Automat z4115",
      "post": "KU",
      "postZ": "gra"
     },
@@ -8893,7 +8935,6 @@
     "146e2c56": {
      "gra": "t62697",
      "stan": "mapa",
-     "topologia": "Automat z4116",
      "post": "KU",
      "postZ": "gra"
     },
@@ -8906,7 +8947,6 @@
     "437d07be": {
      "gra": "t62699",
      "stan": "mapa",
-     "topologia": "Automat z4115",
      "post": "KU",
      "postZ": "gra"
     },
@@ -8919,28 +8959,24 @@
     "44d233a7": {
      "gra": "t62699",
      "stan": "mapa",
-     "topologia": "Automat z4162",
      "post": "KU",
      "postZ": "gra"
     },
     "a1646add": {
      "gra": "t63030",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm47-2",
      "post": "KU",
      "postZ": "gra"
     },
     "c4d05fd2": {
      "gra": "t62684",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm38-1",
      "post": "KU",
      "postZ": "gra"
     },
     "0079a2c2": {
      "gra": "t62676",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm38-1",
      "post": "KU",
      "postZ": "gra"
     },
@@ -8953,28 +8989,24 @@
     "0160d67a": {
      "gra": "t62682",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm47-2",
      "post": "KU",
      "postZ": "gra"
     },
     "c72715cf": {
      "gra": "t62681",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm47-2",
      "post": "KU",
      "postZ": "gra"
     },
     "d3cfdd00": {
      "gra": "t62689",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm47-2",
      "post": "KU",
      "postZ": "gra"
     },
     "adece762": {
      "gra": "t62683",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm47-2",
      "post": "KU",
      "postZ": "gra"
     },
@@ -8993,14 +9025,13 @@
     "10105aa9": {
      "gra": "t63035p0",
      "stan": "mapa",
-     "topologia": "Automat z4162",
      "post": "KU",
      "postZ": "gra"
     },
     "1dee4dac": {
      "gra": "t62675",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm38-2",
+     "topologia": "2133_kt_it102",
      "post": "KU",
      "postZ": "gra"
     },
@@ -9040,7 +9071,6 @@
     "19535187": {
      "gra": "t62670",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm38-2",
      "post": "KU",
      "postZ": "gra"
     },
@@ -9053,6 +9083,7 @@
     "ae65493c": {
      "gra": "Automat 2133_Ku_J101-2",
      "stan": "mapa",
+     "topologia": "2133_kt_it101",
      "post": "KU",
      "postZ": "gra"
     },
@@ -9072,7 +9103,6 @@
     "c51eacfd": {
      "gra": "t62669",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_J101-2",
      "post": "KU",
      "postZ": "gra"
     },
@@ -9085,28 +9115,24 @@
     "d85d3a68": {
      "gra": "t62687",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm45-2",
      "post": "KU",
      "postZ": "gra"
     },
     "685c4767": {
      "gra": "t62685",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm45-2",
      "post": "KU",
      "postZ": "gra"
     },
     "71ee0b66": {
      "gra": "t62686",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm45-2",
      "post": "KU",
      "postZ": "gra"
     },
     "c1b16f10": {
      "gra": "t62688",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm45-2",
      "post": "KU",
      "postZ": "gra"
     },
@@ -9119,7 +9145,6 @@
     "fb2eae70": {
      "gra": "t62694",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm45-2",
      "post": "KU",
      "postZ": "gra"
     },
@@ -9144,35 +9169,30 @@
     "278b96f3": {
      "gra": "t63379",
      "stan": "mapa",
-     "topologia": "Automat z4198",
      "post": "KU",
      "postZ": "gra"
     },
     "6e29352a": {
      "gra": "t63378",
      "stan": "mapa",
-     "topologia": "Automat z4198",
      "post": "KU",
      "postZ": "gra"
     },
     "d1bac590": {
      "gra": "t63398",
      "stan": "mapa",
-     "topologia": "Automat z4198",
      "post": "KU",
      "postZ": "gra"
     },
     "d9299dca": {
      "gra": "t63095",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_U-2",
      "post": "KU",
      "postZ": "gra"
     },
     "1c5fd87e": {
      "gra": "t63427",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_U-2",
      "post": "KU",
      "postZ": "gra"
     },
@@ -9191,77 +9211,66 @@
     "9b3aa00d": {
      "gra": "t63084",
      "stan": "mapa",
-     "topologia": "Automat z4116",
      "post": "KU",
      "postZ": "gra"
     },
     "db5135a8": {
      "gra": "t63067",
      "stan": "mapa",
-     "topologia": "Automat z4116",
      "post": "KU",
      "postZ": "gra"
     },
     "f6e37664": {
      "gra": "t63065",
      "stan": "mapa",
-     "topologia": "Automat z4116",
      "post": "KU",
      "postZ": "gra"
     },
     "f89c090d": {
      "gra": "t63066",
      "stan": "mapa",
-     "topologia": "Automat z4116",
      "post": "KU",
      "postZ": "gra"
     },
     "aa497a0d": {
      "gra": "t63064",
      "stan": "mapa",
-     "topologia": "Automat z4116",
      "post": "KU",
      "postZ": "gra"
     },
     "99afd894": {
      "gra": "t62695",
      "stan": "mapa",
-     "topologia": "Automat z4116",
      "post": "KU",
      "postZ": "gra"
     },
     "e89c91e8": {
      "gra": "t62696",
      "stan": "mapa",
-     "topologia": "Automat z4116",
      "post": "KU",
      "postZ": "gra"
     },
     "c4cc76de": {
      "gra": "t63346",
      "stan": "mapa",
-     "topologia": "Automat z4193",
      "post": "KU",
      "postZ": "gra"
     },
     "4f945e02": {
      "gra": "t63094",
      "stan": "mapa",
-     "topologia": "Automat z4193",
      "post": "KU",
      "postZ": "gra"
     },
     "8ac1f4be": {
      "gra": "t63384",
      "stan": "mapa",
-     "topologia": "Automat z4193",
      "post": "KU",
      "postZ": "gra"
     },
     "bc647aae": {
      "gra": "t63385",
      "stan": "mapa",
-     "topologia": "Automat z4193",
      "post": "KU",
      "postZ": "gra"
     },
@@ -9274,7 +9283,6 @@
     "b57341c1": {
      "gra": "t63385",
      "stan": "mapa",
-     "topologia": "Automat z4200",
      "post": "KU",
      "postZ": "gra"
     },
@@ -9287,35 +9295,30 @@
     "6fc39366": {
      "gra": "t62852",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm35-2",
      "post": "KU",
      "postZ": "gra"
     },
     "d6ab427d": {
      "gra": "t62806",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm41-2",
      "post": "KU",
      "postZ": "gra"
     },
     "82d3eb0c": {
      "gra": "t62804",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm41-2",
      "post": "KU",
      "postZ": "gra"
     },
     "9e4e24a6": {
      "gra": "t62805",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm41-2",
      "post": "KU",
      "postZ": "gra"
     },
     "1730b177": {
      "gra": "t62808",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm41-2",
      "post": "KU",
      "postZ": "gra"
     },
@@ -9328,7 +9331,6 @@
     "6e3b7c91": {
      "gra": "t62827",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm41-2",
      "post": "KU",
      "postZ": "gra"
     },
@@ -9341,56 +9343,48 @@
     "c53021ff": {
      "gra": "t62829",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm51-2",
      "post": "KU",
      "postZ": "gra"
     },
     "e1d8f1d2": {
      "gra": "t62830",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm51-2",
      "post": "KU",
      "postZ": "gra"
     },
     "0f3b2569": {
      "gra": "t63068",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm51-2",
      "post": "KU",
      "postZ": "gra"
     },
     "d4ad1fe8": {
      "gra": "t63070",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm51-2",
      "post": "KU",
      "postZ": "gra"
     },
     "070db830": {
      "gra": "t63069",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm51-2",
      "post": "KU",
      "postZ": "gra"
     },
     "32da304d": {
      "gra": "t63079",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm51-2",
      "post": "KU",
      "postZ": "gra"
     },
     "0cb40acb": {
      "gra": "t63086",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm51-2",
      "post": "KU",
      "postZ": "gra"
     },
     "245a93dd": {
      "gra": "t63087",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm51-2",
      "post": "KU",
      "postZ": "gra"
     },
@@ -9403,6 +9397,7 @@
     "d7081d22": {
      "gra": "Automat 2133_Ku_Tm35-2",
      "stan": "mapa",
+     "topologia": "2133_kt_it103",
      "post": "KU",
      "postZ": "gra"
     },
@@ -9421,7 +9416,6 @@
     "aa9f25c9": {
      "gra": "t62816",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm35-2",
      "post": "KU",
      "postZ": "gra"
     },
@@ -9434,28 +9428,24 @@
     "c3b2575b": {
      "gra": "t62816",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm36-2",
      "post": "KU",
      "postZ": "gra"
     },
     "023f4437": {
      "gra": "t62814",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm44-2",
      "post": "KU",
      "postZ": "gra"
     },
     "f355ee03": {
      "gra": "t62813",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm44-2",
      "post": "KU",
      "postZ": "gra"
     },
     "fb44cdde": {
      "gra": "t62821",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm44-2",
      "post": "KU",
      "postZ": "gra"
     },
@@ -9474,63 +9464,54 @@
     "3ecaf146": {
      "gra": "t62824",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm52-2",
      "post": "KU",
      "postZ": "gra"
     },
     "2900e9ce": {
      "gra": "t62826",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm52-2",
      "post": "KU",
      "postZ": "gra"
     },
     "70042cce": {
      "gra": "t63071",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm52-2",
      "post": "KU",
      "postZ": "gra"
     },
     "5cd5ef0f": {
      "gra": "t63073",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm52-2",
      "post": "KU",
      "postZ": "gra"
     },
     "6539a344": {
      "gra": "t63072",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm52-2",
      "post": "KU",
      "postZ": "gra"
     },
     "bd436288": {
      "gra": "t63074",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm52-2",
      "post": "KU",
      "postZ": "gra"
     },
     "b5e1b875": {
      "gra": "t63082",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm52-2",
      "post": "KU",
      "postZ": "gra"
     },
     "24294383": {
      "gra": "t63083",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm52-2",
      "post": "KU",
      "postZ": "gra"
     },
     "7ed4c897": {
      "gra": "t63092",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm52-2",
      "post": "KU",
      "postZ": "gra"
     },
@@ -9543,7 +9524,6 @@
     "7422aac2": {
      "gra": "t62820",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm44-2",
      "post": "KU",
      "postZ": "gra"
     },
@@ -9556,7 +9536,6 @@
     "1489ebc6": {
      "gra": "t62822",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm44-2",
      "post": "KU",
      "postZ": "gra"
     },
@@ -9569,14 +9548,14 @@
     "e5d0afd4": {
      "gra": "t62817",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm36-2",
+     "topologia": "2133_kt_it105",
      "post": "KU",
      "postZ": "gra"
     },
     "0bcc678b": {
      "gra": "t62851",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm36-2",
+     "topologia": "2133_kt_it105",
      "post": "KU",
      "postZ": "gra"
     },
@@ -9589,104 +9568,102 @@
     "d7ac3bf9": {
      "gra": "2133_kt_it105",
      "stan": "mapa",
+     "podzial": {
+      "punkty": [
+       [
+        2868,
+        2768
+       ]
+      ],
+      "obwody": [
+       "2133_kt_it105",
+       "2133_kt_iz624"
+      ]
+     },
      "post": "KU",
      "postZ": "gra"
     },
     "e66fbdab": {
      "gra": "t63057",
      "stan": "mapa",
-     "topologia": "Automat z4162",
      "post": "KU",
      "postZ": "gra"
     },
     "cce05185": {
      "gra": "t63044p1",
      "stan": "mapa",
-     "topologia": "Automat z4162",
      "post": "KU",
      "postZ": "gra"
     },
     "f393e061": {
      "gra": "t63044p0",
      "stan": "mapa",
-     "topologia": "Automat z4162",
      "post": "KU",
      "postZ": "gra"
     },
     "5a6b4215": {
      "gra": "t63040",
      "stan": "mapa",
-     "topologia": "Automat z4162",
      "post": "KU",
      "postZ": "gra"
     },
     "99be2fdc": {
      "gra": "t63098",
      "stan": "mapa",
-     "topologia": "Automat z4162",
      "post": "KU",
      "postZ": "gra"
     },
     "3f38fc63": {
      "gra": "t63099",
      "stan": "mapa",
-     "topologia": "Automat z4162",
      "post": "KU",
      "postZ": "gra"
     },
     "101a2447": {
      "gra": "t63101",
      "stan": "mapa",
-     "topologia": "Automat z4162",
      "post": "KU",
      "postZ": "gra"
     },
     "1a13b51d": {
      "gra": "t63100",
      "stan": "mapa",
-     "topologia": "Automat z4162",
      "post": "KU",
      "postZ": "gra"
     },
     "780614ea": {
      "gra": "t63102",
      "stan": "mapa",
-     "topologia": "Automat z4162",
      "post": "KU",
      "postZ": "gra"
     },
     "6ed97ce3": {
      "gra": "t63314",
      "stan": "mapa",
-     "topologia": "Automat z4162",
      "post": "KU",
      "postZ": "gra"
     },
     "14d2ba49": {
      "gra": "t63314",
      "stan": "mapa",
-     "topologia": "Automat z4162",
      "post": "KU",
      "postZ": "gra"
     },
     "beae7968": {
      "gra": "t63314",
      "stan": "mapa",
-     "topologia": "Automat z4162",
      "post": "KU",
      "postZ": "gra"
     },
     "0555bccb": {
      "gra": "t63314",
      "stan": "mapa",
-     "topologia": "Automat z4185",
      "post": "KU",
      "postZ": "gra"
     },
     "5367210e": {
      "gra": "t63040",
      "stan": "mapa",
-     "topologia": "Automat z4162",
      "post": "KU",
      "postZ": "gra"
     },
@@ -9699,74 +9676,55 @@
     "af99d56e": {
      "gra": "t63039",
      "stan": "mapa",
-     "topologia": "Automat z144247",
      "post": "KU",
      "postZ": "gra"
     },
     "215e216e": {
      "gra": "t63039",
      "stan": "mapa",
-     "topologia": "Automat z144247",
      "post": "KU",
      "postZ": "gra"
     },
     "9b115dbf": {
      "gra": "t63045",
      "stan": "mapa",
-     "topologia": "Automat z144247",
      "post": "KU",
      "postZ": "gra"
     },
     "d89beb11": {
      "gra": "t63046",
      "stan": "mapa",
-     "topologia": "Automat z144247",
      "post": "KU",
      "postZ": "gra"
     },
     "2df51ee2": {
      "gra": "t63042",
      "stan": "mapa",
-     "topologia": "Automat z4162",
      "post": "KU",
      "postZ": "gra"
     },
     "0efdc411": {
      "gra": "t63031p1",
      "stan": "mapa",
-     "topologia": "Automat z4162",
      "post": "KU",
      "postZ": "gra"
     },
     "579f636b": {
      "gra": "t63031p0",
      "stan": "mapa",
-     "topologia": "Automat z4161",
      "post": "KU",
      "postZ": "gra"
     },
     "46533e6f": {
      "gra": "t63032",
      "stan": "mapa",
-     "topologia": "Automat z4161",
      "post": "KU",
      "postZ": "gra"
     },
     "d6931226": {
      "gra": "t63029",
      "stan": "mapa",
-     "podzial": {
-      "punkty": [
-       [
-        3864,
-        2096
-       ]
-      ],
-      "obwody": [
-       "Automat z4161",
-       "Automat z4158"
-      ]
-     },
+     "topologia": "2133_kt_it110",
      "post": "KU",
      "postZ": "gra"
     },
@@ -9776,21 +9734,11 @@
      "podzial": {
       "punkty": [
        [
-        3688,
-        2096
-       ],
-       [
-        3472,
-        2096
-       ],
-       [
         2680,
         2096
        ]
       ],
       "obwody": [
-       "Automat z4158",
-       "Automat 2133_Ku_J110-2",
        "2133_kt_it110",
        "2133_kt_iz620"
       ]
@@ -9804,7 +9752,7 @@
      "podzial": {
       "punkty": [
        [
-        2512,
+        2504,
         2096
        ],
        [
@@ -9824,7 +9772,6 @@
     "39a8b81b": {
      "gra": "t63033",
      "stan": "mapa",
-     "topologia": "Automat z4161",
      "post": "KU",
      "postZ": "gra"
     },
@@ -9837,7 +9784,6 @@
     "9e04e3b4": {
      "gra": "t63033",
      "stan": "mapa",
-     "topologia": "Automat z4158",
      "post": "KU",
      "postZ": "gra"
     },
@@ -9891,42 +9837,36 @@
     "5c6c132d": {
      "gra": "t63022",
      "stan": "mapa",
-     "topologia": "Automat z4158",
      "post": "KU",
      "postZ": "gra"
     },
     "fda5e55b": {
      "gra": "t63023",
      "stan": "mapa",
-     "topologia": "Automat z4158",
      "post": "KU",
      "postZ": "gra"
     },
     "dacaa5d2": {
      "gra": "t63024",
      "stan": "mapa",
-     "topologia": "Automat z4158",
      "post": "KU",
      "postZ": "gra"
     },
     "54279e6a": {
      "gra": "t63034",
      "stan": "mapa",
-     "topologia": "Automat z4158",
      "post": "KU",
      "postZ": "gra"
     },
     "4b40f867": {
      "gra": "t63054p0",
      "stan": "mapa",
-     "topologia": "Automat z4158",
      "post": "KU",
      "postZ": "gra"
     },
     "916e294d": {
      "gra": "t63054p1",
      "stan": "mapa",
-     "topologia": "Automat z4158",
      "post": "KU",
      "postZ": "gra"
     },
@@ -9939,18 +9879,7 @@
     "95caf7de": {
      "gra": "t63020",
      "stan": "mapa",
-     "podzial": {
-      "punkty": [
-       [
-        3680,
-        1520
-       ]
-      ],
-      "obwody": [
-       "Automat z4158",
-       "Automat 2133_Ku_J110-2"
-      ]
-     },
+     "topologia": "2133_kt_it110",
      "post": "KU",
      "postZ": "gra"
     },
@@ -9960,16 +9889,11 @@
      "podzial": {
       "punkty": [
        [
-        3472,
-        1520
-       ],
-       [
         2728,
         1520
        ]
       ],
       "obwody": [
-       "Automat 2133_Ku_J110-2",
        "2133_kt_it110",
        "2133_kt_iz620"
       ]
@@ -9987,7 +9911,7 @@
         1520
        ],
        [
-        2552,
+        2544,
         1520
        ]
       ],
@@ -10003,71 +9927,44 @@
     "c147e3bc": {
      "gra": "t63025",
      "stan": "mapa",
-     "topologia": "Automat z4158",
      "post": "KU",
      "postZ": "gra"
     },
     "f8242be4": {
      "gra": "t63025",
      "stan": "mapa",
-     "topologia": "Automat z4158",
      "post": "KU",
      "postZ": "gra"
     },
     "debb51a5": {
      "gra": "t63025",
      "stan": "mapa",
-     "topologia": "Automat z4158",
      "post": "KU",
      "postZ": "gra"
     },
     "659e89c3": {
      "gra": "t63025",
      "stan": "mapa",
-     "topologia": "Automat z4158",
      "post": "KU",
      "postZ": "gra"
     },
     "8bcd181e": {
      "gra": "t63026",
      "stan": "mapa",
-     "topologia": "Automat z4158",
      "post": "KU",
      "postZ": "gra"
     },
     "d2d3dbb4": {
      "gra": "t63021",
      "stan": "mapa",
-     "podzial": {
-      "punkty": [
-       [
-        3656,
-        1424
-       ]
-      ],
-      "obwody": [
-       "Automat z4158",
-       "Automat 2133_Ku_J110-2"
-      ]
-     },
+     "topologia": "2133_kt_it110",
      "post": "KU",
      "postZ": "gra"
     },
     "3f63bbb5": {
      "gra": "2133_kt_it108",
      "stan": "mapa",
-     "podzial": {
-      "punkty": [
-       [
-        3416,
-        1424
-       ]
-      ],
-      "obwody": [
-       "Automat 2133_Ku_J110-2",
-       "2133_kt_it110"
-      ]
-     },
+     "topologia": "2133_kt_it110",
      "post": "KU",
      "postZ": "gra"
     },
@@ -10111,7 +10008,6 @@
     "89414bf6": {
      "gra": "t63027",
      "stan": "mapa",
-     "topologia": "Automat z4158",
      "post": "KU",
      "postZ": "gra"
     },
@@ -10124,49 +10020,44 @@
     "f84fcca1": {
      "gra": "t63027",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_J110-2",
      "post": "KU",
      "postZ": "gra"
     },
     "ffdfa040": {
      "gra": "t63027",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_J110-2",
      "post": "KU",
      "postZ": "gra"
     },
     "5df6e5b2": {
      "gra": "t63028",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_J110-2",
      "post": "KU",
      "postZ": "gra"
     },
     "71ff90f9": {
      "gra": "t62946",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_J110-2",
      "post": "KU",
      "postZ": "gra"
     },
     "5aaff780": {
      "gra": "t62947",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_J110-2",
      "post": "KU",
      "postZ": "gra"
     },
     "bcadbf33": {
      "gra": "t62840",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_J107-2",
+     "topologia": "2133_kt_it107",
      "post": "KU",
      "postZ": "gra"
     },
     "df8fb11b": {
      "gra": "t62832",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_J107-2",
+     "topologia": "2133_kt_it107",
      "post": "KU",
      "postZ": "gra"
     },
@@ -10205,7 +10096,6 @@
     "cea568f9": {
      "gra": "t62834",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_J107-2",
      "post": "KU",
      "postZ": "gra"
     },
@@ -10218,21 +10108,18 @@
     "7a494add": {
      "gra": "t62838",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_J107-2",
      "post": "KU",
      "postZ": "gra"
     },
     "6a6edcdf": {
      "gra": "t62842",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_J107-2",
      "post": "KU",
      "postZ": "gra"
     },
     "6a293bde": {
      "gra": "t62843",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm40-1",
      "post": "KU",
      "postZ": "gra"
     },
@@ -10245,56 +10132,48 @@
     "ce8510e1": {
      "gra": "t62845",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm53-2",
      "post": "KU",
      "postZ": "gra"
     },
     "be210b0e": {
      "gra": "t62846",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm53-2",
      "post": "KU",
      "postZ": "gra"
     },
     "aff0fed3": {
      "gra": "t63075",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm53-2",
      "post": "KU",
      "postZ": "gra"
     },
     "6e760f91": {
      "gra": "t63077",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm53-2",
      "post": "KU",
      "postZ": "gra"
     },
     "0ca5da18": {
      "gra": "t63076",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm53-2",
      "post": "KU",
      "postZ": "gra"
     },
     "1b0b3fbd": {
      "gra": "t63078",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm53-2",
      "post": "KU",
      "postZ": "gra"
     },
     "dd0b40c2": {
      "gra": "t63080",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm53-2",
      "post": "KU",
      "postZ": "gra"
     },
     "767969a2": {
      "gra": "t63081",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm53-2",
      "post": "KU",
      "postZ": "gra"
     },
@@ -10307,7 +10186,7 @@
     "76d6242b": {
      "gra": "t62864",
      "stan": "mapa",
-     "topologia": "Automat z4137",
+     "topologia": "2133_kt_it109",
      "post": "KU",
      "postZ": "gra"
     },
@@ -10340,34 +10219,32 @@
     "a990cac1": {
      "gra": "t62863",
      "stan": "mapa",
-     "topologia": "Automat z4137",
      "post": "KU",
      "postZ": "gra"
     },
     "bf0075f3": {
      "gra": "t62853",
      "stan": "mapa",
-     "topologia": "Automat z4137",
      "post": "KU",
      "postZ": "gra"
     },
     "ecb9f1bb": {
      "gra": "t62860",
      "stan": "mapa",
-     "topologia": "Automat z4137",
      "post": "KU",
      "postZ": "gra"
     },
     "6ed89f74": {
      "gra": "t62865",
      "stan": "mapa",
-     "topologia": "Automat z4137",
+     "topologia": "2133_kt_it111",
      "post": "KU",
      "postZ": "gra"
     },
     "cdc96d29": {
      "gra": "Automat z4137",
      "stan": "mapa",
+     "topologia": "2133_kt_it111",
      "post": "KU",
      "postZ": "gra"
     },
@@ -10414,7 +10291,6 @@
     "429be6b8": {
      "gra": "t62858",
      "stan": "mapa",
-     "topologia": "Automat z4137",
      "post": "KU",
      "postZ": "gra"
     },
@@ -10469,7 +10345,7 @@
     "26a3be5b": {
      "gra": "t62944",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_J110-2",
+     "topologia": "2133_kt_it110",
      "post": "KU",
      "postZ": "gra"
     },
@@ -10502,7 +10378,6 @@
     "1ff0a881": {
      "gra": "t62959",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_J110-2",
      "post": "KU",
      "postZ": "gra"
     },
@@ -10515,7 +10390,6 @@
     "725230c1": {
      "gra": "t62959",
      "stan": "mapa",
-     "topologia": "Automat z4147",
      "post": "KU",
      "postZ": "gra"
     },
@@ -10528,30 +10402,35 @@
     "614d5aa9": {
      "gra": "t62792",
      "stan": "mapa",
+     "topologia": "2133_kt_iz612",
      "post": "KU",
      "postZ": "gra"
     },
     "c2e773fc": {
      "gra": "t62788",
      "stan": "mapa",
+     "topologia": "2133_kt_iz612",
      "post": "KU",
      "postZ": "gra"
     },
     "1d5f37a0": {
      "gra": "t62788",
      "stan": "mapa",
+     "topologia": "2133_kt_iz612",
      "post": "KU",
      "postZ": "gra"
     },
     "538f4f18": {
      "gra": "t62788",
      "stan": "mapa",
+     "topologia": "2133_kt_iz612",
      "post": "KU",
      "postZ": "gra"
     },
     "542bc614": {
      "gra": "t62788",
      "stan": "mapa",
+     "topologia": "2133_kt_iz612",
      "post": "KU",
      "postZ": "gra"
     },
@@ -10637,18 +10516,21 @@
     "5894c0f7": {
      "gra": "t62774",
      "stan": "mapa",
+     "topologia": "2133_kt_iz606/607",
      "post": "KU",
      "postZ": "gra"
     },
     "c2e54bdb": {
      "gra": "t62773",
      "stan": "mapa",
+     "topologia": "2133_kt_iz606/607",
      "post": "KU",
      "postZ": "gra"
     },
     "e5b69009": {
      "gra": "t62799",
      "stan": "mapa",
+     "topologia": "2133_ku_it7",
      "post": "KU",
      "postZ": "gra"
     },
@@ -10700,7 +10582,7 @@
     "e9657ab3": {
      "gra": "t62803",
      "stan": "mapa",
-     "topologia": "2133_ku_it5",
+     "topologia": "2133_kt_iz603",
      "post": "KU",
      "postZ": "gra"
     },
@@ -10768,6 +10650,7 @@
     "01bbaff8": {
      "gra": "2133_ku_iz520",
      "stan": "mapa",
+     "topologia": "2133_ku_it9",
      "post": "KU",
      "postZ": "gra"
     },
@@ -11231,6 +11114,7 @@
     "8d0301c6": {
      "gra": "2133_ku_it1a",
      "stan": "mapa",
+     "topologia": "2133_ku_iz505/506",
      "post": "KU",
      "postZ": "gra"
     },
@@ -11692,20 +11576,21 @@
     "492914e5": {
      "gra": "t62727",
      "stan": "mapa",
-     "topologia": "2133_ku_it8",
+     "topologia": "2133_kt_iz601/602",
      "post": "KU",
      "postZ": "gra"
     },
     "11c2260b": {
      "gra": "t62727",
      "stan": "mapa",
-     "topologia": "2133_ku_it8",
+     "topologia": "2133_kt_iz601/602",
      "post": "KU",
      "postZ": "gra"
     },
     "2ba3cf12": {
      "gra": "2133_ku_it8",
      "stan": "mapa",
+     "topologia": "2133_kt_iz601/602",
      "post": "KU",
      "postZ": "gra"
     },
@@ -11772,11 +11657,11 @@
       "punkty": [
        [
         1928,
-        1296
+        1280
        ],
        [
         1928,
-        1912
+        1904
        ]
       ],
       "obwody": [
@@ -12177,35 +12062,30 @@
     "4ee547d2": {
      "gra": "t62952",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm30-2",
      "post": "KU",
      "postZ": "gra"
     },
     "e31d2c71": {
      "gra": "t62951",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm30-2",
      "post": "KU",
      "postZ": "gra"
     },
     "3c498c16": {
      "gra": "t62950",
      "stan": "mapa",
-     "topologia": "Automat z4147",
      "post": "KU",
      "postZ": "gra"
     },
     "052c9b4f": {
      "gra": "t62949",
      "stan": "mapa",
-     "topologia": "Automat z4147",
      "post": "KU",
      "postZ": "gra"
     },
     "8c7973ba": {
      "gra": "t62957",
      "stan": "mapa",
-     "topologia": "Automat z4147",
      "post": "KU",
      "postZ": "gra"
     },
@@ -12266,28 +12146,24 @@
     "ff01e937": {
      "gra": "t63050",
      "stan": "mapa",
-     "topologia": "Automat z144247",
      "post": "KU",
      "postZ": "gra"
     },
     "0d4a16ec": {
      "gra": "t63056p0",
      "stan": "mapa",
-     "topologia": "Automat z4163",
      "post": "KU",
      "postZ": "gra"
     },
     "6f61cca7": {
      "gra": "t63056p1",
      "stan": "mapa",
-     "topologia": "Automat z4163",
      "post": "KU",
      "postZ": "gra"
     },
     "12db4aa7": {
      "gra": "t63103",
      "stan": "mapa",
-     "topologia": "Automat z4163",
      "post": "KU",
      "postZ": "gra"
     },
@@ -12312,77 +12188,66 @@
     "09130ed2": {
      "gra": "t63105",
      "stan": "mapa",
-     "topologia": "Automat z4163",
      "post": "KU",
      "postZ": "gra"
     },
     "6911780f": {
      "gra": "t63106",
      "stan": "mapa",
-     "topologia": "Automat z4163",
      "post": "KU",
      "postZ": "gra"
     },
     "1426aaca": {
      "gra": "t63104",
      "stan": "mapa",
-     "topologia": "Automat z4163",
      "post": "KU",
      "postZ": "gra"
     },
     "c4bcbd86": {
      "gra": "t63104",
      "stan": "mapa",
-     "topologia": "Automat z4163",
      "post": "KU",
      "postZ": "gra"
     },
     "ddc46989": {
      "gra": "t63104",
      "stan": "mapa",
-     "topologia": "Automat z4163",
      "post": "KU",
      "postZ": "gra"
     },
     "3661b859": {
      "gra": "t63104",
      "stan": "mapa",
-     "topologia": "Automat z4163",
      "post": "KU",
      "postZ": "gra"
     },
     "ea918b30": {
      "gra": "t63108",
      "stan": "mapa",
-     "topologia": "Automat z4163",
      "post": "KU",
      "postZ": "gra"
     },
     "9ece203b": {
      "gra": "t63110",
      "stan": "mapa",
-     "topologia": "Automat z4163",
      "post": "KU",
      "postZ": "gra"
     },
     "4eb0e6eb": {
      "gra": "t63109",
      "stan": "mapa",
-     "topologia": "Automat z4163",
      "post": "KU",
      "postZ": "gra"
     },
     "29f20092": {
      "gra": "t63111",
      "stan": "mapa",
-     "topologia": "Automat z4163",
      "post": "KU",
      "postZ": "gra"
     },
     "3c57e2e0": {
      "gra": "t63340",
      "stan": "mapa",
-     "topologia": "Automat z4163",
      "post": "KU",
      "postZ": "gra"
     },
@@ -12395,147 +12260,126 @@
     "7b70ec50": {
      "gra": "t63107",
      "stan": "mapa",
-     "topologia": "Automat z4163",
      "post": "KU",
      "postZ": "gra"
     },
     "e5f26135": {
      "gra": "t63117",
      "stan": "mapa",
-     "topologia": "Automat z4163",
      "post": "KU",
      "postZ": "gra"
     },
     "7afa90ce": {
      "gra": "t63118",
      "stan": "mapa",
-     "topologia": "Automat z4163",
      "post": "KU",
      "postZ": "gra"
     },
     "51c89ba7": {
      "gra": "t63119",
      "stan": "mapa",
-     "topologia": "Automat z4163",
      "post": "KU",
      "postZ": "gra"
     },
     "7a5b2496": {
      "gra": "t63122",
      "stan": "mapa",
-     "topologia": "Automat z4163",
      "post": "KU",
      "postZ": "gra"
     },
     "8b2f9d00": {
      "gra": "t63120",
      "stan": "mapa",
-     "topologia": "Automat z4163",
      "post": "KU",
      "postZ": "gra"
     },
     "38eba44d": {
      "gra": "t63121",
      "stan": "mapa",
-     "topologia": "Automat z4163",
      "post": "KU",
      "postZ": "gra"
     },
     "a51f3e96": {
      "gra": "t63342",
      "stan": "mapa",
-     "topologia": "Automat z4163",
      "post": "KU",
      "postZ": "gra"
     },
     "61faeba0": {
      "gra": "t63336",
      "stan": "mapa",
-     "topologia": "Automat z4163",
      "post": "KU",
      "postZ": "gra"
     },
     "ac8c00d0": {
      "gra": "t63336",
      "stan": "mapa",
-     "topologia": "Automat z4163",
      "post": "KU",
      "postZ": "gra"
     },
     "b0d7bd47": {
      "gra": "t63336",
      "stan": "mapa",
-     "topologia": "Automat z4163",
      "post": "KU",
      "postZ": "gra"
     },
     "634eb813": {
      "gra": "t63336",
      "stan": "mapa",
-     "topologia": "Automat z4185",
      "post": "KU",
      "postZ": "gra"
     },
     "4e688422": {
      "gra": "t63112",
      "stan": "mapa",
-     "topologia": "Automat z4163",
      "post": "KU",
      "postZ": "gra"
     },
     "da2057e9": {
      "gra": "t63112",
      "stan": "mapa",
-     "topologia": "Automat z4163",
      "post": "KU",
      "postZ": "gra"
     },
     "38bfcf0f": {
      "gra": "t63112",
      "stan": "mapa",
-     "topologia": "Automat z4163",
      "post": "KU",
      "postZ": "gra"
     },
     "df10c392": {
      "gra": "t63112",
      "stan": "mapa",
-     "topologia": "Automat z4163",
      "post": "KU",
      "postZ": "gra"
     },
     "4cdeb6af": {
      "gra": "t63113",
      "stan": "mapa",
-     "topologia": "Automat z4163",
      "post": "KU",
      "postZ": "gra"
     },
     "24a4766b": {
      "gra": "t63115",
      "stan": "mapa",
-     "topologia": "Automat z4163",
      "post": "KU",
      "postZ": "gra"
     },
     "a691f022": {
      "gra": "t63114",
      "stan": "mapa",
-     "topologia": "Automat z4163",
      "post": "KU",
      "postZ": "gra"
     },
     "a7c522e2": {
      "gra": "t63116",
      "stan": "mapa",
-     "topologia": "Automat z4163",
      "post": "KU",
      "postZ": "gra"
     },
     "e74a6ecb": {
      "gra": "t63341",
      "stan": "mapa",
-     "topologia": "Automat z4163",
      "post": "KU",
      "postZ": "gra"
     },
@@ -12548,91 +12392,78 @@
     "df3aa999": {
      "gra": "t63334",
      "stan": "mapa",
-     "topologia": "Automat z4185",
      "post": "KU",
      "postZ": "gra"
     },
     "4ddacffc": {
      "gra": "t63333",
      "stan": "mapa",
-     "topologia": "Automat z4185",
      "post": "KU",
      "postZ": "gra"
     },
     "521a62f2": {
      "gra": "t63338",
      "stan": "mapa",
-     "topologia": "Automat z4185",
      "post": "KU",
      "postZ": "gra"
     },
     "7d511ce5": {
      "gra": "t63337",
      "stan": "mapa",
-     "topologia": "Automat z4185",
      "post": "KU",
      "postZ": "gra"
     },
     "25f6328a": {
      "gra": "t63337",
      "stan": "mapa",
-     "topologia": "Automat z4185",
      "post": "KU",
      "postZ": "gra"
     },
     "33dc6149": {
      "gra": "t63337",
      "stan": "mapa",
-     "topologia": "Automat z4185",
      "post": "KU",
      "postZ": "gra"
     },
     "e302d862": {
      "gra": "t63337",
      "stan": "mapa",
-     "topologia": "Automat z4185",
      "post": "KU",
      "postZ": "gra"
     },
     "68cecb29": {
      "gra": "t63316",
      "stan": "mapa",
-     "topologia": "Automat z4185",
      "post": "KU",
      "postZ": "gra"
     },
     "13574459": {
      "gra": "t63331",
      "stan": "mapa",
-     "topologia": "Automat z4185",
      "post": "KU",
      "postZ": "gra"
     },
     "dbdcc4f3": {
      "gra": "t63332",
      "stan": "mapa",
-     "topologia": "Automat z4185",
      "post": "KU",
      "postZ": "gra"
     },
     "f6673f00": {
      "gra": "t63317",
      "stan": "mapa",
-     "topologia": "Automat z4185",
      "post": "KU",
      "postZ": "gra"
     },
     "3bcf6dbe": {
      "gra": "t63319",
      "stan": "mapa",
-     "topologia": "Automat z4185",
      "post": "KU",
      "postZ": "gra"
     },
     "f5da15b0": {
      "gra": "t63318",
      "stan": "mapa",
-     "topologia": "Automat z4185",
      "post": "KU",
      "postZ": "gra"
     },
@@ -12645,28 +12476,24 @@
     "70656add": {
      "gra": "t63318",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm74-2",
      "post": "KU",
      "postZ": "gra"
     },
     "478f4799": {
      "gra": "t63318",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm74-2",
      "post": "KU",
      "postZ": "gra"
     },
     "45dfe923": {
      "gra": "t63321",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm74-2",
      "post": "KU",
      "postZ": "gra"
     },
     "7ac9a807": {
      "gra": "t63322",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm74-2",
      "post": "KU",
      "postZ": "gra"
     },
@@ -12679,84 +12506,72 @@
     "c0bf6610": {
      "gra": "t63320",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm75-2",
      "post": "KU",
      "postZ": "gra"
     },
     "48141033": {
      "gra": "t63320",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm75-2",
      "post": "KU",
      "postZ": "gra"
     },
     "f68f1781": {
      "gra": "t63349",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm75-2",
      "post": "KU",
      "postZ": "gra"
     },
     "ca771143": {
      "gra": "t63348",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm75-2",
      "post": "KU",
      "postZ": "gra"
     },
     "b25c1ee8": {
      "gra": "t63352",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm75-2",
      "post": "KU",
      "postZ": "gra"
     },
     "41e51530": {
      "gra": "t63358",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm75-2",
      "post": "KU",
      "postZ": "gra"
     },
     "f2e8cd78": {
      "gra": "t63351",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm75-2",
      "post": "KU",
      "postZ": "gra"
     },
     "5a089fb7": {
      "gra": "t63350",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm74-1",
      "post": "KU",
      "postZ": "gra"
     },
     "c9b7f3d9": {
      "gra": "t63344",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm74-1",
      "post": "KU",
      "postZ": "gra"
     },
     "93ec3095": {
      "gra": "t63343",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm74-1",
      "post": "KU",
      "postZ": "gra"
     },
     "dd311e88": {
      "gra": "t63324",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm74-1",
      "post": "KU",
      "postZ": "gra"
     },
     "4ecf9bbb": {
      "gra": "t63324",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm74-1",
      "post": "KU",
      "postZ": "gra"
     },
@@ -12823,42 +12638,36 @@
     "46733d7d": {
      "gra": "t63055p1",
      "stan": "mapa",
-     "topologia": "Automat z4165",
      "post": "KU",
      "postZ": "gra"
     },
     "530de343": {
      "gra": "t63055p0",
      "stan": "mapa",
-     "topologia": "Automat z4165",
      "post": "KU",
      "postZ": "gra"
     },
     "05636e8b": {
      "gra": "t63049",
      "stan": "mapa",
-     "topologia": "Automat z144247",
      "post": "KU",
      "postZ": "gra"
     },
     "42581f52": {
      "gra": "t63124",
      "stan": "mapa",
-     "topologia": "Automat z4165",
      "post": "KU",
      "postZ": "gra"
     },
     "af5c3d92": {
      "gra": "t63126",
      "stan": "mapa",
-     "topologia": "Automat z4165",
      "post": "KU",
      "postZ": "gra"
     },
     "c3dd83ca": {
      "gra": "t63125",
      "stan": "mapa",
-     "topologia": "Automat z4165",
      "post": "KU",
      "postZ": "gra"
     },
@@ -12871,28 +12680,24 @@
     "fdbfbe5b": {
      "gra": "t63125",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm50-2",
      "post": "KU",
      "postZ": "gra"
     },
     "062b1b4e": {
      "gra": "t63125",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm50-2",
      "post": "KU",
      "postZ": "gra"
     },
     "34ffb064": {
      "gra": "t63123",
      "stan": "mapa",
-     "topologia": "Automat z4165",
      "post": "KU",
      "postZ": "gra"
     },
     "bcf7255b": {
      "gra": "t63128",
      "stan": "mapa",
-     "topologia": "Automat z4165",
      "post": "KU",
      "postZ": "gra"
     },
@@ -12905,91 +12710,78 @@
     "2e730d16": {
      "gra": "t63145",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "f49195b9": {
      "gra": "t63129",
      "stan": "mapa",
-     "topologia": "Automat z4165",
      "post": "KU",
      "postZ": "gra"
     },
     "b1f94b3c": {
      "gra": "t63130",
      "stan": "mapa",
-     "topologia": "Automat z4165",
      "post": "KU",
      "postZ": "gra"
     },
     "7d2e9559": {
      "gra": "t63133",
      "stan": "mapa",
-     "topologia": "Automat z4165",
      "post": "KU",
      "postZ": "gra"
     },
     "a05f201c": {
      "gra": "t63133",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm74-2",
      "post": "KU",
      "postZ": "gra"
     },
     "b4ec91a6": {
      "gra": "t63133",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm74-2",
      "post": "KU",
      "postZ": "gra"
     },
     "069f3189": {
      "gra": "t63133",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm74-2",
      "post": "KU",
      "postZ": "gra"
     },
     "ef2c950c": {
      "gra": "t63134",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm74-2",
      "post": "KU",
      "postZ": "gra"
     },
     "2440fc31": {
      "gra": "t63136",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm74-2",
      "post": "KU",
      "postZ": "gra"
     },
     "c05df2be": {
      "gra": "t63135",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm74-2",
      "post": "KU",
      "postZ": "gra"
     },
     "5ac7e306": {
      "gra": "t63137",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm74-2",
      "post": "KU",
      "postZ": "gra"
     },
     "832f081d": {
      "gra": "t63329",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm74-2",
      "post": "KU",
      "postZ": "gra"
     },
     "1be33f71": {
      "gra": "t63327",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm74-2",
      "post": "KU",
      "postZ": "gra"
     },
@@ -13002,182 +12794,156 @@
     "4ec4334a": {
      "gra": "t63181",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm76-1",
      "post": "KU",
      "postZ": "gra"
     },
     "071b7c5e": {
      "gra": "t63183",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm76-1",
      "post": "KU",
      "postZ": "gra"
     },
     "ec6a5177": {
      "gra": "t63182",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm76-1",
      "post": "KU",
      "postZ": "gra"
     },
     "7b3bfd1d": {
      "gra": "t63186",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm76-1",
      "post": "KU",
      "postZ": "gra"
     },
     "3d16434e": {
      "gra": "t63187",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm76-1",
      "post": "KU",
      "postZ": "gra"
     },
     "cdf6a8fd": {
      "gra": "t63190",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm76-1",
      "post": "KU",
      "postZ": "gra"
     },
     "e28c9c8e": {
      "gra": "t63371",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm76-1",
      "post": "KU",
      "postZ": "gra"
     },
     "f39714c1": {
      "gra": "t63371",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm76-1",
      "post": "KU",
      "postZ": "gra"
     },
     "cd0d5397": {
      "gra": "t63371",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm76-1",
      "post": "KU",
      "postZ": "gra"
     },
     "44f74673": {
      "gra": "t63371",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm76-1",
      "post": "KU",
      "postZ": "gra"
     },
     "cedd1ba7": {
      "gra": "t63132",
      "stan": "mapa",
-     "topologia": "Automat z4165",
      "post": "KU",
      "postZ": "gra"
     },
     "7e9e1101": {
      "gra": "t63132",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm74-2",
      "post": "KU",
      "postZ": "gra"
     },
     "e78092a7": {
      "gra": "t63132",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm74-2",
      "post": "KU",
      "postZ": "gra"
     },
     "ddc183b4": {
      "gra": "t63132",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm74-2",
      "post": "KU",
      "postZ": "gra"
     },
     "d175401f": {
      "gra": "t63138",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm74-2",
      "post": "KU",
      "postZ": "gra"
     },
     "63712050": {
      "gra": "t63140",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm74-2",
      "post": "KU",
      "postZ": "gra"
     },
     "d85af5dd": {
      "gra": "t63139",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm74-2",
      "post": "KU",
      "postZ": "gra"
     },
     "d87055ea": {
      "gra": "t63141",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm74-2",
      "post": "KU",
      "postZ": "gra"
     },
     "870ed8bf": {
      "gra": "t63330",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm74-2",
      "post": "KU",
      "postZ": "gra"
     },
     "a646f8b4": {
      "gra": "t63328",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm74-2",
      "post": "KU",
      "postZ": "gra"
     },
     "df614fc3": {
      "gra": "t63328",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm74-2",
      "post": "KU",
      "postZ": "gra"
     },
     "ffbb4bd0": {
      "gra": "t63328",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm74-2",
      "post": "KU",
      "postZ": "gra"
     },
     "9807acec": {
      "gra": "t63328",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm74-2",
      "post": "KU",
      "postZ": "gra"
     },
     "45397ca6": {
      "gra": "t63323",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm74-2",
      "post": "KU",
      "postZ": "gra"
     },
     "8fed6967": {
      "gra": "t63325",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm74-2",
      "post": "KU",
      "postZ": "gra"
     },
     "9eda32b9": {
      "gra": "t63326",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm74-2",
      "post": "KU",
      "postZ": "gra"
     },
@@ -13190,7 +12956,6 @@
     "ee2a2cef": {
      "gra": "t63018",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm42-2",
      "post": "KU",
      "postZ": "gra"
     },
@@ -13203,126 +12968,108 @@
     "dceb0ca8": {
      "gra": "t63018",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm42-1",
      "post": "KU",
      "postZ": "gra"
     },
     "8cae2f0f": {
      "gra": "t63018",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm42-1",
      "post": "KU",
      "postZ": "gra"
     },
     "d285487f": {
      "gra": "t63159",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm42-1",
      "post": "KU",
      "postZ": "gra"
     },
     "8a81c2f3": {
      "gra": "t63160",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm42-1",
      "post": "KU",
      "postZ": "gra"
     },
     "d7482e43": {
      "gra": "t63155",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm50-2",
      "post": "KU",
      "postZ": "gra"
     },
     "04022a4e": {
      "gra": "t63156",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm50-2",
      "post": "KU",
      "postZ": "gra"
     },
     "a99206f9": {
      "gra": "t63367",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm76-1",
      "post": "KU",
      "postZ": "gra"
     },
     "c55da82a": {
      "gra": "t63368",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm76-1",
      "post": "KU",
      "postZ": "gra"
     },
     "ba517291": {
      "gra": "t63366",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm76-1",
      "post": "KU",
      "postZ": "gra"
     },
     "1863d744": {
      "gra": "t63189",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm76-1",
      "post": "KU",
      "postZ": "gra"
     },
     "b99d2939": {
      "gra": "t63188",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm76-1",
      "post": "KU",
      "postZ": "gra"
     },
     "640acf5d": {
      "gra": "t63210",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm76-1",
      "post": "KU",
      "postZ": "gra"
     },
     "0368b75a": {
      "gra": "t63185",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm76-1",
      "post": "KU",
      "postZ": "gra"
     },
     "02b8b8a4": {
      "gra": "t63184",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm76-1",
      "post": "KU",
      "postZ": "gra"
     },
     "a7dd360d": {
      "gra": "t63180",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm76-1",
      "post": "KU",
      "postZ": "gra"
     },
     "55fe8108": {
      "gra": "t63180",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm76-1",
      "post": "KU",
      "postZ": "gra"
     },
     "f3b0ce09": {
      "gra": "t63180",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm76-1",
      "post": "KU",
      "postZ": "gra"
     },
     "b3356f07": {
      "gra": "t63180",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
@@ -13365,203 +13112,174 @@
     "4a68949a": {
      "gra": "t63176",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "842d156a": {
      "gra": "t63153",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "d5605a1c": {
      "gra": "t63149",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "cfd5df54": {
      "gra": "t63178",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "f8f06782": {
      "gra": "t63177",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "9bbb8427": {
      "gra": "t63177",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "09786b4f": {
      "gra": "t63177",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "5f49bd0f": {
      "gra": "t63191",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "6d979925": {
      "gra": "t63149",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "48c618e3": {
      "gra": "t63148",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "05070e19": {
      "gra": "t63148",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "7bcfdbef": {
      "gra": "t63148",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "0da1cc88": {
      "gra": "t63154",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "b3bd5ef7": {
      "gra": "t63174",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "c449c0d0": {
      "gra": "t63175",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "e1615973": {
      "gra": "t63257",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "9fb7af95": {
      "gra": "t63259",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "403d327b": {
      "gra": "t63258",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "8ac72afa": {
      "gra": "t63263",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "a09af74c": {
      "gra": "t63265",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "1ecd506f": {
      "gra": "t63264",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "c7dcfbee": {
      "gra": "t63266",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "2e49da35": {
      "gra": "t63267",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "f6d103fd": {
      "gra": "t63596",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "745c9d03": {
      "gra": "t63601",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "bec55ce3": {
      "gra": "t63597",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "df539fff": {
      "gra": "t63598",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "1f8b4da9": {
      "gra": "t63151",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "74112e7d": {
      "gra": "t63142",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
@@ -13574,21 +13292,18 @@
     "c7054909": {
      "gra": "t63157",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm50-2",
      "post": "KU",
      "postZ": "gra"
     },
     "b35da69d": {
      "gra": "t63157",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm50-2",
      "post": "KU",
      "postZ": "gra"
     },
     "3f839eba": {
      "gra": "t63157",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm50-2",
      "post": "KU",
      "postZ": "gra"
     },
@@ -13601,77 +13316,66 @@
     "070f446a": {
      "gra": "t63599",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "4e38baca": {
      "gra": "t63599",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "62785554": {
      "gra": "t63599",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "2dbe85d1": {
      "gra": "t63599",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "50e6ddc8": {
      "gra": "t63615",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "2d7f04db": {
      "gra": "t63617",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "89935919": {
      "gra": "t63616",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "59a54481": {
      "gra": "t63618",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "d5ba9254": {
      "gra": "t63647",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "f7ebd3fc": {
      "gra": "t63646",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "df5e95b6": {
      "gra": "t63628",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
@@ -13702,14 +13406,12 @@
     "a09e255c": {
      "gra": "t63627",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "3b576553": {
      "gra": "t63650",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
@@ -13734,28 +13436,24 @@
     "06053e45": {
      "gra": "t63649",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "d290697a": {
      "gra": "t63619",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "af9f6f00": {
      "gra": "t63620",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "4d807f07": {
      "gra": "t63621",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
@@ -13786,28 +13484,24 @@
     "409e511d": {
      "gra": "t63623",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "3e20fcef": {
      "gra": "t63623",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "733545d7": {
      "gra": "t63623",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "07e43289": {
      "gra": "t63624",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
@@ -13880,98 +13574,84 @@
     "ce7f56ef": {
      "gra": "t63193",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "fbd714dd": {
      "gra": "t63194",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "bd851242": {
      "gra": "t63192",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "eeb4decc": {
      "gra": "t63192",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "6675ec05": {
      "gra": "t63192",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "06d60803": {
      "gra": "t63195",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "b5cab82a": {
      "gra": "t63200",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "23ad6f37": {
      "gra": "t63201",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "5d97eb1e": {
      "gra": "t63196",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "11272202": {
      "gra": "t63196",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "6e091fa4": {
      "gra": "t63196",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "ee946189": {
      "gra": "t63197",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "146222a4": {
      "gra": "t63199",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "cba32a85": {
      "gra": "t63202",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
@@ -14008,14 +13688,12 @@
     "8e6da1ac": {
      "gra": "t63203",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "f09848d9": {
      "gra": "t63204",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
@@ -14453,49 +14131,42 @@
     "448813f1": {
      "gra": "t63387",
      "stan": "mapa",
-     "topologia": "Automat z4200",
      "post": "KU",
      "postZ": "gra"
     },
     "829ee983": {
      "gra": "t63386",
      "stan": "mapa",
-     "topologia": "Automat z4200",
      "post": "KU",
      "postZ": "gra"
     },
     "1bcfe656": {
      "gra": "t63394",
      "stan": "mapa",
-     "topologia": "Automat z4200",
      "post": "KU",
      "postZ": "gra"
     },
     "7f494bda": {
      "gra": "t63089",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_W-2",
      "post": "KU",
      "postZ": "gra"
     },
     "2b9c69ce": {
      "gra": "t63409",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_W-2",
      "post": "KU",
      "postZ": "gra"
     },
     "3817e283": {
      "gra": "t63410",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_W-2",
      "post": "KU",
      "postZ": "gra"
     },
     "3c768f88": {
      "gra": "t63411",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_W-2",
      "post": "KU",
      "postZ": "gra"
     },
@@ -14508,56 +14179,48 @@
     "b36ce337": {
      "gra": "t63395",
      "stan": "mapa",
-     "topologia": "Automat z4200",
      "post": "KU",
      "postZ": "gra"
     },
     "8408203a": {
      "gra": "t63395",
      "stan": "mapa",
-     "topologia": "Automat z4200",
      "post": "KU",
      "postZ": "gra"
     },
     "10a13436": {
      "gra": "t63395",
      "stan": "mapa",
-     "topologia": "Automat z4200",
      "post": "KU",
      "postZ": "gra"
     },
     "3938fa79": {
      "gra": "t63395",
      "stan": "mapa",
-     "topologia": "Automat z4204",
      "post": "KU",
      "postZ": "gra"
     },
     "4f63a3a1": {
      "gra": "t63397",
      "stan": "mapa",
-     "topologia": "Automat z4204",
      "post": "KU",
      "postZ": "gra"
     },
     "cd79b191": {
      "gra": "t63396",
      "stan": "mapa",
-     "topologia": "Automat z4204",
      "post": "KU",
      "postZ": "gra"
     },
     "46cb36bc": {
      "gra": "t63435",
      "stan": "mapa",
-     "topologia": "Automat z4204",
      "post": "KU",
      "postZ": "gra"
     },
     "ca2c9bca": {
      "gra": "t63093",
      "stan": "mapa",
-     "topologia": "Automat z4204",
      "post": "KU",
      "postZ": "gra"
     },
@@ -14570,49 +14233,42 @@
     "dac12823": {
      "gra": "t63093",
      "stan": "mapa",
-     "topologia": "Automat Kt_N205-2",
      "post": "KU",
      "postZ": "gra"
     },
     "40a2f87b": {
      "gra": "t63093",
      "stan": "mapa",
-     "topologia": "Automat Kt_N205-2",
      "post": "KU",
      "postZ": "gra"
     },
     "b41dc43e": {
      "gra": "t63390",
      "stan": "mapa",
-     "topologia": "Automat Kt_N205-2",
      "post": "KU",
      "postZ": "gra"
     },
     "244c027b": {
      "gra": "t63434",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Y-2",
      "post": "KU",
      "postZ": "gra"
     },
     "bdd64d3f": {
      "gra": "t63412",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Y-2",
      "post": "KU",
      "postZ": "gra"
     },
     "2ab1ad21": {
      "gra": "t63413",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Y-2",
      "post": "KU",
      "postZ": "gra"
     },
     "42f43395": {
      "gra": "t63414",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Y-2",
      "post": "KU",
      "postZ": "gra"
     },
@@ -14625,189 +14281,162 @@
     "a625b09b": {
      "gra": "t63436",
      "stan": "mapa",
-     "topologia": "Automat z4204",
      "post": "KU",
      "postZ": "gra"
     },
     "eee34461": {
      "gra": "t63436",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Z-2",
      "post": "KU",
      "postZ": "gra"
     },
     "6d06b17d": {
      "gra": "t63436",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Z-2",
      "post": "KU",
      "postZ": "gra"
     },
     "e1fbd39e": {
      "gra": "t63436",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Z-2",
      "post": "KU",
      "postZ": "gra"
     },
     "ce10739f": {
      "gra": "t63437",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Z-2",
      "post": "KU",
      "postZ": "gra"
     },
     "40c1f67c": {
      "gra": "t63440",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Z-2",
      "post": "KU",
      "postZ": "gra"
     },
     "b86c1873": {
      "gra": "t63688",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Z-2",
      "post": "KU",
      "postZ": "gra"
     },
     "b65ab41a": {
      "gra": "t63438",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Z-2",
      "post": "KU",
      "postZ": "gra"
     },
     "e27ab211": {
      "gra": "t63441",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Z-1",
      "post": "KU",
      "postZ": "gra"
     },
     "cf171f9c": {
      "gra": "t63439",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Z-1",
      "post": "KU",
      "postZ": "gra"
     },
     "167713ee": {
      "gra": "t63447",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Z-1",
      "post": "KU",
      "postZ": "gra"
     },
     "7b968539": {
      "gra": "Automat 2133_Ku_Z-1",
      "stan": "mapa",
-     "topologia": "Automat 909_Fl_A-2",
      "post": "KU",
      "postZ": "sasiedzi"
     },
     "4f338a42": {
      "gra": "t63442",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Z-2",
      "post": "KU",
      "postZ": "gra"
     },
     "c3cbdc36": {
      "gra": "t63442",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Z-2",
      "post": "KU",
      "postZ": "gra"
     },
     "96f14b34": {
      "gra": "t63442",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Z-2",
      "post": "KU",
      "postZ": "gra"
     },
     "a084040e": {
      "gra": "t63442",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Z-2",
      "post": "KU",
      "postZ": "gra"
     },
     "d8bf3087": {
      "gra": "t63689",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Z-2",
      "post": "KU",
      "postZ": "gra"
     },
     "7887b2cf": {
      "gra": "t63690",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Z-2",
      "post": "KU",
      "postZ": "gra"
     },
     "9a7bfd78": {
      "gra": "t63444",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Z-2",
      "post": "KU",
      "postZ": "gra"
     },
     "882461f0": {
      "gra": "t63687",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Z-2",
      "post": "KU",
      "postZ": "gra"
     },
     "2b08a4db": {
      "gra": "t63686",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Z-2",
      "post": "KU",
      "postZ": "gra"
     },
     "de5913e7": {
      "gra": "t63445",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Z-2",
      "post": "KU",
      "postZ": "gra"
     },
     "556a4bd0": {
      "gra": "t63443",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Z-2",
      "post": "KU",
      "postZ": "gra"
     },
     "bcfad87d": {
      "gra": "t63446",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Z-2",
      "post": "KU",
      "postZ": "gra"
     },
     "ea98675a": {
      "gra": "t63091",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Z-2",
      "post": "KU",
      "postZ": "gra"
     },
     "94fc43e6": {
      "gra": "t63393",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Z-2",
      "post": "KU",
      "postZ": "gra"
     },
     "5bfd7eb1": {
      "gra": "t63392",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Z-2",
      "post": "KU",
      "postZ": "gra"
     },
@@ -14820,7 +14449,6 @@
     "e6d539be": {
      "gra": "t63392",
      "stan": "mapa",
-     "topologia": "Automat Kt_N205-2",
      "post": "KU",
      "postZ": "gra"
     },
@@ -14916,63 +14544,54 @@
     "17fe9c7a": {
      "gra": "t62670",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_J101-2",
      "post": "KU",
      "postZ": "gra"
     },
     "a2bbd17e": {
      "gra": "t62834",
      "stan": "mapa",
-     "topologia": "Automat z4137",
      "post": "KU",
      "postZ": "gra"
     },
     "b02cad14": {
      "gra": "t62822",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_J107-2",
      "post": "KU",
      "postZ": "gra"
     },
     "b99a5afe": {
      "gra": "t62808",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm44-2",
      "post": "KU",
      "postZ": "gra"
     },
     "34454615": {
      "gra": "t62688",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm41-2",
      "post": "KU",
      "postZ": "gra"
     },
     "1404f063": {
      "gra": "t62683",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm45-2",
      "post": "KU",
      "postZ": "gra"
     },
     "e28088ea": {
      "gra": "t63035p0",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm47-2",
      "post": "KU",
      "postZ": "gra"
     },
     "73c8287c": {
      "gra": "t63039",
      "stan": "mapa",
-     "topologia": "Automat z4162",
      "post": "KU",
      "postZ": "gra"
     },
     "4a4ef1f1": {
      "gra": "t63157",
      "stan": "mapa",
-     "topologia": "Automat 2133_Ku_Tm50-2",
      "post": "KU",
      "postZ": "gra"
     },
@@ -14985,35 +14604,30 @@
     "2e88c9fb": {
      "gra": "t63145",
      "stan": "mapa",
-     "topologia": "Automat z4165",
      "post": "KU",
      "postZ": "gra"
     },
     "fcf7e289": {
      "gra": "t63148",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "6dad76d9": {
      "gra": "t63177",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "2cf66fb4": {
      "gra": "t63192",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
     "8b4eee60": {
      "gra": "t63196",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
@@ -15026,21 +14640,18 @@
     "0ba534a5": {
      "gra": "t63324",
      "stan": "mapa",
-     "topologia": "Automat Kt_Tm74-2",
      "post": "KU",
      "postZ": "gra"
     },
     "b8160dd5": {
      "gra": "t63320",
      "stan": "mapa",
-     "topologia": "Automat z4185",
      "post": "KU",
      "postZ": "gra"
     },
     "5dac550f": {
      "gra": "t63096",
      "stan": "mapa",
-     "topologia": "Automat z4184",
      "post": "KU",
      "postZ": "gra"
     },
@@ -15059,7 +14670,6 @@
     "2dbff6ea": {
      "gra": "t63399",
      "stan": "mapa",
-     "topologia": "Automat z4198",
      "post": "KU",
      "postZ": "gra"
     },
@@ -15072,7 +14682,6 @@
     "21e9d254": {
      "gra": "t63623",
      "stan": "mapa",
-     "topologia": "Automat z4170",
      "post": "KU",
      "postZ": "gra"
     },
@@ -15481,6 +15090,18 @@
     "08532d22": {
      "gra": "2133_ku_it14",
      "stan": "mapa",
+     "podzial": {
+      "punkty": [
+       [
+        792,
+        1616
+       ]
+      ],
+      "obwody": [
+       "2133_ku_iz501",
+       "2133_ku_it14"
+      ]
+     },
      "post": "KU",
      "postZ": "gra"
     },
@@ -15691,6 +15312,18 @@
     "df5049e2": {
      "gra": "2133_kt_it105a",
      "stan": "mapa",
+     "podzial": {
+      "punkty": [
+       [
+        2440,
+        2768
+       ]
+      ],
+      "obwody": [
+       "2133_kt_it105a",
+       "2133_kt_iz609"
+      ]
+     },
      "post": "KU",
      "postZ": "gra"
     },
@@ -16133,6 +15766,7 @@
     "199cc715": {
      "gra": "t64043",
      "stan": "mapa",
+     "topologia": "4046_sw_iz13",
      "post": "SW",
      "postZ": "gra"
     },
@@ -16166,6 +15800,18 @@
     "cf7ffc0b": {
      "gra": "4046_sw_it6",
      "stan": "mapa",
+     "podzial": {
+      "punkty": [
+       [
+        872,
+        560
+       ]
+      ],
+      "obwody": [
+       "4046_sw_it6",
+       "4046_sw_iz5"
+      ]
+     },
      "post": "SW",
      "postZ": "gra"
     },
@@ -16233,6 +15879,7 @@
     "7ce8b9d3": {
      "gra": "4046_sw_it8",
      "stan": "mapa",
+     "topologia": "4046_sw_iz6",
      "post": "SW",
      "postZ": "gra"
     },
@@ -16423,6 +16070,7 @@
     "eadecfd1": {
      "gra": "t64003",
      "stan": "mapa",
+     "topologia": "4046_sw_iz7",
      "post": "SW",
      "postZ": "gra"
     },
@@ -16616,6 +16264,7 @@
     "d8dfcd1f": {
      "gra": "4046_sw_it6",
      "stan": "mapa",
+     "topologia": "4046_sw_iz12",
      "post": "SW",
      "postZ": "gra"
     },
@@ -16658,6 +16307,18 @@
     "ac8b4f2f": {
      "gra": "4046_sw_it1",
      "stan": "mapa",
+     "podzial": {
+      "punkty": [
+       [
+        776,
+        752
+       ]
+      ],
+      "obwody": [
+       "4046_sw_it1a",
+       "4046_sw_it1"
+      ]
+     },
      "post": "SW",
      "postZ": "gra"
     },

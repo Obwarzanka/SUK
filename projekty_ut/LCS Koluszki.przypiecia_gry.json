@@ -1,6 +1,6 @@
 {
  "opis": "Stan przypięć elementów i odcinków zobrazowania do obiektów SimRail (zob_do_suk.py). Stan: mapa – z mapy, numer – po numerze z opisu, polozenie – leży na odcinku z gry, topologia – droga w grze między zwrotnicami (podzial – propozycja podziału odcinka: punkty i obwody części, topologia – inny obwód niż w mapie), sasiedzi – obwód sąsiadów, bez – świadomie bez obiektu gry, brak / niejednoznaczny – do przypięcia. Plik tylko do odczytu – przypięcia zapisuje się w mapie.",
- "utworzono": "2026-12-08T06:31:27",
+ "utworzono": "2026-12-08T07:13:36",
  "kod": "GEN",
  "posterunek": "Słotwiny",
  "posterunki": [

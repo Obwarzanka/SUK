@@ -858,6 +858,45 @@ public sealed class SimRailSession : ILcsSession, IDisposable
     /// <summary>Plik zapamiętanego katalogu przebiegów gry obok układu: „koluszki_zob.json” → „koluszki_zob.przebiegi_gry.json”.</summary>
     string KatalogZapamietany() => string.IsNullOrEmpty(uklad.SourcePath) ? null : Path.ChangeExtension(uklad.SourcePath, null) + ".przebiegi_gry.json";
 
+    /// <summary>
+    /// Szlak, na który wyprowadza droga od semafora <paramref name="start"/> (w kierunku jego obowiązywania) przy położeniach zwrotnic
+    /// <paramref name="sw"/> – (szlak, węzeł granicy). Zwrotnica „na ostrze” bez położenia w <paramref name="sw"/> – obie gałęzie;
+    /// wynik tylko, gdy wszystkie drogi kończą się na tym samym szlaku. Semafory po drodze nie przerywają drogi (koniec „…kps” jest za nimi).
+    /// </summary>
+    public static (string Blok, string Wezel)? SzlakZDrogi(Station L, string start, List<(string Num, string Pos)> sw)
+    {
+        if (!L.Signals.TryGetValue(start, out var sd) || sd.Node == null || !L.Nodes.ContainsKey(sd.Node)) return null;
+        int dir = sd.Dir;
+        var pol = sw.GroupBy(x => x.Num).ToDictionary(g => g.Key, g => g.First().Pos);
+        var wyniki = new HashSet<(string, string)>(); int kroki = 0;
+        void Idz(string nid, string from, int glebokosc)
+        {
+            if (glebokosc > 300 || ++kroki > 5000 || wyniki.Count > 1) return;
+            var n = L.Nodes[nid]; var dalej = new List<string>();
+            if (n.Switch != null && L.Switches.TryGetValue(n.Switch, out var zw))
+            {
+                if (zw.TipDir == dir) { if (from != zw.Tip) dalej.Add(zw.Tip); }
+                else if (pol.TryGetValue(zw.Num, out var p)) dalej.Add(p == "+" ? zw.Plus : zw.Minus);
+                else { dalej.Add(zw.Plus); dalej.Add(zw.Minus); }
+            }
+            else
+            {
+                dalej.AddRange(n.Edges.Where(e => e != from && L.Edges.ContainsKey(e) && L.EdgeDir(e, nid) == dir));
+                if (dalej.Count > 1 && from != null && n.Edges.Count > 3 && L.Straight(nid, from, dalej) is string st) dalej = new() { st };
+            }
+            foreach (var eid in dalej)
+            {
+                if (eid == null || !L.Edges.TryGetValue(eid, out var ed) || ed.Dismantled) continue;
+                var nn = L.Other(eid, nid);
+                if (L.Boundaries.TryGetValue(nn, out var sz)) { wyniki.Add((sz, nn)); continue; }
+                if (L.TrackEnds.ContainsKey(nn) || L.FarEnds.ContainsKey(nn)) continue;
+                Idz(nn, eid, glebokosc + 1);
+            }
+        }
+        Idz(sd.Node, null, 0);
+        return wyniki.Count == 1 ? wyniki.First() : null;
+    }
+
     void ScalKatalog(string json, string plik, bool zPamieci = false)
     {
         using var doc = System.Text.Json.JsonDocument.Parse(json);
@@ -889,20 +928,6 @@ public sealed class SimRailSession : ILcsSession, IDisposable
             var gStart = S("start"); var gKoniec = S("koniec"); var typ = S("typ") == "M" ? "M" : "P";
             var s = Suk(gStart); if (s == null || !L.Signals.ContainsKey(s)) continue;   // inny posterunek albo semafor bez mapy
             wszystkie++;
-            // wyjazd na szlak: koniec w grze „…kps” (np. 1803_KO_R1kps) – szlak, którego semafor wjazdowy to „…” (1803_KO_R1 → KO:R1)
-            string e = null, rodzajKonca = "sig", wezel = null;
-            if (gKoniec.EndsWith("kps", StringComparison.OrdinalIgnoreCase))
-            {
-                var wj = Suk(gKoniec[..^3]);
-                var bl = wj == null ? null : L.Blocks.Values.FirstOrDefault(b => b.Ends.Any(x => x.EntrySig == wj));
-                if (bl != null) { e = bl.Id; rodzajKonca = typ == "M" ? "szlakM" : "szlak"; wezel = bl.Ends.First(x => x.EntrySig == wj).Boundary; }
-            }
-            if (e == null)
-            {
-                e = Suk(gKoniec);
-                if (e == null || !L.Signals.ContainsKey(e)) { bezMapy.Add($"{typ} {Station.Lbl(s)} → {gKoniec} (koniec bez semafora ani szlaku w mapie)"); continue; }
-                wezel = L.Signals[e].Node;
-            }
             var zwGry = r.TryGetProperty("zw", out var za) ? za.EnumerateArray().Select(x => x.GetString()).Where(x => x != null).ToList() : new();
             var sw = new List<(string, string)>(); bool pelne = true;
             foreach (var z in zwGry)
@@ -910,6 +935,24 @@ public sealed class SimRailSession : ILcsSession, IDisposable
                 var q = z.Split('='); var num = q.Length == 2 ? Suk(q[0]) : null;
                 if (num == null || !L.Switches.ContainsKey(num)) { pelne = false; continue; }
                 sw.Add((num, q[1].Equals("Plus", StringComparison.OrdinalIgnoreCase) ? "+" : "-"));
+            }
+            // wyjazd na szlak: koniec w grze „…kps” (np. 1803_KO_R1kps) – szlak, którego semafor wjazdowy to „…” (1803_KO_R1 → KO:R1)
+            string e = null, rodzajKonca = "sig", wezel = null;
+            if (gKoniec.EndsWith("kps", StringComparison.OrdinalIgnoreCase))
+            {
+                var wj = Suk(gKoniec[..^3]);
+                var bl = wj == null ? null : L.Blocks.Values.FirstOrDefault(b => b.Ends.Any(x => x.EntrySig == wj));
+                if (bl != null) { e = bl.Id; wezel = bl.Ends.First(x => x.EntrySig == wj).Boundary; }
+                // semafor „…” przypięty tylko do kopii na obrazie sąsiada albo nieprzypięty (2026-12-08) – szlak z drogi przebiegu:
+                // od semafora początkowego po położeniach zwrotnic z gry do granicy szlaku
+                else if (SzlakZDrogi(L, s, sw) is (string blz, string wz)) { e = blz; wezel = wz; }
+                if (e != null) rodzajKonca = typ == "M" ? "szlakM" : "szlak";
+            }
+            if (e == null)
+            {
+                e = Suk(gKoniec);
+                if (e == null || !L.Signals.ContainsKey(e)) { bezMapy.Add($"{typ} {Station.Lbl(s)} → {gKoniec} (koniec bez semafora ani szlaku w mapie)"); continue; }
+                wezel = L.Signals[e].Node;
             }
             // warianty gry tej pary (położenia zwrotnic) – do odrzucenia wariantów SUK, których gra nie zna; para ze zwrotnicą bez mapy – bez odrzucania
             var kan = Kanon(sw);
@@ -1330,22 +1373,28 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         // zwrotnice wariantu – najpierw z posterunku semafora początkowego (LCS: te same numery na kilku stacjach). Pulpit podaje
         // punkt z położeniem, które odróżnia wariant od zasadniczego („2-”, MainWindow.ViaFor) – 2026-12-08 „2-” nie pasowało do
         // żadnej zwrotnicy, punkt po cichu odpadał i szedł wariant zasadniczy (C103 → szA~ŻP~2 przez 2 w Koluszkach)
+        var para = RouteTable.GetValueOrDefault(start.Name, new())
+            .Where(r => r.Type == rodzaj && (Fold(Station.Lbl(r.End)) == fk || Fold(r.End) == fk ||
+                                             (L.Signals.TryGetValue(r.End ?? "", out var es) && Fold(es.Label) == fk))).ToList();
+        // zwrotnica punktu – najpierw spośród zwrotnic przebiegów tej pary (pulpit liczy punkt z nich; początek bywa w innym
+        // posterunku niż zwrotnica – 2026-12-08 „ŻP:A~2 1- E103”: 1 Koluszek, a szukane było 1 Żakowic → „brak przebiegu”)
+        var zwPary = para.SelectMany(r => r.Sw.Select(s => s.Num)).Distinct().ToList();
         var przez = new List<(string Num, string Pos)>();
         foreach (var o0 in obiekty.Skip(1).Take(obiekty.Count - 2))
         {
             var o = o0; string pos = null;
             if (o.Length > 1 && (o[^1] == '+' || o[^1] == '-')) { pos = o[^1].ToString(); o = o[..^1]; }
-            var sw = L.Switches.Values.FirstOrDefault(x => Fold(x.Num) == Fold(o))
-                     ?? L.Switches.Values.FirstOrDefault(x => x.Post == start.Post && Fold(Station.Lbl(x.Num)) == Fold(o))
-                     ?? L.Switches.Values.FirstOrDefault(x => x.Post == start.Post && Oznacza(Fold(o), x.Label, x.Num))
-                     ?? L.Switches.Values.FirstOrDefault(x => Oznacza(Fold(o), x.Label, x.Num));
-            if (sw == null) return new CmdResult(false, $"Przebieg: {o0} – nie ma takiej zwrotnicy");
-            przez.Add((sw.Num, pos));
+            var zPary = zwPary.Where(n => Fold(n) == Fold(o)).ToList();
+            if (zPary.Count == 0) zPary = zwPary.Where(n => Fold(Station.Lbl(n)) == Fold(o) || L.Switches.TryGetValue(n, out var d) && Oznacza(Fold(o), d.Label, n)).ToList();
+            var num = zPary.Count == 1 ? zPary[0]
+                : (L.Switches.Values.FirstOrDefault(x => Fold(x.Num) == Fold(o))
+                   ?? L.Switches.Values.FirstOrDefault(x => x.Post == start.Post && Fold(Station.Lbl(x.Num)) == Fold(o))
+                   ?? L.Switches.Values.FirstOrDefault(x => x.Post == start.Post && Oznacza(Fold(o), x.Label, x.Num))
+                   ?? L.Switches.Values.FirstOrDefault(x => Oznacza(Fold(o), x.Label, x.Num)))?.Num;
+            if (num == null) return new CmdResult(false, $"Przebieg: {o0} – nie ma takiej zwrotnicy");
+            przez.Add((num, pos));
         }
-        var kand = RouteTable.GetValueOrDefault(start.Name, new())
-            .Where(r => r.Type == rodzaj && (Fold(Station.Lbl(r.End)) == fk || Fold(r.End) == fk ||
-                                             (L.Signals.TryGetValue(r.End ?? "", out var es) && Fold(es.Label) == fk)))
-            .Where(r => przez.All(p => r.Sw.Any(s => s.Num == p.Num && (p.Pos == null || s.Pos == p.Pos))))
+        var kand = para.Where(r => przez.All(p => r.Sw.Any(s => s.Num == p.Num && (p.Pos == null || s.Pos == p.Pos))))
             .OrderBy(r => r.Variant).ToList();
         if (kand.Count == 0) return new CmdResult(false, $"Brak przebiegu {(rodzaj == "P" ? "pociągowego" : "manewrowego")} {obiekty[0]} → {obiekty[^1]} w tablicy przebiegów");
         var rd = kand[0];
