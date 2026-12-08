@@ -1061,10 +1061,18 @@ public partial class PanelView : FrameworkElement
                     rodzic[Korzen(a)] = Korzen(b);
                 }
         }
+        // w posterunku droga to część z największą liczbą odcinków – gra zaznacza też tory ochrony bocznej (Koluszki: łącznik
+        // t40235 67a → 67b przy przebiegu przez 67b na wprost), które z kawałkiem odcinka zwrotnicowego tworzą osobną, krótszą część
+        string Post(string t) => L.Nodes.TryGetValue(L.Edges[t].A, out var nd) ? nd.Post ?? "" : "";
         var odcinki = tory.GroupBy(Korzen).ToDictionary(g => g.Key, g => g.Select(t => L.Edges[t].Sec).Distinct().Count());
-        foreach (var t in tory) if (odcinki[Korzen(t)] >= 2) wynik.Add(t);
-        var zDroga = wynik.Select(t => L.Edges[t].Sec).ToHashSet();
-        foreach (var t in tory) if (!zDroga.Contains(L.Edges[t].Sec)) wynik.Add(t);
+        var najw = odcinki.Where(x => x.Value >= 2).GroupBy(x => Post(x.Key)).ToDictionary(g => g.Key, g => g.Max(x => x.Value));
+        foreach (var t in tory)
+        {
+            var k = Korzen(t);
+            if (odcinki[k] >= 2 && najw.TryGetValue(Post(k), out var m) && odcinki[k] == m) wynik.Add(t);
+        }
+        // posterunek bez drogi wieloodcinkowej (przebieg w jednym odcinku) – odcinki całe
+        foreach (var t in tory) if (!najw.ContainsKey(Post(t))) wynik.Add(t);
         return wynik;
     }
 
