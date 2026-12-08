@@ -10,8 +10,8 @@
       "lcs.core": {
         "type": "Project",
         "dependencies": {
-          "Lcs.RozkladJazdy": "[0.1.0, )",
-          "Lcs.Tabor": "[0.1.0, )",
+          "Lcs.RozkladJazdy": "[0.1.8, )",
+          "Lcs.Tabor": "[0.1.8, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.13, )"
         }
       },
@@ -33,6 +33,7 @@
           "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.13"
         }
       }
-    }
+    },
+    "net10.0-windows7.0/win-x64": {}
   }
 }

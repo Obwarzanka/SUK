@@ -31,7 +31,8 @@ public sealed class SimRailOdbiornik : IDisposable
     // zwrotnicy (Plus / Minus), Ostatnie – ostatnie znane położenie (switchPositionLastKnown), SpecInit – rozpoczęte polecenie specjalne (Order)
 
     /// <summary>Komunikat serwera SRK dla dyżurnego (kod 35 StatusInfo).</summary>
-    public sealed record KomunikatSrk(DateTime Odebrano, string CzasGry, int Kod, string Nazwa, string Posterunek, string Tresc, bool Alarm);
+    /// <summary>Komunikat SRK (kod 35) – <see cref="Obiekt"/>: urządzenie gry, którego dotyczy (pusty – cały posterunek).</summary>
+    public sealed record KomunikatSrk(DateTime Odebrano, string CzasGry, int Kod, string Nazwa, string Posterunek, string Tresc, bool Alarm, string Obiekt = "");
     readonly Queue<KomunikatSrk> _komunikaty = new();
     internal void DodajKomunikatSrk(KomunikatSrk k) { lock (_blokada) { _komunikaty.Enqueue(k); while (_komunikaty.Count > 500) _komunikaty.Dequeue(); } }
     /// <summary>Komunikaty SRK od ostatniego wywołania (kolejka jest opróżniana).</summary>

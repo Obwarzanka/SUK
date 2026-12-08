@@ -10,6 +10,7 @@ namespace Lcs.EdytorZobrazowania2;
 ///   EdytorZobrazowania2.exe --test wynik.txt [zrzut.png]   – test automatyczny (operacje jak użytkownik), zrzut okna
 ///   EdytorZobrazowania2.exe --shot zrzut.png plik.zob.json  – sam zrzut okna z całym obrazem
 ///   EdytorZobrazowania2.exe --przelicz wynik.txt plik.zob.json – bez okna: Przelicz, przyjęcie podziałów we wszystkich obrazach, pulpit SUK
+///   EdytorZobrazowania2.exe --dolacz wynik.txt cel.zob.json dolaczany.zob.json [...] – bez okna: Dołącz zob…, zapis, Przelicz cały pulpit
 /// </summary>
 public static class Program
 {
@@ -55,6 +56,25 @@ public static class Program
                 string wynik;
                 try { wynik = w.PrzeliczCalyPulpit() ?? "OK"; } catch (Exception ex) { wynik = "błąd: " + ex; }
                 File.WriteAllText(args[1], $"{wynik}\n{w.LastMessage}\n{w.OstatnieWyjscie}");
+                Application.Current.Shutdown();
+            }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        }
+        else if (args.Length > 3 && args[0] == "--dolacz")
+        {
+            // bez okna: Dołącz zob… (obrazy i mapa gry innych plików), zapis, Przelicz cały pulpit: --dolacz wynik.txt cel.zob.json dolaczany.zob.json [...]
+            w = new MainWindow(args[2]) { NoPrompt = true };
+            Test.OffScreenPublic(w);
+            w.ContentRendered += (s, e) => w.Dispatcher.BeginInvoke(() =>
+            {
+                var log = new List<string>();
+                try
+                {
+                    foreach (var f in args.Skip(3)) log.Add($"{Path.GetFileName(f)}: {w.DolaczZob(f) ?? "dołączono"} – {w.LastMessage}");
+                    log.Add(w.SaveDoc(false) ? "zapisano" : "błąd zapisu");
+                    log.Add(w.PrzeliczCalyPulpit() ?? "OK");
+                }
+                catch (Exception ex) { log.Add("błąd: " + ex); }
+                File.WriteAllText(args[1], $"{string.Join("\n", log)}\n{w.LastMessage}\n{w.OstatnieWyjscie}");
                 Application.Current.Shutdown();
             }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
         }

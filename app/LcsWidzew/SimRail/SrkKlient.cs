@@ -74,6 +74,17 @@ public sealed class SrkKlient : IDisposable
     const int OdpytujNaraz = 8;
     /// <summary>Najwyżej tyle próśb o stan na sekundę.</summary>
     const double OdpytujNaSekunde = 20;
+    /// <summary>
+    /// Prośba bez odpowiedzi po tylu sekundach zwalnia miejsce (do 2026-12-08: 60 s). SRK nie odpowiada na nazwy, których nie zna
+    /// (np. „…bl” spoza danych posterunków), a odpowiedź na znaną przychodzi zwykle w &lt; 1,5 s – 8 nieznanych nazw zatykało
+    /// odpytywanie na minutę (dziennik 7–8.12: „bez odpowiedzi w 60 s: 8, czeka 8”, 136–318 odpowiedzi na minutę przy 2012 nazwach).
+    /// </summary>
+    const double OdpytujLimit = 8;
+    /// <summary>Nazwa bez odpowiedzi nie jest odpytywana przez tyle sekund (każdy kolejny brak – dwa razy dłużej, najwyżej 30 min).</summary>
+    const double OdpytujPrzerwa = 120;
+    /// <summary>Obiekt, którego stan przyszedł w ciągu tylu sekund (zmiana kodem 21 albo odpowiedź), nie jest odpytywany – odpytywanie
+    /// jest tylko zabezpieczeniem dla stanów, których SRK sam nie przysłał.</summary>
+    const double OdpytujSwiezy = 20;
 
     public string Adres => adres;
     public long Odebrane { get; private set; }
@@ -202,12 +213,25 @@ public sealed class SrkKlient : IDisposable
         lock (wToku)
         {
             op = opoznienieLicz > 0 ? $"śr. {opoznienieSuma / opoznienieLicz / 1000:0.0} s, maks. {opoznienieMax / 1000:0.0} s z {opoznienieLicz} odpowiedzi" : "brak odpowiedzi";
-            op += $", bez odpowiedzi w 60 s: {utraconeProsby}, czeka {wToku.Count}";
+            op += $", bez odpowiedzi w {OdpytujLimit:0} s: {utraconeProsby}, czeka {wToku.Count}";
+            var pom = bezOdpowiedzi.Where(k => DateTime.Now < k.Value.Do).Select(k => k.Key).OrderBy(k => k, StringComparer.Ordinal).ToList();
+            if (pom.Count > 0) op += $"; pomijane (SRK nie odpowiada) {pom.Count}: {string.Join(", ", pom.Take(40))}";
+            int swieze = nazwy.Count(k => ostatniStan.TryGetValue(Gra(k), out var t) && (DateTime.Now - t).TotalSeconds < OdpytujSwiezy);
+            op += $"; ze świeżym stanem (< {OdpytujSwiezy:0} s) {swieze}/{nazwy.Count}";
             opoznienieSuma = opoznienieMax = 0; opoznienieLicz = utraconeProsby = 0;
         }
         Log($"łącze SRK → pulpit: {bajty.Sum(k => bajtyKodow[k]) / sek / 1024:0.0} kB/s (" + string.Join(", ", bajty.Select(k => $"kod {k}: {bajtyKodow[k] / sek / 1024:0.0}")) +
             $"); prośba o stan → odpowiedź: {op}");
         Array.Clear(bajtyKodow); bajtyOd = DateTime.Now;
+        // 2026-12-08: czy SRK sam przysyła zmiany (kod 21) – ile stanów, ilu obiektów, ilu z mapy; bez nich pulpit żyje tylko z odpytywania
+        lock (zmiany21)
+        {
+            var zm = zmiany21.Keys.ToList();
+            var zMapy = zm.Where(nazwy.Contains).OrderBy(k => k, StringComparer.Ordinal).ToList();
+            Log($"zmiany od SRK (kod 21) przez ostatnią minutę: stanów {zmiany21Ile}, obiektów {zm.Count}, z mapy {zMapy.Count}" +
+                (zMapy.Count > 0 ? ": " + string.Join(", ", zMapy.Take(40)) : ""));
+            zmiany21.Clear(); zmiany21Ile = 0;
+        }
         var zaj = zajete.ToArray();
         Log($"zajętości wg SRK: stanów odebranych {stanyWszystkie}, z bitem Occupied {zajeteWszystkie} (z mapy {zajeteZMapy}); teraz zajęte ({zaj.Length}): " +
             (zaj.Length == 0 ? "brak" : string.Join(", ", zaj.Take(60).Select(z => z.Value.Length > 0 ? $"{z.Key}[{z.Value}]" : z.Key))) +
@@ -224,15 +248,17 @@ public sealed class SrkKlient : IDisposable
         foreach (var st in stacje) doWyslania.Enqueue(Wiad(B(3), B(2), B(0x14), Tekst(st), Int32(VdAll)));
         // stany wszystkich urządzeń naraz (SectionState „*”: 21 + 33 + 38) – także przejazdów i obiektów spoza mapy
         doWyslania.Enqueue(Wiad(B(5), B(2), Tekst("*")));
-        lock (wToku) wToku.Clear();
+        lock (wToku) { wToku.Clear(); bezOdpowiedzi.Clear(); }
         // zajętości: test LAN 2026-11-27 – po postawieniu pociągu SRK nie przysłał zmiany (kod 21), więc dalej odpytujemy
         // obiekty mapy (Odpytuj), ale po kilka naraz, nie wszystkie naraz (zalew opóźniał polecenia)
     }
 
     /// <summary>
     /// Prośby [05] o stan obiektów mapy po kolei (obiekty z niedawnym poleceniem – co druga prośba). Najwyżej
-    /// <see cref="OdpytujNaraz"/> bez odpowiedzi; miejsce zwalnia dopiero odpowiedź na TĘ prośbę (kod 2 z tą nazwą) albo 60 s ciszy –
-    /// przy opóźnionym łączu pulpit nie dokłada próśb. Czas od prośby do odpowiedzi = opóźnienie drogi serwer → pulpit (raport co 60 s).
+    /// <see cref="OdpytujNaraz"/> bez odpowiedzi; miejsce zwalnia odpowiedź na TĘ prośbę (kod 2 z tą nazwą) albo <see cref="OdpytujLimit"/> s
+    /// ciszy – przy opóźnionym łączu pulpit nie dokłada próśb. Czas od prośby do odpowiedzi = opóźnienie drogi serwer → pulpit (raport co 60 s).
+    /// Pomijane: obiekty ze świeżym stanem (<see cref="OdpytujSwiezy"/> – zwykle zmiana kodem 21) i nazwy, na które SRK nie odpowiedział
+    /// (przerwa <see cref="OdpytujPrzerwa"/> s, rosnąca) – nie zajmują miejsc znanym obiektom.
     /// </summary>
     void Odpytuj()
     {
@@ -240,7 +266,14 @@ public sealed class SrkKlient : IDisposable
         var teraz = DateTime.Now;
         lock (wToku)
         {
-            foreach (var k in wToku.Where(k => (teraz - k.Value).TotalSeconds > 60).Select(k => k.Key).ToList()) { wToku.Remove(k); utraconeProsby++; }
+            foreach (var k in wToku.Where(k => (teraz - k.Value).TotalSeconds > OdpytujLimit).Select(k => k.Key).ToList())
+            {
+                wToku.Remove(k); utraconeProsby++;
+                var ile = bezOdpowiedzi.TryGetValue(k, out var b) ? b.Ile + 1 : 1;
+                var przerwa = Math.Min(1800, OdpytujPrzerwa * Math.Pow(2, Math.Min(ile - 1, 4)));
+                bezOdpowiedzi[k] = (ile, teraz.AddSeconds(przerwa));
+                if (ile == 1) Log($"SRK nie odpowiada na prośbę o stan „{k}” – nazwa pomijana w odpytywaniu przez {przerwa:0} s");
+            }
             if (wToku.Count >= OdpytujNaraz || (teraz - ostatniaProsba).TotalSeconds < 1 / OdpytujNaSekunde) return;
             string n = null;
             if ((licznikZycia & 1) == 1)
@@ -253,7 +286,10 @@ public sealed class SrkKlient : IDisposable
             for (int i = 0; n == null && i < lista.Count; i++)
             {
                 var k = Gra(lista[(int)(licznikOdpytan++ % lista.Count)]);
-                if (!wToku.ContainsKey(k)) n = k;
+                if (wToku.ContainsKey(k)) continue;
+                if (bezOdpowiedzi.TryGetValue(k, out var bo) && teraz < bo.Do) continue;
+                if (ostatniStan.TryGetValue(k, out var os) && (teraz - os).TotalSeconds < OdpytujSwiezy) continue;
+                n = k;
             }
             licznikZycia++;
             if (n == null) return;
@@ -267,12 +303,20 @@ public sealed class SrkKlient : IDisposable
         if (n == null) return;
         lock (wToku)
         {
+            if (bezOdpowiedzi.Remove(n)) Log($"SRK odpowiedział na prośbę o stan „{n}” – nazwa znów odpytywana");
             if (!wToku.Remove(n, out var t)) return;
             var ms = (DateTime.Now - t).TotalMilliseconds;
             opoznienieSuma += ms; opoznienieLicz++; opoznienieMax = Math.Max(opoznienieMax, ms);
         }
     }
     List<string> nazwyLista;
+    /// <summary>Nazwy, na które SRK nie odpowiedział: liczba braków z rzędu i czas, do którego nazwa nie jest odpytywana.</summary>
+    readonly Dictionary<string, (int Ile, DateTime Do)> bezOdpowiedzi = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>Czas ostatniego stanu obiektu od SRK (kod 2 albo 21) – świeże obiekty nie są odpytywane.</summary>
+    readonly ConcurrentDictionary<string, DateTime> ostatniStan = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>Zmiany stanów z kodu 21 od ostatniego raportu: nazwa → liczba (dziennik).</summary>
+    readonly Dictionary<string, int> zmiany21 = new(StringComparer.OrdinalIgnoreCase);
+    int zmiany21Ile;
     long licznikZycia, licznikOdpytan;
     readonly Dictionary<string, DateTime> wToku = new(StringComparer.OrdinalIgnoreCase);
     DateTime ostatniaProsba = DateTime.MinValue;
@@ -348,11 +392,13 @@ public sealed class SrkKlient : IDisposable
                     OdpowiedzNaProsbe(nazwaStanu);
                 }
                 break;
-            case 21:  // SectionStatusMany – zmiany na żywo, po ramce na urządzenie
+            case 21:  // SectionStatusMany – zmiany na żywo, po ramce na urządzenie (serwer zbiera je co 200 ms i rozsyła wszystkim ISDR)
                 for (int i = 1; i < m.FrameCount; i++)
                 {
+                    nazwaStanu = null;
                     try { Stan(m[i].ToByteArray()); }
                     catch (Exception ex) { if (bledyStanu++ < 20) Log($"stan (kod {kod}, ramka {i}, {m[i].BufferSize} B) nieczytelny: {ex.Message}"); }
+                    if (nazwaStanu != null) lock (zmiany21) { zmiany21Ile++; zmiany21[nazwaStanu] = zmiany21.GetValueOrDefault(nazwaStanu) + 1; }
                 }
                 break;
             case 6:   // Ping → Pong z tym samym numerem
@@ -489,8 +535,11 @@ public sealed class SrkKlient : IDisposable
     static readonly HashSet<int> StatusInfoAlarm = new() { 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 25, 30 };
 
     /// <summary>
-    /// Kod 35 StatusInfo: <c>[StatusInfoCode][posterunek][YAML][…]</c> (SRK-komunikacja-pelna.md; ramki po kodzie nienagrane – układ
-    /// przypuszczalny, dlatego kod liczbowy szukany po rozmiarze ramki, a teksty zbierane wszystkie). Komunikat idzie do zdarzeń pulpitu.
+    /// Kod 35 StatusInfo. Serwer (<c>NetworkSerwer.SendStatusInfo(StatusInfoCode code, string name, List&lt;string&gt; param_list,
+    /// byte[] id_polecenia)</c>, srmaszynow) wysyła <c>[StatusInfoCode][nazwa OBIEKTU][parametry…][nr polecenia]</c> – druga ramka
+    /// to urządzenie (np. „l570_it15”), nie posterunek. Do 2026-12-08 SUK brał ją za posterunek i odrzucał każdy komunikat
+    /// o usterce jako „innego posterunku”. Teraz posterunek wynika z obiektu: obiekt z mapy układu, obiekt z danych posterunków
+    /// układu albo sam posterunek układu; komunikat obcych obiektów – tylko do dziennika.
     /// </summary>
     void StatusInfo(NetMQMessage m)
     {
@@ -499,14 +548,20 @@ public sealed class SrkKlient : IDisposable
         {
             var b = m[i].ToByteArray();
             if (kod < 0 && b.Length is 1 or 4) { kod = b.Length == 1 ? b[0] : BinaryPrimitives.ReadInt32BigEndian(b); continue; }
+            if (b.Length == 0) continue;   // pusty numer polecenia (komunikat nie jest odpowiedzią na polecenie)
             teksty.Add(Ramka(b).Replace("\r", "").Trim());
         }
         var nazwa = kod >= 0 && kod < StatusInfoNazwy.Length ? StatusInfoNazwy[kod] : $"komunikat {kod}";
-        var post = teksty.FirstOrDefault(t => t.Length > 0 && !t.Contains('\n') && !t.Contains(':')) ?? "";
-        var reszta = string.Join("; ", teksty.Where(t => t != post && t.Length > 0).Select(t => t.Replace("\n", ", ")));
-        Log($"komunikat SRK (35): {kod} {nazwa}, posterunek „{post}”{(reszta.Length > 0 ? ": " + reszta : "")}");
-        if (stacje.Count > 0 && post.Length > 0 && !stacje.Contains(post, StringComparer.OrdinalIgnoreCase)) return;   // komunikat innego posterunku
-        odb.DodajKomunikatSrk(new SimRailOdbiornik.KomunikatSrk(DateTime.Now, CzasGry(), kod, nazwa, post, reszta, StatusInfoAlarm.Contains(kod)));
+        var obiekt = teksty.FirstOrDefault(t => t.Length > 0 && !t.Contains('\n')) ?? "";
+        var reszta = string.Join("; ", teksty.Skip(teksty.IndexOf(obiekt) + 1).Where(t => t.Length > 0).Select(t => t.Replace("\n", ", ")));
+        bool jestStacja = stacje.Contains(obiekt, StringComparer.OrdinalIgnoreCase);
+        bool nasz = stacje.Count == 0 || jestStacja || nazwy.Contains(obiekt) || wDanychPosterunkow.ContainsKey(obiekt);
+        var post = jestStacja ? obiekt : obiekt.Length > 0 && nazwy.Contains(obiekt) ? StacjaDla(obiekt) : "";
+        Log($"komunikat SRK (35): {kod} {nazwa}, obiekt „{obiekt}”{(post.Length > 0 ? $" (posterunek „{post}”)" : "")}{(reszta.Length > 0 ? ": " + reszta : "")}" +
+            (nasz ? "" : " – obiekt spoza posterunków układu, pomijam"));
+        if (!nasz) return;
+        odb.DodajKomunikatSrk(new SimRailOdbiornik.KomunikatSrk(DateTime.Now, CzasGry(), kod, nazwa, post, reszta, StatusInfoAlarm.Contains(kod),
+                                                                jestStacja ? "" : Gra(obiekt)));
     }
 
     /// <summary>Kod 38 StationStatusInfo: nazwa, int32 BreakableCode, bajt, bajt, YAML (Name, SpecialOrder, RadioStop, StoppedAllSignals…).</summary>
@@ -542,6 +597,7 @@ public sealed class SrkKlient : IDisposable
         if (dane.Length == 0 || MsgPack.Czytaj(dane) is not object[] a || a.Length < 18 || a[0] is not string n) return;
         nazwaStanu = n;
         stanyWszystkie++;
+        ostatniStan[n] = DateTime.Now;
         // dziennik zajętości – wszystkie obiekty SRK, także spoza mapy (czy SRK w ogóle zna zajętość pociągów na serwerze LAN)
         bool zajety = (I(a[1]) & 2) != 0;
         var poc = a[17] is object[] lp0 ? string.Join(",", lp0.Select(x => x?.ToString()).Where(x => !string.IsNullOrEmpty(x))) : "";
@@ -727,13 +783,12 @@ public sealed class SrkKlient : IDisposable
     {
         if (string.IsNullOrEmpty(koniec)) return (false, "SRK: przebieg bez końca (wyjazd na szlak, koniec nieznany) – jeszcze nieobsługiwany, podaj semafor końcowy");
         if (!Ordery.TryGetValue(order, out var o)) return (false, $"SRK: nieznane polecenie gry {order}");
-        // wariant spoza zasadniczego: ramka 7 = YAML List<PrzebiegPojedynczySRK> tego wpisu tablicy SRK (serwer: wybrany wariant zamiast
-        // domyślnego – z typów ramki w NetworkSerwer, nie z testu); zasadniczy – bez ramki 7, jak pulpit EBI gry
+        // wariant spoza zasadniczego: ramka 7 = YAML List<PrzebiegPojedynczySRK> (RamkaWariantu); zasadniczy – bez ramki 7, jak pulpit EBI gry
         var ramki = new List<byte[]> { B(3), B(2), B(0x0C), Tekst(start), B(o), NR, Tekst(koniec) };
         var opis = $"{order} {start} → {koniec}";
-        if (wariant != null && !wariant.Domyslny && wariant.Yaml.Length > 0)
+        if (wariant != null && !wariant.Domyslny)
         {
-            ramki.Add(Tekst(wariant.Yaml));
+            ramki.Add(Tekst(RamkaWariantu(wariant)));
             opis += $", wariant {wariant.Id} [{string.Join(" ", wariant.Zwrotnice ?? new())}]";
         }
         else if (wariant != null) opis += $", wariant zasadniczy {wariant.Id}";
@@ -741,6 +796,40 @@ public sealed class SrkKlient : IDisposable
         if (w.Ok && !string.IsNullOrEmpty(potem) && Ordery.TryGetValue(potem, out var o2))
             _ = Task.Delay(TimeSpan.FromSeconds(zwloka)).ContinueWith(_ => Wyslij(new[] { B(3), B(2), B(0x0C), Tekst(start), B(o2), NR, Tekst(koniec) }, $"{potem} {start} → {koniec}", czekaj: false));
         return w;
+    }
+
+    /// <summary>
+    /// Ramka 7 RouteOrder – wybór wariantu przebiegu, w postaci, jaką czyta SRK (kod maszynowy, srmaszynow):
+    /// <list type="bullet">
+    /// <item><c>NetworkSerwer.HandleMessage</c> (b__16) – <c>Deserialize&lt;List&lt;PrzebiegPojedynczySRK&gt;&gt;</c> deserializatorem
+    ///   BEZ konwencji nazw i z pomijaniem nieznanych kluczy: klucze jak nazwy właściwości (<c>Start</c>, nie <c>start</c>).
+    ///   2026-12-07 SUK wysyłał wycinek tablicy przebiegów z danych stacji (YAML camelCase) → wszystkie pola puste →
+    ///   ArgumentNullException w <c>Narzędzia.UzupełnijPrzebiegOBrakująceParametry</c> (TryGetValue(Start)), polecenie odrzucone.</item>
+    /// <item><c>UzupełnijPrzebiegOBrakująceParametry</c> → <c>ZnajdźPrzebiegNaPodstawieParametrów(Type, Start, End, Points, mSwitches)</c>
+    ///   szuka przebiegu wygenerowanego przez SRK i przepisuje z niego resztę danych. Przy kilku kandydatach z <c>Points</c>
+    ///   (Item2 → <c>Enum.TryParse&lt;Order&gt;</c>) bierze kandydata, którego rozjazdy zawierają wszystkie podane punkty; puste – pierwszy.</item>
+    /// <item>Tak jak gra (<c>LuaStaticMappings.VDSetRouteWithVariant</c>): Start, End, Type i Points (zwrotnica, „plus”/„minus”);
+    ///   YamlDotNet gry czyta pola krotek (<c>ReadableFieldsTypeInspector</c> w DeserializerBuilder).</item>
+    /// </list>
+    /// </summary>
+    static string RamkaWariantu(PrzebiegSrk w)
+    {
+        static string Q(string s) => "'" + (s ?? "").Replace("'", "''") + "'";
+        var typ = !string.IsNullOrEmpty(w.Typ) ? w.Typ : w.Rodzaj == "M" ? "Manewrowy" : "Pociągowy";
+        var sb = new StringBuilder();
+        sb.Append("- Start: ").Append(Q(w.Start)).Append('\n');
+        sb.Append("  End: ").Append(Q(w.Koniec)).Append('\n');
+        sb.Append("  Type: ").Append(typ).Append('\n');
+        var zw = (w.Zwrotnice ?? new()).Select(z => z.Split('=')).Where(p => p.Length == 2 && p[0].Length > 0).ToList();
+        // Points zawsze (choćby puste): PrzebiegPojedynczy.ToString robi Aggregate po Points, a SRK go nie uzupełnia – przy null
+        // „Polecenie ustawienia przebiegu … wywołało wyjątek” (ArgumentNullException source, test 08.12)
+        if (zw.Count == 0) sb.Append("  Points: []\n");
+        else
+        {
+            sb.Append("  Points:\n");
+            foreach (var p in zw) sb.Append("  - Item1: ").Append(Q(p[0])).Append("\n    Item2: ").Append(p[1] == "Plus" ? "plus" : "minus").Append('\n');
+        }
+        return sb.ToString();
     }
 
     /// <summary>
@@ -798,11 +887,10 @@ public sealed class SrkKlient : IDisposable
     /// <summary>
     /// Przebieg z tablicy SRK (dane stacji, sekcja „routes”: semafor → lista <c>PrzebiegSRK</c>): jeden wpis = jeden wariant pary
     /// semaforów. Rodzaj P / M (null – inny, np. SygnałZastępczy), <c>default</c> – wariant zasadniczy, Id – <c>id</c> pierwszego
-    /// <c>PrzebiegPojedynczySRK</c>, zwrotnice („z1985=Plus”), elementy, i <see cref="Yaml"/> – lista <c>routes</c> tego wpisu jako
-    /// samodzielny YAML (aliasy rozwinięte) do ramki 7 RouteOrder (wybór wariantu).
+    /// <c>PrzebiegPojedynczySRK</c>, zwrotnice („z1985=Plus”, do ramki 7 RouteOrder – <see cref="RamkaWariantu"/>) i elementy.
     /// </summary>
     sealed record PrzebiegSrk(string Start, string Koniec, string Rodzaj, List<string> Elementy, string Typ = "", bool Domyslny = false, string Id = "",
-                              List<string> Zwrotnice = null, string Yaml = "", string Posterunek = "");
+                              List<string> Zwrotnice = null, string Posterunek = "");
     /// <summary>Katalog przebiegów SRK: posterunek → przebiegi (z danych stacji).</summary>
     readonly ConcurrentDictionary<string, List<PrzebiegSrk>> katalog = new(StringComparer.OrdinalIgnoreCase);
     /// <summary>Stan przebiegowy (pole 2 ObjectState) wszystkich obiektów SRK, także spoza mapy SUK (odcinki przebiegu).</summary>
@@ -814,13 +902,11 @@ public sealed class SrkKlient : IDisposable
     /// <summary>
     /// Tablica przebiegów z VD_Data (wyjście YamlDotNet serwera): <c>routes:</c> → <c>  semafor:</c> → <c>  - type/start/end/routes/default</c>
     /// (wpis <c>PrzebiegSRK</c>, wcięcie 2) → <c>    routes:</c> → <c>    - id:…</c> (<c>PrzebiegPojedynczySRK</c>, pola z wcięciem 6).
-    /// Kotwice YAML (<c>&amp;oN</c>) są wspólne dla całego dokumentu – lista wariantu wysyłana osobno ma aliasy (<c>*oN</c>) rozwinięte.
     /// </summary>
     static List<PrzebiegSrk> CzytajKatalog(string yaml, string posterunek = "")
     {
         var wynik = new List<PrzebiegSrk>();
         var linie = yaml.Replace("\r", "").Split('\n');
-        var kotwice = Kotwice(linie);
         int i = Array.FindIndex(linie, l => l.TrimEnd() == "routes:");
         if (i < 0) return wynik;
         int koniecSekcji = i + 1;
@@ -871,56 +957,9 @@ public sealed class SrkKlient : IDisposable
                 q--;
             }
             var rodzaj = typ switch { "Pociągowy" => "P", "Manewrowy" => "M", _ => null };
-            wynik.Add(new PrzebiegSrk(start, koniec, rodzaj, el, typ, domyslny, id, zw, RozwinAliasy(blok, kotwice), posterunek));
+            wynik.Add(new PrzebiegSrk(start, koniec, rodzaj, el, typ, domyslny, id, zw, posterunek));
         }
         return wynik;
-    }
-
-    /// <summary>Kotwice YAML dokumentu: „&amp;oN” → węzeł (linie głębiej wcięte pod kotwicą, z usuniętym wspólnym wcięciem).</summary>
-    static Dictionary<string, List<string>> Kotwice(string[] linie)
-    {
-        var k = new Dictionary<string, List<string>>(StringComparer.Ordinal);
-        for (int i = 0; i < linie.Length; i++)
-        {
-            var m = Regex.Match(linie[i], @"^( *)(?:- |[^:]+:\s*)&(\S+)\s*$");
-            if (!m.Success) continue;
-            int baza = m.Groups[1].Length;
-            var blok = new List<string>();
-            for (int j = i + 1; j < linie.Length && linie[j].Length > 0 && (Wciecie(linie[j]) > baza || linie[j].StartsWith(new string(' ', baza) + "- ") && !linie[i].TrimStart().StartsWith("- ")); j++)
-                blok.Add(linie[j]);
-            if (blok.Count == 0) continue;
-            int min = blok.Min(Wciecie);
-            k[m.Groups[2].Value] = blok.Select(l => l[min..]).ToList();
-        }
-        return k;
-    }
-
-    /// <summary>Lista wariantu jako samodzielny YAML: aliasy „- *oN” / „klucz: *oN” zastąpione treścią kotwicy (kotwice „&amp;oN” usunięte).</summary>
-    static string RozwinAliasy(List<string> blok, Dictionary<string, List<string>> kotwice)
-    {
-        var sb = new StringBuilder();
-        foreach (var l0 in blok)
-        {
-            var l = Regex.Replace(l0, @"(^ *- |: *)&\S+\s*$", "$1").TrimEnd();
-            var ma = Regex.Match(l, @"^( *)(- |[^:]+: *)\*(\S+)\s*$");
-            if (ma.Success && kotwice.TryGetValue(ma.Groups[3].Value, out var w))
-            {
-                var wc = ma.Groups[1].Value;
-                if (ma.Groups[2].Value == "- ")
-                {
-                    sb.Append(wc).Append("- ").Append(w[0]).Append('\n');
-                    foreach (var x in w.Skip(1)) sb.Append(wc).Append("  ").Append(x).Append('\n');
-                }
-                else
-                {
-                    sb.Append(wc).Append(ma.Groups[2].Value.TrimEnd()).Append('\n');
-                    foreach (var x in w) sb.Append(wc).Append("  ").Append(x).Append('\n');
-                }
-                continue;
-            }
-            sb.Append(l).Append('\n');
-        }
-        return sb.ToString();
     }
 
     /// <summary>Wersja tablicy przebiegów SRK – rośnie przy każdych nowych danych stacji (pulpit przelicza wtedy swoją tablicę).</summary>

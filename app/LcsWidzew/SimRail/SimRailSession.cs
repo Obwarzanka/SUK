@@ -97,7 +97,10 @@ public sealed class SimRailSession : ILcsSession, IDisposable
     public Indication Receive()
     {
         var wiek = odb.OstatniPakiet == default ? double.MaxValue : (DateTime.Now - odb.OstatniPakiet).TotalSeconds;
-        if (wiek > 10) return Last = KzLink.NoData(L, Last);
+        // serwer SRK milczy, gdy nic się nie zmienia – przy żywym połączeniu (TCP + przyjęte powitanie) cisza nie jest brakiem danych;
+        // dawniej pulpit co chwilę bielał, gdy odpytywanie stanów stało (2026-12-08)
+        bool srkZyje = odb.Srk != null && odb.Srk.Polaczony && odb.OstatniPakiet != default;
+        if (wiek > 10 && !srkZyje) return Last = KzLink.NoData(L, Last);
         // gracz przeszedł w grze na inny posterunek – brak danych zamiast stanów obcej stacji
         var stGryL = odb.PosterunkiGry();
         var stGry = string.Join(", ", stGryL);
@@ -243,7 +246,13 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         PrzejazdyZGry(I, obiekty);
         if (srk) BrakDanychSrk(I, zeStanem);
         foreach (var k in odb.PobierzKomunikaty())
-            Zdarz(k.Alarm ? "Alarm" : "Zdarzenie", k.Posterunek, $"SRK: {k.Nazwa}{(k.Tresc.Length > 0 ? " – " + k.Tresc : "")}");
+        {
+            // komunikat o urządzeniu: oznaczenie obiektu z pulpitu (np. „it15”), a bez obiektu na pulpicie – nazwa z gry
+            var idK = SukJeden(k.Obiekt);
+            var ob = idK != null ? Station.Lbl(idK) : k.Obiekt.Length > 0 ? k.Obiekt : k.Posterunek;
+            var post = k.Posterunek.Length > 0 && k.Obiekt.Length > 0 ? $" ({k.Posterunek})" : "";
+            Zdarz(k.Alarm ? "Alarm" : "Zdarzenie", ob, $"SRK: {k.Nazwa}{(idK == null && k.Obiekt.Length > 0 ? $" – {k.Obiekt}" : "")}{post}{(k.Tresc.Length > 0 ? " – " + k.Tresc : "")}");
+        }
         foreach (var h in odb.PobierzHistorie())
         {
             bool odrz = (h.S1 + " " + h.S2).Contains("odrzuc", StringComparison.OrdinalIgnoreCase) || (h.S1 + " " + h.S2).Contains("reject", StringComparison.OrdinalIgnoreCase);
@@ -1318,16 +1327,25 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         var start = Sygnal(obiekty[0]);
         if (start == null) return new CmdResult(false, $"{obiekty[0]}: nie ma takiego sygnalizatora");
         var fk = Fold(obiekty[^1]);
-        // zwrotnice wariantu – najpierw z posterunku semafora początkowego (LCS: te same numery na kilku stacjach)
-        var przez = obiekty.Skip(1).Take(obiekty.Count - 2)
-            .Select(o => (L.Switches.Values.FirstOrDefault(x => Fold(x.Num) == Fold(o))
-                          ?? L.Switches.Values.FirstOrDefault(x => x.Post == start.Post && Fold(Station.Lbl(x.Num)) == Fold(o))
-                          ?? L.Switches.Values.FirstOrDefault(x => x.Post == start.Post && Oznacza(Fold(o), x.Label, x.Num))
-                          ?? L.Switches.Values.FirstOrDefault(x => Oznacza(Fold(o), x.Label, x.Num)))?.Num).Where(x => x != null).ToList();
+        // zwrotnice wariantu – najpierw z posterunku semafora początkowego (LCS: te same numery na kilku stacjach). Pulpit podaje
+        // punkt z położeniem, które odróżnia wariant od zasadniczego („2-”, MainWindow.ViaFor) – 2026-12-08 „2-” nie pasowało do
+        // żadnej zwrotnicy, punkt po cichu odpadał i szedł wariant zasadniczy (C103 → szA~ŻP~2 przez 2 w Koluszkach)
+        var przez = new List<(string Num, string Pos)>();
+        foreach (var o0 in obiekty.Skip(1).Take(obiekty.Count - 2))
+        {
+            var o = o0; string pos = null;
+            if (o.Length > 1 && (o[^1] == '+' || o[^1] == '-')) { pos = o[^1].ToString(); o = o[..^1]; }
+            var sw = L.Switches.Values.FirstOrDefault(x => Fold(x.Num) == Fold(o))
+                     ?? L.Switches.Values.FirstOrDefault(x => x.Post == start.Post && Fold(Station.Lbl(x.Num)) == Fold(o))
+                     ?? L.Switches.Values.FirstOrDefault(x => x.Post == start.Post && Oznacza(Fold(o), x.Label, x.Num))
+                     ?? L.Switches.Values.FirstOrDefault(x => Oznacza(Fold(o), x.Label, x.Num));
+            if (sw == null) return new CmdResult(false, $"Przebieg: {o0} – nie ma takiej zwrotnicy");
+            przez.Add((sw.Num, pos));
+        }
         var kand = RouteTable.GetValueOrDefault(start.Name, new())
             .Where(r => r.Type == rodzaj && (Fold(Station.Lbl(r.End)) == fk || Fold(r.End) == fk ||
                                              (L.Signals.TryGetValue(r.End ?? "", out var es) && Fold(es.Label) == fk)))
-            .Where(r => przez.All(p => r.Sw.Any(s => s.Num == p)))
+            .Where(r => przez.All(p => r.Sw.Any(s => s.Num == p.Num && (p.Pos == null || s.Pos == p.Pos))))
             .OrderBy(r => r.Variant).ToList();
         if (kand.Count == 0) return new CmdResult(false, $"Brak przebiegu {(rodzaj == "P" ? "pociągowego" : "manewrowego")} {obiekty[0]} → {obiekty[^1]} w tablicy przebiegów");
         var rd = kand[0];
