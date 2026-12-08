@@ -189,7 +189,8 @@ public partial class MainWindow
     public void PolaczTor(string wezel)
     {
         string why = ObrGraf.NiePolaczy(Obraz, wezel);
-        if (why == null && ObrGraf.Przy(Obraz, wezel) is { Count: 2 } przy) why = SprzeciwGry(przy[0], przy[1]);
+        // różne obiekty gry (np. po automatycznym podziale wg topologii) – połączenie po potwierdzeniu, zostaje obiekt pierwszego kawałka
+        if (why == null && ObrGraf.Przy(Obraz, wezel) is { Count: 2 } przy && SprzeciwGry(przy[0], przy[1]) is string sp && !PotwierdzMimoGry(sp, 1)) why = sp;
         string zostaje = null;
         if (why == null) Ch("Połączenie toru", x => { var pr = ObrGraf.Przy(x, wezel); zostaje = pr.Count == 2 ? pr[0].Id : null; why = ObrGraf.Polacz(x, wezel); });
         if (why != null) { Message("Nie można połączyć: " + why); return; }
@@ -224,10 +225,29 @@ public partial class MainWindow
     {
         var ids = odcinki.ToList();
         (int Polaczone, int Pominiete, string Powod) r = default;
-        Ch("Połączenie podziałów toru", x => r = ObrGraf.PolaczWszystkie(x, ids, SprzeciwGry));
+        // podziały między różnymi obiektami gry (automatyczny podział wg topologii) – po potwierdzeniu też
+        int sprzeciwy = 0; string pierwszy = null;
+        var o = Obraz;
+        foreach (var w in o.Wezly)
+            if (ObrGraf.Przy(o, w.Id) is { Count: 2 } pr && pr.All(e => ids.Contains(e.Id)) && ObrGraf.NiePolaczy(o, w.Id) == null && SprzeciwGry(pr[0], pr[1]) is string sp)
+            { sprzeciwy++; pierwszy ??= sp; }
+        bool mimo = sprzeciwy > 0 && PotwierdzMimoGry(pierwszy, sprzeciwy);
+        Ch("Połączenie podziałów toru", x => r = ObrGraf.PolaczWszystkie(x, ids, mimo ? null : SprzeciwGry));
         View.Select(null, ids.Where(id => ObrGraf.Odcinek(Obraz, id) != null));
         Message(r.Polaczone == 0 && r.Pominiete == 0 ? "Tor nie ma podziałów na prostej"
             : $"Połączono podziałów: {r.Polaczone}" + (r.Pominiete > 0 ? $", zostało {r.Pominiete} ({r.Powod})" : "") + " – na pulpicie bez zmian");
+    }
+
+    /// <summary>
+    /// Potwierdzenie połączenia kawałków przypiętych do różnych obiektów gry (<paramref name="n"/> podziałów, <paramref name="opis"/> – pierwszy).
+    /// Po połączeniu zostaje przypięcie pierwszego kawałka; drugi obiekt gry znika z tego toru na pulpicie. Test (NoPrompt) – nie łączy.
+    /// </summary>
+    bool PotwierdzMimoGry(string opis, int n)
+    {
+        if (NoPrompt) return false;
+        return MessageBox.Show(this, (n == 1 ? $"Kawałki toru są przypięte do różnych obiektów gry:\n{opis}." : $"{n} podziałów rozdziela różne obiekty gry, np.:\n{opis}.")
+                + "\n\nPołączyć mimo to? Zostanie przypięcie pierwszego kawałka (drugi obiekt gry zniknie z tego toru na pulpicie). Ctrl+Z cofa.",
+                "Połączenie toru", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
     }
 
     /// <summary>Najbliższy inny koniec toru (do 400 j.) – do połączenia z końcem <paramref name="wezel"/>.</summary>
