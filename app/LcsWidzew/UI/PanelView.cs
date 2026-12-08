@@ -1024,7 +1024,6 @@ public partial class PanelView : FrameworkElement
         return null;
     }
 
-    /// <summary>Kierunek toru wychodzącego z węzła (wektor jednostkowy od węzła).</summary>
     /// <summary>
     /// Tory do zaznaczania (Ie-104 § 8 pkt 1 ust. 2 lit. m). Gra melduje zaznaczanie per obwód, a w odcinku zwrotnicowym obwód
     /// obejmuje też odgałęzienia, którymi przebieg nie biegnie. Zaznaczane są więc tylko tory drogi jazdy: tory zaznaczanych
@@ -1032,6 +1031,79 @@ public partial class PanelView : FrameworkElement
     /// z większą częścią, odpada.
     /// </summary>
     HashSet<string> ZnaczoneTory()
+    {
+        var L = Lay; var S = Ind;
+        var tory = L.Edges.Values.Where(e => e.Sec != null && S.Secs.TryGetValue(e.Sec, out var s) && s.Mark != null).Select(e => e.Id).ToHashSet();
+        if (tory.Count == 0) return tory;
+        var droga = DrogaZnaczona(tory);
+        return droga.Count > 0 ? droga : ZnaczoneCzesci();
+    }
+
+    /// <summary>
+    /// Droga zaznaczania od semafora początkowego (SigInd.Setting): przejście w kierunku jazdy po torach, na zwrotnicy z ostrza
+    /// na odgałęzienie (z odgałęzienia tylko na ostrze), w węźle bez zwrotnicy tylko na wprost (nie skręca na skrzyżowaniu).
+    /// Wybierana jest kontynuacja z największą liczbą zaznaczonych torów (równe – zgodna z położeniem / celem przekładania);
+    /// przez najwyżej 8 kolejnych torów niezaznaczonych (tory bez obwodu w grze) droga przechodzi, kończy się na ostatnim
+    /// zaznaczonym. Odgałęzienia odcinków zwrotnicowych i ochrona boczna nie leżą na takim przejściu.
+    /// </summary>
+    HashSet<string> DrogaZnaczona(HashSet<string> znacz)
+    {
+        var L = Lay; var S = Ind;
+        var wynik = new HashSet<string>(StringComparer.Ordinal);
+        string Wezel(string id) => id.EndsWith("_r", StringComparison.Ordinal) && L.Nodes.ContainsKey(id[..^2]) ? id[..^2] : id;
+        IEnumerable<string> TorWezla(string id) => L.Nodes[id].Edges.Concat(L.Nodes.TryGetValue(id + "_r", out var nr) ? nr.Edges : Enumerable.Empty<string>()).Distinct();
+        List<string> Dalej(string eid, string wezel)
+        {
+            var w = Wezel(wezel); var n = L.Nodes[w];
+            if (n.Switch != null && L.Switches.TryGetValue(n.Switch, out var sw) && (eid == sw.Tip || eid == sw.Plus || eid == sw.Minus))
+            {
+                if (eid != sw.Tip) return sw.Tip != null ? new List<string> { sw.Tip } : new();
+                var pos = S.Sws.TryGetValue(sw.Num, out var sv) ? sv.Moving?.Target ?? sv.Pos : "+";
+                var kol = pos == "-" ? new[] { sw.Minus, sw.Plus } : new[] { sw.Plus, sw.Minus };
+                return kol.Where(x => x != null).ToList();
+            }
+            var t1 = Tangent(L.Edges[eid], L.Edges[eid].A == wezel ? L.Edges[eid].A : L.Edges[eid].B);
+            var inne = TorWezla(w).Where(x => x != eid).ToList();
+            if (inne.Count <= 1) return inne;
+            return inne.Where(x => { var e = L.Edges[x]; var t2 = Tangent(e, Wezel(e.A) == w ? e.A : e.B); return t1.X * t2.X + t1.Y * t2.Y < -0.5; }).ToList();
+        }
+        int kroki = 0;
+        // najlepsza kontynuacja za torem eid wjeżdżającym do węzła: (liczba zaznaczonych, tory do ostatniego zaznaczonego)
+        (int Ile, List<string> Tory) Szukaj(string eid, string wezel, int przerwa, HashSet<string> byly)
+        {
+            var best = (Ile: 0, Tory: new List<string>());
+            if (++kroki > 20000) return best;
+            foreach (var nx in Dalej(eid, wezel))
+            {
+                if (!L.Edges.TryGetValue(nx, out var e) || byly.Contains(nx)) continue;
+                bool z = znacz.Contains(nx);
+                int p = z ? 0 : przerwa + 1;
+                if (p > 8) continue;
+                var w = Wezel(wezel);
+                var drugi = Wezel(e.A) == w ? e.B : e.A;
+                byly.Add(nx);
+                var (ile, tory) = Szukaj(nx, drugi, p, byly);
+                byly.Remove(nx);
+                if (z) ile++;
+                if (ile == 0) continue;                                  // za tym torem nic zaznaczonego
+                if (ile > best.Ile) best = (ile, new List<string> { nx }.Concat(tory).ToList());
+            }
+            return best;
+        }
+        foreach (var (nazwa, sd) in L.Signals)
+        {
+            if (!S.Sigs.TryGetValue(nazwa, out var g) || !g.Setting || sd.Ahead == null || !L.Edges.TryGetValue(sd.Ahead, out var ea) || sd.Node == null) continue;
+            var drugi = Wezel(ea.A) == Wezel(sd.Node) ? ea.B : ea.A;
+            var byly = new HashSet<string> { sd.Ahead };
+            var (ile, tory) = Szukaj(sd.Ahead, drugi, znacz.Contains(sd.Ahead) ? 0 : 1, byly);
+            if (ile == 0 && !znacz.Contains(sd.Ahead)) continue;
+            wynik.Add(sd.Ahead); wynik.UnionWith(tory);
+        }
+        return wynik;
+    }
+
+    /// <summary>Zaznaczanie bez semafora początkowego: części połączone przez zwrotnice, bez odgałęzień odcinków drogi.</summary>
+    HashSet<string> ZnaczoneCzesci()
     {
         var L = Lay; var S = Ind;
         var tory = L.Edges.Values.Where(e => e.Sec != null && S.Secs.TryGetValue(e.Sec, out var s) && s.Mark != null).Select(e => e.Id).ToList();
@@ -1083,6 +1155,7 @@ public partial class PanelView : FrameworkElement
         return wynik;
     }
 
+    /// <summary>Kierunek toru wychodzącego z węzła (wektor jednostkowy od węzła).</summary>
     static Vector Tangent(Edge e, string node)
     {
         var p = e.A == node ? (e.Pts[0], e.Pts[1]) : (e.Pts[^1], e.Pts[^2]);
