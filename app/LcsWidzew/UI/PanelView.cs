@@ -551,6 +551,7 @@ public partial class PanelView : FrameworkElement
         // tory
         var secCache = new Dictionary<string, Brush>();
         var pend = S.Pending?.Targets ?? new List<string>();
+        var znaczone = ZnaczoneTory();
         // nieczynne odgałęzienie zwrotnicy – szare na całej długości łącznika (ukos – pion – ukos), do następnej zwrotnicy
         var deadLeg = new HashSet<string>();
         foreach (var (sw, def) in L.Switches)
@@ -666,7 +667,7 @@ public partial class PanelView : FrameworkElement
             }
             if (pasy.Count > 0) dc.PushClip(PulpitSymbole.Bez(pasy, PulpitSymbole.Obwiednia(pts)));
             if (pend.Contains(e.Sec)) DrawPoly(dc, new Pen(Orange, 11), pts);
-            if (S.Secs[e.Sec].Mark is string mk && !S.Secs[e.Sec].NoData)
+            if (S.Secs[e.Sec].Mark is string mk && !S.Secs[e.Sec].NoData && znaczone.Contains(e.Id))
             {
                 // Ie-104 § 8 pkt 1 lit. f i ust. 2 lit. m: równoległe linie nad i pod odcinkiem (wysokość i odstęp ok. 0,25 grubości toru),
                 // zielone – przebieg pociągowy, żółte – manewrowy
@@ -1024,6 +1025,49 @@ public partial class PanelView : FrameworkElement
     }
 
     /// <summary>Kierunek toru wychodzącego z węzła (wektor jednostkowy od węzła).</summary>
+    /// <summary>
+    /// Tory do zaznaczania (Ie-104 § 8 pkt 1 ust. 2 lit. m). Gra melduje zaznaczanie per obwód, a w odcinku zwrotnicowym obwód
+    /// obejmuje też odgałęzienia, którymi przebieg nie biegnie. Zaznaczane są więc tylko tory drogi jazdy: tory zaznaczanych
+    /// odcinków połączone przez zwrotnice w położeniu docelowym (w trakcie przekładania – cel), w części sięgającej co najmniej
+    /// dwóch odcinków. Odcinek, z którego nic nie zostało (przebieg w jednym odcinku) – cały.
+    /// </summary>
+    HashSet<string> ZnaczoneTory()
+    {
+        var L = Lay; var S = Ind;
+        var tory = L.Edges.Values.Where(e => e.Sec != null && S.Secs.TryGetValue(e.Sec, out var s) && s.Mark != null).Select(e => e.Id).ToList();
+        var wynik = new HashSet<string>(StringComparer.Ordinal);
+        if (tory.Count == 0) return wynik;
+        var zbior = tory.ToHashSet();
+        var rodzic = tory.ToDictionary(t => t, t => t);
+        string Korzen(string t) { while (rodzic[t] != t) t = rodzic[t] = rodzic[rodzic[t]]; return t; }
+        string Wezel(string id) => id.EndsWith("_r", StringComparison.Ordinal) && L.Nodes.ContainsKey(id[..^2]) ? id[..^2] : id;
+        foreach (var n in L.Nodes.Values)
+        {
+            if (Wezel(n.Id) != n.Id) continue;
+            var przy = n.Edges.Concat(L.Nodes.TryGetValue(n.Id + "_r", out var nr) ? nr.Edges : Enumerable.Empty<string>()).Where(zbior.Contains).Distinct().ToList();
+            if (przy.Count < 2) continue;
+            var sw = n.Switch != null ? L.Switches.GetValueOrDefault(n.Switch) : null;
+            string czynne = null;
+            if (sw != null && S.Sws.TryGetValue(sw.Num, out var w)) czynne = (w.Moving?.Target ?? w.Pos) == "-" ? sw.Minus : sw.Plus;
+            for (int i = 0; i < przy.Count; i++)
+                for (int j = i + 1; j < przy.Count; j++)
+                {
+                    string a = przy[i], b = przy[j];
+                    if (sw != null)
+                    {
+                        bool zwA = a == sw.Tip || a == sw.Plus || a == sw.Minus, zwB = b == sw.Tip || b == sw.Plus || b == sw.Minus;
+                        if (zwA && zwB && !(a == sw.Tip && b == czynne || b == sw.Tip && a == czynne)) continue;
+                    }
+                    rodzic[Korzen(a)] = Korzen(b);
+                }
+        }
+        var odcinki = tory.GroupBy(Korzen).ToDictionary(g => g.Key, g => g.Select(t => L.Edges[t].Sec).Distinct().Count());
+        foreach (var t in tory) if (odcinki[Korzen(t)] >= 2) wynik.Add(t);
+        var zDroga = wynik.Select(t => L.Edges[t].Sec).ToHashSet();
+        foreach (var t in tory) if (!zDroga.Contains(L.Edges[t].Sec)) wynik.Add(t);
+        return wynik;
+    }
+
     static Vector Tangent(Edge e, string node)
     {
         var p = e.A == node ? (e.Pts[0], e.Pts[1]) : (e.Pts[^1], e.Pts[^2]);
