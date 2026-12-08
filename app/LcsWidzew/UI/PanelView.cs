@@ -1028,8 +1028,8 @@ public partial class PanelView : FrameworkElement
     /// <summary>
     /// Tory do zaznaczania (Ie-104 § 8 pkt 1 ust. 2 lit. m). Gra melduje zaznaczanie per obwód, a w odcinku zwrotnicowym obwód
     /// obejmuje też odgałęzienia, którymi przebieg nie biegnie. Zaznaczane są więc tylko tory drogi jazdy: tory zaznaczanych
-    /// odcinków połączone przez zwrotnice w położeniu docelowym (w trakcie przekładania – cel), w części sięgającej co najmniej
-    /// dwóch odcinków. Odcinek, z którego nic nie zostało (przebieg w jednym odcinku) – cały.
+    /// odcinków połączone przez zwrotnice (zaznaczone odgałęzienie, przy obu – położenie docelowe); część, która dzieli odcinek
+    /// z większą częścią, odpada.
     /// </summary>
     HashSet<string> ZnaczoneTory()
     {
@@ -1048,7 +1048,14 @@ public partial class PanelView : FrameworkElement
             if (przy.Count < 2) continue;
             var sw = n.Switch != null ? L.Switches.GetValueOrDefault(n.Switch) : null;
             string czynne = null;
-            if (sw != null && S.Sws.TryGetValue(sw.Num, out var w)) czynne = (w.Moving?.Target ?? w.Pos) == "-" ? sw.Minus : sw.Plus;
+            // w trakcie nastawiania zwrotnica bywa jeszcze w starym położeniu (Żabieniec 33, 34 przy przebiegu K → S): zaznaczone
+            // tylko jedno odgałęzienie – to ono; oba zaznaczone (ochrona boczna, Koluszki 67b) – rozstrzyga położenie (cel przekładania)
+            if (sw != null)
+            {
+                bool p = sw.Plus != null && zbior.Contains(sw.Plus), m = sw.Minus != null && zbior.Contains(sw.Minus);
+                if (p != m) czynne = p ? sw.Plus : sw.Minus;
+                else if (S.Sws.TryGetValue(sw.Num, out var w)) czynne = (w.Moving?.Target ?? w.Pos) == "-" ? sw.Minus : sw.Plus;
+            }
             for (int i = 0; i < przy.Count; i++)
                 for (int j = i + 1; j < przy.Count; j++)
                 {
