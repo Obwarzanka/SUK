@@ -1061,18 +1061,18 @@ public partial class PanelView : FrameworkElement
                     rodzic[Korzen(a)] = Korzen(b);
                 }
         }
-        // w posterunku droga to część z największą liczbą odcinków – gra zaznacza też tory ochrony bocznej (Koluszki: łącznik
-        // t40235 67a → 67b przy przebiegu przez 67b na wprost), które z kawałkiem odcinka zwrotnicowego tworzą osobną, krótszą część
-        string Post(string t) => L.Nodes.TryGetValue(L.Edges[t].A, out var nd) ? nd.Post ?? "" : "";
-        var odcinki = tory.GroupBy(Korzen).ToDictionary(g => g.Key, g => g.Select(t => L.Edges[t].Sec).Distinct().Count());
-        var najw = odcinki.Where(x => x.Value >= 2).GroupBy(x => Post(x.Key)).ToDictionary(g => g.Key, g => g.Max(x => x.Value));
-        foreach (var t in tory)
+        // części od największej (liczba odcinków, potem długość); część odpada, gdy dzieli odcinek z częścią już przyjętą – to
+        // odgałęzienie odcinka zwrotnicowego, przez który biegnie droga. Gra zaznacza też tory ochrony bocznej (Koluszki: łącznik
+        // t40235 67a → 67b przy przebiegu przez 67b na wprost), które z kawałkiem iz67 przy 67a tworzą osobną część. Część
+        // z własnymi odcinkami zostaje (Koluszki iz116/119/121 przy J2 – odcięta przez położenie 116 z gry)
+        var czesci = tory.GroupBy(Korzen).Select(g => (Tory: g.ToList(), Odc: g.Select(t => L.Edges[t].Sec).ToHashSet()))
+                         .OrderByDescending(c => c.Odc.Count).ThenByDescending(c => c.Tory.Sum(t => L.Edges[t].Len)).ToList();
+        var zajete = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var c in czesci)
         {
-            var k = Korzen(t);
-            if (odcinki[k] >= 2 && najw.TryGetValue(Post(k), out var m) && odcinki[k] == m) wynik.Add(t);
+            if (c.Odc.Overlaps(zajete)) continue;
+            wynik.UnionWith(c.Tory); zajete.UnionWith(c.Odc);
         }
-        // posterunek bez drogi wieloodcinkowej (przebieg w jednym odcinku) – odcinki całe
-        foreach (var t in tory) if (!najw.ContainsKey(Post(t))) wynik.Add(t);
         return wynik;
     }
 
