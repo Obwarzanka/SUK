@@ -42,6 +42,19 @@ public static partial class Test
            && ObrGraf.Uwagi(A).Count == 0 && ObrGraf.Uwagi(B).Count == 0,
             $"dwa obrazy obszaru ×0,5: tor na krawędzi A ({A.Wezly[^1].P[0]}, {A.Wezly[^1].P[1]}) i B (0, {B.Wezly[0].P[1]}) – ta sama wysokość, ukosy co 45° ({rAB.Opis()})");
 
+        // 1b) sama szerokość / sama wysokość: druga oś bez zmian, ukosy co 45° jak były (rozciągają się proste odcinki)
+        foreach (var (sx, sy) in new[] { (1.5, 1.0), (0.75, 1.0), (1.0, 1.5), (1.0, 0.75) })
+        {
+            var p = ObrDocument.Deserialize(File.ReadAllText(plik));
+            var o = p.Obrazy[0];
+            int uw0 = ObrGraf.Uwagi(o).Count, szerA = o.Szer, wysA = o.Wys;
+            var ys0 = o.Wezly.Select(x => x.P[1]).ToList(); var xs0 = o.Wezly.Select(x => x.P[0]).ToList();
+            var r = ObrSkala.Skaluj(new[] { o }, sx, sy, p.Siatka);
+            bool druga = sy == 1 ? o.Wys == wysA && o.Wezly.Select(x => x.P[1]).SequenceEqual(ys0) : o.Szer == szerA && o.Wezly.Select(x => x.P[0]).SequenceEqual(xs0);
+            Ok(r.Czysty && druga && ObrGraf.Uwagi(o).Count <= uw0 && (sy == 1 ? Math.Sign(o.Szer - szerA) == Math.Sign(sx - 1) : Math.Sign(o.Wys - wysA) == Math.Sign(sy - 1)),
+                $"skosy rozjazdów szer. ×{sx}, wys. ×{sy}: {o.Szer} × {o.Wys} j., druga oś bez zmian, uwag {ObrGraf.Uwagi(o).Count} (przed {uw0}) ({r.Opis()})");
+        }
+
         // 2) w oknie: mijanka_testowa + kopia obrazu (obszar na dwóch obrazach), skala 50 % wszystkich
         var dir = Path.Combine(Path.GetTempPath(), "edytor_zob2_test_skala"); if (Directory.Exists(dir)) Directory.Delete(dir, true); Directory.CreateDirectory(dir);
         var ut = Path.Combine(dir, "mijanka_testowa.ut.json"); var zob = Path.Combine(dir, "mijanka_testowa.zob.json");

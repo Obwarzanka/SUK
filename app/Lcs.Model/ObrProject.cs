@@ -57,6 +57,16 @@ public class ObrObraz
     /// <summary>Wymiary obrazu [j.] (decyzja właściciela 2026-10-17: 1920 × 1080).</summary>
     public int Szer { get; set; } = 1920;
     public int Wys { get; set; } = 1080;
+    /// <summary>
+    /// Środek napisu z nazwą stacji na pulpicie [j.] (nad nim wiersz „Dyżurny ruchu”); null – domyślnie na środku obrazu,
+    /// y = <see cref="NapisStacjiY"/> (uwaga właściciela 2026-12-08: napis nachodził na tory).
+    /// </summary>
+    public int[] NapisStacji { get; set; }
+    public const int NapisStacjiY = 118;
+    /// <summary>Obraz rośnie sam w prawo i w dół, gdy rysunek wychodzi poza jego krawędź (opcja w zakładce Obraz).</summary>
+    public bool AutoRozmiar { get; set; }
+    /// <summary>Środek napisu nazwy stacji [j.] – ustawiony albo domyślny.</summary>
+    public (int X, int Y) NapisStacjiP => NapisStacji is { Length: 2 } p ? (p[0], p[1]) : (Szer / 2, NapisStacjiY);
     /// <summary>Opisy odcinków na pulpicie – jak <see cref="ZobObraz.OpisyOdcinkow"/>.</summary>
     public string OpisyOdcinkow { get; set; } = ZobObraz.OpisNaZadanie;
     /// <summary>Prowadnice rzędów torów – rzędne y [j.], rosnąco (§ 2: tory w równych rzędach). Tylko w edytorze, nie na pulpicie.</summary>

@@ -17,7 +17,7 @@ public static class ObrKompilacja
         var len = ut.Tracks.ToDictionary(t => t.Id, t => Trasa.Compute(t).Length);
         foreach (var o in p.Obrazy)
         {
-            var zo = new ZobObraz { Id = o.Id, Nazwa = o.Nazwa, Rodzaj = o.Rodzaj, Posterunki = o.Posterunki.ToList(), Szer = o.Szer, Wys = o.Wys, OpisyOdcinkow = o.OpisyOdcinkow, Wycinki = o.Wycinki?.Count > 0 ? ObrWycinki.Poprawne(o) : null };
+            var zo = new ZobObraz { Id = o.Id, Nazwa = o.Nazwa, Rodzaj = o.Rodzaj, Posterunki = o.Posterunki.ToList(), Szer = o.Szer, Wys = o.Wys, OpisyOdcinkow = o.OpisyOdcinkow, Wycinki = o.Wycinki?.Count > 0 ? ObrWycinki.Poprawne(o) : null, NapisStacji = o.NapisStacji is { Length: 2 } ns ? ns.ToArray() : null };
             z.Obrazy.Add(zo);
             var pr = o.Przypiecia.Where(x => x.Stan is ObrPrzypiecie.Pewne or ObrPrzypiecie.Potwierdzone).ToDictionary(x => x.El, x => x);
             int pominiete = 0;

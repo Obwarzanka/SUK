@@ -503,8 +503,10 @@ public partial class PanelView : FrameworkElement
         try
         {
 
-        Text(dc, $"Dyżurny ruchu: {S.User?.Name ?? "–"}", cxPage, 88, 10, Dim2, true, dpi, Mono);
-        Text(dc, Page.Name.ToUpperInvariant(), cxPage, 118, 20, SwLabel, true, dpi, Mono);
+        // napis stacji – miejsce z edytora zobrazowania („title”), domyślnie na środku u góry; wiersz dyżurnego 30 j. wyżej
+        double tx = Page.TitleX ?? cxPage, ty = Page.TitleY ?? 118;
+        Text(dc, $"Dyżurny ruchu: {S.User?.Name ?? "–"}", tx, ty - 30, 10, Dim2, true, dpi, Mono);
+        Text(dc, Page.Name.ToUpperInvariant(), tx, ty, 20, SwLabel, true, dpi, Mono);
         DrawControlSymbol(dc, Page.X1 - 120, 80);
 
         foreach (var p in L.Platforms.Where(p => OnPage(p.X)))

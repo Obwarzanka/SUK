@@ -10,6 +10,8 @@ namespace Lcs.Model;
 /// obszaru) zostaje na krawędzi, a obrazy obszaru – te same co na pulpicie (strony obok siebie, x0 += szerokość) – nadal do siebie pasują.
 /// Po zaokrągleniu do siatki ukos 45° mógłby się przekrzywić o krok – punkt ukosu przesuwany jest wtedy wzdłuż swojego drugiego
 /// (poziomego / pionowego) odcinka, tak żeby wszystkie odcinki co 45° nadal były co 45°.
+/// Skala osobno szerokości i wysokości (prośba właściciela 2026-12-09): przedziały osi pod ukosami zmieniają się tak samo w obu osiach
+/// (współczynnikiem bliższym 100 %, przy samej szerokości – wcale), resztę – proste odcinki – rozciąga albo ściska wybrana oś. Ukosy zostają co 45°.
 /// </summary>
 public static class ObrSkala
 {
@@ -48,15 +50,24 @@ public static class ObrSkala
     {
         readonly SortedDictionary<int, int> m = new();
         readonly double s; readonly int g;
-        public Os(IEnumerable<int> wartosci, double s, int siatka)
+        /// <param name="ukos">przedziały osi zajęte przez ukosy (przed skalą) – skalowane współczynnikiem <paramref name="sUkos"/>; null – całość <paramref name="s"/></param>
+        public Os(IEnumerable<int> wartosci, double s, int siatka, List<(int Od, int Do)> ukos = null, double sUkos = 1)
         {
             this.s = s; g = Math.Max(1, siatka);
-            int? pop = null;
+            int? pop = null; int? popV = null; double r = 0;
             foreach (var v in wartosci.Distinct().OrderBy(x => x))
             {
-                int w = Wart(v, s, g);
+                int w;
+                if (ukos == null) w = Wart(v, s, g);
+                else
+                {
+                    // narastająco: każdy przedział między kolejnymi wartościami swoim współczynnikiem
+                    if (popV is int a) r += (v - a) * (ukos.Any(u => u.Od <= a && v <= u.Do) ? sUkos : s);
+                    else r = v * s;
+                    w = (int)Math.Round(r / g, MidpointRounding.AwayFromZero) * g;
+                }
                 if (pop is int q && w < q + g) w = q + g;
-                m[v] = w; pop = w;
+                m[v] = w; pop = w; popV = v;
             }
         }
         public int this[int v]
@@ -75,9 +86,32 @@ public static class ObrSkala
     /// <summary>
     /// Przeskalowanie obrazów w miejscu, jedną funkcją osi dla wszystkich (obszar na kilku obrazach). <paramref name="s"/> – 0,25…4.
     /// </summary>
-    public static Wynik Skaluj(IReadOnlyList<ObrObraz> obrazy, double s, int siatka)
+    public static Wynik Skaluj(IReadOnlyList<ObrObraz> obrazy, double s, int siatka) => Skaluj(obrazy, s, s, siatka);
+
+    /// <summary>Osobno szerokość (<paramref name="sx"/>) i wysokość (<paramref name="sy"/>), każda 0,25…4.</summary>
+    public static Wynik Skaluj(IReadOnlyList<ObrObraz> obrazy, double sx, double sy, int siatka)
     {
-        if (s < Min || s > Max) throw new ArgumentOutOfRangeException(nameof(s));
+        if (sx < Min || sx > Max) throw new ArgumentOutOfRangeException(nameof(sx));
+        if (sy < Min || sy > Max) throw new ArgumentOutOfRangeException(nameof(sy));
+        bool rowne = Math.Abs(sx - sy) < 1e-9;
+        double s = rowne ? sx : Math.Abs(sx - 1) <= Math.Abs(sy - 1) ? sx : sy;   // współczynnik ukosów
+        var ux = new List<(int, int)>(); var uy = new List<(int, int)>();
+        void Ukosy(List<ObrWezel> wezly, List<ObrOdcinek> odcinki)
+        {
+            var wz = wezly.GroupBy(x => x.Id).ToDictionary(x => x.Key, x => x.First());
+            foreach (var e in odcinki)
+            {
+                if (!wz.TryGetValue(e.A, out var a) || !wz.TryGetValue(e.B, out var b) || a.P is not { Length: 2 } || b.P is not { Length: 2 }) continue;
+                var pts = new List<int[]> { a.P }; pts.AddRange(e.Pkt); pts.Add(b.P);
+                for (int i = 0; i + 1 < pts.Count; i++)
+                {
+                    int[] p = pts[i], q = pts[i + 1];
+                    if (p[0] == q[0] || p[1] == q[1]) continue;   // poziomy / pionowy – rozciągany
+                    ux.Add((Math.Min(p[0], q[0]), Math.Max(p[0], q[0]))); uy.Add((Math.Min(p[1], q[1]), Math.Max(p[1], q[1])));
+                }
+            }
+        }
+        if (!rowne) foreach (var o in obrazy) { Ukosy(o.Wezly, o.Odcinki); if (o.Szkic != null) Ukosy(o.Szkic.Wezly, o.Szkic.Odcinki); }
         var xs = new List<int>(); var ys = new List<int>();
         void Pkt(int[] p) { if (p is { Length: >= 2 }) { xs.Add(p[0]); ys.Add(p[1]); } }
         foreach (var o in obrazy)
@@ -92,13 +126,15 @@ public static class ObrSkala
             }
             ys.AddRange(o.Rzedy);
             foreach (var r in o.RamkiBs ?? new()) Pkt(r.P);
+            Pkt(o.NapisStacji);
             foreach (var st in o.Strefy.Where(x => x.Prost is { Length: 4 })) Pkt(st.Prost);
         }
-        var fx = new Os(xs, s, siatka); var fy = new Os(ys, s, siatka);
+        var fx = rowne ? new Os(xs, s, siatka) : new Os(xs, sx, siatka, ux, s);
+        var fy = rowne ? new Os(ys, s, siatka) : new Os(ys, sy, siatka, uy, s);
         int uk = 0, nie = 0, zer = 0, nas = 0;
         foreach (var o in obrazy)
         {
-            var w = Skaluj(o, fx, fy, s, siatka);
+            var w = Skaluj(o, fx, fy, sy, siatka);
             uk += w.Ukosy; nie += w.NieCo45; zer += w.Zerowe; nas += w.NaSobie;
         }
         return new Wynik(uk, nie, zer, nas) { Fx = v => fx[v], Fy = v => fy[v] };
@@ -106,12 +142,13 @@ public static class ObrSkala
 
     public static Wynik Skaluj(ObrObraz o, double s, int siatka) => Skaluj(new[] { o }, s, siatka);
 
-    static Wynik Skaluj(ObrObraz o, Os fx, Os fy, double s, int siatka)
+    /// <param name="sy">skala wysokości – zasięg przejazdu (w górę i w dół)</param>
+    static Wynik Skaluj(ObrObraz o, Os fx, Os fy, double sy, int siatka)
     {
         int szer0 = o.Szer, wys0 = o.Wys;
         o.Szer = fx[o.Szer]; o.Wys = fy[o.Wys];
         var w = SkalujGraf(o.Wezly, o.Odcinki, fx, fy, siatka);
-        SkalujElementy(o.Elementy, fx, fy, s, siatka);
+        SkalujElementy(o.Elementy, fx, fy, sy, siatka);
         o.Rzedy = o.Rzedy.Select(y => fy[y]).Distinct().OrderBy(y => y).ToList();
         foreach (var st in o.Strefy.Where(x => x.Prost is { Length: 4 }))
         {
@@ -120,14 +157,15 @@ public static class ObrSkala
             p[1] = p[1] + p[3] >= wys0 ? Math.Max(0, o.Wys - p[3]) : fy[p[1]];
         }
         foreach (var r in o.RamkiBs ?? new()) if (r.P is { Length: 2 }) r.P = new[] { fx[r.P[0]], fy[r.P[1]] };
-        if (o.Szkic != null) { SkalujGraf(o.Szkic.Wezly, o.Szkic.Odcinki, fx, fy, siatka); SkalujElementy(o.Szkic.Elementy, fx, fy, s, siatka); }
+        if (o.NapisStacji is { Length: 2 } ns) o.NapisStacji = new[] { fx[ns[0]], fy[ns[1]] };
+        if (o.Szkic != null) { SkalujGraf(o.Szkic.Wezly, o.Szkic.Odcinki, fx, fy, siatka); SkalujElementy(o.Szkic.Elementy, fx, fy, sy, siatka); }
         return w;
     }
 
     /// <summary>Długość (zasięg przejazdu) po skali – co najmniej jeden krok siatki.</summary>
     static int Dl(int v, double s, int siatka) => Math.Max(Math.Max(1, siatka), Wart(v, s, siatka));
 
-    static void SkalujElementy(List<ObrElement> el, Os fx, Os fy, double s, int siatka)
+    static void SkalujElementy(List<ObrElement> el, Os fx, Os fy, double sy, int siatka)
     {
         foreach (var e in el)
         {
@@ -136,7 +174,7 @@ public static class ObrSkala
             if (e.Rozm is not { Length: 2 }) continue;
             // peron: długość wzdłuż toru (grubość zostaje); przejazd: zasięg linii w górę i w dół – do sąsiednich torów
             if (e.Typ == ObrSymbole.Peron && p0 is { Length: 2 }) e.Rozm = new[] { Math.Max(Math.Max(1, siatka), fx[p0[0] + e.Rozm[0]] - e.P[0]), e.Rozm[1] };
-            else if (e.Typ == ObrSymbole.Przejazd) e.Rozm = new[] { Dl(e.Rozm[0], s, siatka), Dl(e.Rozm[1], s, siatka) };
+            else if (e.Typ == ObrSymbole.Przejazd) e.Rozm = new[] { Dl(e.Rozm[0], sy, siatka), Dl(e.Rozm[1], sy, siatka) };
         }
     }
 

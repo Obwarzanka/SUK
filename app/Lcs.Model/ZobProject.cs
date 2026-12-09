@@ -41,6 +41,9 @@ public class ZobObraz
     /// <summary>Wycinki obrazu z edytora wersji 2 (<see cref="ObrObraz.Wycinki"/>) – kilka zakładek pulpitu z jednego rysunku; null – brak.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public List<ObrWycinek> Wycinki { get; set; }
+    /// <summary>Środek napisu nazwy stacji [j.] (<see cref="ObrObraz.NapisStacji"/>); null – domyślnie na środku u góry.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int[] NapisStacji { get; set; }
     public List<ZobTor> Tory { get; set; } = new();
     public List<ZobSymbol> Zwrotnice { get; set; } = new();
     public List<ZobSymbol> Sygnalizatory { get; set; } = new();

@@ -288,6 +288,7 @@ public partial class ObrView : FrameworkElement
         pressAt = p; ruszono = false;
         if (Obraz == null) { StartPan(p); return; }
         if ((StawianieRamkiBs || Tool == ObrTool.Wskaz) && RamkaBsDown(p)) return;   // blokada stacyjna – ObrView.BlokadaStacyjna.cs
+        if (NapisDown(p)) return;   // napis nazwy stacji – ObrView.NapisStacji.cs
         switch (Tool)
         {
             case ObrTool.Prowadnica:
@@ -376,6 +377,7 @@ public partial class ObrView : FrameworkElement
         if (rightFrom is Point rf && panFrom == null && (p - rf).Length > 4) StartPan(rf);
         hoverScreen = p;
         RamkaBsMove(p);
+        NapisMove(p);
         // obraz przerysowywany tylko, gdy przeciąganie naprawdę coś przesunęło o krok siatki; reszta ruchu – same nakładki
         bool zmiana = false;
         if (panFrom is Point f) { Cursor = Cursors.SizeAll; PanTo(new Point(panOff.X + p.X - f.X, panOff.Y + p.Y - f.Y)); }
@@ -429,6 +431,7 @@ public partial class ObrView : FrameworkElement
         ElementUp();
         SzkicUp();
         RamkaBsUp();
+        NapisUp();
         if (drag is var (_, nodes, rz, dx, dy))
         {
             drag = null; preview = null; ReleaseMouseCapture();
@@ -567,6 +570,7 @@ public partial class ObrView : FrameworkElement
         if (!Czysty) DrawKlockiNakladki(dc);
         if (!Czysty) DrawGra(dc);
         DrawRamkiBs(dc);
+        DrawNapisStacji(dc);
         DrawTool(dc);
         if (!Czysty) DrawWycinki(dc, img);   // ramki wycinków (zakładki pulpitu) i linie cięcia – ObrView.Wycinki.cs
         if (!Czysty && CursorPt is var (cx, cy) && cx >= 0 && cy >= 0 && cx <= Obraz.Szer && cy <= Obraz.Wys)

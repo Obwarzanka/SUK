@@ -245,7 +245,12 @@ public class DashedDef { public double X0, X1, Y; }
 public class TrackEndDef { public string Id, Label, Disp; public bool Marker; }
 /// <summary>Reguła tablicy przebiegów z edytora: wyłączenie przebiegu albo wskazanie przebiegu zasadniczego.</summary>
 public class RouteRule { public string Start, End, Type, Sw; public bool Off, Basic; public double VMax; }
-public class PageDef { public string Id, Name; public double X0, X1; public List<string> Posts = new(); }
+public class PageDef
+{
+    public string Id, Name; public double X0, X1; public List<string> Posts = new();
+    /// <summary>Środek napisu nazwy stacji („title” z edytora zobrazowania); null – na środku strony, y = 118.</summary>
+    public double? TitleX, TitleY;
+}
 
 public class Station
 {
@@ -523,6 +528,7 @@ public class Station
             {
                 var pd = new PageDef { Id = S(p, "id"), Name = S(p, "name"), X0 = p.GetProperty("x0").GetDouble(), X1 = p.GetProperty("x1").GetDouble() };
                 foreach (var x in p.GetProperty("posts").EnumerateArray()) pd.Posts.Add(x.GetString());
+                if (p.TryGetProperty("title", out var ti) && ti.ValueKind == JsonValueKind.Array && ti.GetArrayLength() == 2) { pd.TitleX = ti[0].GetDouble(); pd.TitleY = ti[1].GetDouble(); }
                 st.Pages.Add(pd);
             }
         foreach (var p in r.GetProperty("nodes").EnumerateObject())

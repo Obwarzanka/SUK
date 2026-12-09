@@ -547,13 +547,20 @@ for oi, o in enumerate(zob.get("obrazy", [])):
     # wycinki obrazu (jak w EbiScreen, edytor zobrazowania – zakładka Obraz): kilka zakładek pulpitu z jednego rysunku,
     # ta sama geometria i te same obiekty, każda zakładka – inny zakres w poziomie; tory na granicy są na obu
     wycinki = [w for w in (o.get("wycinki") or []) if w.get("x1", 0) > w.get("x0", 0)]
+    # napis nazwy stacji ustawiony w edytorze zobrazowania (środek [j.]); brak – pulpit rysuje go na środku u góry strony
+    ns = o.get("napisStacji") if isinstance(o.get("napisStacji"), list) and len(o["napisStacji"]) == 2 else None
     if not wycinki:
-        pages.append({"id": f"{POST}{oi + 1}", "name": o.get("nazwa") or NAZWA, "x0": round(x_off - 40), "x1": round(x_off + szer + 40), "posts": posty_strony})
+        strona = {"id": f"{POST}{oi + 1}", "name": o.get("nazwa") or NAZWA, "x0": round(x_off - 40), "x1": round(x_off + szer + 40), "posts": posty_strony}
+        if ns: strona["title"] = [round(x_off + ns[0] * SKALA_X, 1), ns[1]]
+        pages.append(strona)
     for wi, w in enumerate(sorted(wycinki, key=lambda w: w["x0"])):
         x0w = x_off + max(0, w["x0"]) * SKALA_X - (40 if w["x0"] <= 0 else 0)
         x1w = x_off + min(o.get("szer", 1920), w["x1"]) * SKALA_X + (40 if w["x1"] >= o.get("szer", 1920) else 0)
-        pages.append({"id": f"{POST}{oi + 1}.{wi + 1}", "name": w.get("nazwa") or f"{o.get('nazwa') or NAZWA} {wi + 1}",
-                      "x0": round(x0w), "x1": round(x1w), "posts": posty_strony})
+        strona = {"id": f"{POST}{oi + 1}.{wi + 1}", "name": w.get("nazwa") or f"{o.get('nazwa') or NAZWA} {wi + 1}",
+                  "x0": round(x0w), "x1": round(x1w), "posts": posty_strony}
+        if ns:   # wycinek bez napisu w swoim zakresie – napis na jego środku, ta sama wysokość
+            strona["title"] = [round(x_off + ns[0] * SKALA_X, 1) if w["x0"] < ns[0] < w["x1"] else round((x0w + x1w) / 2, 1), ns[1]]
+        pages.append(strona)
     x_obrazu[o["id"]] = x_off
     x_off += szer + ODSTEP
 

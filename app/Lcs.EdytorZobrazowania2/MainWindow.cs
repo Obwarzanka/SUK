@@ -80,6 +80,7 @@ public partial class MainWindow : Window
         InitKlocki();
         InitGra();
         InitBlokadaStacyjna();
+        InitNapisStacji();
         View.EmptyText = "Nowy… – zobrazowanie do projektu UT (*.ut.json)\nOtwórz… – istniejące zobrazowanie (*.zob.json)";
         GridBox.Click += (s, e) => { View.ShowGrid = GridBox.IsChecked == true; View.InvalidateVisual(); };
         RzedyBox.Click += (s, e) => { View.ShowRzedy = RzedyBox.IsChecked == true; View.InvalidateVisual(); };
@@ -244,6 +245,7 @@ public partial class MainWindow : Window
         sizes.Children.Add(WidthBox); sizes.Children.Add(new TextBlock { Text = "×", Margin = new Thickness(0, 4, 6, 0) }); sizes.Children.Add(HeightBox);
         ImgPanel.Children.Add(sizes);
         ImgPanel.Children.Add(Note($"1 j. = 1 piksel monitora przy powiększeniu 1; siatka co {Doc.P.Siatka} j."));
+        BudujNapisStacjiPanel();   // napis stacji i automatyczne rozszerzanie – MainWindow.NapisStacji.cs
         BuildSkalaPanel();
 
         ImgPanel.Children.Add(Label("Prowadnice rzędów – y [j.]"));
@@ -491,7 +493,7 @@ public partial class MainWindow : Window
     {
         var id = Current;
         ObrObraz zm = null;
-        Doc.Change(what, p => { var o = p.Obrazy.FirstOrDefault(x => x.Id == id); if (o != null) { o.Podzialy.Clear(); o.Polaczenia.Clear(); act(o); zm = o; } });
+        Doc.Change(what, p => { var o = p.Obrazy.FirstOrDefault(x => x.Id == id); if (o != null) { o.Podzialy.Clear(); o.Polaczenia.Clear(); act(o); if (o.AutoRozmiar) RozszerzObraz(o); zm = o; } });
         if (zm != null) { PodzialyDoMapyGry(zm); zm.Podzialy.Clear(); zm.Polaczenia.Clear(); }
     }
 

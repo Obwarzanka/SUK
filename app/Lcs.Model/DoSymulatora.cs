@@ -536,11 +536,20 @@ public static class DoSymulatora
                 // wycinki obrazu (jak w EbiScreen): kilka zakładek pulpitu z jednego rysunku – ta sama geometria, inny zakres w poziomie
                 var wyc = ObrWycinki.Poprawne(ob);
                 var stronyObrazu = new List<string>();
-                if (wyc.Count == 0) { pages.Add(new JsonObject { ["id"] = ob.Id, ["name"] = ob.Nazwa, ["x0"] = x0, ["x1"] = x0 + ob.Szer, ["posts"] = new JsonArray(codes.Select(c => (JsonNode)c).ToArray()) }); stronyObrazu.Add(ob.Id); }
+                // napis nazwy stacji ustawiony w edytorze (środek [j.]); wycinek bez napisu w swoim zakresie – na jego środku, ta sama wysokość
+                var ns = ob.NapisStacji is { Length: 2 } nsp ? nsp : null;
+                if (wyc.Count == 0)
+                {
+                    var pj = new JsonObject { ["id"] = ob.Id, ["name"] = ob.Nazwa, ["x0"] = x0, ["x1"] = x0 + ob.Szer, ["posts"] = new JsonArray(codes.Select(c => (JsonNode)c).ToArray()) };
+                    if (ns != null) pj["title"] = new JsonArray(x0 + ns[0], ns[1]);
+                    pages.Add(pj); stronyObrazu.Add(ob.Id);
+                }
                 foreach (var wy in wyc)
                 {
                     var pid = $"{ob.Id}.{wy.Id}";
-                    pages.Add(new JsonObject { ["id"] = pid, ["name"] = wy.Nazwa.Length > 0 ? wy.Nazwa : ob.Nazwa, ["x0"] = x0 + wy.X0, ["x1"] = x0 + wy.X1, ["posts"] = new JsonArray(codes.Select(c => (JsonNode)c).ToArray()) });
+                    var pj = new JsonObject { ["id"] = pid, ["name"] = wy.Nazwa.Length > 0 ? wy.Nazwa : ob.Nazwa, ["x0"] = x0 + wy.X0, ["x1"] = x0 + wy.X1, ["posts"] = new JsonArray(codes.Select(c => (JsonNode)c).ToArray()) };
+                    if (ns != null) pj["title"] = new JsonArray(x0 + (ns[0] > wy.X0 && ns[0] < wy.X1 ? ns[0] : (wy.X0 + wy.X1) / 2), ns[1]);
+                    pages.Add(pj);
                     stronyObrazu.Add(pid);
                 }
                 var pg = PustaGeometria();
