@@ -360,7 +360,7 @@ public static class ObrPrzypinanie
             else Set(w.Id, ObrPrzypiecie.DoWyjasnienia, powod: $"brak w UT rozjazdu {nr}", kand: turnouts.Select(z => z.Id).ToList());
         }
         // 2. sygnalizatory i wykolejnice po nazwach
-        foreach (var el in o.Elementy.Where(e => ObrSymbole.Kierunkowy(e.Typ) || e.Typ == ObrSymbole.Wykolejnica))
+        foreach (var el in o.Elementy.Where(e => ObrSymbole.Kierunkowy(e.Typ) && e.Typ != ObrSymbole.PowtorzenieStanu || e.Typ == ObrSymbole.Wykolejnica))
         {
             var n = Tekst(el); if (n.Length == 0) continue;
             var k = devices.Where(d => Pasuje(el.Typ, d) && Norm(d.Name) == Norm(n)).ToList();
@@ -473,6 +473,7 @@ public static class ObrPrzypinanie
                         continue;
                     }
                 case ObrSymbole.PolePip: continue;          // po szlakach – niżej
+                case ObrSymbole.PowtorzenieStanu: Set(el.Id, ObrPrzypiecie.Brak, powod: "powtórzenie stanu – urządzenie wskazane we Właściwościach"); continue;
                 case ObrSymbole.Zwrotnica: case ObrGraf.Skrzyzowanie: case ObrGraf.RozjazdKrzyzowy: continue;      // przypięcie ma węzeł rozjazdu
                 case ObrSymbole.NumerToru:
                     {

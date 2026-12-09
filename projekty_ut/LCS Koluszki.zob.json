@@ -11,6 +11,8 @@
       "posterunki": [],
       "szer": 1920,
       "wys": 1080,
+      "autoRozmiar": false,
+      "napisStacjiP": {},
       "opisyOdcinkow": "nazadanie",
       "rzedy": [],
       "strefy": [
@@ -1880,6 +1882,8 @@
       "posterunki": [],
       "szer": 1920,
       "wys": 1080,
+      "autoRozmiar": false,
+      "napisStacjiP": {},
       "opisyOdcinkow": "nazadanie",
       "rzedy": [],
       "strefy": [
@@ -2984,6 +2988,8 @@
       "posterunki": [],
       "szer": 1920,
       "wys": 2000,
+      "autoRozmiar": false,
+      "napisStacjiP": {},
       "opisyOdcinkow": "nazadanie",
       "rzedy": [],
       "strefy": [
@@ -10523,6 +10529,8 @@
       "posterunki": [],
       "szer": 1920,
       "wys": 1080,
+      "autoRozmiar": false,
+      "napisStacjiP": {},
       "opisyOdcinkow": "nazadanie",
       "rzedy": [],
       "strefy": [
@@ -11448,6 +11456,8 @@
       "posterunki": [],
       "szer": 3200,
       "wys": 1080,
+      "autoRozmiar": false,
+      "napisStacjiP": {},
       "opisyOdcinkow": "nazadanie",
       "rzedy": [],
       "strefy": [
@@ -14347,6 +14357,8 @@
       "posterunki": [],
       "szer": 1920,
       "wys": 3000,
+      "autoRozmiar": false,
+      "napisStacjiP": {},
       "opisyOdcinkow": "nazadanie",
       "rzedy": [],
       "strefy": [
@@ -23087,6 +23099,8 @@
       "posterunki": [],
       "szer": 1920,
       "wys": 1080,
+      "autoRozmiar": false,
+      "napisStacjiP": {},
       "opisyOdcinkow": "nazadanie",
       "rzedy": [],
       "strefy": [
@@ -30342,6 +30356,8 @@
       "posterunki": [],
       "szer": 1920,
       "wys": 1080,
+      "autoRozmiar": false,
+      "napisStacjiP": {},
       "opisyOdcinkow": "nazadanie",
       "rzedy": [],
       "strefy": [
@@ -35347,6 +35363,8 @@
       "posterunki": [],
       "szer": 1920,
       "wys": 1080,
+      "autoRozmiar": false,
+      "napisStacjiP": {},
       "opisyOdcinkow": "nazadanie",
       "rzedy": [],
       "strefy": [
@@ -36967,6 +36985,12 @@
       "posterunki": [],
       "szer": 1920,
       "wys": 1080,
+      "napisStacji": [
+        928,
+        326
+      ],
+      "autoRozmiar": false,
+      "napisStacjiP": {},
       "opisyOdcinkow": "nazadanie",
       "rzedy": [],
       "strefy": [
@@ -40616,6 +40640,12 @@
       "posterunki": [],
       "szer": 3576,
       "wys": 1088,
+      "napisStacji": [
+        1828,
+        54
+      ],
+      "autoRozmiar": false,
+      "napisStacjiP": {},
       "opisyOdcinkow": "nazadanie",
       "rzedy": [],
       "strefy": [
@@ -44698,13 +44728,6 @@
           ]
         },
         {
-          "id": "66f9889a",
-          "p": [
-            2864,
-            528
-          ]
-        },
-        {
           "id": "a5b08c2d",
           "p": [
             3168,
@@ -44729,13 +44752,6 @@
           "id": "6f913d86",
           "p": [
             3088,
-            592
-          ]
-        },
-        {
-          "id": "1c312edc",
-          "p": [
-            2912,
             592
           ]
         },
@@ -48020,13 +48036,6 @@
         {
           "id": "681d7d34",
           "a": "4b69ad48",
-          "b": "66f9889a",
-          "pkt": [],
-          "styl": "ciagly"
-        },
-        {
-          "id": "15b00049",
-          "a": "66f9889a",
           "b": "47665d47",
           "pkt": [],
           "styl": "ciagly"
@@ -48195,13 +48204,6 @@
         {
           "id": "40150583",
           "a": "059dfb1a",
-          "b": "1c312edc",
-          "pkt": [],
-          "styl": "ciagly"
-        },
-        {
-          "id": "15fd35df",
-          "a": "1c312edc",
           "b": "46d76372",
           "pkt": [],
           "styl": "ciagly"
@@ -51598,7 +51600,7 @@
           "id": "d83299d4",
           "typ": "tarcza",
           "na": "a5fb7c8f",
-          "t": 0.0769,
+          "t": 0.23076923076923078,
           "kier": -1,
           "opisy": [
             {
@@ -51814,8 +51816,8 @@
               "rola": "nazwa",
               "tekst": "65k",
               "d": [
-                0,
-                -16
+                4,
+                -20
               ]
             }
           ]
@@ -52162,7 +52164,7 @@
           "id": "fcb8b7bb",
           "typ": "pk",
           "na": "a5fb7c8f",
-          "t": 0.3846,
+          "t": 0,
           "kier": 1,
           "opisy": [
             {
@@ -52331,8 +52333,8 @@
         {
           "id": "58707746",
           "typ": "tarcza",
-          "na": "70eb8e0b",
-          "t": 0.4286,
+          "na": "78f3c01c",
+          "t": 0.9090909090909091,
           "kier": 1,
           "opisy": [
             {
@@ -52418,8 +52420,8 @@
         {
           "id": "8a454d2c",
           "typ": "pk",
-          "na": "78f3c01c",
-          "t": 0.9091,
+          "na": "70eb8e0b",
+          "t": 0.3333333333333333,
           "kier": -1,
           "opisy": [
             {
@@ -52436,7 +52438,7 @@
           "id": "fbf60fa1",
           "typ": "tarcza",
           "na": "ce03adc8",
-          "t": 0.9231,
+          "t": 0.6923076923076923,
           "kier": 1,
           "opisy": [
             {
@@ -52453,7 +52455,7 @@
           "id": "3923ec6e",
           "typ": "pk",
           "na": "ce03adc8",
-          "t": 0.15384615384615385,
+          "t": 0.9230769230769231,
           "kier": -1,
           "opisy": [
             {
@@ -52470,7 +52472,7 @@
           "id": "e8bd945d",
           "typ": "tarcza",
           "na": "2e12cf57",
-          "t": 0.0769,
+          "t": 0.3076923076923077,
           "kier": -1,
           "opisy": [
             {
@@ -52487,7 +52489,7 @@
           "id": "924c3db4",
           "typ": "pk",
           "na": "2e12cf57",
-          "t": 0.3846,
+          "t": 0.07692307692307693,
           "kier": 1,
           "opisy": [
             {
@@ -52538,7 +52540,7 @@
           "id": "9e560e91",
           "typ": "tarcza",
           "na": "ac37398d",
-          "t": 0.0769,
+          "t": 0.23076923076923078,
           "kier": -1,
           "opisy": [
             {
@@ -52554,8 +52556,8 @@
         {
           "id": "b89acf66",
           "typ": "pk",
-          "na": "ac37398d",
-          "t": 0.3846,
+          "na": "bd93490f",
+          "t": 1,
           "kier": 1,
           "opisy": [
             {
@@ -52572,7 +52574,7 @@
           "id": "bcc46b8f",
           "typ": "tarcza",
           "na": "883b6075",
-          "t": 0.1429,
+          "t": 0.2857142857142857,
           "kier": -1,
           "opisy": [
             {
@@ -52588,8 +52590,8 @@
         {
           "id": "34d28c2b",
           "typ": "pk",
-          "na": "883b6075",
-          "t": 0.7143,
+          "na": "e9f52461",
+          "t": 0.8333333333333334,
           "kier": 1,
           "opisy": [
             {
@@ -52605,8 +52607,8 @@
         {
           "id": "3e6e33ae",
           "typ": "tarcza",
-          "na": "0fcc072d",
-          "t": 0.8889,
+          "na": "b233b523",
+          "t": 0.1111111111111111,
           "kier": -1,
           "opisy": [
             {
@@ -52622,8 +52624,8 @@
         {
           "id": "5686e8d5",
           "typ": "pk",
-          "na": "b233b523",
-          "t": 0.3333,
+          "na": "0fcc072d",
+          "t": 0.75,
           "kier": 1,
           "opisy": [
             {
@@ -53739,7 +53741,7 @@
           "id": "d5d48424",
           "typ": "tarcza",
           "na": "a9c22aa2",
-          "t": 0.9985631067961165,
+          "t": 0.6990291262135923,
           "kier": 1,
           "opisy": [
             {
@@ -53756,7 +53758,7 @@
           "id": "6d7b583d",
           "typ": "pk",
           "na": "a9c22aa2",
-          "t": 0.15533980582524273,
+          "t": 0.9320388349514563,
           "kier": -1,
           "opisy": [
             {
@@ -53948,7 +53950,7 @@
           "id": "779a49be",
           "typ": "tarcza",
           "na": "cca3c856",
-          "t": 0.9231,
+          "t": 0.8461538461538461,
           "kier": 1,
           "opisy": [
             {
@@ -54017,8 +54019,8 @@
         {
           "id": "b322a5b6",
           "typ": "pk",
-          "na": "cca3c856",
-          "t": 0.6154,
+          "na": "f03c2cfa",
+          "t": 0.125,
           "kier": -1,
           "opisy": [
             {
@@ -54035,7 +54037,7 @@
           "id": "030cc0d5",
           "typ": "tarcza",
           "na": "f389a287",
-          "t": 0.8571,
+          "t": 1,
           "kier": -1,
           "opisy": [
             {
@@ -54051,9 +54053,9 @@
         {
           "id": "fb4036de",
           "typ": "pk",
-          "na": "d429e1cd",
-          "t": 0.3333,
-          "kier": -1,
+          "na": "f389a287",
+          "t": 0.5,
+          "kier": 1,
           "opisy": [
             {
               "rola": "nazwa",
@@ -54492,7 +54494,7 @@
           "kier": 1,
           "p": [
             160,
-            416
+            408
           ],
           "rozm": [
             80,
@@ -54507,7 +54509,7 @@
           "kier": 1,
           "p": [
             3296,
-            1024
+            1000
           ],
           "rozm": [
             80,
@@ -54522,7 +54524,7 @@
           "kier": 1,
           "p": [
             3296,
-            832
+            816
           ],
           "rozm": [
             80,
@@ -54536,8 +54538,8 @@
           "t": 0,
           "kier": 1,
           "p": [
-            3296,
-            640
+            3320,
+            616
           ],
           "rozm": [
             80,
@@ -54551,8 +54553,8 @@
           "t": 0,
           "kier": 1,
           "p": [
-            3296,
-            448
+            3320,
+            416
           ],
           "rozm": [
             80,
@@ -54650,8 +54652,8 @@
               "rola": "numer",
               "tekst": "24.395",
               "d": [
-                0,
-                -16
+                -14,
+                -26
               ]
             }
           ]
@@ -54674,8 +54676,8 @@
               "rola": "numer",
               "tekst": "25.537",
               "d": [
-                0,
-                -16
+                -10,
+                -26
               ]
             }
           ]
@@ -54698,8 +54700,8 @@
               "rola": "numer",
               "tekst": "21.996",
               "d": [
-                0,
-                -16
+                -10,
+                -28
               ]
             }
           ]
@@ -55617,7 +55619,7 @@
           "id": "e0945ea4",
           "typ": "numerToru",
           "na": "986aa81c",
-          "t": 0.5238,
+          "t": 0.38095238095238093,
           "kier": 1,
           "p": [
             2936,
@@ -55701,7 +55703,7 @@
           "id": "87a90beb",
           "typ": "numerToru",
           "na": "ff980191",
-          "t": 0.4848,
+          "t": 0.3939393939393939,
           "kier": 1,
           "p": [
             2888,
@@ -55722,7 +55724,7 @@
           "id": "4506d296",
           "typ": "numerToru",
           "na": "bf3d24a0",
-          "t": 0.48,
+          "t": 0.56,
           "kier": 1,
           "p": [
             2920,
@@ -55763,8 +55765,8 @@
         {
           "id": "72d87302",
           "typ": "numerToru",
-          "na": "15fd35df",
-          "t": 0.281265625,
+          "na": "40150583",
+          "t": 0.4889,
           "kier": 1,
           "p": [
             2840,
@@ -55784,8 +55786,8 @@
         {
           "id": "18110ffb",
           "typ": "numerToru",
-          "na": "15b00049",
-          "t": 0.11540384615384616,
+          "na": "681d7d34",
+          "t": 0.4889,
           "kier": 1,
           "p": [
             2840,
@@ -55906,6 +55908,162 @@
               ]
             }
           ]
+        },
+        {
+          "id": "883b4a2f",
+          "typ": "przerwa",
+          "na": "b38754a8",
+          "t": 0,
+          "kier": 1,
+          "p": [
+            3424,
+            912
+          ],
+          "opisy": []
+        },
+        {
+          "id": "f5b12c8f",
+          "typ": "przerwa",
+          "na": "d86d6a7f",
+          "t": 0,
+          "kier": 1,
+          "p": [
+            3424,
+            976
+          ],
+          "opisy": []
+        },
+        {
+          "id": "35923833",
+          "typ": "przerwa",
+          "na": "997aeaba",
+          "t": 1,
+          "kier": 1,
+          "p": [
+            3408,
+            592
+          ],
+          "opisy": []
+        },
+        {
+          "id": "08ef90b3",
+          "typ": "przerwa",
+          "na": "e861b233",
+          "t": 1,
+          "kier": 1,
+          "p": [
+            3456,
+            592
+          ],
+          "opisy": []
+        },
+        {
+          "id": "fc631744",
+          "typ": "przerwa",
+          "na": "e861b233",
+          "t": 0,
+          "kier": 1,
+          "p": [
+            3504,
+            592
+          ],
+          "opisy": []
+        },
+        {
+          "id": "4e82d157",
+          "typ": "przerwa",
+          "na": "53a13ac1",
+          "t": 1,
+          "kier": 1,
+          "p": [
+            3504,
+            528
+          ],
+          "opisy": []
+        },
+        {
+          "id": "98caa2d5",
+          "typ": "przerwa",
+          "na": "e8684b34",
+          "t": 0,
+          "kier": 1,
+          "p": [
+            3456,
+            528
+          ],
+          "opisy": []
+        },
+        {
+          "id": "84817c0e",
+          "typ": "przerwa",
+          "na": "e8684b34",
+          "t": 1,
+          "kier": 1,
+          "p": [
+            3408,
+            528
+          ],
+          "opisy": []
+        },
+        {
+          "id": "2061ae53",
+          "typ": "przerwa",
+          "na": "a456db1c",
+          "t": 1,
+          "kier": 1,
+          "p": [
+            48,
+            656
+          ],
+          "opisy": []
+        },
+        {
+          "id": "50ec6ba7",
+          "typ": "przerwa",
+          "na": "a456db1c",
+          "t": 0,
+          "kier": 1,
+          "p": [
+            112,
+            656
+          ],
+          "opisy": []
+        },
+        {
+          "id": "26c8e368",
+          "typ": "przerwa",
+          "na": "7d6f7161",
+          "t": 0.375,
+          "kier": 1,
+          "p": [
+            88,
+            528
+          ],
+          "opisy": []
+        },
+        {
+          "id": "aa9ccfba",
+          "typ": "przerwa",
+          "na": "7d6f7161",
+          "t": 1,
+          "kier": 1,
+          "p": [
+            48,
+            528
+          ],
+          "opisy": []
+        },
+        {
+          "id": "e8cd7d4d",
+          "typ": "przerwa",
+          "na": "5d44c059",
+          "t": 1,
+          "kier": 1,
+          "p": [
+            112,
+            528
+          ],
+          "opisy": []
         }
       ],
       "przypiecia": []

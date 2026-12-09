@@ -64,7 +64,7 @@ public partial class MainWindow
         if (widacZdarzenia) zdarzenia?.Przelicz();
         if (widacAlarmy) alarmy?.Przelicz();
         PrzyciskiDziennikow(ses?.Alarms.Count(a => !a.Ack) ?? 0);
-        Dispatcher.BeginInvoke(() => Panel.FitPage(), System.Windows.Threading.DispatcherPriority.Loaded);   // obraz stacji na zwolnionym miejscu
+        Dispatcher.BeginInvoke(() => Panel.OdswiezWidok(), System.Windows.Threading.DispatcherPriority.Loaded);   // obraz stacji na zwolnionym miejscu
         if (!zapisz) return;
         try
         {

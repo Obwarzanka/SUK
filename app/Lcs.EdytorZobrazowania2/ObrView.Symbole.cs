@@ -18,6 +18,8 @@ public partial class ObrView
     public string SymbolTyp { get; set; }
     /// <summary>Spacja w narzędziu Symbol – następne symbole ostrzem w drugą stronę (domyślnie w stronę środka obrazu).</summary>
     public bool SymbolOdwroc { get; set; }
+    /// <summary>Powtórzenie stanu: rodzaj obiektu UT (<see cref="ObrPowtorzenia"/>) i symbol sygnalizatora – podaje okno (zna UT); null – nie wskazano.</summary>
+    public Func<string, (string Rodzaj, string Typ, string Styl)?> PowtorzenieInfo { get; set; }
     /// <summary>Zaznaczone elementy (id).</summary>
     public readonly HashSet<string> SelEl = new();
 
@@ -93,8 +95,9 @@ public partial class ObrView
             for (int i = 0; i < el.Opisy.Count; i++)
             {
                 var d = el.Opisy[i];
-                if (string.IsNullOrEmpty(d.Tekst) || el.Typ is ObrSymbole.NumerToru or ObrSymbole.Peron || OpisPkt(Obraz, el, d, i) is not var (ox, oy)) continue;
-                var ft = Tekst(d.Tekst, RozmiarOpisu(el.Typ), Brushes.White);
+                // napis (także ikona nastawni) – cały element: przeciąganie przesuwa napis, nie jego opis (HitElement)
+                if (string.IsNullOrEmpty(d.Tekst) || el.Typ is ObrSymbole.NumerToru or ObrSymbole.Peron or ObrSymbole.Napis || OpisPkt(Obraz, el, d, i) is not var (ox, oy)) continue;
+                var ft = Tekst(d.Tekst, RozmiarOpisu(el), Brushes.White);
                 if (el.Typ == ObrSymbole.Przejazd) ox += ft.Width / 2;
                 if (Math.Abs(x - ox) * Zoom <= ft.Width * Zoom / 2 + 3 && Math.Abs(y - oy) * Zoom <= ft.Height * Zoom / 2 + 3) return (el, i);
             }
@@ -115,6 +118,12 @@ public partial class ObrView
             {
                 var r = ObrSymbole.Rozmiar(el);
                 if (x >= el.P[0] && x <= el.P[0] + r[0] && y >= el.P[1] && y <= el.P[1] + r[1]) return el;
+                continue;
+            }
+            if (el.Typ == ObrSymbole.Napis)
+            {
+                // napis i ikona nastawni – w obrysie tekstu / ikony (dowolna wysokość liter)
+                if (NapisObrys(Obraz, el) is Rect nr && nr.Contains(x, y)) return el;
                 continue;
             }
             if (el.Typ == ObrSymbole.OdstepySbl)
@@ -198,7 +207,7 @@ public partial class ObrView
             // nowe położenie liczone na obrazie (tor się nie zmienia), kopia – gdy różne od bieżącego podglądu
             var (x, y) = ToImage(p);
             var cur = preview?.Elementy.FirstOrDefault(e => e.Id == eid);
-            if (ObrSymbole.Wolny(src.Typ) && p0 != null)
+            if (ObrSymbole.WPunkcie(src) && p0 != null)
             {
                 // położenie bezwzględne (nie krok siatki od starego miejsca) – peron i pole PIP między tory, napis na siatkę
                 var (sx, sy) = ToImage(est);
@@ -262,9 +271,11 @@ public partial class ObrView
             var el = preview?.Elementy.FirstOrDefault(e => e.Id == eid);
             elDrag = null; preview = null; ReleaseMouseCapture();
             if (el == null) return;
-            if (ObrSymbole.Wolny(el.Typ) && el.P != null && p0 != null && (el.P[0] != p0[0] || el.P[1] != p0[1])) ElementMoved?.Invoke(eid, 0, el.P);
-            else if (!ObrSymbole.Wolny(el.Typ) && Obraz.Elementy.FirstOrDefault(e => e.Id == eid) is { } src && src.Na != el.Na) ElementNaInnyOdcinek?.Invoke(eid, el.Na, el.T, el.Kier);
-            else if (!ObrSymbole.Wolny(el.Typ) && Math.Abs(el.T - t0) > 1e-9) ElementMoved?.Invoke(eid, el.T, null);
+            // wolny albo w punkcie bez toru (przejazd z obrazu z gry) – nowy punkt; na torze – nowe T / sąsiednia część toru
+            bool wPkt = ObrSymbole.WPunkcie(el) && p0 != null;
+            if (wPkt && (el.P[0] != p0[0] || el.P[1] != p0[1])) ElementMoved?.Invoke(eid, 0, el.P);
+            else if (!wPkt && Obraz.Elementy.FirstOrDefault(e => e.Id == eid) is { } src && src.Na != el.Na) ElementNaInnyOdcinek?.Invoke(eid, el.Na, el.T, el.Kier);
+            else if (!wPkt && Math.Abs(el.T - t0) > 1e-9) ElementMoved?.Invoke(eid, el.T, null);
         }
     }
 
@@ -275,6 +286,9 @@ public partial class ObrView
         if (Obraz == null || SymbolTyp == null) return null;
         var (x, y) = ToImage(s);
         double tol = Math.Max(12, 16 / Zoom);
+        // powtórzenie stanu: na torze (jak WJ / WY na pulpicie z gry), poza torem – w dowolnym punkcie
+        if (SymbolTyp == ObrSymbole.PowtorzenieStanu && ObrSymbole.NaTorzeW(Obraz, x, y, tol, G) is var (pe, pt, pp))
+            return (pe.Id, pt, ObrSymbole.KierDomyslny(Obraz, pe, pp[0], pp[1], SymbolOdwroc), null);
         if (ObrSymbole.Wolny(SymbolTyp))
         {
             if (SymbolTyp is ObrSymbole.Peron or ObrSymbole.PolePip)
@@ -283,7 +297,7 @@ public partial class ObrView
                 var r = ObrSymbole.Rozmiar(new ObrElement { Typ = SymbolTyp });
                 return (null, 0, 1, MiejsceProstokata(x - r[0] / 2.0, y - r[1] / 2.0, r, null));
             }
-            return (null, 0, 1, new[] { ZobTory.Grid(x, G), ZobTory.Grid(y, G) });
+            return (null, 0, SymbolTyp == ObrSymbole.PowtorzenieStanu && SymbolOdwroc ? -1 : 1, new[] { ZobTory.Grid(x, G), ZobTory.Grid(y, G) });
         }
         if (SymbolTyp is ObrSymbole.Koziol or ObrSymbole.OdstepySbl or ObrSymbole.KoniecSzlaku)
         {
@@ -360,6 +374,32 @@ public partial class ObrView
         _ => 8,
     };
 
+    /// <summary>Wysokość opisu elementu – napis: dowolna (<see cref="ObrElement.Wys"/>), ikona nastawni: skrót w skali ikony.</summary>
+    static double RozmiarOpisu(ObrElement el) => el.Typ == ObrSymbole.Napis ? ObrSymbole.WysNapisu(el) : RozmiarOpisu(el.Typ);
+
+    static bool JestNastawnia(ObrElement el) => el.Typ == ObrSymbole.Napis && el.Styl == ZobNapis.Nastawnia;
+
+    /// <summary>Tekst napisu jak na pulpicie: nastawnia – skrót w cudzysłowie.</summary>
+    static string TekstNapisu(ObrElement el, string t) => JestNastawnia(el) && !string.IsNullOrEmpty(t) ? "„" + t + "”" : t;
+
+    /// <summary>Obrys napisu [j.]: tekst w swojej wysokości; nastawnia – ikona ze skrótem (pusty skrót – sama ikona; pusty napis – ramka 20 × 12).</summary>
+    public Rect? NapisObrys(ObrObraz o, ObrElement el)
+    {
+        if (el.Typ != ObrSymbole.Napis || el.P == null) return null;
+        var d = el.Opisy.FirstOrDefault() ?? new ObrOpis();
+        if (OpisPkt(o, el, d) is not var (x, y)) return null;
+        double h = ObrSymbole.WysNapisu(el);
+        if (JestNastawnia(el))
+        {
+            double k = h / ObrSymbole.NapisWys;
+            double w = string.IsNullOrEmpty(d.Tekst) ? 0 : Tekst(TekstNapisu(el, d.Tekst), h, Brushes.White).Width;
+            return PulpitSymbole.NastawniaObrys(x, y, k, w);
+        }
+        if (string.IsNullOrEmpty(d.Tekst)) return new Rect(x - 10, y - 6, 20, 12);
+        var ft = Tekst(d.Tekst, h, Brushes.White);
+        return new Rect(x - ft.Width / 2 - 3, y - ft.Height / 2 - 2, ft.Width + 6, ft.Height + 4);
+    }
+
     static Brush BarwaOpisu(string typ) => typ switch
     {
         ObrSymbole.Semafor or ObrSymbole.Powtarzacz => PulpitSymbole.SigName,
@@ -414,6 +454,7 @@ public partial class ObrView
             {
                 var g = new ObrObraz { Wezly = o.Wezly, Odcinki = o.Odcinki, Szer = o.Szer, Wys = o.Wys };
                 var ghost = new ObrElement { Typ = SymbolTyp, Na = na, T = t, Kier = kier, P = pt, Styl = SymbolTyp == ObrSymbole.Semafor ? ObrSymbole.SemManewrowy : SymbolTyp == ObrSymbole.Powtarzacz ? ObrSymbole.PowtSemafora : null };
+                if (SymbolTyp == ObrSymbole.IkonaNastawni) { ghost.Typ = ObrSymbole.Napis; ghost.Styl = ZobNapis.Nastawnia; ghost.Opisy.Add(new ObrOpis()); }
                 if (SymbolTyp is ObrSymbole.Peron or ObrSymbole.Przejazd or ObrSymbole.PolePip) ghost.Rozm = ObrSymbole.Rozmiar(new ObrElement { Typ = SymbolTyp });
                 if (SymbolTyp == ObrSymbole.OdstepySbl) { ghost.Pola = 4; ghost.Rozm = new[] { ObrGraf.Wezel(o, na) != null ? 3 : 0, -1 }; }
                 g.Elementy.Add(ghost);
@@ -434,8 +475,40 @@ public partial class ObrView
             return new Rect(x0 - 4, y0 - 18, x1 - x0 + 8, y1 - y0 + 24);
         }
         if (el.Typ == ObrSymbole.Zwrotnica && el.Opisy.Count > 0 && OpisPkt(o, el, el.Opisy[0]) is var (zx, zy)) return new Rect(zx - 12, zy - 8, 24, 16);
+        if (el.Typ == ObrSymbole.Napis && NapisObrys(o, el) is Rect nr) { nr.Inflate(2, 2); return nr; }
         if (ObrSymbole.Pozycja(o, el) is not var (x, y, _, _)) return null;
         return new Rect(x - 14, y - 12, 28, 24);
+    }
+
+    /// <summary>
+    /// Powtórzenie stanu urządzenia w stanie zasadniczym – jak na pulpicie (PanelView.DrawRepeater): sygnalizator – pusty trójkąt (jak WJ / WY z gry),
+    /// inne – symbol obiektu; nie wskazano urządzenia – „?”.
+    /// </summary>
+    void Powtorzenie(DrawingContext dc, ObrElement el, Brush c)
+    {
+        if (ObrSymbole.Pozycja(Obraz ?? new ObrObraz(), el) is not var (x, y, ux, _)) return;
+        int d = ux < 0 ? -1 : 1;
+        var info = PowtorzenieInfo?.Invoke(el.Powtarza);
+        if (el.Na != null && c != Ghost) dc.DrawRectangle(PulpitSymbole.Bg, null, new Rect(x - 9, y - 4, 18, 8));     // przerwa w torze pod symbolem
+        var bg = PulpitSymbole.Bg;
+        void Znak(string t, double size)
+        {
+            var ft = new FormattedText(t, System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface("Consolas"), size, c, 1.0);
+            dc.DrawText(ft, new Point(x - ft.Width / 2, y - ft.Height / 2));
+        }
+        switch (info?.Rodzaj)
+        {
+            case ObrPowtorzenia.Sygnalizator:
+                {
+                    // jak powtarzacze WJ / WY na pulpicie z gry (Łazy): pusty trójkąt, bez względu na rodzaj sygnalizatora
+                    PulpitSymbole.Powtarzacz(dc, x, y, d, c, true);
+                    break;
+                }
+            case ObrPowtorzenia.Zwrotnica: Znak("+", 13); break;
+            case ObrPowtorzenia.Wykolejnica: PulpitSymbole.Wykolejnica(dc, x, y, c); break;
+            case ObrPowtorzenia.Odcinek: case ObrPowtorzenia.Szlak: dc.DrawLine(new Pen(c, PulpitSymbole.Tor), new Point(x - 11, y), new Point(x + 11, y)); break;
+            default: Znak("?", 11); break;
+        }
     }
 
     /// <summary>Kształt elementu w barwie stanu zasadniczego (cień – <paramref name="c"/> półprzezroczysty).</summary>
@@ -469,6 +542,14 @@ public partial class ObrView
             else PulpitSymbole.Peron(dc, new Rect(el.P[0], el.P[1], r[0], r[1]));
             return;
         }
+        if (JestNastawnia(el))
+        {
+            // ikona nastawni nad skrótem (skala = wysokość liter / 10) – ten sam kod co na pulpicie
+            var nd = el.Opisy.FirstOrDefault() ?? new ObrOpis();
+            if (OpisPkt(o, el, nd) is var (nx, ny)) PulpitSymbole.Nastawnia(dc, nx, ny, ObrSymbole.WysNapisu(el) / ObrSymbole.NapisWys, c == Ghost ? Ghost : PulpitSymbole.Dim2);
+            return;
+        }
+        if (el.Typ == ObrSymbole.PowtorzenieStanu) { Powtorzenie(dc, el, c); return; }
         if (ObrSymbole.Pozycja(o, el) is not var (x, y, ux, uy)) return;
         var bg = PulpitSymbole.Bg;
         double ang = Math.Atan2(uy, ux) * 180 / Math.PI;
@@ -523,6 +604,13 @@ public partial class ObrView
                 continue;
             }
             if (ObrSymbole.Ukryty(el)) { if (!Czysty) TekstW(dc, d.Tekst, x, y, RozmiarOpisu(el.Typ), Ghost); continue; }
+            if (el.Typ == ObrSymbole.Napis)
+            {
+                // napis dowolnej wysokości; nastawnia – skrót w cudzysłowie 3·k j. pod punktem (jak pulpit)
+                double h = RozmiarOpisu(el);
+                TekstW(dc, TekstNapisu(el, d.Tekst), x, JestNastawnia(el) ? y + 3 * h / ObrSymbole.NapisWys : y, h, BarwaOpisu(el.Typ));
+                continue;
+            }
             TekstW(dc, d.Tekst, x, y, RozmiarOpisu(el.Typ), BarwaOpisu(el.Typ), el.Typ == ObrSymbole.Przejazd);
             if (el.Typ == ObrSymbole.Zwrotnica && i == 0)
             {

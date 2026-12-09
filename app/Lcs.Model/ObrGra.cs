@@ -399,7 +399,8 @@ public sealed class ObrMapaGry
     public static string RodzajElementu(string typ) => typ switch
     {
         ObrSymbole.Zwrotnica => "zwr",
-        ObrSymbole.Semafor or ObrSymbole.Tarcza or ObrSymbole.Powtarzacz or ObrSymbole.Pk => "syg",
+        // powtórzenie stanu – obiekt gry (np. semafor wjazdowy stacji sąsiedniej, jak WJ w Łazach); zob_do_suk.py → „repeaters”, obiekt „gra:ID”
+        ObrSymbole.Semafor or ObrSymbole.Tarcza or ObrSymbole.Powtarzacz or ObrSymbole.Pk or ObrSymbole.PowtorzenieStanu => "syg",
         ObrSymbole.Wykolejnica => "wyk",
         // strzałka blokady – ID blokady liniowej gry (EBI300LineBlock); konwerter nie zgaduje go po numerze, tylko z mapy
         ObrSymbole.StrzalkaBlokady => Blokada,

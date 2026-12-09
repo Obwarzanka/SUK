@@ -68,6 +68,7 @@ public static partial class Test
                 log.AppendLine("== przeskalowanie rysunku: mniejszy / większy pulpit, kilka obrazów obszaru, Ctrl+Z"); await RunSkala(w, shot == null ? null : Path.ChangeExtension(shot, null) + "_skala.png");
                 log.AppendLine("== blokada stacyjna (Ie-104 § 8 pkt 20): bloki, ramki, eksport"); await RunBlokadaStacyjna(w, shot == null ? null : Path.ChangeExtension(shot, null) + "_bs.png");
                 log.AppendLine("== podział obrazu na zakładki pulpitu (jak w EbiScreen): równe części, linia cięcia, wycinki, eksport, Ctrl+Z"); await RunWycinki(w, shot == null ? null : Path.ChangeExtension(shot, null) + "_wycinki.png");
+                log.AppendLine("== napisy dowolnej wysokości, ikona nastawni, przesuwanie napisów i przejazdów bez toru"); await RunNapisy(w, shot == null ? null : Path.ChangeExtension(shot, null) + "_napisy.png");
                 log.AppendLine("== łączenie zobrazowań (Dołącz zob…): obrazy, mapa gry, posterunek obrazu, Ctrl+Z, Uruchom pulpit"); await RunLaczenie(w, shot == null ? null : Path.ChangeExtension(shot, null) + "_laczenie.png");
             }
             catch (Exception ex) { errors++; log.AppendLine("WYJĄTEK " + ex); }

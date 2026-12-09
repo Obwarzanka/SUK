@@ -106,6 +106,9 @@ track_labels = []                                 # numery torów w miejscu z ed
 miejsce_bl = {}                                   # blokada gry → (x, y środka strzałki, przesunięcie opisu) z edytora
 strzalki_bl = []                                  # (prefiks obrazu, odcinek obrazu) strzałek blokady liniowej
 przerwy, okna_pip, bez_konca = set(), [], []    # węzły przerw z edytora, okna numeru pociągu (PIP), wjazdowe bez trójkąta końca
+# powtórzenia stanu (edytor: „powtórzenie stanu”) – symbol pokazujący stan obiektu gry w innym miejscu pulpitu, np. semafor wjazdowy
+# stacji sąsiedniej; obiekt SUK „gra:<ID gry>” bez węzła w torze – pulpit zdalny bierze jego stan i barwę z gry
+powtorzenia = []
 mapa_suk = {}                      # ID gry → id SUK (pierwsze wystąpienie)
 # ten sam obiekt gry narysowany drugi raz (A Andrzejowa: powtarzacz WJ na obrazie Widzewa i A na obrazie Gałkówka) – dalsze
 # obiekty SUK do pola „dodatkowe” mapy; dawniej zostawały bez stanu z gry (białe, choć podpisane)
@@ -119,7 +122,7 @@ def unikalna(baza, rodzaj):
     n = uzyte_nazwy[(rodzaj, baza)]
     return baza if n == 1 else f"{baza}~{n}"
 
-RODZ_EL = {"zwrotnica": "zwr", "semafor": "syg", "tarcza": "syg", "powtarzacz": "syg", "pk": "syg", "wykolejnica": "wyk"}
+RODZ_EL = {"zwrotnica": "zwr", "semafor": "syg", "tarcza": "syg", "powtarzacz": "syg", "pk": "syg", "wykolejnica": "wyk", "powtorzenieStanu": "syg"}
 def opis_el(e): return next((d["tekst"] for d in e.get("opisy", []) if d.get("tekst")), "")
 # Mapa pamięta też numery elementów i położenie odcinków z gry („numery”, „geom”) – po usunięciu/przerysowaniu w edytorze
 # (nowe ID) przypisanie odtwarza się po numerze i po położeniu. Starsza mapa bez nich: uzupełnienie raz, z bieżącego rysunku.
@@ -522,7 +525,26 @@ for oi, o in enumerate(zob.get("obrazy", [])):
             platforms.append({"name": tekst, "x": P(e["p"])[0], "y": e["p"][1], "w": round(r[0] * SKALA_X, 1), "h": r[1]})
         elif t == "napis" and e.get("p") and tekst:
             dd = next((d.get("d") for d in e.get("opisy", []) if d.get("tekst")), None) or [0, 0]   # przesunięcie opisu z edytora
-            labels.append({"x": P(e["p"])[0] + dd[0], "y": e["p"][1] + dd[1], "text": tekst, "anchor": "middle" if tekst.startswith("„") else "start"})
+            lb = {"x": P(e["p"])[0] + dd[0], "y": e["p"][1] + dd[1], "text": tekst,
+                  "anchor": "nastawnia" if e.get("styl") == "nastawnia" else "middle" if tekst.startswith("„") else "start"}
+            if e.get("wys"): lb["size"] = e["wys"]          # wysokość liter / skala ikony nastawni z edytora (domyślnie 10)
+            labels.append(lb)
+        elif t == "powtorzenieStanu":
+            g = m["elementy"].get(e["id"])
+            if not g or g == "-": continue
+            # na torze: punkt odcinka (t), zwrot jak sygnalizatora (kier +1 – od A do B); poza torem – punkt i kier
+            so = next((s for s in o["odcinki"] if s["id"] == e.get("na")), None) if e.get("na") else None
+            if so:
+                (ax, ay), (bx, by) = P(W[so["a"]]["p"]), P(W[so["b"]]["p"]); tt = e.get("t", 0.5)
+                x, y = round(ax + (bx - ax) * tt, 1), round(ay + (by - ay) * tt, 1)
+                dx = bx - ax if bx != ax else by - ay
+                zw = 1 if (dx >= 0) == (e.get("kier", 1) > 0) else -1
+            elif e.get("p"):
+                x, y = P(e["p"]); zw = -1 if e.get("kier", 1) < 0 else 1
+            else: continue
+            dd = next((d.get("d") for d in e.get("opisy", [])), None) or [0, 18]
+            obj = "gra:" + g; przypnij(g, obj); uzyte_gry.add(g)
+            powtorzenia.append({"kind": "signal", "obj": obj, "x": x, "y": y, "dir": zw, "label": tekst, "lx": round(x + dd[0], 1), "ly": round(y + dd[1], 1)})
         elif t == "polePip" and e.get("p"):
             r = e.get("rozm") or [88, 68]
             okna_pip.append({"x": P(e["p"])[0], "y": float(e["p"][1]), "w": round(r[0] * SKALA_X, 1), "h": float(r[1])})
@@ -1005,6 +1027,7 @@ wynik = {"name": f"{' + '.join(n for _, n in POSTY)} (zobrazowanie z SimRail –
          "crossings": crossings, "dashed": [], "ports": {}, "routeRules": [], "bumpers": bumpers,
          # jak na obrazie z edytora: przerwy w torze tylko w tych węzłach (i pod sygnalizatorami), okna PIP, wjazdowe bez trójkąta końca
          "gaps": sorted(przerwy & set(wezly)), "trainFields": train_fields, "noEndMark": bez_konca, "trackLabels": track_labels}
+if powtorzenia: wynik["repeaters"] = powtorzenia
 if bs_sekcja: wynik["blokadaStacyjna"] = bs_sekcja
 # tor bez obwodu w grze – linia przerywana tylko przy mapie z pulpitu gry (MAPA_Z_EDYTORA, wyżej); obraz dołączony – jego źródło
 for e in krawedzie:

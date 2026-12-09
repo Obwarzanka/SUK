@@ -489,7 +489,7 @@ public partial class MainWindow : Window
     public string LastMessage => stMsg.Text;
 
     // ------------------------------------------------------------------ zmiany obrazu
-    void Ch(string what, Action<ObrObraz> act)
+    internal void Ch(string what, Action<ObrObraz> act)
     {
         var id = Current;
         ObrObraz zm = null;

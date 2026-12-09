@@ -206,6 +206,11 @@ public partial class MainWindow
                     PulpitSymbole.Wjazdowy(dc, 12, 0, 1, g, bg);
                     break;
                 case ObrSymbole.Napis: break;
+                case ObrSymbole.PowtorzenieStanu:
+                    dc.DrawLine(tor, new Point(-20, 0), new Point(-12, 0)); dc.DrawLine(tor, new Point(12, 0), new Point(20, 0));
+                    PulpitSymbole.Powtarzacz(dc, -2, 0, 1, g, true); PulpitSymbole.Powtarzacz(dc, 2, 0, -1, g, true);
+                    break;
+                case ObrSymbole.IkonaNastawni: PulpitSymbole.Nastawnia(dc, 0, 8, 0.75, PulpitSymbole.Label); break;
                 case ObrSymbole.Przejazd: dc.DrawLine(tor, new Point(-20, 0), new Point(20, 0)); dc.DrawLine(new Pen(PulpitSymbole.CrossPink, 3), new Point(0, -11), new Point(0, 11)); break;
                 default:
                     dc.DrawLine(tor, new Point(-20, 0), new Point(20, 0));
@@ -245,12 +250,33 @@ public partial class MainWindow
 
     void InitSymbole()
     {
+        ObrSymbole.PowtorzenieZGry = (ob, el) => MapaGry?.Gra(ob, ObrMapaGry.Elementy, el) is string g && g.Length > 0 && g != ObrMapaGry.Bez;
+        View.PowtorzenieInfo = id => ObrPowtorzenia.Rodzaj(Doc?.Ut, id) is string r ? (r, ObrPowtorzenia.Sygnal(Doc.Ut, id)?.Typ, ObrPowtorzenia.Sygnal(Doc.Ut, id)?.Styl) : null;
         View.SymbolPlaced += (typ, na, t, kier, p) =>
         {
             if (typ == ObrSymbole.Koziol && Obraz.Elementy.Any(x => x.Typ == ObrSymbole.Koziol && x.Na == na)) { Message("Kozioł już stoi na tym końcu toru"); return; }
             if (typ == ObrSymbole.KoniecSzlaku) { KlocekKoniecSzlaku(na, t, kier); return; }
+            if (typ == ObrSymbole.IkonaNastawni)
+            {
+                // ikona nastawni = napis w odmianie „nastawnia”: ikona i skrót posterunku w cudzysłowie; wielkość – Właściwości / Ctrl + +/−
+                ObrElement nn = null;
+                Ch("Wstawienie: ikona nastawni", o => { nn = ObrSymbole.Nowy(o, ObrSymbole.Napis, null, 0, 1, p); nn.Styl = ZobNapis.Nastawnia; });
+                View.Select(null, null, new[] { nn.Id });
+                EdytujOpis(nn.Id);
+                Message("Ikona nastawni: wpisz skrót posterunku (np. KO) i Enter; wielkość – Właściwości albo Ctrl + + / Ctrl + −");
+                return;
+            }
             if (typ == ObrSymbole.OdstepySbl && ObrGraf.Odcinek(Obraz, na) != null) { OdstepyNaTorze(na, p, kier); return; }
             if (typ == ObrSymbole.OdstepySbl && Obraz.Elementy.Any(x => x.Typ == ObrSymbole.OdstepySbl && x.Na == na)) { Message("Odstępy SBL już są przy tym końcu toru"); return; }
+            if (typ == ObrSymbole.PowtorzenieStanu)
+            {
+                // powtórzenie stanu: najpierw urządzenie (Właściwości), napis podpowiada się z jego nazwy
+                ObrElement pw = null;
+                Ch("Wstawienie: powtórzenie stanu", o => pw = ObrSymbole.Nowy(o, typ, na, t, kier, na == null ? p : null));
+                View.Select(null, null, new[] { pw.Id });
+                Message("Powtórzenie stanu: wskaż urządzenie we Właściwościach (np. semafor wjazdowy stacji sąsiedniej); spacja – symbol w drugą stronę");
+                return;
+            }
             ObrElement el = null;
             Ch($"Wstawienie: {ObrSymbole.NazwaTypu(typ)}", o => el = ObrSymbole.Nowy(o, typ, na, t, kier, p));
             if (el == null) return;
@@ -271,6 +297,44 @@ public partial class MainWindow
         View.ViewChanged += PlaceOpisEdit;
     }
 
+    /// <summary>
+    /// Powtórzenie stanu: wybór urządzenia z UT (wszystkie posterunki – także stacja sąsiednia w tym samym projekcie UT). Pusty napis
+    /// dostaje nazwę urządzenia.
+    /// </summary>
+    void PowtorzenieWlasciwosci(ObrElement el)
+    {
+        var ut = Doc?.Ut;
+        var opts = new List<(string Id, string Opis)> { (null, "(nie wskazano)") };
+        opts.AddRange(ObrPowtorzenia.Obiekty(ut));
+        if (!string.IsNullOrEmpty(el.Powtarza) && !opts.Any(x => x.Id == el.Powtarza)) opts.Add((el.Powtarza, "(usunięte z UT)"));
+        PropPanel.Children.Add(Label("Powtarza stan urządzenia"));
+        var cb = new ComboBox { Margin = new Thickness(0, 2, 0, 4), IsEditable = true, IsTextSearchEnabled = true,
+            ToolTip = "Urządzenie, którego stan pokazuje powtórzenie: sygnalizator (sygnał), zwrotnica (położenie), odcinek i szlak (zajętość), wykolejnica; wpisz początek nazwy, by szukać" };
+        foreach (var (_, n) in opts) cb.Items.Add(n);
+        cb.SelectedIndex = Math.Max(0, opts.FindIndex(x => x.Id == el.Powtarza));
+        cb.SelectionChanged += (s, e) =>
+        {
+            if (cb.SelectedIndex < 0 || opts[cb.SelectedIndex].Id == el.Powtarza) return;
+            var id = opts[cb.SelectedIndex].Id;
+            UstawPowtorzenie(el.Id, id);
+        };
+        PropPanel.Children.Add(cb);
+        PropPanel.Children.Add(Note("Na pulpicie symbol urządzenia w barwie jego stanu (sygnalizator – pusty trójkąt jak WJ / WY); nie przyjmuje poleceń. Spacja – w drugą stronę."
+            + (MapaGry != null ? " Stacja z gry: zamiast urządzenia z UT wskaż obiekt gry niżej (np. semafor wjazdowy sąsiada) – pulpit zdalny weźmie jego stan i barwę z gry." : "")));
+    }
+
+    /// <summary>Powtórzenie stanu: urządzenie UT (null – żadne); pusty napis – nazwa urządzenia.</summary>
+    public void UstawPowtorzenie(string elId, string utId)
+    {
+        Ch("Powtórzenie stanu – urządzenie", q =>
+        {
+            var e = q.Elementy.First(x => x.Id == elId);
+            e.Powtarza = utId;
+            if (utId != null && e.Opisy.Count > 0 && string.IsNullOrWhiteSpace(e.Opisy[0].Tekst)) e.Opisy[0].Tekst = ObrPowtorzenia.NapisDomyslny(Doc?.Ut, utId);
+        });
+        Message(utId == null ? "Powtórzenie stanu bez urządzenia" : $"Powtórzenie stanu: {ObrPowtorzenia.Opis(Doc?.Ut, utId)} (Ctrl+Z cofa)");
+    }
+
     /// <summary>Klawisze symboli (plan § 8): 1…9, N, O, X – symbol z palety, spacja – obrót, E – opis; true – obsłużony.</summary>
     internal bool SymbolKey(Key k)
     {
@@ -281,6 +345,8 @@ public partial class MainWindow
             case Key.N: SetSymbol(ObrSymbole.NumerToru); return true;
             case Key.O: SetSymbol(ObrSymbole.OpisOdcinka); return true;
             case Key.X: SetSymbol(ObrSymbole.Napis); return true;
+            case Key.W: SetSymbol(ObrSymbole.PowtorzenieStanu); return true;
+            case Key.Y: SetSymbol(ObrSymbole.IkonaNastawni); return true;
             case Key.Space: Obroc(); return true;
             case Key.E: EdytujZaznaczony(); return true;
         }
@@ -449,6 +515,7 @@ public partial class MainWindow
         ObrSymbole.Powtarzacz => new[] { (ObrSymbole.PowtSemafora, "powtarzacz semafora"), (ObrSymbole.PowtTarcza, "tarcza ostrzegawcza") },
         ObrSymbole.Zwrotnica => new[] { ((string)null, "„+” na wprost"), (ObrSymbole.PlusBok, "„+” na bok") },
         ObrSymbole.NumerToru => new[] { ((string)null, "numer toru widoczny na pulpicie"), (ObrSymbole.NumerUkryty, "numer toru niewidoczny – tylko do przypięcia toru") },
+        ObrSymbole.Napis => new[] { ((string)null, "napis dowolny (szary)"), (ZobNapis.Nastawnia, "nastawnia – ikona i skrót w cudzysłowie"), (ZobNapis.Sasiad, "nazwa posterunku sąsiedniego") },
         _ => Array.Empty<(string, string)>(),
     };
 
@@ -483,6 +550,7 @@ public partial class MainWindow
     /// <summary>Okno PIP / peron mniejsze albo większe o współczynnik (krok co najmniej 2 j., w granicach <see cref="ObrView.MinRozm"/>…<see cref="ObrView.MaxRozm"/>).</summary>
     public void SkalujRozmiar(string id, double k)
     {
+        if (Obraz?.Elementy.FirstOrDefault(x => x.Id == id) is ObrElement nap && nap.Typ == ObrSymbole.Napis) { SkalujNapis(nap, k); return; }
         if (Obraz?.Elementy.FirstOrDefault(x => x.Id == id) is not ObrElement el || el.Typ is not (ObrSymbole.PolePip or ObrSymbole.Peron)) return;
         var r = ObrSymbole.Rozmiar(el);
         int Nowy(int a) { int n = (int)Math.Round(a * k / 2) * 2; if (n == a) n += k > 1 ? 2 : -2; return Math.Clamp(n, ObrView.MinRozm, ObrView.MaxRozm); }
@@ -491,13 +559,31 @@ public partial class MainWindow
         UstawRozmiar(id, v);
     }
 
+    /// <summary>Napis / ikona nastawni większe albo mniejsze o współczynnik (krok co najmniej 1 j.).</summary>
+    void SkalujNapis(ObrElement el, double k)
+    {
+        double h = ObrSymbole.WysNapisu(el), n = Math.Round(h * k);
+        if (n == h) n += k > 1 ? 1 : -1;
+        UstawWysNapisu(el.Id, n);
+    }
+
+    /// <summary>Wysokość liter napisu [j.] (nastawnia – skala ikony); 10 – domyślna, bez zapisu w pliku.</summary>
+    public void UstawWysNapisu(string id, double h)
+    {
+        h = Math.Clamp(Math.Round(h, 1), ObrSymbole.NapisWysMin, ObrSymbole.NapisWysMax);
+        if (Obraz?.Elementy.FirstOrDefault(x => x.Id == id) is not ObrElement el) return;
+        if (ObrSymbole.WysNapisu(el) == h) { if (h >= ObrSymbole.NapisWysMax || h <= ObrSymbole.NapisWysMin) Message(h >= ObrSymbole.NapisWysMax ? "Największa wysokość" : "Najmniejsza wysokość"); return; }
+        Ch("Wysokość napisu", q => { var e = q.Elementy.First(x => x.Id == id); e.Wys = h == ObrSymbole.NapisWys ? null : h; });
+        Message($"Napis: wysokość {h:0.#} j." + (el.Styl == ZobNapis.Nastawnia ? $" (ikona nastawni w skali {h / ObrSymbole.NapisWys:0.##})" : "") + " (Ctrl+Z cofa)");
+    }
+
     /// <summary>Zakładka Właściwości – zaznaczony element.</summary>
     void ElementWlasciwosci(ObrElement el)
     {
         var o = Obraz;
         PropPanel.Children.Add(Label(char.ToUpper(ObrSymbole.NazwaTypu(el.Typ)[0]) + ObrSymbole.NazwaTypu(el.Typ)[1..]));
         string gdzie = ObrSymbole.Pozycja(o, el) is var (x, y, ux, uy) ? $"({x:0}, {y:0})" + (ObrSymbole.Kierunkowy(el.Typ) ? $", ostrze {(Math.Abs(ux) > 0.5 ? ux > 0 ? "w prawo" : "w lewo" : uy > 0 ? "w dół" : "w górę")}" : "") : "";
-        PropPanel.Children.Add(Note(gdzie + (ObrSymbole.NaTorze(el.Typ) ? " – na torze; przeciągnij, by przesunąć wzdłuż toru" : "")));
+        PropPanel.Children.Add(Note(gdzie + (ObrSymbole.NaTorze(el.Typ) && el.Na != null ? " – na torze; przeciągnij, by przesunąć wzdłuż toru" : ObrSymbole.NaTorze(el.Typ) ? " – bez toru (z obrazu z gry); przeciągnij, by przesunąć" : "")));
         for (int i = 0; i < el.Opisy.Count; i++)
         {
             int idx = i; var d = el.Opisy[i];
@@ -518,6 +604,27 @@ public partial class MainWindow
             PropPanel.Children.Add(Label("Odmiana")); PropPanel.Children.Add(cb);
         }
         if (el.Typ == ObrSymbole.OdstepySbl) OdstepyWlasciwosci(el);
+        if (el.Typ == ObrSymbole.PowtorzenieStanu) PowtorzenieWlasciwosci(el);
+        if (el.Typ == ObrSymbole.Napis)
+        {
+            // wysokość dowolna (prośba właściciela 2026-12-09); nastawnia – ikona i skrót rosną razem
+            PropPanel.Children.Add(Label(el.Styl == ZobNapis.Nastawnia ? $"Wielkość – wysokość liter skrótu [j.] ({ObrSymbole.NapisWys:0} = zwykła ikona)" : $"Wysokość liter [j.] (zwykle {ObrSymbole.NapisWys:0})"));
+            var hb = new TextBox { Text = ObrSymbole.WysNapisu(el).ToString("0.#", CultureInfo.InvariantCulture), Width = 60, Margin = new Thickness(0, 2, 6, 8) };
+            void CommitH()
+            {
+                if (!double.TryParse(hb.Text.Trim().Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var v) || v < ObrSymbole.NapisWysMin || v > ObrSymbole.NapisWysMax)
+                { Message($"Wysokość: liczba od {ObrSymbole.NapisWysMin:0} do {ObrSymbole.NapisWysMax:0} j."); return; }
+                if (Math.Abs(v - ObrSymbole.WysNapisu(el)) > 1e-9) UstawWysNapisu(el.Id, v);
+            }
+            hb.LostFocus += (s, e) => CommitH();
+            hb.KeyDown += (s, e) => { if (e.Key == Key.Enter) CommitH(); };
+            var hr = new WrapPanel();
+            hr.Children.Add(hb);
+            hr.Children.Add(Btn("Mniejszy", (s, e) => SkalujRozmiar(el.Id, 1 / 1.1), "Zmniejsz o 10 % (Ctrl + −)"));
+            hr.Children.Add(Btn("Większy", (s, e) => SkalujRozmiar(el.Id, 1.1), "Powiększ o 10 % (Ctrl + +)"));
+            PropPanel.Children.Add(hr);
+            PropPanel.Children.Add(Note("Przeciągnij napis myszą (Wskaż), żeby go przesunąć."));
+        }
         if (el.Typ is ObrSymbole.Peron or ObrSymbole.Przejazd or ObrSymbole.PolePip)
         {
             var r = ObrSymbole.Rozmiar(el);

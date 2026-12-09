@@ -519,6 +519,31 @@ public static class DoSymulatora
         var posts = new JsonObject();
         foreach (var p in ut.Posts) posts[p.Kod] = p.Nazwa;
         // obraz poglądowy – tylko w edytorze; na pulpicie zakładka poglądowa jak dotąd (decyzja właściciela 2026-10-19, plan § 10 pkt 4)
+        // obiekt powtórzenia stanu → rodzaj i nazwa w symulatorze (null – obiektu nie ma w pliku)
+        (string Kind, string Obj) ObiektPowtorzenia(string id)
+        {
+            switch (ObrPowtorzenia.Rodzaj(ut, id))
+            {
+                case ObrPowtorzenia.Sygnalizator: return (ObrPowtorzenia.Sygnalizator, sigKey.GetValueOrDefault(id));
+                case ObrPowtorzenia.Zwrotnica: return (ObrPowtorzenia.Zwrotnica, swKey.GetValueOrDefault(id));
+                case ObrPowtorzenia.Wykolejnica:
+                    {
+                        var d = ut.Devices.First(x => x.Id == id); var k = $"{Kod(d.Track)}:{d.Name}";
+                        return (ObrPowtorzenia.Wykolejnica, derailers.ContainsKey(k) ? k : null);
+                    }
+                case ObrPowtorzenia.Odcinek:
+                    {
+                        var sc = ut.Sections.First(x => x.Id == id);
+                        return (ObrPowtorzenia.Odcinek, pts.ContainsKey(sc.Track) ? SecName(sc.Track, sc.S, out _, out _) : null);
+                    }
+                case ObrPowtorzenia.Szlak:
+                    {
+                        var ln = ut.Lines.First(x => x.Id == id);
+                        return (ObrPowtorzenia.Szlak, blocks.ContainsKey(ln.Numer) ? ln.Numer : null);
+                    }
+            }
+            return (null, null);
+        }
         var detal = zob?.Obrazy.Where(o => o.Rodzaj != ZobObraz.Pogladowy).ToList() ?? new();
         if (zob != null && zob.Obrazy.Count > detal.Count) uw.Add($"obraz poglądowy ({string.Join(", ", zob.Obrazy.Where(o => o.Rodzaj == ZobObraz.Pogladowy).Select(o => o.Nazwa))}) – tylko w edytorze; na pulpicie zakładka „Obraz poglądowy” pokazuje pomniejszone obrazy szczegółowe");
         if (detal.Count > 0)
@@ -573,7 +598,11 @@ public static class DoSymulatora
                     if (devNode.TryGetValue(s.Ut, out var gn) && szlakNodes.Contains(gn) && dn.ContainsKey(gn) && !gaps.Any(x => (string)x == gn)) gaps.Add(gn);
                 pg["szlakGaps"] = gaps;
                 foreach (var n in ob.Napisy.Where(n => n.P != null && n.Tekst.Length > 0))
-                    pg["labels"].AsArray().Add(new JsonObject { ["text"] = n.Tekst, ["x"] = n.P[0] + x0, ["y"] = n.P[1], ["anchor"] = n.Rodzaj == ZobNapis.Nastawnia ? "nastawnia" : "middle" });
+                {
+                    var lb = new JsonObject { ["text"] = n.Tekst, ["x"] = n.P[0] + x0, ["y"] = n.P[1], ["anchor"] = n.Rodzaj == ZobNapis.Nastawnia ? "nastawnia" : "middle" };
+                    if (n.Wys is double nw && nw > 0) lb["size"] = nw;      // wysokość liter / skala ikony nastawni (domyślnie 10)
+                    pg["labels"].AsArray().Add(lb);
+                }
                 foreach (var pr in ob.Perony.Where(p => p.Prost is { Length: 4 }))
                 {
                     var pl = ut.Platforms.FirstOrDefault(x => x.Id == pr.Ut); if (pl == null) continue;
@@ -614,6 +643,16 @@ public static class DoSymulatora
                     var ln = ut.Lines.FirstOrDefault(x => x.Id == s.Ut); if (ln == null || !blocks.ContainsKey(ln.Numer)) continue;
                     var tf = pg["trainFields"] as JsonArray ?? (JsonArray)(pg["trainFields"] = new JsonArray());
                     tf.Add(new JsonObject { ["block"] = ln.Numer, ["x"] = s.P[0] + x0, ["y"] = s.P[1], ["w"] = s.Zasieg?[0] ?? 88, ["h"] = s.Zasieg?[1] ?? 68 });
+                }
+                // powtórzenia stanu urządzeń (symbol w dowolnym miejscu obrazu pokazujący stan obiektu – np. semafora stacji sąsiedniej)
+                foreach (var s in ob.Powtorzenia?.Where(s => s.P != null) ?? Enumerable.Empty<ZobSymbol>())
+                {
+                    var (rk, ro) = ObiektPowtorzenia(s.Ut);
+                    if (ro == null) { uw.Add($"{ob.Nazwa}: powtórzenie stanu – {ObrPowtorzenia.Opis(ut, s.Ut)} nie trafia do symulatora – pominięte"); continue; }
+                    var rj = new JsonObject { ["kind"] = rk, ["obj"] = ro, ["x"] = s.P[0] + x0, ["y"] = s.P[1], ["dir"] = s.Strona < 0 ? -1 : 1, ["label"] = s.Tekst ?? "" };
+                    if (s.Opis is { Length: 2 } op) { rj["lx"] = op[0] + x0; rj["ly"] = op[1]; }
+                    (pg["repeaters"] as JsonArray ?? (JsonArray)(pg["repeaters"] = new JsonArray())).Add(rj);
+                    (main["repeaters"] as JsonArray ?? (JsonArray)(main["repeaters"] = new JsonArray())).Add(rj.DeepClone());
                 }
                 foreach (var rb in ob.RamkiBs ?? new())
                     if (ObrBlokadaStacyjna.Ramka(ut, rb, bsKlucze, x0) is JsonObject rj)

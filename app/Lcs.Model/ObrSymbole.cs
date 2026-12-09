@@ -22,7 +22,20 @@ public static class ObrSymbole
         /// <summary>Okno numeru pociągu dla szlaku (pole PIP – wzór GrM „228-91922”): prostokąt <see cref="ObrElement.P"/>, <see cref="ObrElement.Rozm"/>.</summary>
         PolePip = "polePip",
         /// <summary>Klocek „koniec szlaku” z palety – wstawia strzałkę blokady, semafor wjazdowy i nazwę sąsiada (zwykłe elementy).</summary>
-        KoniecSzlaku = "koniecSzlaku";
+        KoniecSzlaku = "koniecSzlaku",
+        /// <summary>Pozycja palety „ikona nastawni” – wstawia napis w odmianie <see cref="ZobNapis.Nastawnia"/> (ikona i skrót posterunku w cudzysłowie).</summary>
+        IkonaNastawni = "ikonaNastawni",
+        /// <summary>
+        /// Powtórzenie stanu urządzenia (prośba właściciela 2026-12-09, <see cref="ObrPowtorzenia"/>): symbol w dowolnym miejscu obrazu pokazujący stan
+        /// obiektu UT <see cref="ObrElement.Powtarza"/> – np. semafora wjazdowego stacji sąsiedniej (jak WJ / WY na pulpicie Łaz z gry: pusty trójkąt na torze
+        /// szlakowym przy końcu obrazu). Stoi na torze (<see cref="ObrElement.Na"/>, <see cref="ObrElement.T"/>) albo w dowolnym punkcie <see cref="ObrElement.P"/>;
+        /// <see cref="ObrElement.Kier"/> – zwrot symbolu sygnalizatora.
+        /// </summary>
+        PowtorzenieStanu = "powtorzenieStanu";
+    /// <summary>Domyślna wysokość liter napisu [j.] (jak dotąd na pulpicie); granice pola „Wysokość” we Właściwościach.</summary>
+    public const double NapisWys = 10, NapisWysMin = 4, NapisWysMax = 200;
+    /// <summary>Wysokość liter napisu [j.].</summary>
+    public static double WysNapisu(ObrElement el) => el.Wys is double w && w > 0 ? w : NapisWys;
     /// <summary>Długość pola odstępu [j.] (z przerwą 6 j.) i odstęp kolejnych pól kolumny [j.] – jak na wzorze GrM.</summary>
     public const int PoleSbl = 40, KrokKolumny = 42;
     // style (ObrElement.Styl)
@@ -46,9 +59,10 @@ public static class ObrSymbole
     {
         (Semafor, "semafor", "1"), (Tarcza, "tarcza manewrowa", "2"), (Powtarzacz, "powtarzacz", "3"), (Pk, "PK", "4"), (Przerwa, "przerwa izolacyjna", "5"),
         (Wykolejnica, "wykolejnica", "6"), (Koziol, "kozioł", "7"), (Przejazd, "przejazd", "8"), (Peron, "peron", "9"),
-        (NumerToru, "numer toru", "N"), (OpisOdcinka, "opis odcinka", "O"), (Napis, "napis", "X"),
+        (PowtorzenieStanu, "powtórzenie stanu", "W"),
+        (NumerToru, "numer toru", "N"), (OpisOdcinka, "opis odcinka", "O"), (Napis, "napis", "X"), (IkonaNastawni, "ikona nastawni", "Y"),
     };
-    public static string NazwaTypu(string t) => t == Zwrotnica ? "zwrotnica" : t == StrzalkaBlokady ? "strzałka blokady" : t == OdstepySbl ? "odstępy SBL" : t == PolePip ? "okno numeru pociągu" : t == KoniecSzlaku ? "koniec szlaku" : t == ObrGraf.Skrzyzowanie ? "skrzyżowanie" : t == ObrGraf.RozjazdKrzyzowy ? "rozjazd krzyżowy"
+    public static string NazwaTypu(string t) => t == Zwrotnica ? "zwrotnica" : t == StrzalkaBlokady ? "strzałka blokady" : t == OdstepySbl ? "odstępy SBL" : t == PolePip ? "okno numeru pociągu" : t == KoniecSzlaku ? "koniec szlaku" : t == IkonaNastawni ? "ikona nastawni" : t == ObrGraf.Skrzyzowanie ? "skrzyżowanie" : t == ObrGraf.RozjazdKrzyzowy ? "rozjazd krzyżowy"
         : Paleta.FirstOrDefault(p => p.Typ == t).Nazwa ?? t;
 
     /// <summary>Rodzaj i odmiana symbolu sygnalizatora z UT (rodzaj, funkcja, komora B – tarcza manewrowa); null – nie sygnalizator.</summary>
@@ -66,13 +80,18 @@ public static class ObrSymbole
     /// <summary>Element stoi na odcinku toru (pozostałe: w węźle – kozioł, zwrotnica; wolne – peron, napis).</summary>
     public static bool NaTorze(string t) => t is Semafor or Tarcza or Powtarzacz or Pk or Przerwa or Wykolejnica or Przejazd or NumerToru or OpisOdcinka or StrzalkaBlokady;
     public static bool WWezle(string t) => t is Koziol or Zwrotnica or OdstepySbl;
-    public static bool Wolny(string t) => t is Peron or Napis or PolePip;
+    public static bool Wolny(string t) => t is Peron or Napis or PolePip or IkonaNastawni or PowtorzenieStanu;
+    /// <summary>
+    /// Element w punkcie <see cref="ObrElement.P"/> bez toru: wolny z natury albo symbol toru bez odcinka (np. przejazd z obrazu z gry – tylko punkt).
+    /// Przeciąga się go swobodnie (siatka), nie wzdłuż toru.
+    /// </summary>
+    public static bool WPunkcie(ObrElement el) => el.P != null && (Wolny(el.Typ) || el.Na == null);
     /// <summary>Symbol ma kierunek (ostrze) – obrót spacją.</summary>
-    public static bool Kierunkowy(string t) => t is Semafor or Tarcza or Powtarzacz or Pk;
+    public static bool Kierunkowy(string t) => t is Semafor or Tarcza or Powtarzacz or Pk or PowtorzenieStanu;
     /// <summary>Rola opisu tworzonego przy wstawieniu (null – bez opisu).</summary>
     public static string RolaOpisu(string t) => t switch
     {
-        Semafor or Tarcza or Powtarzacz or Pk or Wykolejnica or Przejazd => Nazwa,
+        Semafor or Tarcza or Powtarzacz or Pk or Wykolejnica or Przejazd or PowtorzenieStanu => Nazwa,
         Zwrotnica or NumerToru or OpisOdcinka or Peron or Napis or OdstepySbl => Numer,
         _ => null,
     };
@@ -83,7 +102,7 @@ public static class ObrSymbole
     /// </summary>
     public static (double X, double Y, double Ux, double Uy)? Pozycja(ObrObraz o, ObrElement el)
     {
-        if (Wolny(el.Typ) || el.Na == null) return el.P == null ? null : (el.P[0], el.P[1], 1, 0);
+        if (Wolny(el.Typ) && el.Typ != PowtorzenieStanu || el.Na == null) return el.P == null ? null : (el.P[0], el.P[1], el.Typ == PowtorzenieStanu && el.Kier < 0 ? -1 : 1, 0);
         if (ObrGraf.Odcinek(o, el.Na) is ObrOdcinek e)
         {
             var (a, b) = ObrGraf.Konce(o, e);
@@ -163,6 +182,7 @@ public static class ObrSymbole
             case Wykolejnica: return new[] { 0, 17 };
             case Przejazd: return new[] { 8, -(Rozmiar(el)[0] + 4) };
             case NumerToru: case Napis: return new[] { 0, 0 };
+            case PowtorzenieStanu: return new[] { 0, 18 };
             case OpisOdcinka: return new[] { 0, 14 };
             case Peron: return new[] { (el.Rozm?[0] ?? 160) / 2, (el.Rozm?[1] ?? 24) / 2 };
             case OdstepySbl: return new[] { 0, -12 };
@@ -305,13 +325,20 @@ public static class ObrSymbole
         return el;
     }
 
+    /// <summary>
+    /// Powtórzenie stanu ma obiekt gry (mapa <c>*.simrail.json</c>, zakładka Gra) – wtedy bez urządzenia UT to nie uwaga. Ustawia edytor
+    /// (model nie zna mapy gry): (id obrazu, id elementu) → true, gdy przypięty obiekt gry.
+    /// </summary>
+    public static Func<string, string, bool> PowtorzenieZGry { get; set; }
+
     /// <summary>Uwagi do symboli (⚠ na płótnie): sygnalizator bez nazwy, rozjazd bez numeru, kozioł nie na końcu toru.</summary>
     public static List<(string El, string Tekst)> Uwagi(ObrObraz o)
     {
         var r = new List<(string, string)>();
         foreach (var el in o.Elementy)
         {
-            if (Kierunkowy(el.Typ) && el.Opisy.All(d => string.IsNullOrWhiteSpace(d.Tekst))) r.Add((el.Id, $"{NazwaTypu(el.Typ)} bez nazwy"));
+            if (el.Typ == PowtorzenieStanu) { if (string.IsNullOrEmpty(el.Powtarza) && PowtorzenieZGry?.Invoke(o.Id, el.Id) != true) r.Add((el.Id, "powtórzenie stanu – nie wskazano urządzenia (Właściwości: z UT albo obiekt gry)")); }
+            else if (Kierunkowy(el.Typ) && el.Opisy.All(d => string.IsNullOrWhiteSpace(d.Tekst))) r.Add((el.Id, $"{NazwaTypu(el.Typ)} bez nazwy"));
             if (el.Typ == Koziol && ObrGraf.Przy(o, el.Na).Count != 1) r.Add((el.Id, "kozioł nie na końcu toru"));
             if (el.Typ == Zwrotnica && ObrGraf.RodzajWezla(o, el.Na) != ObrGraf.Rodzaj.Rozjazd) r.Add((el.Id, "numer zwrotnicy w węźle, który nie jest rozjazdem"));
         }

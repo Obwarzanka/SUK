@@ -215,7 +215,7 @@ public partial class KomputerZaleznosci
     /// w stronę przebiegu („Stój”), zwrotnica osiągnięta od strony gałęzi (położenie kierujące w drugą gałąź). Zwrotnica
     /// osiągnięta od ostrza nie chroni (obie gałęzie prowadzą w stronę przebiegu) – wtedy ochrony brak.
     /// </summary>
-    List<(string Kind, string Id, string Pos, string For)> FlankFor(RouteDef rd)
+    internal List<(string Kind, string Id, string Pos, string For)> FlankFor(RouteDef rd)
     {
         var res = new List<(string, string, string, string)>();
         var inRoute = rd.Sw.Select(q => q.Num).ToHashSet();

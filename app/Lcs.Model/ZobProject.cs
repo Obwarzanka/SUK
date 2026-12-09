@@ -65,6 +65,11 @@ public class ZobObraz
     public List<ZobSymbol> PolaPip { get; set; }
     /// <summary>Ramki blokady stacyjnej (nowy edytor); null – brak.</summary>
     public List<ObrRamkaBs> RamkiBs { get; set; }
+    /// <summary>
+    /// Powtórzenia stanu urządzeń (nowy edytor, <see cref="ObrPowtorzenia"/>): <see cref="ZobSymbol.Ut"/> – obiekt UT, <see cref="ZobSymbol.P"/> – środek symbolu,
+    /// <see cref="ZobSymbol.Opis"/> – środek napisu, <see cref="ZobSymbol.Tekst"/> – napis; null – brak.
+    /// </summary>
+    public List<ZobSymbol> Powtorzenia { get; set; }
 
     /// <summary>
     /// Kopia obrazu z całą treścią (narysowaną przez człowieka) – nowe <c>Id</c> obrazu, torów obrazu i napisów; przypięcia do UT bez zmian.
@@ -120,6 +125,8 @@ public class ZobSymbol
     public int[] Zasieg { get; set; }
     /// <summary>Semafor wjazdowy bez trójkąta końca przebiegu wyjazdowego (nowy edytor, odmiana semafora); null – zwykły.</summary>
     public bool? BezKonca { get; set; }
+    /// <summary>Powtórzenie stanu: napis pod symbolem; <see cref="Strona"/> – zwrot symbolu sygnalizatora (−1 w lewo); null – inne symbole.</summary>
+    public string Tekst { get; set; }
 }
 
 /// <summary>Peron – prostokąt [x, y, szer, wys] w j. (jak na pulpicie: podwójna ramka z numerem).</summary>
@@ -137,6 +144,8 @@ public class ZobNapis
     /// <summary>Środek napisu [j.].</summary>
     public int[] P { get; set; }
     public string Rodzaj { get; set; } = Dowolny;
+    /// <summary>Wysokość liter [j.] (null – 10); nastawnia – skala ikony i skrótu <c>Wys / 10</c>.</summary>
+    public double? Wys { get; set; }
 
     public const string Sasiad = "sasiad", Nastawnia = "nastawnia", Dowolny = "dowolny";
     public static readonly (string Key, string Name)[] Rodzaje =

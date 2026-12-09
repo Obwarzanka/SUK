@@ -76,8 +76,10 @@ public static class ObrKompilacja
                 var q = pr.GetValueOrDefault(el.Id);
                 if (el.Typ == ObrSymbole.Napis)
                 {
-                    if (el.P != null && el.Opisy.FirstOrDefault()?.Tekst is string tn && tn.Length > 0)
-                        zo.Napisy.Add(new ZobNapis { Id = el.Id, Tekst = tn, P = el.P.ToArray(), Rodzaj = el.Styl ?? ZobNapis.Dowolny });
+                    // punkt napisu z przesunięciem opisu (starsze pliki: opis napisu przeciągany osobno), wysokość liter / skala ikony nastawni
+                    if (el.P != null && el.Opisy.FirstOrDefault() is ObrOpis nd && nd.Tekst is string tn && tn.Length > 0)
+                        zo.Napisy.Add(new ZobNapis { Id = el.Id, Tekst = tn, P = new[] { el.P[0] + (nd.D?.ElementAtOrDefault(0) ?? 0), el.P[1] + (nd.D?.ElementAtOrDefault(1) ?? 0) },
+                            Rodzaj = el.Styl ?? ZobNapis.Dowolny, Wys = el.Wys });
                     continue;
                 }
                 if (q?.Ut == null) { pominiete++; continue; }
@@ -123,12 +125,23 @@ public static class ObrKompilacja
                 Odstepy(ut, o, zo, el, pr[el.Id].Ut, len, uw);
             foreach (var el in o.Elementy.Where(e => e.Typ == ObrSymbole.PolePip && e.P != null && pr.GetValueOrDefault(e.Id)?.Ut != null))
                 (zo.PolaPip ??= new()).Add(new ZobSymbol { Ut = pr[el.Id].Ut, P = el.P.ToArray(), Zasieg = ObrSymbole.Rozmiar(el).ToArray() });
+            // powtórzenia stanu urządzeń: obiekt wskazany we Właściwościach (bez przypięcia F8), napis zawsze w miejscu z obrazu
+            // (na torze albo w dowolnym punkcie; zwrot symbolu – na ekranie w prawo / w lewo)
+            foreach (var el in o.Elementy.Where(e => e.Typ == ObrSymbole.PowtorzenieStanu))
+            {
+                if (ObrSymbole.Pozycja(o, el) is not var (px, py, pux, puy)) continue;
+                if (ObrPowtorzenia.Rodzaj(ut, el.Powtarza) == null) { uw.Add($"{o.Nazwa}: powtórzenie stanu bez urządzenia (albo urządzenie usunięte z UT) – na pulpicie go nie ma"); continue; }
+                var p0 = new[] { (int)Math.Round(px), (int)Math.Round(py) };
+                var d = el.Opisy.FirstOrDefault()?.D ?? ObrSymbole.OpisDomyslny(o, el);
+                int zw = Math.Abs(pux) > 0.5 ? Math.Sign(pux) : el.Kier < 0 ? -1 : 1;
+                (zo.Powtorzenia ??= new()).Add(new ZobSymbol { Ut = el.Powtarza, P = p0, Strona = zw, Opis = new[] { p0[0] + d[0], p0[1] + d[1] }, Tekst = el.Opisy.FirstOrDefault()?.Tekst ?? "" });
+            }
             // blokada stacyjna: ramki (położenie z obrazu, bez przypięcia – bloki wskazują UT same)
             if (o.RamkiBs is { Count: > 0 })
                 zo.RamkiBs = o.RamkiBs.Select(r => new ObrRamkaBs { Id = r.Id, P = r.P.ToArray(), Kier = r.Kier, H = r.H, Post = r.Post, Wiersze = r.Wiersze.Select(w => w.ToList()).ToList() }).ToList();
             // „bez przypięcia” wybrane przez człowieka – świadomie poza symulatorem, bez uwagi
             var brak = o.Przypiecia.Where(x => x.Stan == ObrPrzypiecie.Brak).Select(x => x.El).ToHashSet();
-            int bezEl = o.Elementy.Count(el => el.Typ is not (ObrSymbole.Zwrotnica or ObrSymbole.Napis or ObrGraf.Skrzyzowanie or ObrGraf.RozjazdKrzyzowy) && pr.GetValueOrDefault(el.Id)?.Ut == null && !brak.Contains(el.Id));
+            int bezEl = o.Elementy.Count(el => el.Typ is not (ObrSymbole.Zwrotnica or ObrSymbole.Napis or ObrSymbole.PowtorzenieStanu or ObrGraf.Skrzyzowanie or ObrGraf.RozjazdKrzyzowy) && pr.GetValueOrDefault(el.Id)?.Ut == null && !brak.Contains(el.Id));
             if (bezEl > 0) uw.Add($"{o.Nazwa}: {bezEl} symboli bez przypięcia – na pulpicie ich nie ma (F8, lista „do wyjaśnienia”)");
         }
         if (p.BlokiStacyjne is { Count: > 0 })

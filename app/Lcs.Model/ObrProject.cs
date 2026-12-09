@@ -173,6 +173,13 @@ public class ObrElement
     public int? Pola { get; set; }
     /// <summary>Części klocka (koniec szlaku: strzałka, semafor wjazdowy, nazwa sąsiada).</summary>
     public List<string> Czesci { get; set; }
+    /// <summary>
+    /// Napis: wysokość liter [j.] (null – <see cref="ObrSymbole.NapisWys"/>); nastawnia – ikona i skrót w skali <c>Wys / NapisWys</c>
+    /// (prośba właściciela 2026-12-09: tekst dowolnej wysokości, ikona nastawni w dowolnej wielkości).
+    /// </summary>
+    public double? Wys { get; set; }
+    /// <summary>Powtórzenie stanu (<see cref="ObrSymbole.PowtorzenieStanu"/>): id obiektu UT, którego stan pokazuje; null – nie wskazano.</summary>
+    public string Powtarza { get; set; }
     public List<ObrOpis> Opisy { get; set; } = new();
 }
 

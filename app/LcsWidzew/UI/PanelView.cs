@@ -16,6 +16,8 @@ public partial class PanelView : FrameworkElement
     /// <summary>Klucz drogi zajętości z SimRail w <c>Ind.Routes</c> – ta sama wartość co <c>SimRailSession.ZajetoscKlucz</c>; stała tutaj, bo PanelView.cs
     /// jest dołączany też do edytora zobrazowania, który nie ma <c>LcsWidzew.Net</c>.</summary>
     public const string ZajetoscSimRail = "simrail-zajetosc";
+    /// <summary>Klucz torów zaznaczanych wg wariantu przebiegu gry – <c>SimRailSession.ZnaczenieKlucz</c> (PLAN_DROGA_PRZEBIEGU.md, B4).</summary>
+    public const string ZnaczenieSimRail = "simrail-znacz";
     /// <summary>Obraz poglądowy całego obszaru LCS (Ie-104 § 7 ust. 9): tory, sygnały, blokady i numery pociągów bez opisów; klik – obraz szczegółowy.</summary>
     public bool Overview;
     /// <summary>Opisy odcinków na żądanie dyżurnego (Ie-104 § 5 ust. 2) – gdy zobrazowanie ma tryb „nazadanie”.</summary>
@@ -91,15 +93,97 @@ public partial class PanelView : FrameworkElement
     bool OnPage(double x) => Page == null || (x >= Page.X0 - 1 && x <= Page.X1 + 1);
     bool OnPageNode(string nid) => OnPage(Lay.Nodes[nid].X);
 
+    /// <summary>Stały stopień obrazu szczegółowego wybrany przez dyżurnego: 1 – 100 %, czyli 1 j. obrazu na 1 piksel monitora
+    /// (obrazy projektuje się w pikselach ekranu, np. 1920 × 1080 j.), niezależnie od skalowania Windows i skali interfejsu (Ctrl +/−).
+    /// null – obraz dopasowany do okna. Obraz poglądowy zawsze dopasowany. Kółko myszy zmienia widok doraźnie; zmiana strony,
+    /// okna albo skali interfejsu wraca do wybranego stopnia.</summary>
+    public double? StalaSkala;
+    /// <summary>Zmieniło się powiększenie widoku (kółko, dopasowanie, stały stopień) – do napisu z procentem.</summary>
+    public event Action SkalaZmieniona;
+    /// <summary>Wielkość widoku, do której odnoszą się offX/offY – środek widoku po zmianie rozmiaru liczony od niej.</summary>
+    double widokW, widokH;
+
+    /// <summary>Piksele monitora na jednostkę rysowania tego widoku: skala interfejsu (LayoutTransform okna) × skalowanie Windows.</summary>
+    double PxEkranu()
+    {
+        try
+        {
+            if (PresentationSource.FromVisual(this) is not { RootVisual: Visual root } src || root == this) return 1;
+            var r = TransformToAncestor(root).TransformBounds(new Rect(0, 0, 100, 100));
+            double k = r.Width / 100 * src.CompositionTarget.TransformToDevice.M11;
+            return k > 0.01 ? k : 1;
+        }
+        catch (InvalidOperationException) { return 1; }
+    }
+
+    /// <summary>Powiększenie w procentach pikseli monitora (100 % – obraz w wielkości, w jakiej go zaprojektowano).</summary>
+    public double ProcentEkranu => scale * PxEkranu() * 100;
+
+    /// <summary>Ramka bieżącej strony [j.]: szerokość strony, w pionie od tytułu do najniższego toru z zapasem.</summary>
+    (double x0, double x1, double y0, double y1) RamkaStrony()
+    {
+        var ys = Lay.Nodes.Values.Where(n => n.X >= Page.X0 && n.X < Page.X1).Select(n => n.Y).ToList();
+        if (ys.Count == 0) ys = new() { 300, 900 };
+        return (Page.X0, Page.X1, Math.Min(70, ys.Min() - 60), ys.Max() + 70);
+    }
+
+    /// <summary>Środek rysunku strony [j.] – tory strony i tytuł; strona bywa dużo szersza od rysunku, więc przy stałym stopniu
+    /// na środku widoku staje rysunek, a nie róg strony.</summary>
+    Point SrodekRysunku()
+    {
+        var (x0, x1, y0, y1) = RamkaStrony();
+        var xs = Lay.Nodes.Values.Where(n => n.X >= Page.X0 && n.X < Page.X1).Select(n => n.X).ToList();
+        return xs.Count == 0 ? new Point((x0 + x1) / 2, (y0 + y1) / 2) : new Point((xs.Min() + xs.Max()) / 2, (y0 + y1) / 2);
+    }
+
+    /// <summary>Nowa strona albo „Dopasuj”: cała strona w oknie, a przy stałym stopniu – ten stopień i środek rysunku strony na środku widoku.</summary>
     public void FitPage()
     {
         if (sim == null || Page == null || ActualWidth < 10) return;
-        var ys = Lay.Nodes.Values.Where(n => n.X >= Page.X0 && n.X < Page.X1).Select(n => n.Y).ToList();
-        if (ys.Count == 0) ys = new() { 300, 900 };
-        double x0 = Page.X0, x1 = Page.X1, y0 = Math.Min(70, ys.Min() - 60), y1 = ys.Max() + 70;
-        scale = Math.Min(ActualWidth / (x1 - x0), ActualHeight / (y1 - y0));
-        offX = (ActualWidth - (x1 - x0) * scale) / 2 - x0 * scale; offY = (ActualHeight - (y1 - y0) * scale) / 2 - y0 * scale;
-        InvalidateVisual();
+        var (x0, x1, y0, y1) = RamkaStrony();
+        if (StalaSkala is double k && !Overview)
+        {
+            scale = k / PxEkranu();
+            var c = SrodekRysunku();
+            offX = ActualWidth / 2 - c.X * scale; offY = ActualHeight / 2 - c.Y * scale;
+        }
+        else
+        {
+            scale = Math.Min(ActualWidth / (x1 - x0), ActualHeight / (y1 - y0));
+            offX = (ActualWidth - (x1 - x0) * scale) / 2 - x0 * scale; offY = (ActualHeight - (y1 - y0) * scale) / 2 - y0 * scale;
+        }
+        widokW = ActualWidth; widokH = ActualHeight;
+        InvalidateVisual(); SkalaZmieniona?.Invoke();
+    }
+
+    /// <summary>Wybór stopnia przez dyżurnego (null – dopasowany do okna). Powiększenie względem środka widoku; w osi, w której rysunek
+    /// strony mieści się cały, rysunek wyśrodkowany (pomniejszenie nie zostawia obrazu przy krawędzi).</summary>
+    public void UstawStalaSkale(double? k)
+    {
+        StalaSkala = k;
+        if (k is not double kk || Overview || sim == null || Page == null || ActualWidth < 10 || scale <= 0) { FitPage(); return; }
+        var (_, _, y0, y1) = RamkaStrony();
+        var xs = Lay.Nodes.Values.Where(n => n.X >= Page.X0 && n.X < Page.X1).Select(n => n.X).DefaultIfEmpty(Page.X0).ToList();
+        double x0 = xs.Min() - 40, x1 = xs.Max() + 40;
+        var c = new Point((ActualWidth / 2 - offX) / scale, (ActualHeight / 2 - offY) / scale);
+        var r = SrodekRysunku();
+        scale = kk / PxEkranu();
+        offX = ActualWidth / 2 - ((x1 - x0) * scale <= ActualWidth ? r.X : c.X) * scale;
+        offY = ActualHeight / 2 - ((y1 - y0) * scale <= ActualHeight ? r.Y : c.Y) * scale;
+        widokW = ActualWidth; widokH = ActualHeight;
+        InvalidateVisual(); SkalaZmieniona?.Invoke();
+    }
+
+    /// <summary>Po zmianie wielkości okna, schowaniu dzienników albo zmianie skali interfejsu: bez stałego stopnia – dopasowanie jak dotąd;
+    /// ze stałym – ten sam stopień w pikselach monitora, w środku widoku to samo miejsce obrazu (przesunięcie dyżurnego zostaje).</summary>
+    public void OdswiezWidok()
+    {
+        if (StalaSkala is not double k || Overview || widokW < 10 || ActualWidth < 10) { FitPage(); return; }
+        var c = new Point((widokW / 2 - offX) / scale, (widokH / 2 - offY) / scale);
+        scale = k / PxEkranu();
+        offX = ActualWidth / 2 - c.X * scale; offY = ActualHeight / 2 - c.Y * scale;
+        widokW = ActualWidth; widokH = ActualHeight;
+        InvalidateVisual(); SkalaZmieniona?.Invoke();
     }
 
     /// <summary>Cały plan (wszystkie węzły) w oknie – po autoukładzie planu.</summary>
@@ -128,7 +212,7 @@ public partial class PanelView : FrameworkElement
     /// <summary>Widoczny fragment obrazu we współrzędnych układu.</summary>
     public Rect ViewWorld => new(S2W(new Point(0, 0)), S2W(new Point(ActualWidth, ActualHeight)));
     public void SetZoom(double s) { scale = s; }
-    public void CenterOn(double x, double y) { offX = ActualWidth / 2 - x * scale; offY = ActualHeight / 2 - y * scale; InvalidateVisual(); }
+    public void CenterOn(double x, double y) { offX = ActualWidth / 2 - x * scale; offY = ActualHeight / 2 - y * scale; widokW = ActualWidth; widokH = ActualHeight; InvalidateVisual(); }
 
     // ------------------------------------------------------------------ mysz
     Point? panFrom; Point panOff;
@@ -138,7 +222,8 @@ public partial class PanelView : FrameworkElement
         var p = e.GetPosition(this); var w = S2W(p);
         scale = Math.Clamp(scale * (e.Delta > 0 ? 1.15 : 1 / 1.15), MinSkala(), 6);
         offX = p.X - w.X * scale; offY = p.Y - w.Y * scale;
-        InvalidateVisual();
+        widokW = ActualWidth; widokH = ActualHeight;
+        InvalidateVisual(); SkalaZmieniona?.Invoke();
     }
     void OnLeftDown(object s, MouseButtonEventArgs e)
     {
@@ -226,7 +311,7 @@ public partial class PanelView : FrameworkElement
         if (TrafBlokStacyjny(w) is string bst) return ("bst", bst);
         foreach (var (nid, te) in L.TrackEnds) { var n = L.Nodes[nid]; if (L.HiddenSyms.Contains(nid)) continue; if (Math.Abs(w.X - n.X) < 14 && Math.Abs(w.Y - n.Y) < 16) return ("te", te.Id); }
         // ikona nastawni (polecenia stacji: SSS, OSSS, ZSS, OZSS, OSZ)
-        foreach (var l in L.Labels) if (l.Anchor == "nastawnia" && OnPage(l.X) && Math.Abs(w.X - l.X) < 16 && w.Y > l.Y - 25 && w.Y < l.Y + 10) return ("post", l.Text);
+        foreach (var l in L.Labels) { double k = l.Size / 10; if (l.Anchor == "nastawnia" && OnPage(l.X) && Math.Abs(w.X - l.X) < 16 * k && w.Y > l.Y - 25 * k && w.Y < l.Y + 10 * k) return ("post", l.Text); }
         // przejazd ze stanem (pulpit zdalny SimRail): linia przejazdu i jego kilometr
         if (Ind?.Crossings.Count > 0)
             foreach (var c in L.Crossings)
@@ -454,6 +539,74 @@ public partial class PanelView : FrameworkElement
     static readonly Brush TrainFieldGrey = B(0xa0, 0xa0, 0xa0);
 
     /// <summary>
+    /// Powtórzenie stanu urządzenia (prośba właściciela 2026-12-09): symbol obiektu w barwie jego stanu – sygnalizator (np. semafor wjazdowy
+    /// stacji sąsiedniej – pusty trójkąt jak WJ / WY na pulpicie z gry), zwrotnica (znak położenia), odcinek i szlak (kreska w barwie zajętości),
+    /// wykolejnica; nie przyjmuje poleceń. Brak danych o obiekcie – biały.
+    /// </summary>
+    void DrawRepeater(DrawingContext dc, RepeaterDef r, double dpi)
+    {
+        var S = Ind; double cx = r.X, cy = r.Y; int d = r.Dir;
+        var bg = Bg;
+        switch (r.Kind)
+        {
+            case "signal":
+                {
+                    // obiekt układu albo obiekt gry „gra:ID” (pulpit zdalny SimRail – bez definicji sygnalizatora w układzie)
+                    var s = Lay.Signals.GetValueOrDefault(r.Obj); var st = S.Sigs.GetValueOrDefault(r.Obj);
+                    if (s == null && !r.Obj.StartsWith(RepeaterDef.Gra, StringComparison.Ordinal)) break;
+                    // jak powtarzacze WJ / WY na pulpicie z gry (Łazy): pusty trójkąt; zielony – sygnał zezwalający, żółty – manewrowy,
+                    // czerwony – przebieg od / do semafora bez sygnału zezwalającego, szary – spoczynek, biały – brak danych
+                    if (st != null && s?.Type is "to" or "sp" && s.Repeats != null && S.Sigs.TryGetValue(s.Repeats, out var m)) st = m;
+                    Brush pc = st == null || st.NoData ? White : st.Aspect == Aspect.Train ? Green : st.Aspect == Aspect.Shunt ? Yellow
+                        : st.Aspect == Aspect.Sz ? (BlinkOn ? White : Grey) : st.Route != null || st.RouteEnd != null ? Red : Grey;
+                    // barwa symbolu z pulpitu gry (szary / czerwony – przebieg do semafora bez sygnału / zielony) – jak powtarzacz WJ / WY
+                    if (st != null && !st.NoData && st.Aspect != Aspect.Train && st.BarwaGry is { Length: 6 } bg6 && int.TryParse(bg6, System.Globalization.NumberStyles.HexNumber, null, out var bv))
+                    {
+                        int br = bv >> 16 & 0xff, bgn = bv >> 8 & 0xff;
+                        pc = bgn >= 0x80 && br < 0x60 ? Green : br >= 0xa0 && bgn < 0x60 ? Red : Grey;
+                    }
+                    dc.DrawRectangle(bg, null, new Rect(cx - 9, cy - 4, 18, 8));     // przerwa w torze pod symbolem (powtórzenie na torze)
+                    PulpitSymbole.Powtarzacz(dc, cx, cy, d, pc, true);
+                    break;
+                }
+            case "switch":
+                {
+                    // położenie „+” / „−” w barwie stanu (Ie-104 § 8 pkt 2): brak danych – biały, przekładanie – miga, rozprucie – czerwony migający,
+                    // brak kontroli – biały migający, utwierdzona / w ochronie – żółty, zastopowana – różowy, miejscowa – turkusowy
+                    var w = S.Sws.GetValueOrDefault(r.Obj);
+                    Brush c = w == null || w.NoData ? White : w.Rozpr ? (BlinkOn ? Red : null) : w.NoCtrl ? (BlinkOn ? White : null) : w.Moving != null ? (BlinkOn ? Grey : null)
+                        : w.Lock != null || w.Flank ? Yellow : w.Stopped ? Magenta : w.Local ? Cyan : Grey;
+                    if (c != null) Text(dc, w == null || w.NoData ? "?" : w.Moving != null ? (w.Moving.Target == "-" ? "−" : "+") : w.Pos == "-" ? "−" : "+", cx, cy, 13, c, true, dpi, Mono);
+                    break;
+                }
+            case "derailer":
+                {
+                    var st = S.Ders.GetValueOrDefault(r.Obj);
+                    Brush c = st == null || st.NoData ? White : st.Rozpr ? (BlinkOn ? Red : null) : st.NoCtrl ? (BlinkOn ? White : null) : st.MovingTo != null ? null
+                        : st.Lock != null || st.Flank ? Yellow : st.Stopped ? Magenta : st.Local ? Cyan : st.On ? Grey : Dim;
+                    if (c != null) PulpitSymbole.Wykolejnica(dc, cx, cy, c);
+                    break;
+                }
+            case "section":
+                {
+                    var c = S.Secs.ContainsKey(r.Obj) ? SecBrush(r.Obj) : White;
+                    dc.DrawLine(new Pen(c, PulpitSymbole.Tor), new Point(cx - 11, cy), new Point(cx + 11, cy));
+                    break;
+                }
+            case "block":
+                {
+                    // szlak: zajęty – czerwony, wolny – szary; kierunek blokady – grot w stronę pociągu na powtórzeniu (Dir zgodny z zwrotem powtórzenia)
+                    var b = S.Blocks.GetValueOrDefault(r.Obj);
+                    var c = b == null || b.NoData ? White : b.TrainOn ? Red : Grey;
+                    dc.DrawLine(new Pen(c, PulpitSymbole.Tor), new Point(cx - 11, cy), new Point(cx + 11, cy));
+                    break;
+                }
+        }
+        if (!string.IsNullOrEmpty(r.Label)) Text(dc, r.Label, r.Lx, r.Ly, 8, SigName, true, dpi, Mono);
+    }
+
+
+    /// <summary>
     /// Zielona kreska nad strzałką: szlak wolny i nie nastawiono przebiegu na ten szlak. Blokada ze stanem z SimRail (Info „gra …”)
     /// – jak na pulpicie gry: kreska tylko przy ustawionym kierunku, w stanie neutralnym brak.
     /// </summary>
@@ -518,16 +671,14 @@ public partial class PanelView : FrameworkElement
         {
             if (l.Anchor == "nastawnia")
             {
-                // nastawnia: ikona i skrót posterunku w cudzysłowie
-                var ip = new Pen(Dim2, 1.4);
-                dc.DrawRectangle(null, ip, new Rect(l.X - 11, l.Y - 22, 22, 15));
-                dc.DrawRectangle(null, ip, new Rect(l.X - 7, l.Y - 19, 14, 6));
-                dc.DrawEllipse(Dim2, null, new Point(l.X, l.Y - 10), 1.6, 1.6);
-                Text(dc, "„" + l.Text + "”", l.X, l.Y + 3, 10, StatusObslugi(l.Text), true, dpi, Mono);
-                if (SelObj == "post:" + l.Text) dc.DrawRoundedRectangle(null, new Pen(SetFrame, 2), new Rect(l.X - 17, l.Y - 26, 34, 41), 3, 3);
+                // nastawnia: ikona i skrót posterunku w cudzysłowie, w skali z edytora zobrazowania (wysokość liter / 10)
+                double k = l.Size / 10;
+                PulpitSymbole.Nastawnia(dc, l.X, l.Y, k, Dim2);
+                Text(dc, "„" + l.Text + "”", l.X, l.Y + 3 * k, l.Size, StatusObslugi(l.Text), true, dpi, Mono);
+                if (SelObj == "post:" + l.Text) dc.DrawRoundedRectangle(null, new Pen(SetFrame, 2), new Rect(l.X - 17 * k, l.Y - 26 * k, 34 * k, 41 * k), 3, 3);
                 continue;
             }
-            Text(dc, l.Text, l.X, l.Y, 10, Grey, l.Anchor == "middle", dpi, Mono, l.Anchor == "end");
+            Text(dc, l.Text, l.X, l.Y, l.Size, Grey, l.Anchor == "middle", dpi, Mono, l.Anchor == "end");
         }
         var dash = new Pen(Grey, 4.5) { DashStyle = new DashStyle(new double[] { 2.2, 1.6 }, 0) };
         foreach (var d in L.Dashed.Where(d => OnPage(d.X0))) dc.DrawLine(dash, new Point(d.X0, d.Y), new Point(d.X1, d.Y));
@@ -849,6 +1000,7 @@ public partial class PanelView : FrameworkElement
             for (int i = 0; i < b.Ends.Count; i++) if (OnPageNode(b.Ends[i].Boundary)) DrawBlock(dc, b, i, dpi);
         }
         foreach (var tf in L.TrainFields.Where(t => OnPage(t.X))) DrawTrainField(dc, tf, dpi);
+        foreach (var rp in L.Repeaters.Where(r => OnPage(r.X))) DrawRepeater(dc, rp, dpi);
         RysujBlokadeStacyjna(dc, dpi);
 
         if (Overview)
@@ -1044,8 +1196,19 @@ public partial class PanelView : FrameworkElement
         var L = Lay; var S = Ind;
         var tory = L.Edges.Values.Where(e => e.Sec != null && S.Secs.TryGetValue(e.Sec, out var s) && s.Mark != null).Select(e => e.Id).ToHashSet();
         if (tory.Count == 0) return tory;
+        // pulpit zdalny SimRail: tory z drogi wariantu (SimRailSession); heurystyka tylko dla odcinków zaznaczanych spoza wariantów (rezerwa)
+        var zWariantu = new HashSet<string>(StringComparer.Ordinal);
+        if (S.Routes.TryGetValue(ZnaczenieSimRail, out var zw) && zw.Edges.Count > 0)
+        {
+            zWariantu.UnionWith(zw.Edges.Where(tory.Contains));
+            var objete = zw.Edges.Select(e => L.Edges.TryGetValue(e, out var ed) ? ed.Sec : null).Where(x => x != null).ToHashSet();
+            tory.RemoveWhere(t => objete.Contains(L.Edges[t].Sec));
+            if (tory.Count == 0) return zWariantu;
+        }
         var droga = DrogaZnaczona(tory);
-        return droga.Count > 0 ? droga : ZnaczoneCzesci();
+        var wynik = droga.Count > 0 ? droga : ZnaczoneCzesci(tory);
+        wynik.UnionWith(zWariantu);
+        return wynik;
     }
 
     /// <summary>
@@ -1112,10 +1275,10 @@ public partial class PanelView : FrameworkElement
     }
 
     /// <summary>Zaznaczanie bez semafora początkowego: części połączone przez zwrotnice, bez odgałęzień odcinków drogi.</summary>
-    HashSet<string> ZnaczoneCzesci()
+    HashSet<string> ZnaczoneCzesci(HashSet<string> zbiorTorow)
     {
         var L = Lay; var S = Ind;
-        var tory = L.Edges.Values.Where(e => e.Sec != null && S.Secs.TryGetValue(e.Sec, out var s) && s.Mark != null).Select(e => e.Id).ToList();
+        var tory = zbiorTorow.ToList();
         var wynik = new HashSet<string>(StringComparer.Ordinal);
         if (tory.Count == 0) return wynik;
         var zbior = tory.ToHashSet();
@@ -1254,6 +1417,21 @@ public partial class PanelView : FrameworkElement
     static (double X, double Y) OpisSyg(SignalDef s, double cx, double cy, double dyDomyslne) =>
         s.Lbl != null ? (cx + s.Lbl[0], cy + s.Lbl[1]) : (cx, cy + dyDomyslne);
 
+    /// <summary>Barwa symbolu sygnalizatora wg stanu (Ie-104 § 8 pkt 3) – na torze i w powtórzeniu stanu.</summary>
+    Brush SigBrush(SigInd st)
+    {
+        if (st.NoData) return White;
+        if (st.Aspect == Aspect.Sz) return BlinkOn ? White : Bg;
+        if (st.Aspect == Aspect.Train) return Green;
+        if (st.Aspect == Aspect.Shunt) return Yellow;
+        if (st.Route != null || st.RouteEnd != null) return Red;                  // e) początkowy / końcowy utwierdzonego przebiegu
+        if (st.Flank) return DarkRed;                                             // f) utwierdzony ochronnie w ochronie bocznej
+        if (st.LampFault && st.FailAlarm || st.Dark) return BlinkOn ? Red : Bg;   // g) uszkodzona żarówka światła zabraniającego / ciemny
+        if (st.Closed) return Magenta;                                            // h) zamknięty indywidualnie
+        if (st.Local) return Cyan;                                                // j) nastawianie miejscowe
+        return Grey;
+    }
+
     void DrawSignal(DrawingContext dc, SignalDef s, double dpi)
     {
         var S = Ind; var st = S.Sigs[s.Name]; var n = Lay.Nodes[s.Node];
@@ -1298,17 +1476,7 @@ public partial class PanelView : FrameworkElement
             Text(dc, s.Label, rx, ry, 8, SigName, true, dpi, Mono);
             return;
         }
-        Brush c;
-        if (st.NoData) c = White;
-        else if (st.Aspect == Aspect.Sz) c = BlinkOn ? White : Bg;
-        else if (st.Aspect == Aspect.Train) c = Green;
-        else if (st.Aspect == Aspect.Shunt) c = Yellow;
-        else if (st.Route != null || st.RouteEnd != null) c = Red;                // e) początkowy / końcowy utwierdzonego przebiegu
-        else if (st.Flank) c = DarkRed;                                           // f) utwierdzony ochronnie w ochronie bocznej
-        else if (st.LampFault && st.FailAlarm || st.Dark) c = BlinkOn ? Red : Bg; // g) uszkodzona żarówka światła zabraniającego / ciemny
-        else if (st.Closed) c = Magenta;                                          // h) zamknięty indywidualnie
-        else if (st.Local) c = Cyan;                                              // j) nastawianie miejscowe
-        else c = Grey;
+        Brush c = SigBrush(st);
         if (c == Grey && Targets.Contains(s.Name) && !Targets.Contains("blk:" + s.Node)) c = TargetSym;      // symbol na turkusowym polu – ciemny
         double tipX = PulpitSymbole.Ostrze(cx, d);
         double x0 = Math.Min(tipX, tipX - d * 22);

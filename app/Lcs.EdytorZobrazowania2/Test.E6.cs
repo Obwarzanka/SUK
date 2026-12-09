@@ -116,6 +116,34 @@ public static partial class Test
 
         // semafor B bez trójkąta końca przebiegu wyjazdowego (odmiana) – na pulpicie też
         w.UstawStylEl(El(w, ObrSymbole.Semafor, "B").Id, ObrSymbole.SemWjazdowyBez);
+        // --- powtórzenia stanu (prośba właściciela 2026-12-09): semafor A, zwrotnica 1, szlak 1A – nad stacją
+        Ok(w.SymBtns.ContainsKey(ObrSymbole.PowtorzenieStanu) && ObrMapaGry.RodzajElementu(ObrSymbole.PowtorzenieStanu) == "syg", "paleta: powtórzenie stanu; stacja z gry – obiekt gry rodzaju „syg” (zakładka Gra)");
+        var powt = new List<string>();
+        foreach (var x in new[] { 880, 960, 1040 })
+        {
+            Key(w, K.W); w.View.SimClick(S(w, x, 304)); Key(w, K.Escape);
+            powt.Add(w.Obraz.Elementy.Last(e => e.Typ == ObrSymbole.PowtorzenieStanu).Id);
+        }
+        ObrElement Pw(int i) => w.Obraz.Elementy.First(e => e.Id == powt[i]);
+        Ok(Pw(0).P.SequenceEqual(new[] { 880, 304 }) && Pw(0).Powtarza == null && ObrSymbole.Uwagi(w.Obraz).Any(x => x.El == powt[0] && x.Tekst.Contains("nie wskazano urządzenia")),
+            "powtórzenie stanu wstawione klawiszem W; uwaga: nie wskazano urządzenia");
+        w.View.Select(null, null, new[] { powt[0] }); w.Side.SelectedItem = w.TabWlasciwosci; await Settle(w);
+        var pcb = All<ComboBox>(w.PropPanel).FirstOrDefault(c => c.Items.Contains("(nie wskazano)"));
+        Ok(pcb != null && pcb.Items.Cast<string>().Any(x => x.EndsWith("semafor A")) && pcb.Items.Cast<string>().Any(x => x.Contains("szlak 1A")), $"Właściwości: lista urządzeń do powtórzenia ({pcb?.Items.Count})");
+        pcb.SelectedIndex = pcb.Items.Cast<string>().ToList().FindIndex(x => x.EndsWith("semafor A"));
+        w.UstawPowtorzenie(powt[1], u.Turnouts.First(z => z.Number == "1").Id);
+        w.UstawPowtorzenie(powt[2], u.Lines.First(l => l.Numer == "1A").Id);
+        Ok(Pw(0).Powtarza == u.Devices.First(d => d.Name == "A").Id && Pw(0).Opisy[0].Tekst == "A" && Pw(1).Opisy[0].Tekst == "1" && Pw(2).Opisy[0].Tekst == "1A",
+            $"powtarzają: semafor A, zwrotnicę 1, szlak 1A – napisy z nazw ({Pw(0).Opisy[0].Tekst}, {Pw(1).Opisy[0].Tekst}, {Pw(2).Opisy[0].Tekst})");
+        // na torze – jak WJ / WY na pulpicie Łaz z gry (pusty trójkąt w osi toru szlakowego)
+        Key(w, K.W); w.View.SimClick(S(w, 320, 546)); Key(w, K.Escape);
+        powt.Add(w.Obraz.Elementy.Last(e => e.Typ == ObrSymbole.PowtorzenieStanu).Id);
+        Ok(Pw(3).Na != null && Pw(3).P == null && ObrSymbole.Pozycja(w.Obraz, Pw(3)) is var (tx, ty, _, _) && Math.Abs(ty - 544) < 0.5 && Math.Abs(tx - 320) < 8.5, "powtórzenie stanu na torze 2 (klik przy torze)");
+        w.UstawPowtorzenie(powt[3], u.Devices.First(d => d.Name == "B").Id);
+        w.View.Select(null, null, new[] { powt[0] }); Key(w, K.Space);
+        Ok(Pw(0).Kier == -1 && !ObrSymbole.Uwagi(w.Obraz).Any(x => powt.Contains(x.El)), "spacja – symbol semafora w lewo; bez uwag");
+        Key(w, K.F8);
+        Ok(powt.All(id => w.Obraz.Przypiecia.FirstOrDefault(p => p.El == id)?.Stan is null or ObrPrzypiecie.Brak) && Wyj(w) == 0, "F8: powtórzenia poza listą do wyjaśnienia");
         // --- kompilacja i plik symulatora
         var k = w.Kompiluj();
         var zo = k.Zob.Obrazy[0];
@@ -133,9 +161,20 @@ public static partial class Test
         var js = JsonNode.Parse(File.ReadAllText(sim));
         Ok(js["display"]?["trainFields"]?.AsArray().Count == 2 && js["display"]["trainFields"][0]["block"]?.GetValue<string>() == "1A", "plik symulatora: display.trainFields – 2 okna (1A, 2A)");
         Ok(js["display"]?["noEndMark"]?.AsArray().Count == 1, $"plik symulatora: display.noEndMark – semafor B bez trójkąta ({js["display"]?["noEndMark"]?.ToJsonString()})");
+        var rep = js["display"]?["repeaters"]?.AsArray();
+        Ok(rep?.Count == 4 && rep.Select(r => (string)r["kind"]).SequenceEqual(new[] { "signal", "switch", "block", "signal" }) && rep[3]["y"]?.GetValue<int>() == 544 && (string)rep[0]["obj"] == js["signals"]?.AsObject().First(p => (string)p.Value["label"] == "A").Key
+            && rep[0]["dir"]?.GetValue<int>() == -1 && (string)rep[2]["obj"] == "1A", $"plik symulatora: display.repeaters – semafor A, zwrotnica 1, szlak 1A ({rep?.ToJsonString()})");
         var pw = w.Podglad();
+        Ok(pw?.Station.View.Repeaters.Count == 4, $"podgląd pulpitu: 4 powtórzenia stanu w modelu pulpitu ({pw?.Station.View.Repeaters.Count})");
         Ok(pw != null && pw.Station.View.Signals.Values.Count(x => x.NoEndMark) == 1 && pw.Station.View.TrainFields.Count == 2, $"podgląd pulpitu: okna PIP w modelu pulpitu ({w.LastMessage})");
         if (shot != null && pw != null) { OffScreen(pw); pw.Show(); await Settle(pw); Save(pw, Path.ChangeExtension(shot, null) + "_podglad.png"); }
+        // powtórzenie semafora A w barwie jego stanu: przebieg pociągowy od A – sygnał zezwalający, powtórzenie zielone
+        if (pw != null && pw.Routes.FindIndex(r => r.Start == "MJ:A" && r.Type == "P") is int ri && ri >= 0)
+        {
+            var nr = pw.Nastaw(ri); pw.Czas(30);
+            Ok(nr?.Ok == true && pw.Ses.Receive()?.Sigs.GetValueOrDefault("MJ:A")?.Aspect == LcsWidzew.Sim.Aspect.Train, $"przebieg od A nastawiony – A zezwala (powtórzenie zielone) ({nr?.Msg})");
+            if (shot != null) { await Settle(pw); Save(pw, Path.ChangeExtension(shot, null) + "_powtorzenia.png"); }
+        }
         pw?.Close();
 
         if (shot != null)

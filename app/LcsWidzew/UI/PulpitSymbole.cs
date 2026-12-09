@@ -111,6 +111,21 @@ public static class PulpitSymbole
         KoniecPrzejazdu(dc, x, y0, -1, kind, konce ?? barwa); KoniecPrzejazdu(dc, x, y1, 1, kind, konce ?? barwa);
     }
 
+    /// <summary>
+    /// Ikona nastawni nad punktem napisu (<paramref name="x"/>, <paramref name="y"/> – środek skrótu posterunku) w skali <paramref name="k"/>
+    /// (1 – 22 × 15 j. jak dotąd); skrót w cudzysłowie rysuje wywołujący, środek 3·k j. pod punktem.
+    /// </summary>
+    public static void Nastawnia(DrawingContext dc, double x, double y, double k, Brush c)
+    {
+        var ip = new Pen(c, 1.4 * k);
+        dc.DrawRectangle(null, ip, new Rect(x - 11 * k, y - 22 * k, 22 * k, 15 * k));
+        dc.DrawRectangle(null, ip, new Rect(x - 7 * k, y - 19 * k, 14 * k, 6 * k));
+        dc.DrawEllipse(c, null, new Point(x, y - 10 * k), 1.6 * k, 1.6 * k);
+    }
+
+    /// <summary>Obrys ikony nastawni ze skrótem (zaznaczenie, trafienie) – <paramref name="szer"/> – szerokość skrótu [j.].</summary>
+    public static Rect NastawniaObrys(double x, double y, double k, double szer) { double w = Math.Max(34 * k, szer + 6); return new Rect(x - w / 2, y - 26 * k, w, 41 * k); }
+
     /// <summary>Peron: prostokąt z podwójną ramką (napis rysuje wywołujący).</summary>
     public static void Peron(DrawingContext dc, Rect r)
     {

@@ -147,6 +147,13 @@ public partial class App : Application
             Shutdown();
             return;
         }
+        // --test-drogi wynik.txt [srk_stacje | katalog.przebiegi_gry.json] – warianty gry położone na rysunku (PLAN_DROGA_PRZEBIEGU.md, D2)
+        if (A.Length > 1 && A[0] == "--test-drogi")
+        {
+            try { File.AppendAllText(A[1], ""); var pods = SimRail.DrogaPrzebiegu.Test(StationPath, A[1], A.Length > 2 ? A[2] : null); Console.WriteLine(pods); }
+            catch (Exception ex) { File.WriteAllText(A[1], "BŁĄD: " + ex); }
+            Shutdown(); return;
+        }
         if (A.Length > 1 && A[0] == "--trasy")
         {
             // diagnostyka: tablica przebiegów pliku i orientacja torów

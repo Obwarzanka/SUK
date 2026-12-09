@@ -889,8 +889,12 @@ public sealed class SrkKlient : IDisposable
     /// semaforów. Rodzaj P / M (null – inny, np. SygnałZastępczy), <c>default</c> – wariant zasadniczy, Id – <c>id</c> pierwszego
     /// <c>PrzebiegPojedynczySRK</c>, zwrotnice („z1985=Plus”, do ramki 7 RouteOrder – <see cref="RamkaWariantu"/>) i elementy.
     /// </summary>
-    sealed record PrzebiegSrk(string Start, string Koniec, string Rodzaj, List<string> Elementy, string Typ = "", bool Domyslny = false, string Id = "",
-                              List<string> Zwrotnice = null, string Posterunek = "");
+    /// <para>Droga wariantu (PLAN_DROGA_PRZEBIEGU.md, D1): <c>Obwody</c> – uporządkowane obwody drogi (<c>includedIsolateds</c>, przy pustym –
+    /// <c>activeIsolateds</c>), <c>Ochronna</c> – obwody drogi ochronnej (<c>overlap</c>), <c>Boczna</c> – ochrona boczna
+    /// (<c>flankProtection</c>, „obwód=SkipProtection”), długość drogi [m] i prędkość [km/h].</para>
+    internal sealed record PrzebiegSrk(string Start, string Koniec, string Rodzaj, List<string> Elementy, string Typ = "", bool Domyslny = false, string Id = "",
+                              List<string> Zwrotnice = null, string Posterunek = "", List<string> Obwody = null, List<string> Ochronna = null,
+                              List<string> Boczna = null, double Dlugosc = 0, double Predkosc = 0);
     /// <summary>Katalog przebiegów SRK: posterunek → przebiegi (z danych stacji).</summary>
     readonly ConcurrentDictionary<string, List<PrzebiegSrk>> katalog = new(StringComparer.OrdinalIgnoreCase);
     /// <summary>Stan przebiegowy (pole 2 ObjectState) wszystkich obiektów SRK, także spoza mapy SUK (odcinki przebiegu).</summary>
@@ -903,7 +907,7 @@ public sealed class SrkKlient : IDisposable
     /// Tablica przebiegów z VD_Data (wyjście YamlDotNet serwera): <c>routes:</c> → <c>  semafor:</c> → <c>  - type/start/end/routes/default</c>
     /// (wpis <c>PrzebiegSRK</c>, wcięcie 2) → <c>    routes:</c> → <c>    - id:…</c> (<c>PrzebiegPojedynczySRK</c>, pola z wcięciem 6).
     /// </summary>
-    static List<PrzebiegSrk> CzytajKatalog(string yaml, string posterunek = "")
+    internal static List<PrzebiegSrk> CzytajKatalog(string yaml, string posterunek = "")
     {
         var wynik = new List<PrzebiegSrk>();
         var linie = yaml.Replace("\r", "").Split('\n');
@@ -943,21 +947,39 @@ public sealed class SrkKlient : IDisposable
             var blok = rOd >= 0 ? linie[rOd..rDo].Where(l => l.Length > 0).Select(l => l.Length >= 4 ? l[4..] : l.TrimStart()).ToList() : new List<string>();
             var id = blok.Select(l => Regex.Match(l, @"^- id:\s*(\S+)")).FirstOrDefault(x => x.Success)?.Groups[1].Value ?? "";
             var zw = new List<string>(); var el = new List<string>();
+            var obw = new List<string>(); var akt = new List<string>(); var och = new List<string>(); var bocz = new List<string>();
+            double dl = 0, pr = 0;
+            var inv = System.Globalization.CultureInfo.InvariantCulture;
             for (int q = 0; q < blok.Count; q++)
             {
-                var mk = Regex.Match(blok[q], @"^  (switches|includedElements):\s*$");
+                var mw = Regex.Match(blok[q], @"^  (routeLength|speed):\s*(\S+)\s*$");
+                if (mw.Success && double.TryParse(mw.Groups[2].Value, System.Globalization.NumberStyles.Float, inv, out var liczba))
+                {
+                    if (mw.Groups[1].Value == "routeLength") { if (dl == 0) dl = liczba; } else if (pr == 0) pr = liczba;
+                    continue;
+                }
+                var mk = Regex.Match(blok[q], @"^  (switches|includedElements|includedIsolateds|activeIsolateds|overlap|flankProtection):\s*$");
                 if (!mk.Success) continue;
                 for (q++; q < blok.Count && blok[q].StartsWith("  - "); q++)
                 {
                     var t = blok[q][4..];
-                    if (mk.Groups[1].Value == "includedElements") { el.Add(Wartosc(t)); continue; }
+                    switch (mk.Groups[1].Value)
+                    {
+                        case "includedElements": el.Add(Wartosc(t)); continue;
+                        case "includedIsolateds": obw.Add(Wartosc(t)); continue;
+                        case "activeIsolateds": akt.Add(Wartosc(t)); continue;
+                    }
                     var mz = Regex.Match(t, @"^(.+?):\s*(\S+)\s*$");
-                    if (mz.Success) zw.Add($"{Wartosc(mz.Groups[1].Value)}={(mz.Groups[2].Value.Equals("Plus", StringComparison.OrdinalIgnoreCase) ? "Plus" : "Minus")}");
+                    if (!mz.Success) continue;
+                    var n = Wartosc(mz.Groups[1].Value);
+                    if (mk.Groups[1].Value == "overlap") och.Add(n);
+                    else if (mk.Groups[1].Value == "flankProtection") bocz.Add($"{n}={mz.Groups[2].Value}");
+                    else zw.Add($"{n}={(mz.Groups[2].Value.Equals("Plus", StringComparison.OrdinalIgnoreCase) ? "Plus" : "Minus")}");
                 }
                 q--;
             }
             var rodzaj = typ switch { "Pociągowy" => "P", "Manewrowy" => "M", _ => null };
-            wynik.Add(new PrzebiegSrk(start, koniec, rodzaj, el, typ, domyslny, id, zw, posterunek));
+            wynik.Add(new PrzebiegSrk(start, koniec, rodzaj, el, typ, domyslny, id, zw, posterunek, obw.Count > 0 ? obw : akt, och, bocz, dl, pr));
         }
         return wynik;
     }
@@ -979,6 +1001,9 @@ public sealed class SrkKlient : IDisposable
             {
                 ["start"] = p.Start, ["koniec"] = p.Koniec, ["typ"] = p.Rodzaj, ["id"] = p.Id, ["zw"] = p.Zwrotnice ?? new List<string>(),
                 ["domyslny"] = p.Domyslny, ["posterunek"] = p.Posterunek, ["typSrk"] = p.Typ,
+                // droga wariantu (D1): obwody i elementy po kolei, droga ochronna, ochrona boczna, długość, prędkość
+                ["obwody"] = p.Obwody ?? new List<string>(), ["elementy"] = p.Elementy ?? new List<string>(), ["ochronna"] = p.Ochronna ?? new List<string>(),
+                ["boczna"] = p.Boczna ?? new List<string>(), ["dlugosc"] = Math.Round(p.Dlugosc, 1), ["predkosc"] = p.Predkosc,
             }).ToList();
         var plik = Path.Combine(Path.GetDirectoryName(PlikLogu), "srk_stacje", "tablica_przebiegow_srk.json");
         Directory.CreateDirectory(Path.GetDirectoryName(plik));

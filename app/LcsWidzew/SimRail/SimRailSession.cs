@@ -64,7 +64,7 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         this.uklad = uklad; this.ui = ui; L = uklad.View;
         // tablica przebiegów układu – do wyboru początku i końca na pulpicie (wysyłanie przebiegów do gry jeszcze nieobsługiwane)
         // mod i serwer SRK – ta sama zasada (2026-12-08): tablica SUK, uzupełniona i przycięta katalogiem przebiegów gry (ScalKatalog)
-        try { RouteTable = new Simulator(uklad).RouteTable; } catch { RouteTable = new(); }
+        try { simTablicy = new Simulator(uklad); RouteTable = simTablicy.RouteTable; } catch { RouteTable = new(); }
         var mapa = SimRailMapa.Wczytaj(SimRailMapa.PlikDla(uklad.SourcePath));
         foreach (var (sr, suk) in mapa.Pary)
         {
@@ -121,6 +121,8 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         foreach (var k in L.Sections.Keys) I.Secs[k] = new SecInd();
         foreach (var k in L.Switches.Keys) I.Sws[k] = new SwInd { Pos = Last?.Sws.GetValueOrDefault(k)?.Pos ?? "+" };
         foreach (var k in L.Signals.Keys) I.Sigs[k] = new SigInd { Aspect = Aspect.Stop };
+        // powtórzenia stanu obiektów gry spoza układu („gra:ID”, np. semafor wjazdowy stacji sąsiedniej) – bez danych, póki gra ich nie poda
+        foreach (var r in L.Repeaters.Where(r => r.Kind == "signal" && !L.Signals.ContainsKey(r.Obj))) I.Sigs[r.Obj] = new SigInd { Aspect = Aspect.Stop, NoData = true };
         foreach (var k in L.Derailers.Keys) I.Ders[k] = new DerInd { On = true };
         foreach (var k in L.Blocks.Keys) I.Blocks[k] = new BlockInd();
         foreach (var p in L.Posts.Keys) I.Control[p] = DeskId;
@@ -220,6 +222,7 @@ public sealed class SimRailSession : ILcsSession, IDisposable
             }
             if (o.Rodzaj is "sygnalizator" or "" && I.Sigs.TryGetValue(id, out var g))
             {
+                g.NoData = false;      // powtórzenie „gra:ID” – gra podała stan
                 if (pociagowy || manewrowy) wPrzebiegu[id] = (pociagowy ? "P" : "M", czasowe);
                 if (zastepczy) g.Aspect = Aspect.Sz;
                 else if (sygnal) g.Aspect = manewrowy && !pociagowy ? Aspect.Shunt : Aspect.Train;
@@ -234,7 +237,7 @@ public sealed class SimRailSession : ILcsSession, IDisposable
                 }
                 g.Setting = znacz != null;
                 // mod ≥ 0.12.3: barwa symbolu w grze – powtarzacz sąsiedniej stacji (WJ / WY) gra barwi na zielono bez bitu Signal
-                if (L.Signals.TryGetValue(id, out var sd) && sd.Type is "to" or "sp")
+                if (L.Signals.TryGetValue(id, out var sd) && sd.Type is "to" or "sp" || id.StartsWith(RepeaterDef.Gra, StringComparison.Ordinal))
                 {
                     if (!sygnal && !zastepczy && Zielona(o.BarwaSygnalu)) g.Aspect = Aspect.Train;
                     // pulpit rysuje powtarzacz w barwie z gry (szary / czerwony – przebieg do powtarzacza bez sygnału / zielony)
@@ -284,6 +287,179 @@ public sealed class SimRailSession : ILcsSession, IDisposable
     /// </summary>
     void DrogaZGry(Indication I, Dictionary<string, (string Typ, bool Czasowe)> wPrzebiegu)
     {
+        diagKotwice.Clear();
+        // PLAN_DROGA_PRZEBIEGU.md, B1–B5: droga z aktywnego wariantu (nastawiony z SUK albo rozpoznany po utwierdzonych obwodach
+        // i położeniach zwrotnic); dla odcinków utwierdzonych, których żaden wariant nie objął – dawna heurystyka (rezerwa z licznikiem)
+        var (zWariantow, ochronnaW, pokryte) = DrogaZWariantow(I, wPrzebiegu);
+        ZaznaczanieZWariantow(I);
+        var wReszta = wPrzebiegu.Where(kv => !aktywne.ContainsKey(kv.Key)).ToDictionary(kv => kv.Key, kv => kv.Value, StringComparer.Ordinal);
+        var droga = DrogaHeurystyka(I, wReszta, pokryte);
+        // w posterunku, którego drogę objął wariant, a bez innego przebiegu od semafora – reszta utwierdzonych obwodów to ochrona
+        // boczna (Koluszki, łącznik 67a → 67b), nie droga (B3); droga ochronna z bitu gry zostaje
+        string PostToru(string e) => L.Nodes.TryGetValue(L.Edges[e].A, out var n) ? n.Post ?? "" : "";
+        var postyW = zWariantow.Select(PostToru).ToHashSet();
+        var postyReszty = wReszta.Keys.Where(L.Signals.ContainsKey).Select(k => L.Signals[k].Post ?? "").ToHashSet();
+        droga = droga?.Where(e => !postyW.Contains(PostToru(e)) || postyReszty.Contains(PostToru(e))
+                                  || I.Secs.TryGetValue(L.Edges[e].Sec ?? "", out var se) && se.LockType == "overlap").ToList();
+        if (droga is { Count: > 0 })
+        {
+            DrogiHeurystyka++;
+            diagKotwice.Add($"drogi odtworzone heurystyką (meldunków): {DrogiHeurystyka}; tory: {string.Join(" ", droga.Take(30))}");
+        }
+        var wszystkie = zWariantow.Concat(droga ?? new()).Distinct().ToList();
+        if (wszystkie.Count > 0 || ochronnaW.Count > 0)
+            I.Routes["simrail"] = new RouteInd { Start = "", End = "", Type = "P", State = "set", Edges = wszystkie, OverlapEdges = ochronnaW };
+        // zajętość: tak samo tory połączone z zajętymi sąsiadami (iz20/23: pociąg C104 → 20 nie barwi 23 → C106); odcinek
+        // samotny (pociąg w całości w nim) – cały, chyba że styka się z drogą zajętości, a odgałęzienie zwrotnicy jest nieczynne
+        var zaj = Polaczone(I, s => s.TrainOcc, bezDrogiTylkoGdyPusta: false);
+        if (zaj != null) I.Routes[ZajetoscKlucz] = new RouteInd { Start = "", End = "", Type = "Z", State = "set", Edges = zaj };
+    }
+
+    // ------------------------------------------------------------------ droga z wariantu (B1–B4)
+
+    /// <summary>Aktywne warianty od semaforów: semafor SUK → przebiegi tablicy (kilka – niejednoznaczne, rysowana część wspólna) i źródło.</summary>
+    Dictionary<string, (List<RouteDef> Rds, string Zrodlo)> aktywne = new(StringComparer.Ordinal);
+    /// <summary>Liczba meldunków, w których część drogi przebiegu odtworzono heurystyką (B5: cel – 0 na wszystkich stacjach).</summary>
+    public long DrogiHeurystyka { get; private set; }
+
+    bool MaObwodGry(string sec) => sec != null && (doSimRail.ContainsKey(sec) || doSimRail.ContainsKey(Baza(sec)));
+
+    /// <summary>
+    /// Tory drogi wariantu w stanie <paramref name="stan"/> (utwierdzone / zaznaczane): tory odcinków w tym stanie, a tory odcinków bez
+    /// obwodu gry (mosty) – gdy leżą między takimi torami. <paramref name="ogon"/> – po wjeździe (gra zgasiła przebieg semafora):
+    /// tylko ciągła końcówka drogi, bo gra zwalnia obwody od początku; koniec drogi niezwolniony – inaczej droga już nie istnieje.
+    /// </summary>
+    List<string> ToryWariantu(Indication I, DrogaWariantu dw, Func<SecInd, bool> stan, bool ogon)
+    {
+        var e = dw.Droga.Edges;
+        var t = new int[e.Count];
+        for (int i = 0; i < e.Count; i++)
+        {
+            var sec = L.Edges[e[i]].Sec;
+            t[i] = !MaObwodGry(sec) ? -1 : I.Secs.TryGetValue(sec, out var si) && stan(si) ? 1 : 0;
+        }
+        // mosty: w stanie, gdy najbliższe tory z obwodem po obu stronach są w stanie (na końcach drogi – ten jeden)
+        for (int i = 0; i < e.Count; i++)
+        {
+            if (t[i] != -1) continue;
+            int j = i; while (j < e.Count && t[j] == -1) j++;
+            int przed = i > 0 ? t[i - 1] : -1, za = j < e.Count ? t[j] : -1;
+            int w = (przed == 1 || przed == -1) && (za == 1 || za == -1) && (przed == 1 || za == 1) ? 2 : 0;
+            for (int k = i; k < j; k++) t[k] = w;
+            i = j - 1;
+        }
+        var wynik = new List<string>();
+        if (!ogon) { for (int i = 0; i < e.Count; i++) if (t[i] >= 1) wynik.Add(e[i]); return wynik; }
+        for (int i = e.Count - 1; i >= 0 && t[i] >= 1; i--) wynik.Add(e[i]);
+        return wynik;
+    }
+
+    /// <summary>Położenie zwrotnicy do porównań: cel przekładania albo położenie; null – brak danych.</summary>
+    string PolozenieZw(Indication I, string num) => I.Sws.TryGetValue(num, out var w) && !w.NoData ? w.Moving?.Target ?? w.Pos : null;
+
+    /// <summary>B1 pkt 3: wariant pasuje do stanu z gry – jego obwody są w stanie <paramref name="stan"/>, a zwrotnice (cel albo położenie) zgodne.</summary>
+    bool Pasuje(Indication I, DrogaWariantu dw, Func<SecInd, bool> stan)
+    {
+        int zObwodem = 0;
+        foreach (var sec in dw.Droga.Secs)
+        {
+            if (!MaObwodGry(sec)) continue;
+            zObwodem++;
+            if (!I.Secs.TryGetValue(sec, out var si) || !stan(si)) return false;
+        }
+        if (zObwodem == 0) return false;
+        foreach (var (num, pos) in dw.Droga.Sw) if (PolozenieZw(I, num) is string p && p != pos) return false;
+        return true;
+    }
+
+    /// <summary>Warianty od semafora <paramref name="sg"/> pasujące do stanu – po jednym na drogę na rysunku.</summary>
+    List<RouteDef> PasujaceWarianty(Indication I, string sg, string typ, Func<SecInd, bool> stan) =>
+        (RouteTable.GetValueOrDefault(sg) ?? new()).Where(r => (typ == null || r.Type == typ) && drogiWariantow.TryGetValue(r, out var dw) && Pasuje(I, dw, stan))
+            .GroupBy(r => string.Join(" ", drogiWariantow[r].Droga.Edges)).Select(g => g.First()).ToList();
+
+    /// <summary>Tory do rysowania wpisu: przy kilku wariantach – część wspólna.</summary>
+    List<string> ToryWpisu(Indication I, List<RouteDef> rds, Func<SecInd, bool> stan, bool ogon)
+    {
+        List<string> w = null;
+        foreach (var r in rds)
+        {
+            var t = ToryWariantu(I, drogiWariantow[r], stan, ogon);
+            w = w == null ? t : w.Intersect(t).ToList();
+        }
+        return w ?? new();
+    }
+
+    static bool Utwierdzony(SecInd s) => s.Lock == "simrail" && s.LockType != "overlap";
+
+    /// <summary>B1–B3: drogi aktywnych wariantów (tory), ich drogi ochronne i odcinki objęte (do wyłączenia z heurystyki).</summary>
+    (List<string> Tory, List<string> Ochronna, HashSet<SecInd> Pokryte) DrogaZWariantow(Indication I, Dictionary<string, (string Typ, bool Czasowe)> wPrzebiegu)
+    {
+        var nowe = new Dictionary<string, (List<RouteDef> Rds, string Zrodlo)>(StringComparer.Ordinal);
+        foreach (var (sg, (typ, _)) in wPrzebiegu)
+        {
+            if (!L.Signals.ContainsKey(sg)) continue;
+            // B1 pkt 2: przebieg nastawiony z SUK – wiadomo, który wariant wysłano
+            if (nastawioneZSuk.TryGetValue(sg, out var z) && z.Rd != null && z.Typ == typ && drogiWariantow.ContainsKey(z.Rd)) { nowe[sg] = (new() { z.Rd }, "z SUK"); continue; }
+            // B1 pkt 3: rozpoznanie po utwierdzonych obwodach i położeniach zwrotnic
+            var pas = PasujaceWarianty(I, sg, typ, Utwierdzony);
+            if (pas.Count > 0) { nowe[sg] = (pas, pas.Count == 1 ? "rozpoznany" : $"niejednoznaczny ({pas.Count} drogi)"); continue; }
+            // gra zwolniła już część obwodów, a semafor ma jeszcze przebieg – wariant z poprzedniego meldunku
+            if (aktywne.TryGetValue(sg, out var stary)) nowe[sg] = stary;
+        }
+        // B2: po wjeździe gra gasi bit przebiegu semafora (Koluszki J3), a obwody zwalnia po kolei – wariant żyje, dopóki koniec drogi jest utwierdzony
+        foreach (var (sg, a) in aktywne)
+            if (!nowe.ContainsKey(sg) && !wPrzebiegu.ContainsKey(sg) && ToryWpisu(I, a.Rds, Utwierdzony, ogon: true).Count > 0)
+                nowe[sg] = (a.Rds, a.Zrodlo.EndsWith(", po wjeździe") ? a.Zrodlo : a.Zrodlo + ", po wjeździe");
+        aktywne = nowe;
+        var tory = new HashSet<string>(StringComparer.Ordinal); var ochronna = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var (sg, a) in aktywne)
+        {
+            bool ogon = !wPrzebiegu.ContainsKey(sg);
+            var t = ToryWpisu(I, a.Rds, Utwierdzony, ogon);
+            tory.UnionWith(t);
+            // B3: droga ochronna z wariantu (obwody overlap) – od końca drogi wg położeń zwrotnic
+            if (a.Rds.Count == 1 && drogiWariantow[a.Rds[0]] is { OchronnaSecs.Count: > 0 } dw && t.Count > 0 && L.Signals.TryGetValue(sg, out var sd))
+                ochronna.UnionWith(DrogaPrzebiegu.DalejWgPolozen(L, dw.EndNode, sd.Dir, dw.Droga.Edges[^1], n => PolozenieZw(I, n), dw.OchronnaSecs.ToHashSet(StringComparer.Ordinal)));
+            var r0 = a.Rds[0];
+            diagKotwice.Add($"wariant {Station.Lbl(sg)} → {Station.Lbl(r0.End)} [{r0.SwText}] ({a.Zrodlo}): {t.Count} torów z {drogiWariantow[r0].Droga.Edges.Count}");
+        }
+        var pokryte = new HashSet<SecInd>(ReferenceEqualityComparer.Instance);
+        foreach (var e in tory.Concat(ochronna)) if (L.Edges[e].Sec is string sec && I.Secs.TryGetValue(sec, out var si)) pokryte.Add(si);
+        return (tory.ToList(), ochronna.ToList(), pokryte);
+    }
+
+    /// <summary>Klucz w <see cref="Indication.Routes"/> z torami zaznaczanymi wg wariantu (pulpit: PanelView.ZnaczenieSimRail).</summary>
+    public const string ZnaczenieKlucz = "simrail-znacz";
+
+    /// <summary>
+    /// Zaznaczanie (Ie-104 § 8 pkt 1 ust. 2 lit. m) z drogi wariantu: przebieg nastawiany z SUK – wysłany wariant; nastawiany w grze –
+    /// warianty od semafora w trakcie nastawiania, których obwody są zaznaczane (albo już utwierdzone), a zwrotnice zgodne z celem
+    /// przekładania (Żabieniec 33/34). Odcinki zaznaczane spoza wariantów – pulpit jak dawniej (heurystyka w PanelView).
+    /// </summary>
+    void ZaznaczanieZWariantow(Indication I)
+    {
+        static bool Znacz(SecInd s) => s.Mark != null;
+        static bool ZnaczAlboUtw(SecInd s) => s.Mark != null || s.Lock == "simrail";
+        if (!I.Secs.Values.Any(Znacz)) return;
+        var tory = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var (sg, g) in I.Sigs)
+        {
+            if (!g.Setting || !L.Signals.ContainsKey(sg)) continue;
+            List<RouteDef> rds = null;
+            if (nastawioneZSuk.TryGetValue(sg, out var z) && z.Rd != null && drogiWariantow.ContainsKey(z.Rd) && I.T - z.Od < 60) rds = new() { z.Rd };
+            else { var pas = PasujaceWarianty(I, sg, z.Rd != null ? z.Typ : null, ZnaczAlboUtw); if (pas.Count > 0) rds = pas; }
+            if (rds == null) continue;
+            tory.UnionWith(ToryWpisu(I, rds, Znacz, ogon: false));
+        }
+        if (tory.Count > 0) I.Routes[ZnaczenieKlucz] = new RouteInd { Start = "", End = "", Type = "P", State = "setting", Edges = tory.ToList() };
+    }
+
+    /// <summary>
+    /// Rezerwa (B5) – dawne odtwarzanie drogi z utwierdzonych obwodów dla odcinków, których nie objął żaden wariant: union-find po
+    /// torach, cięcia przy semaforach, kotwice. Do usunięcia, gdy licznik <see cref="DrogiHeurystyka"/> będzie 0 na wszystkich stacjach (D7).
+    /// </summary>
+    List<string> DrogaHeurystyka(Indication I, Dictionary<string, (string Typ, bool Czasowe)> wPrzebiegu, HashSet<SecInd> pokryte)
+    {
         // gra utwierdza cały obwód, także jego część za semaforem: przy wyjeździe od K1 – cały tor stacyjny (obwód, na którym
         // stoi semafor), przy wjeździe do E6 – tor za E6 aż do zwrotnicy. Droga nie przechodzi więc przez węzeł semafora
         // początkowego od strony toru dojazdowego ani przez węzeł semafora końcowego (koniec znany z przebiegu nastawionego
@@ -300,7 +476,6 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         // (albo z drogą ochronną); część złożona z obcych kawałków dwóch utwierdzonych obwodów (łącznik między rkp 41 a 40,
         // którym nie biegnie żaden z dwóch przebiegów) nie jest drogą
         var kotwice = new HashSet<string>(StringComparer.Ordinal);
-        diagKotwice.Clear();
         foreach (var sd in L.Signals.Values.Where(x => wPrzebiegu.ContainsKey(x.Name) || wPrzebiegu.ContainsKey(Baza(x.Name))))
         {
             Tnij(sd, sd.Approach);
@@ -326,14 +501,10 @@ public sealed class SimRailSession : ILcsSession, IDisposable
             if (wPrzebiegu.ContainsKey(sg) && z.Koniec != null && !wPrzebiegu.ContainsKey(Baza(z.Koniec)) && L.Signals.TryGetValue(z.Koniec, out var kd)) Tnij(kd, kd.Ahead);
         // przebieg: odcinek oderwany od drogi (np. iz9/13 – w układzie tylko tor 13 → C102, a gra utwierdza go za zwrotnicę 9
         // przy przebiegu C103 → A) nie jest drogą; cały odcinek tylko, gdy przebieg nie ma żadnej drogi wieloodcinkowej
-        var droga = Polaczone(I, s => s.Lock == "simrail", bezDrogiTylkoGdyPusta: true, ciecia, kotwice.Count > 0 ? kotwice : null);
+        var droga = Polaczone(I, s => s.Lock == "simrail" && !pokryte.Contains(s), bezDrogiTylkoGdyPusta: true, ciecia, kotwice.Count > 0 ? kotwice : null);
         poprzDroga.Clear();
         if (droga != null) poprzDroga.UnionWith(droga);
-        if (droga != null) I.Routes["simrail"] = new RouteInd { Start = "", End = "", Type = "P", State = "set", Edges = droga };
-        // zajętość: tak samo tory połączone z zajętymi sąsiadami (iz20/23: pociąg C104 → 20 nie barwi 23 → C106); odcinek
-        // samotny (pociąg w całości w nim) – cały, chyba że styka się z drogą zajętości, a odgałęzienie zwrotnicy jest nieczynne
-        var zaj = Polaczone(I, s => s.TrainOcc, bezDrogiTylkoGdyPusta: false);
-        if (zaj != null) I.Routes[ZajetoscKlucz] = new RouteInd { Start = "", End = "", Type = "Z", State = "set", Edges = zaj };
+        return droga;
     }
 
     /// <summary>
@@ -573,7 +744,7 @@ public sealed class SimRailSession : ILcsSession, IDisposable
     /// <summary>Polecenie specjalne zainicjowane z tego pulpitu (ZDP, SZI) – w meldunku jako Pending, wykonanie po 5 s (ZDPP / SZ / NSZ), OPS – odwołanie.</summary>
     PendingInd pending;
     /// <summary>Semafor SUK → koniec (id SUK) i rodzaj ostatniego przebiegu nastawionego z pulpitu SUK.</summary>
-    readonly Dictionary<string, (string Koniec, string Typ, double Od)> nastawioneZSuk = new(StringComparer.Ordinal);
+    readonly Dictionary<string, (string Koniec, string Typ, double Od, RouteDef Rd)> nastawioneZSuk = new(StringComparer.Ordinal);
     double Teraz => Last?.T ?? 0;
 
     /// <summary>Barwa „rrggbb” z pulpitu gry jest zielona (zieleń przeważa, np. 00cc7f).</summary>
@@ -933,58 +1104,59 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         var wariantyGry = new Dictionary<(string, string, string), HashSet<string>>(); var niepelne = new HashSet<(string, string, string)>();
         static string Kanon(IEnumerable<(string Num, string Pos)> sw) => string.Join(" ", sw.Select(q => q.Num + q.Pos).OrderBy(x => x, StringComparer.Ordinal));
         var nowe = new List<RouteDef>();
-        foreach (var r in k.GetProperty("przebiegi").EnumerateArray())
+        // drogi wariantów (PLAN_DROGA_PRZEBIEGU.md, D3): katalog SRK podaje obwody wariantu; katalog moda – uzupełniany z zapisanych
+        // danych stacji SRK; każdy wariant kładziony na rysunek raz (DrogaPrzebiegu) i sprawdzany z obwodami gry
+        var warianty = k.GetProperty("przebiegi").EnumerateArray().Select(WariantGryDane.Z).ToList();
+        int uzupelnione = srk ? 0 : WariantGryDane.UzupelnijZSrk(warianty, posterunkiUkladu.Posterunki);
+        var obwodyGry = warianty.SelectMany(w => w.Obwody.Concat(w.Ochronna)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        Func<string, bool> czyObwod = obwodyGry.Count > 0 ? obwodyGry.Contains : null;
+        IEnumerable<string> Gry(string id) => id != null && doSimRail.TryGetValue(id, out var l) ? l : Enumerable.Empty<string>();
+        drogiWariantow.Clear();
+        var drogiRaport = new List<DrogaWariantu>();
+        // pary (początek, rodzaj, koniec, zwrotnice) z wariantem zgodnym z grą – przebieg SUK dostaje ten wariant, a nie niezgodny bliźniak
+        var zgodnePary = new HashSet<(string, string, string, string)>();
+        var polozone = new List<(WariantGryDane W, DrogaWariantu D)>();
+        foreach (var w in warianty)
         {
-            string S(string n) => r.TryGetProperty(n, out var v) && v.ValueKind == System.Text.Json.JsonValueKind.String ? v.GetString() ?? "" : "";
-            var gStart = S("start"); var gKoniec = S("koniec"); var typ = S("typ") == "M" ? "M" : "P";
-            var s = Suk(gStart); if (s == null || !L.Signals.ContainsKey(s)) continue;   // inny posterunek albo semafor bez mapy
+            var s0 = Suk(w.Start); if (s0 == null || !L.Signals.ContainsKey(s0)) continue;   // inny posterunek albo semafor bez mapy
+            var dw = DrogaPrzebiegu.Poloz(L, w, Suk, Gry, s0, czyObwod);
+            polozone.Add((w, dw));
+            if (dw.Status == "zgodny") zgodnePary.Add((s0, w.Typ, dw.End, Kanon(dw.Sw)));
+        }
+        foreach (var (w, dw0) in polozone)
+        {
+            var gStart = w.Start; var gKoniec = w.Koniec; var typ = w.Typ;
+            var s = dw0.Start;
             wszystkie++;
-            var zwGry = r.TryGetProperty("zw", out var za) ? za.EnumerateArray().Select(x => x.GetString()).Where(x => x != null).ToList() : new();
-            var sw = new List<(string, string)>(); bool pelne = true;
-            foreach (var z in zwGry)
-            {
-                var q = z.Split('='); var num = q.Length == 2 ? Suk(q[0]) : null;
-                if (num == null || !L.Switches.ContainsKey(num)) { pelne = false; continue; }
-                sw.Add((num, q[1].Equals("Plus", StringComparison.OrdinalIgnoreCase) ? "+" : "-"));
-            }
-            // wyjazd na szlak: koniec w grze „…kps” (np. 1803_KO_R1kps) – szlak, którego semafor wjazdowy to „…” (1803_KO_R1 → KO:R1)
-            string e = null, rodzajKonca = "sig", wezel = null;
-            if (gKoniec.EndsWith("kps", StringComparison.OrdinalIgnoreCase))
-            {
-                var wj = Suk(gKoniec[..^3]);
-                var bl = wj == null ? null : L.Blocks.Values.FirstOrDefault(b => b.Ends.Any(x => x.EntrySig == wj));
-                if (bl != null) { e = bl.Id; wezel = bl.Ends.First(x => x.EntrySig == wj).Boundary; }
-                // semafor „…” przypięty tylko do kopii na obrazie sąsiada albo nieprzypięty (2026-12-08) – szlak z drogi przebiegu:
-                // od semafora początkowego po położeniach zwrotnic z gry do granicy szlaku
-                else if (SzlakZDrogi(L, s, sw) is (string blz, string wz)) { e = blz; wezel = wz; }
-                if (e != null) rodzajKonca = typ == "M" ? "szlakM" : "szlak";
-            }
-            if (e == null)
-            {
-                e = Suk(gKoniec);
-                if (e == null || !L.Signals.ContainsKey(e)) { bezMapy.Add($"{typ} {Station.Lbl(s)} → {gKoniec} (koniec bez semafora ani szlaku w mapie)"); continue; }
-                wezel = L.Signals[e].Node;
-            }
+            drogiRaport.Add(dw0);
+            var zwGry = w.Zw;
+            var sw = dw0.Sw; bool pelne = dw0.ZwPelne;
+            if (dw0.End == null) { bezMapy.Add($"{typ} {Station.Lbl(s)} → {gKoniec} (koniec bez semafora ani szlaku w mapie)"); continue; }
+            string e = dw0.End, rodzajKonca = dw0.EndKind, wezel = dw0.EndNode;
             // warianty gry tej pary (położenia zwrotnic) – do odrzucenia wariantów SUK, których gra nie zna; para ze zwrotnicą bez mapy – bez odrzucania
             var kan = Kanon(sw);
             if (!wariantyGry.TryGetValue((s, typ, e), out var wg)) wariantyGry[(s, typ, e)] = wg = new(StringComparer.Ordinal);
             wg.Add(kan);
             if (!pelne || zwGry.Any(z => !z.Contains('='))) niepelne.Add((s, typ, e));
-            // ten semafor na każdym obrazie pulpitu („X~2” – ten sam obiekt gry)
-            bool domyslnyGry = r.TryGetProperty("domyslny", out var dv) && dv.ValueKind == System.Text.Json.JsonValueKind.True;
+            bool domyslnyGry = w.Domyslny;
+            bool blizniakZgodny = dw0.Status != "zgodny" && zgodnePary.Contains((s, typ, e, kan));
             int nrTego = nrGry++;
+            // ten semafor na każdym obrazie pulpitu („X~2” – ten sam obiekt gry)
             foreach (var st in L.Signals.Keys.Where(x => x == s || Baza(x) == s).ToList())
             {
+                var dw = st == s ? dw0 : DrogaPrzebiegu.Poloz(L, w, Suk, Gry, st, czyObwod);
                 var lista = RouteTable.GetValueOrDefault(st);
-                var klucz = $"gra:{S("id")}:{st}";
-                // przebieg SUK z tymi samymi położeniami zwrotnic – zostaje (z zależnościami SUK), do gry idzie jako ten wariant gry
-                var suk = lista?.FirstOrDefault(x => !(x.Id ?? "").StartsWith("gra:") && x.Type == typ && x.End == e && Kanon(x.Sw) == kan && !dopasowane.ContainsKey(x));
+                var klucz = $"gra:{w.Id}:{st}";
+                // przebieg SUK z tymi samymi położeniami zwrotnic – zostaje (z zależnościami SUK), do gry idzie jako ten wariant gry;
+                // dwa warianty gry o tych samych zwrotnicach na rysunku – przebieg SUK bierze ten zgodny z obwodami gry (A4)
+                var suk = blizniakZgodny ? null : lista?.FirstOrDefault(x => !(x.Id ?? "").StartsWith("gra:") && x.Type == typ && x.End == e && Kanon(x.Sw) == kan && !dopasowane.ContainsKey(x));
                 if (suk != null)
                 {
                     dopasowane[suk] = klucz;
-                    zKatalogu[klucz] = (gStart, gKoniec, zwGry, srk ? S("id") : null);
+                    zKatalogu[klucz] = (gStart, gKoniec, zwGry, srk ? w.Id : null);
                     kolejnoscGry[klucz] = nrTego;
                     if (domyslnyGry) domyslne.Add(klucz);
+                    if (dw.Polozony) drogiWariantow[suk] = dw;
                     continue;
                 }
                 // ten sam przebieg już jest (gra podaje go kilka razy); SRK – każdy wariant tablicy osobno (rozróżnia je id, nie tylko zwrotnice)
@@ -992,14 +1164,16 @@ public sealed class SimRailSession : ILcsSession, IDisposable
                 if (lista == null) RouteTable[st] = lista = new();
                 var rd = new RouteDef
                 {
-                    Id = klucz, Start = st, End = e, EndKind = rodzajKonca, Type = typ, EndNode = wezel, Sw = sw,
+                    Id = klucz, Start = st, End = e, EndKind = rodzajKonca, Type = typ, EndNode = dw.EndNode ?? wezel, Sw = sw,
                     Minus = sw.Count(x => x.Item2 == "-"), Variant = lista.Count(x => x.Type == typ && x.End == e),
                 };
+                // droga wariantu na rysunku: tory, odcinki, wykolejnice, ochrona boczna (jak KZ), droga ochronna z gry, prędkość z gry
+                if (dw.Polozony) { UzupelnijDroge(rd, dw); drogiWariantow[rd] = dw; }
                 lista.Add(rd); nowe.Add(rd);
-                zKatalogu[rd.Id] = (gStart, gKoniec, zwGry, srk ? S("id") : null);
+                zKatalogu[rd.Id] = (gStart, gKoniec, zwGry, srk ? w.Id : null);
                 kolejnoscGry[rd.Id] = nrTego;
                 if (domyslnyGry) domyslne.Add(rd.Id);
-                if (st == s) { dodane++; raport.Add($"{typ} {Station.Lbl(s)} → {Station.Lbl(e)}  [{string.Join(" ", zwGry)}]{(pelne ? "" : " (część zwrotnic bez mapy)")}"); }
+                if (st == s) { dodane++; raport.Add($"{typ} {Station.Lbl(s)} → {Station.Lbl(e)}  [{string.Join(" ", zwGry)}]{(pelne ? "" : " (część zwrotnic bez mapy)")}{(dw.Polozony ? "" : " – bez drogi: " + dw.Opis)}"); }
             }
         }
         // warianty SUK, których gra nie ma (para jest w grze, położenia zwrotnic inne) – gra by je odrzuciła; z tablicy pulpitu zdalnego znikają
@@ -1039,6 +1213,7 @@ public sealed class SimRailSession : ILcsSession, IDisposable
             Zdarz("Zdarzenie", "", $"Zapamiętany katalog przebiegów gry ({File.GetLastWriteTime(plik):yyyy-MM-dd HH:mm}): dopisano {dodane} przebiegów; świeży katalog – po połączeniu z grą");
             return;
         }
+        ZapiszRaportDrog(drogiRaport, uzupelnione);
         katalogGotowy = true;
         try
         {
@@ -1047,8 +1222,56 @@ public sealed class SimRailSession : ILcsSession, IDisposable
                 .Concat(raport.OrderBy(x => x, StringComparer.Ordinal)).Append("").Append("Pominięte:").Concat(bezMapy));
         }
         catch { }
+        Zdarz("Zdarzenie", "", $"Drogi przebiegów gry: zgodne z grą {drogiRaport.Count(d => d.Status == "zgodny")} z {drogiRaport.Count}, niezgodne {drogiRaport.Count(d => d.Status == "niezgodny")}, " +
+                               $"niekładalne {drogiRaport.Count(d => d.Status == "niekładalny")}, bez obwodów {drogiRaport.Count(d => d.Status == "bez obwodów")} – raport: {PlikRaportuDrog()}");
         Zdarz("Zdarzenie", "", $"Katalog przebiegów gry{(srk ? " (SRK)" : "")}: {wszystkie} przebiegów, {dopasowane.Count} zgodnych z tablicą SUK, dopisano {dodane} brakujących, zasadniczych z gry {domyslne.Count}" +
                                (bezMapy.Count > 0 ? $", pominięto {bezMapy.Count} (koniec bez mapy)" : "") + $" – lista: {Path.ChangeExtension(plik, ".dodane.txt")}");
+    }
+
+    /// <summary>Symulator tablicy przebiegów SUK (do ochrony bocznej i prędkości przebiegów „gra:”).</summary>
+    readonly Simulator simTablicy;
+    /// <summary>Droga wariantu gry na rysunku (A2) dla przebiegu tablicy – dopisanego z katalogu albo przebiegu SUK dopasowanego do wariantu.</summary>
+    readonly Dictionary<RouteDef, DrogaWariantu> drogiWariantow = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>Przebieg „gra:” z drogą jak przebieg SUK: tory, odcinki, wykolejnice, ochrona boczna (reguła KZ), droga ochronna (z gry, inaczej
+    /// pierwszy odcinek za semaforem końcowym), prędkość (z gry, inaczej z torów i zwrotnic).</summary>
+    void UzupelnijDroge(RouteDef rd, DrogaWariantu dw)
+    {
+        rd.Edges = new List<string>(dw.Droga.Edges);
+        rd.Secs = new List<string>(dw.Droga.Secs);
+        rd.Ders = L.Derailers.Values.Where(d => rd.Secs.Contains(d.Sec)).Select(d => d.Name).ToList();
+        bool tenSamRysunek = simTablicy != null && ReferenceEquals(simTablicy.L, L);
+        if (tenSamRysunek) try { rd.Flank = simTablicy.Kz.FlankFor(rd); } catch { }
+        rd.Overlap = dw.OchronnaSecs.FirstOrDefault();
+        if (rd.Overlap == null && rd.Type == "P" && rd.EndKind == "sig" && tenSamRysunek && rd.EndNode != null && rd.Edges.Count > 0)
+        {
+            var nx = simTablicy.Forward(rd.EndNode, L.Signals[rd.Start].Dir, rd.Edges[^1]);
+            if (nx.Count > 0) rd.Overlap = L.Edges[nx[0].Edge].Sec;
+        }
+        rd.VCalc = dw.W.Predkosc > 0 ? dw.W.Predkosc : tenSamRysunek ? simTablicy.Kz.RouteSpeed(rd) : 0;
+    }
+
+    string PlikRaportuDrog() => string.IsNullOrEmpty(uklad.SourcePath) ? Path.Combine(AppContext.BaseDirectory, "drogi_gry.txt") : Path.ChangeExtension(uklad.SourcePath, null) + ".drogi_gry.txt";
+
+    /// <summary>Raport dróg wariantów gry (A5): liczby zgodnych, niezgodnych i niekładalnych, a dla każdego problemu – miejsce.</summary>
+    void ZapiszRaportDrog(List<DrogaWariantu> drogi, int uzupelnione)
+    {
+        try
+        {
+            var sb = new System.Text.StringBuilder();
+            sb.AppendLine($"Drogi przebiegów gry – {Path.GetFileName(uklad.SourcePath)}, {DateTime.Now:yyyy-MM-dd HH:mm}");
+            if (uzupelnione > 0) sb.AppendLine($"Katalog moda: drogę {uzupelnione} wariantów uzupełniono z zapisanych danych stacji SRK");
+            sb.AppendLine($"Wariantów od semaforów pulpitu: {drogi.Count}");
+            foreach (var g in drogi.GroupBy(d => d.Status).OrderBy(g => g.Key)) sb.AppendLine($"  {g.Key}: {g.Count()}");
+            foreach (var status in new[] { "niezgodny", "niekładalny", "bez obwodów" })
+            {
+                sb.AppendLine(); sb.AppendLine($"=== {status} ===");
+                foreach (var d in drogi.Where(d => d.Status == status).OrderBy(d => d.W.Start).ThenBy(d => d.W.Koniec))
+                    sb.AppendLine($"{d.W.Typ} {d.W.Start} → {d.W.Koniec} [{string.Join(" ", d.W.Zw)}] id {d.W.Id}: {d.Opis}");
+            }
+            File.WriteAllText(PlikRaportuDrog(), sb.ToString());
+        }
+        catch { }
     }
 
     string NazwaGry(string id, string rodzaj)
@@ -1428,7 +1651,7 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         {
             // przebieg z katalogu gry (brak go w tablicy odtworzonej z zobrazowania) – do gry dokładnie jej nazwy i zwrotnice
             var (ok1, msg1) = odb.WyslijPrzebieg(pg.Start, pg.Koniec, rodzaj, pg.Zw, wariant: pg.Wariant);
-            if (ok1) nastawioneZSuk[start.Name] = (rd.End, rodzaj, Teraz);
+            if (ok1) nastawioneZSuk[start.Name] = (rd.End, rodzaj, Teraz, rd);
             Zdarz("Polecenie", start.Label, $"{(rodzaj == "P" ? "POCIĄG" : "MANEWR")} {obiekty[0]} → {obiekty[^1]} (z katalogu gry) → gra: {(ok1 ? "wysłano" : "odrzucono")} ({msg1})");
             return new CmdResult(ok1, msg1);
         }
@@ -1445,7 +1668,7 @@ public sealed class SimRailSession : ILcsSession, IDisposable
             zw.Add($"{sn}={(pos == "+" ? "Plus" : "Minus")}");
         }
         var (ok, msg) = odb.WyslijPrzebieg(sStart, koniecSr, rodzaj, zw);
-        if (ok) nastawioneZSuk[start.Name] = (rd.End, rodzaj, Teraz);
+        if (ok) nastawioneZSuk[start.Name] = (rd.End, rodzaj, Teraz, rd);
         Zdarz("Polecenie", start.Label, $"{(rodzaj == "P" ? "POCIĄG" : "MANEWR")} {obiekty[0]} → {obiekty[^1]} → gra: {(ok ? "wysłano" : "odrzucono")} ({msg})");
         return new CmdResult(ok, msg);
     }

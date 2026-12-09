@@ -47,10 +47,15 @@ public partial class MainWindow : Window
     readonly HashSet<string> ctlPrompted = new();
     double lastBeep;
 
-    public MainWindow()
+    public MainWindow() : this(null, null) { }
+
+    /// <param name="glowne">Okno główne, gdy to okno pomocnicze pulpitu (ta sama sesja – <see cref="MainWindow.OknoPomocnicze.cs"/>).</param>
+    /// <param name="strona">Obraz pokazywany na starcie okna pomocniczego (Id strony).</param>
+    MainWindow(MainWindow glowne, string strona)
     {
         InitializeComponent();
-        station = layout = Station.Load(App.StationPath);
+        this.glowne = glowne;
+        station = layout = glowne != null ? glowne.layout : Station.Load(App.StationPath);
         BudujDzienniki();
         Panel.SignalClicked += OnSignal; Panel.SwitchClicked += OnSwitch; Panel.SectionClicked += OnSection;
         Panel.BlockClicked += OnBlock; Panel.BlokStacyjnyClicked += OnBlokStacyjny; Panel.TrackEndClicked += OnTrackEnd; Panel.DerailerClicked += OnDerailer;
@@ -69,18 +74,19 @@ public partial class MainWindow : Window
             if (e.Key == Key.F3) ShowPage(1);
         };
         BuildTabs();
-        Loaded += (s, e) => { Start(scenario, null); Dispatcher.BeginInvoke(() => { ShowPage(station.Pages.Count - 1); if (ShotPath == null) { StartSimRail(); ShowLogin(); } else Demo(); }, DispatcherPriority.Loaded); };
+        if (glowne != null) PomocniczeInit(strona);
+        else Loaded += (s, e) => { Start(scenario, null); Dispatcher.BeginInvoke(() => { ShowPage(station.Pages.Count - 1); if (ShotPath == null) { StartSimRail(); ShowLogin(); } else Demo(); }, DispatcherPriority.Loaded); };
         // EDR (E9e, decyzja właściciela 2026-10-28): przy każdym zamknięciu – „Zachować dane sesji EDR?”; „Nie zapisuj” przywraca dzienniki sprzed sesji
         Closing += (s, e) =>
         {
-            if (ShotPath != null || sim?.Edr == null || !Sim.Edr.ZapisDziennikow) return;
+            if (glowne != null || ShotPath != null || sim?.Edr == null || !Sim.Edr.ZapisDziennikow) return;
             var r = MessageBox.Show(this, "Zachować dane sesji EDR?\n\nTak – zapisz dzienniki tej sesji.\nNie – nie zapisuj (dzienniki wracają do stanu sprzed uruchomienia).", "Zakończenie pracy",
                 MessageBoxButton.YesNoCancel, MessageBoxImage.Question, MessageBoxResult.Yes);
             if (r == MessageBoxResult.Cancel) { e.Cancel = true; return; }
             sim.Edr.ZakonczSesje(r == MessageBoxResult.Yes);
         };
-        Closed += (s, e) => { timer.Stop(); server?.Dispose(); serwis?.Dispose(); (ses as RemoteSession)?.Dispose(); localWorld?.Dispose(); };
-        SizeChanged += (s, e) => Panel.FitPage();
+        Closed += (s, e) => { if (glowne != null) { PomocniczeZamkniete(); return; } foreach (var w in pomocnicze.ToArray()) w.Close(); timer.Stop(); server?.Dispose(); serwis?.Dispose(); (ses as RemoteSession)?.Dispose(); localWorld?.Dispose(); };
+        SizeChanged += (s, e) => Panel.OdswiezWidok();   // dopasowany albo ten sam stopień obrazu (MainWindow.Skala.cs)
         timer.Tick += OnTimer;
         timer.Start();
     }
@@ -96,6 +102,7 @@ public partial class MainWindow : Window
         {
             var b = new Button { Content = $"{i++}  {pg.Name}", Tag = pg.Id, Padding = new Thickness(10, 3, 10, 3), Margin = new Thickness(0, 0, 2, 0) };
             b.Click += (s, e) => ShowPage(station.Pages.FindIndex(p => p.Id == (string)((Button)s).Tag));
+            b.ContextMenu = MenuZakladki(pg.Id);
             PageTabs.Children.Add(b);
         }
     }
@@ -267,6 +274,12 @@ public partial class MainWindow : Window
             {
                 shotLupa = c[6..].Split(',').Select(v => double.Parse(v, System.Globalization.CultureInfo.InvariantCulture)).ToArray(); continue;
             }
+            // „#obraz=125” – stały stopień obrazu (MainWindow.Skala.cs) bez zapisu ustawień dyżurnego; „#obraz=0” – dopasowany
+            if (c.StartsWith("#obraz="))
+            {
+                var v = double.Parse(c[7..], System.Globalization.CultureInfo.InvariantCulture) / 100;
+                skalaObrazu = v > 0 ? v : null; Panel.StalaSkala = skalaObrazu; continue;
+            }
             if (c.StartsWith("#sw=")) { Panel.SelSwitch = station.Switches.Values.First(x => x.Label == c[4..] && Panel.Page.Posts.Contains(x.Post)).Num; continue; }
             if (c.StartsWith("#via=")) { ToggleVia(station.Switches.Values.First(x => x.Label == c[5..] && Panel.Page.Posts.Contains(x.Post)).Num); continue; }
             if (c.StartsWith("#koniec="))
@@ -296,6 +309,10 @@ public partial class MainWindow : Window
             if (c.StartsWith("#potwierdz=")) { var r = ses.Confirm(c[11..]); File.AppendAllText(ShotPath + ".txt", $"{c}: {(r.Ok ? "OK" : "ODRZUCONE")} {r.Msg}\n"); continue; }
             if (c.StartsWith("#dzienniki=")) { DziennikiZrzut(c[11..]); UpdateLayout(); continue; }
             if (c == "#bezzgody") { ShotBezZgody = true; continue; }
+            // „#okno=N” – okno pomocnicze pulpitu z obrazem N (numer zakładki); zrzut obok: <zrzut>.okno1.png, …
+            if (c.StartsWith("#okno=")) { var n = int.Parse(c[6..]); OtworzOkno(station.Pages[Math.Clamp(n - 1, 0, station.Pages.Count - 1)].Id); continue; }
+            // „#w_oknie=N|polecenie” – polecenie wydane z okna pomocniczego N (kontekst jego obrazu)
+            if (c.StartsWith("#w_oknie=")) { var a = c[9..].Split('|', 2); var ok = pomocnicze[int.Parse(a[0]) - 1]; var r = ok.Run(a[1]); File.AppendAllText(ShotPath + ".txt", $"[okno {a[0]}] {a[1]}: {(r.Ok ? "OK" : "ODRZUCONE")} {r.Msg}{(char)10}"); continue; }
             // „#jako=Nazwa|polecenie” – polecenie z drugiego stanowiska (dodanego w tej chwili, jak przez LAN), np. „#jako=Stanowisko 2|LW ZPO”
             if (c.StartsWith("#jako=") && sim != null)
             {
@@ -316,12 +333,14 @@ public partial class MainWindow : Window
         Dispatcher.BeginInvoke(() =>
         {
             Panel.FitPage(); if (shotLupa is { Length: 3 } lu) { Panel.SetZoom(lu[2]); Panel.CenterOn(lu[0], lu[1]); } UpdateLayout();
+            if (skalaObrazu != null) File.AppendAllText(ShotPath + ".txt", $"obraz: wybrany {skalaObrazu * 100:0} %, na ekranie {Panel.ProcentEkranu:0} % ({BtnSkalaObrazu.Content}){(char)10}");
             Dispatcher.BeginInvoke(() =>
             {
                 var rtb = new System.Windows.Media.Imaging.RenderTargetBitmap((int)ActualWidth, (int)ActualHeight, 96, 96, PixelFormats.Pbgra32);
                 rtb.Render(this);
                 var enc = new System.Windows.Media.Imaging.PngBitmapEncoder(); enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(rtb));
                 using (var f = File.Create(ShotPath)) enc.Save(f);
+                ZrzutyOkienPomocniczych();
                 if (menuShot) ZrzutMenu(rtb);
                 if (planShot != null)
                 {
@@ -625,20 +644,21 @@ public partial class MainWindow : Window
         ses = x;
         station = x.L;
         var area = station.Name ?? "LCS";
-        Title = $"Symulator {area} – komputerowe urządzenia srk (Ie-20)";
+        Title = $"Symulator {area} – komputerowe urządzenia srk (Ie-20)" + (glowne != null ? " – okno pomocnicze" : "");
         ctlPrompted.Clear();
         zdarzenia.Zrodlo = () => x.Events; alarmy.Zrodlo = () => x.Alarms; zdarzenia.Reset(); alarmy.Reset();
         x.EventAdded += e => { if (ses == x) zdarzenia.NowyWpis(e); };
         x.AlarmAdded += a => { if (ses == x) alarmy.NowyWpis(a); };
         x.AlarmsChanged += () => { if (ses == x) SortAlarms(); };
-        x.Beep += () => { if (ses == x && ChkMute.IsChecked != true) System.Media.SystemSounds.Asterisk.Play(); };
-        x.SpecialExecuted += () => { if (ses == x) Dispatcher.BeginInvoke(() => new BookWindow(ses) { Owner = this }.Show()); };
+        x.Beep += () => { if (ses == x && glowne == null && ChkMute.IsChecked != true) System.Media.SystemSounds.Asterisk.Play(); };
+        x.SpecialExecuted += () => { if (ses == x && glowne == null) Dispatcher.BeginInvoke(() => new BookWindow(ses) { Owner = this }.Show()); };
         x.PendingExpired += () => { if (ses == x) confirmWin?.Close(); };
-        x.Disconnected += why => { if (ses != x) return; MessageBox.Show(this, why + ".\nStanowisko przechodzi w stan „brak danych”. Połącz ponownie w oknie „Stanowiska / sieć” albo uruchom grę jednoosobową.", "Sieć"); };
+        x.Disconnected += why => { if (ses != x || glowne != null) return; MessageBox.Show(this, why + ".\nStanowisko przechodzi w stan „brak danych”. Połącz ponownie w oknie „Stanowiska / sieć” albo uruchom grę jednoosobową.", "Sieć"); };
         x.Reset += () => { if (ses != x) return; var keep = Panel.Page?.Id; Bind(x); BuildTabs(); var pi = station.Pages.FindIndex(p => p.Id == keep); ShowPage(pi >= 0 ? pi : station.Pages.Count - 1); };
         Panel.Sim = x; ClearSel();
         BtnNet.Background = x.IsHost ? (server != null ? new SolidColorBrush(Color.FromRgb(0x2f, 0x5a, 0x2a)) : new SolidColorBrush(Color.FromRgb(0x3a, 0x2a, 0x5a))) : new SolidColorBrush(Color.FromRgb(0x1f, 0x4a, 0x7a));
         UpdateTop(); netWin?.RefreshSession();
+        foreach (var w in pomocnicze) w.Podlacz(x);
     }
 
     /// <summary>Port serwisowy dla programu Komputerownia (tylko 127.0.0.1); zajęty (drugi symulator) – bez portu.</summary>
@@ -780,7 +800,7 @@ public partial class MainWindow : Window
         if (w.ShowDialog() == true)
         {
             var u = new User { Name = w.UserName, Role = w.Role };
-            if (ses.IsHost && (w.Restart || I?.User == null && ses.Events.Count < 3)) Start(w.Scenario, u);
+            if (glowne == null && ses.IsHost && (w.Restart || I?.User == null && ses.Events.Count < 3)) Start(w.Scenario, u);
             else ses.Login(u);
             paused = false; Cmd.Focus();
         }
@@ -801,7 +821,7 @@ public partial class MainWindow : Window
     void OnTimer(object s, EventArgs e)
     {
         var now = Environment.TickCount64 / 1000.0;
-        if (localWorld != null && ShotPath == null) localWorld.Frame(paused, speed);
+        if (localWorld != null && ShotPath == null && glowne == null) localWorld.Frame(paused, speed);
         if (server != null && ++pushTick % 4 == 0) server.Push();        // meldunki do stanowisk sieciowych co 0,2 s
         Panel.InvalidateVisual();
         UpdateTop();
@@ -809,7 +829,7 @@ public partial class MainWindow : Window
         // dźwięk co kilka sekund, dopóki istnieje niepotwierdzony alarm; głośniejszy po minucie (Ie-104 § 7 ust. 6)
         var un = ses.Alarms.Where(a => !a.Ack).ToList();
         var T = ses.Last?.T ?? 0;
-        if (un.Count > 0 && ChkMute.IsChecked != true && now - lastBeep > 4)
+        if (un.Count > 0 && glowne == null && ChkMute.IsChecked != true && now - lastBeep > 4)
         {
             lastBeep = now;
             if (un.Any(a => T - a.T > 60)) System.Media.SystemSounds.Hand.Play(); else System.Media.SystemSounds.Asterisk.Play();
@@ -838,14 +858,14 @@ public partial class MainWindow : Window
         PrzyciskiDziennikow(n);
         if (I.Pending == null) panelInit = null;
         // polecenie specjalne zainicjowane w panelu (SZI, ZDP) wykonuje się przyciskiem w panelu (SZ / NSZ, ZDPP) – bez okna potwierdzenia
-        if (I.Pending != null && confirmWin == null && I.Pending.Line != panelInit)
+        if (I.Pending != null && confirmWin == null && I.Pending.Line != panelInit && PokazujePotwierdzenie)
         {
             confirmWin = new SpecialConfirmWindow(ses) { Owner = this };
             confirmWin.Closed += (a, b) => { confirmWin = null; Panel.InvalidateVisual(); };
             confirmWin.Show();
         }
         // żądania przekazania obszaru sterowania od innych stanowisk
-        foreach (var r in I.ControlReqs.Where(x => x.To == ses.DeskId))
+        foreach (var r in I.ControlReqs.Where(x => x.To == ses.DeskId && glowne == null))
         {
             var key = r.Post + "|" + r.From + "|" + r.At;
             if (!ctlPrompted.Add(key)) continue;
@@ -868,6 +888,7 @@ public partial class MainWindow : Window
     /// <summary>Polecenie do systemu nadrzędnego i wpis w zakładce „Historia” (Czas, Polecenie, Przyjęcie, Realizacja).</summary>
     CmdResult Run(string line, string hdr, string start, string typ)
     {
+        UstawKontekstStrony();
         var r = ses.Exec(line);
         if (!string.IsNullOrWhiteSpace(line))
         {
@@ -1449,6 +1470,7 @@ public partial class MainWindow : Window
     }
     void Instr_Click(object s, RoutedEventArgs e)
     {
+        if (DoGlownego(g => g.Instr_Click(s, e))) return;
         if (sim == null) { MessageBox.Show(this, "Panel instruktora działa na serwerze.", "Instruktor"); return; }
         new InstructorWindow(sim, sc => { var u = ses.Last?.User; Start(sc, u); paused = false; }) { Owner = this }.Show();
     }
@@ -1465,6 +1487,7 @@ public partial class MainWindow : Window
     SimRailWindow simRailWin;
     void SimRail_Click(object s, RoutedEventArgs e)
     {
+        if (DoGlownego(g => g.SimRail_Click(s, e))) return;
         if (simRailWin != null) { simRailWin.Activate(); return; }
         simRailWin = new SimRailWindow(station) { Owner = this };
         simRailWin.Closed += (a, b) => simRailWin = null;
@@ -1474,6 +1497,7 @@ public partial class MainWindow : Window
     void Help_Click(object s, RoutedEventArgs e) => new HelpWindow() { Owner = this }.Show();
     void Net_Click(object s, RoutedEventArgs e)
     {
+        if (DoGlownego(g => g.Net_Click(s, e))) return;
         if (netWin != null) { netWin.Activate(); return; }
         netWin = new NetWindow(this) { Owner = this };
         netWin.Closed += (a, b) => netWin = null;

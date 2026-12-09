@@ -55,6 +55,17 @@ public class Edge
     public bool Main => Szlak || Cat is "gz" or "gd";
 }
 
+/// <summary>
+/// Powtórzenie stanu urządzenia na pulpicie: rodzaj („signal”, „switch”, „section”, „block”, „derailer”), nazwa obiektu w symulatorze,
+/// środek symbolu, zwrot symbolu sygnalizatora (−1 – w lewo), napis i jego środek.
+/// </summary>
+public class RepeaterDef
+{
+    public string Kind, Obj, Label; public double X, Y, Lx, Ly; public int Dir = 1;
+    /// <summary>Przedrostek obiektu gry bez odpowiednika w układzie (pulpit zdalny SimRail): „gra:ID gry”.</summary>
+    public const string Gra = "gra:";
+}
+
 public class SwitchDef
 {
     public string Num, Node, Sec, Tip, Plus, Minus, Label, Post; public int TipDir; public bool Manual;
@@ -228,7 +239,9 @@ public class PlatformDef
     }
     public Bounds2 Bounds() { var c = Corners(); return new Bounds2(new Point2(c.Min(q => q.X), c.Min(q => q.Y)), new Point2(c.Max(q => q.X), c.Max(q => q.Y))); }
 }
-public class LabelDef { public double X, Y; public string Text, Anchor; }
+public class LabelDef { public double X, Y; public string Text, Anchor;
+    /// <summary>Wysokość liter [j.] (edytor zobrazowania, „size”); nastawnia – ikona i skrót w skali Size / 10.</summary>
+    public double Size = 10; }
 /// <summary>Przejazd kolejowo-drogowy: Kind „Y” albo „T” – oznaczenie na końcach linii.</summary>
 public class CrossingDef
 {
@@ -302,6 +315,8 @@ public class Station
     public List<(string Sec, double X, double Y)> SecLabels = new();
     /// <summary>Okna numeru pociągu dla szlaku (z nowego edytora zobrazowania, display „trainFields”): blokada, prostokąt.</summary>
     public List<(string Block, double X, double Y, double W, double H)> TrainFields = new();
+    /// <summary>Powtórzenia stanu urządzeń (z nowego edytora zobrazowania, display „repeaters”) – symbol pokazujący stan obiektu w innym miejscu pulpitu.</summary>
+    public List<RepeaterDef> Repeaters = new();
     public string SecLabelsMode = "nazadanie";
     public List<RouteRule> RouteRules = new();    /// <summary>
     /// Przebiegi zaprojektowane w edytorze zobrazowania (pole „przebiegi”, etap 3): w tablicy tylko one – start, koniec, rodzaj,
@@ -445,6 +460,7 @@ public class Station
     /// </summary>
     static void RysunekBezDisplay(System.Text.Json.Nodes.JsonObject root, Station st)
     {
+        Powtorzenia(root["repeaters"] as System.Text.Json.Nodes.JsonArray, st, st);
         if (root["gaps"] is System.Text.Json.Nodes.JsonArray ga) st.Gaps = new(ga.Select(x => x?.GetValue<string>()).Where(x => x != null));
         if (root["noEndMark"] is System.Text.Json.Nodes.JsonArray nem)
             foreach (var x in nem) if (x?.GetValue<string>() is string sn && st.Signals.TryGetValue(sn, out var sd)) sd.NoEndMark = true;
@@ -452,6 +468,27 @@ public class Station
             foreach (var x in tfa.OfType<System.Text.Json.Nodes.JsonObject>())
                 if ((string)x["block"] is string tb && st.Blocks.ContainsKey(tb))
                     st.TrainFields.Add((tb, x["x"].GetValue<double>(), x["y"].GetValue<double>(), x["w"]?.GetValue<double>() ?? 88, x["h"]?.GetValue<double>() ?? 68));
+    }
+
+    /// <summary>
+    /// Powtórzenia stanu urządzeń („repeaters”): obiekt układu albo obiekt gry „gra:ID” (pulpit zdalny SimRail – stan z gry, zob_do_suk.py).
+    /// Obiekt spoza układu (inny niż „gra:”) – pominięty.
+    /// </summary>
+    static void Powtorzenia(System.Text.Json.Nodes.JsonArray rpa, Station d, Station st)
+    {
+        if (rpa == null) return;
+        foreach (var x in rpa.OfType<System.Text.Json.Nodes.JsonObject>())
+        {
+            var r = new RepeaterDef { Kind = (string)x["kind"], Obj = (string)x["obj"], X = x["x"].GetValue<double>(), Y = x["y"].GetValue<double>(), Dir = x["dir"]?.GetValue<int>() < 0 ? -1 : 1, Label = (string)x["label"] ?? "" };
+            r.Lx = x["lx"]?.GetValue<double>() ?? r.X; r.Ly = x["ly"]?.GetValue<double>() ?? r.Y + 18;
+            if (r.Obj == null) continue;
+            bool jest = r.Obj.StartsWith(RepeaterDef.Gra, StringComparison.Ordinal) || r.Kind switch
+            {
+                "signal" => d.Signals.ContainsKey(r.Obj), "switch" => d.Switches.ContainsKey(r.Obj) || st.Switches.ContainsKey(r.Obj), "derailer" => d.Derailers.ContainsKey(r.Obj),
+                "block" => d.Blocks.ContainsKey(r.Obj), "section" => true, _ => false,
+            };
+            if (jest) d.Repeaters.Add(r);
+        }
     }
 
     /// <summary>
@@ -504,6 +541,7 @@ public class Station
             foreach (var x in tfa.OfType<System.Text.Json.Nodes.JsonObject>())
                 if ((string)x["block"] is string tb && d.Blocks.ContainsKey(tb))
                     d.TrainFields.Add((tb, x["x"].GetValue<double>(), x["y"].GetValue<double>(), x["w"]?.GetValue<double>() ?? 88, x["h"]?.GetValue<double>() ?? 68));
+        Powtorzenia(disp["repeaters"] as System.Text.Json.Nodes.JsonArray, d, st);
         if (disp["pip"] is System.Text.Json.Nodes.JsonArray pa) d.PipPosts = new(pa.Select(x => x?.GetValue<string>()).Where(x => x != null));
         else if (disp["pip"] is System.Text.Json.Nodes.JsonValue pv && pv.TryGetValue<bool>(out var pb) && !pb) d.PipPosts = new();
         // położenia zwrotnic (+/−) i iglica – z układu torowego (zobrazowanie nie zmienia zależności)
@@ -643,7 +681,8 @@ public class Station
         foreach (var p in r.GetProperty("platforms").EnumerateArray())
             st.Platforms.Add(new PlatformDef { Name = S(p, "name"), X = p.GetProperty("x").GetDouble(), Y = p.GetProperty("y").GetDouble(), W = p.GetProperty("w").GetDouble(), H = p.GetProperty("h").GetDouble(), Rot = p.TryGetProperty("rot", out var prt) && prt.ValueKind == JsonValueKind.Number ? prt.GetDouble() : 0 });
         foreach (var p in r.GetProperty("labels").EnumerateArray())
-            st.Labels.Add(new LabelDef { X = p.GetProperty("x").GetDouble(), Y = p.GetProperty("y").GetDouble(), Text = S(p, "text"), Anchor = S(p, "anchor", "start") });
+            st.Labels.Add(new LabelDef { X = p.GetProperty("x").GetDouble(), Y = p.GetProperty("y").GetDouble(), Text = S(p, "text"), Anchor = S(p, "anchor", "start"),
+                Size = p.TryGetProperty("size", out var lsz) && lsz.ValueKind == JsonValueKind.Number && lsz.GetDouble() > 0 ? lsz.GetDouble() : 10 });
         if (r.TryGetProperty("crossings", out var cr))
             foreach (var p in cr.EnumerateArray()) st.Crossings.Add(new CrossingDef { Name = S(p, "name"), Kind = S(p, "kind", "Y"), X = p.GetProperty("x").GetDouble(), Y0 = p.GetProperty("y0").GetDouble(), Y1 = p.GetProperty("y1").GetDouble(),
                 Cat = S(p, "cat", ""), Game = S(p, "game", null) });

@@ -133,13 +133,21 @@
                 <TextBlock x:Name="TxtNet" Text="" Foreground="#aaa" FontSize="11" HorizontalAlignment="Center"/>
             </StackPanel>
             <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="6,4" VerticalAlignment="Center">
-                <Button Content="Dopasuj obraz" Click="FitStation_Click" ToolTip="Kółko myszy – powiększenie, przeciąganie LPM – przesuwanie"/>
+                <!-- wielkość obrazu: dopasowany do okna albo stały stopień od wielkości z projektu (100 % = 1 j. na 1 piksel monitora) – MainWindow.Skala.cs -->
+                <Button x:Name="BtnSkalaObrazu" Content="Obraz: dopasowany ▾" Click="SkalaObrazu_Click" MinWidth="150"
+                        ToolTip="Wielkość obrazu: dopasowany do okna albo 50–175 % wielkości z projektu (100 % – jeden piksel monitora na jednostkę obrazu). Kółko myszy – doraźne powiększenie, przeciąganie LPM – przesuwanie">
+                    <Button.ContextMenu>
+                        <ContextMenu x:Name="MenuSkalaObrazu"/>
+                    </Button.ContextMenu>
+                </Button>
                 <Button x:Name="BtnOpisy" Content="Opisy" Click="Opisy_Click" ToolTip="Opisy odcinków wyświetlane na żądanie dyżurnego ruchu (Ie-104 § 5 ust. 2); numery torów i nazwy posterunków są widoczne stale"/>
                 <Rectangle Width="12"/>
                 <!-- pozostałe okna programu w jednym menu (lista), żeby pasek górny był czytelny -->
                 <Button x:Name="BtnMenu" Content="☰  Menu" Click="Menu_Click" Padding="12,2" ToolTip="Okna programu: plan ruchu, tablica przebiegów, książka E-1758, EDR, podglądy, instruktor, sieć, pomoc">
                     <Button.ContextMenu>
                         <ContextMenu x:Name="MenuGlowne">
+                            <MenuItem Header="Nowe okno pulpitu" Click="NoweOkno_Click" ToolTip="Drugie okno z obrazem pulpitu (np. inna stacja LCS na drugim monitorze). Ten sam komputer zależności – stan obu okien jest zawsze ten sam, polecenia można wydawać z każdego"/>
+                            <Separator/>
                             <MenuItem Header="Plan ruchu" Click="Plan_Click"/>
                             <MenuItem Header="Tablica przebiegów" Click="Routes_Click"/>
                             <MenuItem Header="Książka E-1758" Click="Book_Click"/>
