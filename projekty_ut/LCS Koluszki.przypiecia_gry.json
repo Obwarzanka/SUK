@@ -1,6 +1,6 @@
 {
  "opis": "Stan przypięć elementów i odcinków zobrazowania do obiektów SimRail (zob_do_suk.py). Stan: mapa – z mapy, numer – po numerze z opisu, polozenie – leży na odcinku z gry, topologia – droga w grze między zwrotnicami (podzial – propozycja podziału odcinka: punkty i obwody części, topologia – inny obwód niż w mapie), sasiedzi – obwód sąsiadów, bez – świadomie bez obiektu gry, brak / niejednoznaczny – do przypięcia. Plik tylko do odczytu – przypięcia zapisuje się w mapie.",
- "utworzono": "2026-12-08T07:13:36",
+ "utworzono": "2026-12-09T21:34:49",
  "kod": "GEN",
  "posterunek": "Słotwiny",
  "posterunki": [
@@ -46,11 +46,11 @@
   }
  ],
  "liczby": {
-  "brak": 34,
-  "mapa": 3305,
-  "niejednoznaczny": 11,
-  "numer": 17,
-  "topologia": 2
+  "brak": 48,
+  "mapa": 3272,
+  "niejednoznaczny": 5,
+  "numer": 16,
+  "topologia": 23
  },
  "obrazy": {
   "a3b2c0d6": {
@@ -651,8 +651,8 @@
     "81b38782": {
      "gra": "l534_it_sl_mi_1",
      "stan": "mapa",
-     "post": "GEN",
-     "postZ": "gra"
+     "post": "MI",
+     "postZ": "sasiedzi"
     },
     "ade8059f": {
      "gra": "2628_mi_iz4",
@@ -687,8 +687,8 @@
     "7d186af9": {
      "gra": "l25_it_zp_mi_1",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "gra"
+     "post": "MI",
+     "postZ": "sasiedzi"
     },
     "c233fc93": {
      "gra": "2628_mi_itc",
@@ -699,8 +699,8 @@
     "01d848c0": {
      "gra": "l25_it_zp_mi_2",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "gra"
+     "post": "MI",
+     "postZ": "sasiedzi"
     },
     "1c98948d": {
      "gra": "2628_mi_iz6/7",
@@ -741,8 +741,8 @@
     "77ff9612": {
      "gra": "l534_it_sl_mi_2",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "gra"
+     "post": "MI",
+     "postZ": "sasiedzi"
     },
     "86971a59": {
      "gra": "2628_mi_ita",
@@ -769,16 +769,10 @@
      "postZ": "gra"
     },
     "931f7832": {
-     "gra": null,
-     "stan": "brak",
-     "kandydaci": [
-      "2628_mi_iz21",
-      "2628_mi_iz26",
-      "t41465",
-      "t41477"
-     ],
+     "gra": "t41466",
+     "stan": "mapa",
      "post": "MI",
-     "postZ": "sasiedzi"
+     "postZ": "gra"
     },
     "e64e565f": {
      "gra": null,
@@ -929,12 +923,6 @@
     },
     "04705434": {
      "gra": "2457_LW_H",
-     "stan": "mapa",
-     "post": "LW",
-     "postZ": "gra"
-    },
-    "f1435d7a": {
-     "gra": "2427_LD_Ckps",
      "stan": "mapa",
      "post": "LW",
      "postZ": "gra"
@@ -2052,126 +2040,127 @@
      "post": "LW",
      "postZ": "gra"
     },
-    "97ee5823": {
+    "9f81ec44": {
+     "gra": "2437_LM_A",
+     "stan": "mapa",
+     "post": "LM",
+     "postZ": "gra"
+    },
+    "9544a947": {
+     "gra": "2427_LD_A",
+     "stan": "mapa",
+     "post": "LW",
+     "postZ": "gra"
+    },
+    "10b355a6": {
+     "gra": "z1714",
+     "stan": "mapa",
+     "post": "LW",
+     "postZ": "gra"
+    },
+    "1aed4282": {
+     "gra": "2427_LD_C",
+     "stan": "mapa",
+     "post": "LW",
+     "postZ": "gra"
+    },
+    "659d33e0": {
      "gra": "z3075",
      "stan": "numer",
      "post": "LM",
-     "postZ": "reczny"
+     "postZ": "gra"
     },
-    "e5770cef": {
+    "76e6e797": {
      "gra": "z3074",
      "stan": "numer",
      "post": "LM",
-     "postZ": "reczny"
+     "postZ": "gra"
     },
-    "e97edeaa": {
+    "917e4b78": {
      "gra": "2437_LM_F",
      "stan": "numer",
      "post": "LM",
-     "postZ": "reczny"
+     "postZ": "gra"
     },
-    "c865fc9b": {
+    "cd79e61b": {
      "gra": "2437_LM_E",
      "stan": "numer",
      "post": "LM",
-     "postZ": "reczny"
+     "postZ": "gra"
     },
-    "613de2fb": {
+    "beee3b38": {
      "gra": "2437_LM_H",
      "stan": "numer",
      "post": "LM",
-     "postZ": "reczny"
+     "postZ": "gra"
     },
-    "7053ceb8": {
+    "4a766fc9": {
      "gra": "2437_LM_C",
      "stan": "numer",
      "post": "LM",
-     "postZ": "reczny"
+     "postZ": "gra"
     },
-    "aff6a094": {
+    "fd969ab5": {
      "gra": "2437_LM_D",
      "stan": "numer",
      "post": "LM",
-     "postZ": "reczny"
+     "postZ": "gra"
     },
-    "d8b2c910": {
+    "9378e0f2": {
      "gra": "2437_LM_IISpA",
      "stan": "numer",
      "post": "LM",
-     "postZ": "reczny"
+     "postZ": "prefiks"
     },
-    "07132837": {
+    "db8f0cd1": {
      "gra": "2437_LM_ISpH",
      "stan": "numer",
      "post": "LM",
-     "postZ": "reczny"
+     "postZ": "prefiks"
     },
-    "3cd6dee1": {
+    "606a94af": {
      "gra": "2437_LM_ToH",
      "stan": "numer",
      "post": "LM",
-     "postZ": "reczny"
+     "postZ": "prefiks"
     },
-    "4a34bd83": {
+    "09bdbbdb": {
      "gra": "2437_LM_Hbl",
      "stan": "numer",
      "post": "LM",
-     "postZ": "reczny"
+     "postZ": "gra"
     },
-    "b6e95f7e": {
+    "8feaff8f": {
      "gra": "2437_LM_Abl",
      "stan": "numer",
      "post": "LM",
-     "postZ": "reczny"
+     "postZ": "gra"
     },
-    "fac53a2f": {
+    "96c56821": {
      "gra": "z1715",
      "stan": "numer",
-     "post": "LM",
-     "postZ": "reczny"
+     "post": "LW",
+     "postZ": "gra"
     },
-    "8af6d170": {
+    "1665c84f": {
      "gra": "2427_LD_K",
      "stan": "numer",
-     "post": "LM",
-     "postZ": "reczny"
+     "post": "LW",
+     "postZ": "gra"
     },
-    "0a6a5bbe": {
+    "1e4a6d6d": {
      "gra": "2457_LW_H",
      "stan": "numer",
-     "post": "LM",
-     "postZ": "reczny"
+     "post": "LW",
+     "postZ": "gra"
     },
-    "81c4de90": {
-     "gra": "2427_LD_Ckps",
-     "stan": "numer",
-     "post": "LM",
-     "postZ": "reczny"
-    },
-    "9b3f7a81": {
+    "6fdf72d8": {
      "gra": "2427_LD_Abl",
      "stan": "numer",
-     "post": "LM",
-     "postZ": "reczny"
+     "post": "LW",
+     "postZ": "gra"
     },
-    "c19e03d9": {
-     "gra": null,
-     "stan": "niejednoznaczny",
-     "kandydaci": [
-      "1803_ko_a",
-      "2422_LA_A",
-      "2427_LD_A",
-      "2437_LM_A",
-      "2457_LW_A",
-      "2628_Mi_A",
-      "3928_Sl_A",
-      "5377_ZP_A",
-      "924_G_A"
-     ],
-     "post": "LM",
-     "postZ": "reczny"
-    },
-    "869887eb": {
+    "be0b2b26": {
      "gra": null,
      "stan": "niejednoznaczny",
      "kandydaci": [
@@ -2179,9 +2168,9 @@
       "5377_ZP_ISpA"
      ],
      "post": "LM",
-     "postZ": "reczny"
+     "postZ": "tor"
     },
-    "c4fdf51e": {
+    "11aad858": {
      "gra": null,
      "stan": "niejednoznaczny",
      "kandydaci": [
@@ -2192,44 +2181,9 @@
       "5377_ZP_ToA"
      ],
      "post": "LM",
-     "postZ": "reczny"
+     "postZ": "tor"
     },
-    "661f130f": {
-     "gra": null,
-     "stan": "niejednoznaczny",
-     "kandydaci": [
-      "z1714",
-      "z1844",
-      "z1866",
-      "z1874",
-      "z1903",
-      "z1909",
-      "z2005",
-      "z2057",
-      "z2155",
-      "z2186",
-      "z2203",
-      "z3074"
-     ],
-     "post": "LM",
-     "postZ": "reczny"
-    },
-    "e89c5719": {
-     "gra": null,
-     "stan": "niejednoznaczny",
-     "kandydaci": [
-      "2427_LD_C",
-      "2437_LM_C",
-      "2439_LOA_C",
-      "2628_Mi_C",
-      "3928_Sl_C",
-      "5377_ZP_C",
-      "924_G_C"
-     ],
-     "post": "LM",
-     "postZ": "reczny"
-    },
-    "71393400": {
+    "aba91c92": {
      "gra": null,
      "stan": "niejednoznaczny",
      "kandydaci": [
@@ -2238,10 +2192,10 @@
       "5377_ZP_ToC",
       "924_G_ToC"
      ],
-     "post": "LM",
-     "postZ": "reczny"
+     "post": "LW",
+     "postZ": "tor"
     },
-    "0bf95c17": {
+    "3c58bb7a": {
      "gra": null,
      "stan": "niejednoznaczny",
      "kandydaci": [
@@ -2253,27 +2207,10 @@
       "5377_ZP_B",
       "924_G_B"
      ],
-     "post": "LM",
-     "postZ": "reczny"
+     "post": "LW",
+     "postZ": "tor"
     },
-    "46f78405": {
-     "gra": null,
-     "stan": "niejednoznaczny",
-     "kandydaci": [
-      "1803_ko_a",
-      "2422_LA_A",
-      "2427_LD_A",
-      "2437_LM_A",
-      "2457_LW_A",
-      "2628_Mi_A",
-      "3928_Sl_A",
-      "5377_ZP_A",
-      "924_G_A"
-     ],
-     "post": "LM",
-     "postZ": "reczny"
-    },
-    "9743f7d9": {
+    "94f108b4": {
      "gra": null,
      "stan": "niejednoznaczny",
      "kandydaci": [
@@ -2283,8 +2220,8 @@
       "3928_Sl_ToA",
       "5377_ZP_ToA"
      ],
-     "post": "LM",
-     "postZ": "reczny"
+     "post": "LW",
+     "postZ": "tor"
     }
    },
    "odcinki": {
@@ -2386,7 +2323,7 @@
      "postZ": "gra"
     },
     "0ce0f690": {
-     "gra": "t38771",
+     "gra": "2457_lw_iz54",
      "stan": "mapa",
      "topologia": "2457_lw_it3",
      "post": "LW",
@@ -3017,8 +2954,9 @@
      "postZ": "gra"
     },
     "cc243562": {
-     "gra": "2457_lw_it3",
+     "gra": "2457_lw_iz54",
      "stan": "mapa",
+     "topologia": "2457_lw_it3",
      "post": "LW",
      "postZ": "gra"
     },
@@ -3407,8 +3345,9 @@
      "postZ": "gra"
     },
     "7f19ef59": {
-     "gra": "2457_lw_it3",
+     "gra": "2457_lw_iz54",
      "stan": "mapa",
+     "topologia": "2457_lw_it3",
      "post": "LW",
      "postZ": "gra"
     },
@@ -3772,120 +3711,6 @@
      "post": "LW",
      "postZ": "gra"
     },
-    "092bfc1e": {
-     "gra": "l16_it_lm_zg_1",
-     "stan": "mapa",
-     "post": "LM",
-     "postZ": "reczny"
-    },
-    "b9a254f7": {
-     "gra": "2437_lm_ith",
-     "stan": "mapa",
-     "post": "LM",
-     "postZ": "gra"
-    },
-    "eb160af8": {
-     "gra": "2437_lm_iz1",
-     "stan": "mapa",
-     "post": "LM",
-     "postZ": "reczny"
-    },
-    "d8e5a7b4": {
-     "gra": "2437_lm_it3",
-     "stan": "mapa",
-     "post": "LM",
-     "postZ": "gra"
-    },
-    "0d4ac698": {
-     "gra": "2437_lm_iz10",
-     "stan": "mapa",
-     "post": "LM",
-     "postZ": "gra"
-    },
-    "307506b0": {
-     "gra": "2437_lm_iz1",
-     "stan": "mapa",
-     "post": "LM",
-     "postZ": "reczny"
-    },
-    "bc787514": {
-     "gra": "2437_lm_it3",
-     "stan": "mapa",
-     "post": "LM",
-     "postZ": "gra"
-    },
-    "f8bce90b": {
-     "gra": "2437_lm_it3",
-     "stan": "mapa",
-     "post": "LM",
-     "postZ": "reczny"
-    },
-    "8dc530e1": {
-     "gra": "2437_lm_iz10",
-     "stan": "mapa",
-     "post": "LM",
-     "postZ": "gra"
-    },
-    "b0329550": {
-     "gra": "2427_ld_iz11",
-     "stan": "mapa",
-     "post": "LM",
-     "postZ": "reczny"
-    },
-    "ae41b125": {
-     "gra": "2427_ld_it1",
-     "stan": "mapa",
-     "post": "LW",
-     "postZ": "gra"
-    },
-    "701588e9": {
-     "gra": "2427_ld_iz2",
-     "stan": "mapa",
-     "post": "LW",
-     "postZ": "gra"
-    },
-    "99d4d2a4": {
-     "gra": "2437_lm_iz1",
-     "stan": "mapa",
-     "post": "LM",
-     "postZ": "reczny"
-    },
-    "12ee0f1c": {
-     "gra": "2437_lm_it3",
-     "stan": "mapa",
-     "post": "LM",
-     "postZ": "reczny"
-    },
-    "e87caefc": {
-     "gra": "2437_lm_it3",
-     "stan": "mapa",
-     "post": "LM",
-     "postZ": "reczny"
-    },
-    "ce8952d8": {
-     "gra": "2437_lm_it3",
-     "stan": "mapa",
-     "post": "LM",
-     "postZ": "reczny"
-    },
-    "296ca016": {
-     "gra": "2437_lm_iz10",
-     "stan": "mapa",
-     "post": "LM",
-     "postZ": "reczny"
-    },
-    "5ed4ec5b": {
-     "gra": "2427_ld_iz11",
-     "stan": "mapa",
-     "post": "LM",
-     "postZ": "reczny"
-    },
-    "baf545b4": {
-     "gra": "2427_ld_iz2",
-     "stan": "mapa",
-     "post": "LM",
-     "postZ": "reczny"
-    },
     "d55b60e3": {
      "gra": "2457_lw_iz47/48",
      "stan": "mapa",
@@ -3940,58 +3765,192 @@
      "post": "LW",
      "postZ": "gra"
     },
+    "10034991": {
+     "gra": "2457_lw_it3",
+     "stan": "mapa",
+     "post": "LW",
+     "postZ": "gra"
+    },
+    "94994a13": {
+     "gra": "l16_it_lw_lm_1",
+     "stan": "mapa",
+     "post": "LM",
+     "postZ": "sasiedzi"
+    },
+    "b5b681bc": {
+     "gra": "2437_lm_ita",
+     "stan": "mapa",
+     "post": "LM",
+     "postZ": "gra"
+    },
+    "708a1aa0": {
+     "gra": "l540_it_lc_ld_1",
+     "stan": "mapa",
+     "post": "LW",
+     "postZ": "sasiedzi"
+    },
+    "eb0d4d78": {
+     "gra": "l540_it_ld_lw_1",
+     "stan": "mapa",
+     "post": "LW",
+     "postZ": "sasiedzi"
+    },
+    "4304f308": {
+     "gra": "2427_ld_itc",
+     "stan": "mapa",
+     "post": "LW",
+     "postZ": "gra"
+    },
+    "0ed9af2a": {
+     "gra": "2427_ld_itd",
+     "stan": "mapa",
+     "post": "LW",
+     "postZ": "gra"
+    },
+    "aed6db5e": {
+     "gra": "2427_ld_iz1",
+     "stan": "mapa",
+     "post": "LW",
+     "postZ": "gra"
+    },
+    "146738d6": {
+     "gra": "2427_ld_iz1",
+     "stan": "mapa",
+     "post": "LW",
+     "postZ": "gra"
+    },
+    "1a4120d4": {
+     "gra": "2437_lm_iz1",
+     "stan": "topologia",
+     "post": "LM",
+     "postZ": "gra"
+    },
+    "1b2893d7": {
+     "gra": "2437_lm_it3",
+     "stan": "topologia",
+     "post": "LM",
+     "postZ": "gra"
+    },
+    "2f719159": {
+     "gra": "2437_lm_iz10",
+     "stan": "topologia",
+     "post": "LM",
+     "postZ": "gra"
+    },
+    "e727b8a7": {
+     "gra": "2437_lm_iz1",
+     "stan": "topologia",
+     "post": "LM",
+     "postZ": "gra"
+    },
+    "3d6d94f0": {
+     "gra": "2437_lm_iz1",
+     "stan": "topologia",
+     "post": "LM",
+     "postZ": "gra"
+    },
+    "7efb53fc": {
+     "gra": "2437_lm_it3",
+     "stan": "topologia",
+     "post": "LM",
+     "postZ": "gra"
+    },
+    "e8b04ab7": {
+     "gra": "2437_lm_it3",
+     "stan": "topologia",
+     "post": "LM",
+     "postZ": "gra"
+    },
+    "42b5bbcf": {
+     "gra": "2437_lm_it3",
+     "stan": "topologia",
+     "post": "LM",
+     "postZ": "gra"
+    },
+    "e4c8af9e": {
+     "gra": "2437_lm_it3",
+     "stan": "topologia",
+     "post": "LM",
+     "postZ": "gra"
+    },
+    "1593c095": {
+     "gra": "2437_lm_it3",
+     "stan": "topologia",
+     "post": "LM",
+     "postZ": "gra"
+    },
+    "55396733": {
+     "gra": "2437_lm_iz10",
+     "stan": "topologia",
+     "post": "LM",
+     "postZ": "gra"
+    },
+    "0e86f45e": {
+     "gra": "2437_lm_iz10",
+     "stan": "topologia",
+     "post": "LM",
+     "postZ": "gra"
+    },
+    "45f075ad": {
+     "gra": "2427_ld_iz2",
+     "stan": "topologia",
+     "post": "LW",
+     "postZ": "gra"
+    },
+    "5dca22ae": {
+     "gra": "2427_ld_iz2",
+     "stan": "topologia",
+     "post": "LW",
+     "postZ": "gra"
+    },
+    "f3fd87f6": {
+     "gra": "2437_lm_ith",
+     "stan": "topologia",
+     "post": "LM",
+     "postZ": "gra"
+    },
+    "08d473e2": {
+     "gra": "l16_it_lm_zg_1",
+     "stan": "topologia",
+     "post": "LM",
+     "postZ": "sasiedzi"
+    },
+    "1a6282d7": {
+     "gra": "2427_ld_iz2",
+     "stan": "topologia",
+     "post": "LW",
+     "postZ": "gra"
+    },
+    "d458647f": {
+     "gra": "2427_ld_it1",
+     "stan": "topologia",
+     "post": "LW",
+     "postZ": "gra"
+    },
+    "90c488b0": {
+     "gra": "2427_ld_iz11",
+     "stan": "topologia",
+     "post": "LW",
+     "postZ": "gra"
+    },
+    "38698d03": {
+     "gra": "2427_ld_iz11",
+     "stan": "topologia",
+     "post": "LW",
+     "postZ": "gra"
+    },
+    "06719280": {
+     "gra": "2427_ld_iz2",
+     "stan": "topologia",
+     "post": "LW",
+     "postZ": "gra"
+    },
     "215381e6": {
      "gra": null,
      "stan": "brak",
      "kandydaci": [],
      "post": "LW",
      "postZ": "obraz"
-    },
-    "d0dcbada": {
-     "gra": null,
-     "stan": "brak",
-     "kandydaci": [
-      "2437_lm_iz1"
-     ],
-     "post": "LM",
-     "postZ": "reczny"
-    },
-    "d652380a": {
-     "gra": null,
-     "stan": "brak",
-     "kandydaci": [],
-     "post": "LM",
-     "postZ": "reczny"
-    },
-    "325b716f": {
-     "gra": null,
-     "stan": "brak",
-     "kandydaci": [],
-     "post": "LM",
-     "postZ": "reczny"
-    },
-    "c36743a1": {
-     "gra": null,
-     "stan": "brak",
-     "kandydaci": [],
-     "post": "LM",
-     "postZ": "reczny"
-    },
-    "1a1680e0": {
-     "gra": null,
-     "stan": "brak",
-     "kandydaci": [],
-     "post": "LM",
-     "postZ": "reczny"
-    },
-    "def68835": {
-     "gra": null,
-     "stan": "brak",
-     "kandydaci": [
-      "2427_ld_iz2"
-     ],
-     "post": "LM",
-     "postZ": "reczny"
     }
    }
   },
@@ -4401,42 +4360,6 @@
      "post": "ŁOŁ2",
      "postZ": "gra"
     },
-    "22b19e2a": {
-     "gra": "z1853",
-     "stan": "mapa",
-     "post": "ŁOŁ2",
-     "postZ": "gra"
-    },
-    "41a04d77": {
-     "gra": "z1856",
-     "stan": "mapa",
-     "post": "ŁOŁ2",
-     "postZ": "gra"
-    },
-    "7746fd95": {
-     "gra": "z1852",
-     "stan": "mapa",
-     "post": "ŁOŁ2",
-     "postZ": "gra"
-    },
-    "658ebdeb": {
-     "gra": "z1857",
-     "stan": "mapa",
-     "post": "ŁOŁ2",
-     "postZ": "gra"
-    },
-    "d3bfce07": {
-     "gra": "z1855",
-     "stan": "mapa",
-     "post": "ŁOŁ2",
-     "postZ": "gra"
-    },
-    "d3fab508": {
-     "gra": "z1854",
-     "stan": "mapa",
-     "post": "ŁOŁ2",
-     "postZ": "gra"
-    },
     "2663b5a9": {
      "gra": "z1858",
      "stan": "mapa",
@@ -4581,18 +4504,6 @@
      "post": "ŁOŁ2",
      "postZ": "gra"
     },
-    "3d219568": {
-     "gra": "2439_LOC_Y2",
-     "stan": "mapa",
-     "post": "ŁOŁ2",
-     "postZ": "gra"
-    },
-    "5a85876d": {
-     "gra": "2439_LOC_Y1",
-     "stan": "mapa",
-     "post": "ŁOŁ2",
-     "postZ": "gra"
-    },
     "b9144a1f": {
      "gra": "2439_LOC_Z2",
      "stan": "mapa",
@@ -4617,18 +4528,6 @@
      "post": "ŁOŁ2",
      "postZ": "gra"
     },
-    "1900a0df": {
-     "gra": "2439_LOC_X1",
-     "stan": "mapa",
-     "post": "ŁOŁ2",
-     "postZ": "gra"
-    },
-    "3b71f736": {
-     "gra": "2439_LOC_Tm601",
-     "stan": "mapa",
-     "post": "ŁOŁ2",
-     "postZ": "gra"
-    },
     "3327d30e": {
      "gra": "2439_LOC_W41",
      "stan": "mapa",
@@ -4637,18 +4536,6 @@
     },
     "6342ae63": {
      "gra": "2439_LOC_W42",
-     "stan": "mapa",
-     "post": "ŁOŁ2",
-     "postZ": "gra"
-    },
-    "58eb33fe": {
-     "gra": "2439_LOC_Tm602",
-     "stan": "mapa",
-     "post": "ŁOŁ2",
-     "postZ": "gra"
-    },
-    "26a34052": {
-     "gra": "2439_LOC_X2",
      "stan": "mapa",
      "post": "ŁOŁ2",
      "postZ": "gra"
@@ -4695,18 +4582,6 @@
      "post": "ŁOŁ2",
      "postZ": "gra"
     },
-    "34d0b407": {
-     "gra": "2439_LOC_Y1bl",
-     "stan": "mapa",
-     "post": "ŁOŁ2",
-     "postZ": "gra"
-    },
-    "9a84af9c": {
-     "gra": "2439_LOC_Y2bl",
-     "stan": "mapa",
-     "post": "ŁOŁ2",
-     "postZ": "gra"
-    },
     "4d590f85": {
      "gra": "2439_LOB_N11bl",
      "stan": "mapa",
@@ -4718,6 +4593,20 @@
      "stan": "mapa",
      "post": "ŁOŁ2",
      "postZ": "gra"
+    },
+    "91fb1fd8": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [],
+     "post": "ŁOŁ2",
+     "postZ": "tor"
+    },
+    "01b4726f": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [],
+     "post": "ŁOŁ2",
+     "postZ": "tor"
     }
    },
    "odcinki": {
@@ -4805,21 +4694,12 @@
     "80cdc7aa": {
      "gra": "t41255",
      "stan": "mapa",
-     "topologia": "l25_loc_iz12",
      "post": "ŁOŁ2",
      "postZ": "gra"
     },
     "0698f212": {
      "gra": "t41255",
      "stan": "mapa",
-     "topologia": "l25_loc_it42",
-     "post": "ŁOŁ2",
-     "postZ": "gra"
-    },
-    "991dc9b7": {
-     "gra": "t39137",
-     "stan": "mapa",
-     "topologia": "l25_loc_it42",
      "post": "ŁOŁ2",
      "postZ": "gra"
     },
@@ -4966,78 +4846,18 @@
     "46093b42": {
      "gra": "t42577",
      "stan": "mapa",
-     "topologia": "l25_loc_iz11",
      "post": "ŁOŁ2",
      "postZ": "gra"
     },
     "48402771": {
      "gra": "t42577",
      "stan": "mapa",
-     "podzial": {
-      "punkty": [
-       [
-        1448,
-        512
-       ]
-      ],
-      "obwody": [
-       "l25_loc_izkr11",
-       "l25_loc_it41"
-      ]
-     },
      "post": "ŁOŁ2",
      "postZ": "gra"
     },
     "fbbedb91": {
      "gra": "t42577",
      "stan": "mapa",
-     "topologia": "l25_loc_it41",
-     "post": "ŁOŁ2",
-     "postZ": "gra"
-    },
-    "f7942d04": {
-     "gra": "t39134",
-     "stan": "mapa",
-     "topologia": "l25_loc_it41",
-     "post": "ŁOŁ2",
-     "postZ": "gra"
-    },
-    "2cc1c97f": {
-     "gra": "t39134",
-     "stan": "mapa",
-     "podzial": {
-      "punkty": [
-       [
-        1080,
-        784
-       ]
-      ],
-      "obwody": [
-       "l25_loc_it41",
-       "l25_loc_izkr1"
-      ]
-     },
-     "post": "ŁOŁ2",
-     "postZ": "gra"
-    },
-    "fbfb955d": {
-     "gra": "t39140",
-     "stan": "mapa",
-     "topologia": "l25_loc_iz2",
-     "post": "ŁOŁ2",
-     "postZ": "gra"
-    },
-    "adcb4f53": {
-     "gra": "t39142",
-     "stan": "mapa",
-     "topologia": "l25_loc_iz1",
-     "post": "ŁOŁ2",
-     "postZ": "gra"
-    },
-    "c82fee59": {
-     "gra": "t39142",
-     "stan": "mapa",
-     "topologia": "l25_loc_iz2",
      "post": "ŁOŁ2",
      "postZ": "gra"
     },
@@ -5045,27 +4865,6 @@
      "gra": "t39321",
      "stan": "mapa",
      "topologia": "l25_loc_iz24",
-     "post": "ŁOŁ2",
-     "postZ": "gra"
-    },
-    "00a6bea6": {
-     "gra": "t39140",
-     "stan": "mapa",
-     "topologia": "l25_loc_iz1",
-     "post": "ŁOŁ2",
-     "postZ": "gra"
-    },
-    "a67c2808": {
-     "gra": "t39137",
-     "stan": "mapa",
-     "topologia": "l25_loc_iz4",
-     "post": "ŁOŁ2",
-     "postZ": "gra"
-    },
-    "1670e718": {
-     "gra": "t39134",
-     "stan": "mapa",
-     "topologia": "l25_loc_iz3",
      "post": "ŁOŁ2",
      "postZ": "gra"
     },
@@ -5151,18 +4950,6 @@
      "post": "ŁOŁ2",
      "postZ": "gra"
     },
-    "a0a450f5": {
-     "gra": "l25_loc_it42",
-     "stan": "mapa",
-     "post": "ŁOŁ2",
-     "postZ": "gra"
-    },
-    "bf52d12e": {
-     "gra": "l25_loc_iz4",
-     "stan": "mapa",
-     "post": "ŁOŁ2",
-     "postZ": "gra"
-    },
     "e6002f7a": {
      "gra": "l25_loc_iz15",
      "stan": "mapa",
@@ -5223,30 +5010,6 @@
      "post": "ŁOŁ2",
      "postZ": "gra"
     },
-    "803067e0": {
-     "gra": "l25_loc_iz1",
-     "stan": "mapa",
-     "post": "ŁOŁ2",
-     "postZ": "gra"
-    },
-    "0931f6fc": {
-     "gra": "l25_loc_iz2",
-     "stan": "mapa",
-     "post": "ŁOŁ2",
-     "postZ": "gra"
-    },
-    "430be3ab": {
-     "gra": "l25_loc_iz1",
-     "stan": "mapa",
-     "post": "ŁOŁ2",
-     "postZ": "gra"
-    },
-    "33856f29": {
-     "gra": "l25_loc_iz2",
-     "stan": "mapa",
-     "post": "ŁOŁ2",
-     "postZ": "gra"
-    },
     "284a027b": {
      "gra": "l25_loc_iz23",
      "stan": "mapa",
@@ -5274,6 +5037,18 @@
     "3f8536f4": {
      "gra": "l25_loc_iz21",
      "stan": "mapa",
+     "podzial": {
+      "punkty": [
+       [
+        560,
+        368
+       ]
+      ],
+      "obwody": [
+       "l25_loc_iz21",
+       "l25_loc_it31"
+      ]
+     },
      "post": "ŁOŁ2",
      "postZ": "gra"
     },
@@ -5499,6 +5274,24 @@
      "post": "ŁOŁ",
      "postZ": "gra"
     },
+    "3426c84d": {
+     "gra": "l25_it_loc_g_2",
+     "stan": "mapa",
+     "post": "ŁOŁ2",
+     "postZ": "sasiedzi"
+    },
+    "6a502ee7": {
+     "gra": "l25_loc_itz2",
+     "stan": "mapa",
+     "post": "ŁOŁ2",
+     "postZ": "gra"
+    },
+    "9b8eaa83": {
+     "gra": "l25_loc_iz24",
+     "stan": "mapa",
+     "post": "ŁOŁ2",
+     "postZ": "gra"
+    },
     "807ac87f": {
      "gra": null,
      "stan": "brak",
@@ -5508,29 +5301,163 @@
      "post": "ŁOŁ2",
      "postZ": "sasiedzi"
     },
-    "9b8eaa83": {
+    "d269717e": {
      "gra": null,
      "stan": "brak",
      "kandydaci": [
-      "t39305",
-      "t39323"
+      "l25_loc_it41"
      ],
      "post": "ŁOŁ2",
      "postZ": "sasiedzi"
     },
-    "1a056dcc": {
+    "0c23af0b": {
      "gra": null,
      "stan": "brak",
      "kandydaci": [],
      "post": "ŁOŁ2",
-     "postZ": "obraz"
+     "postZ": "sasiedzi"
     },
-    "bcad939e": {
+    "f0ea0fbb": {
      "gra": null,
      "stan": "brak",
      "kandydaci": [],
      "post": "ŁOŁ2",
-     "postZ": "obraz"
+     "postZ": "sasiedzi"
+    },
+    "7b5a135c": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [],
+     "post": "ŁOŁ2",
+     "postZ": "sasiedzi"
+    },
+    "bde45747": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [],
+     "post": "ŁOŁ2",
+     "postZ": "sasiedzi"
+    },
+    "7fd2fcd1": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [],
+     "post": "ŁOŁ2",
+     "postZ": "sasiedzi"
+    },
+    "3ab006ac": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [],
+     "post": "ŁOŁ2",
+     "postZ": "sasiedzi"
+    },
+    "9c3a9964": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [],
+     "post": "ŁOŁ2",
+     "postZ": "sasiedzi"
+    },
+    "b1f9e560": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [],
+     "post": "ŁOŁ2",
+     "postZ": "sasiedzi"
+    },
+    "9980cec0": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [],
+     "post": "ŁOŁ2",
+     "postZ": "sasiedzi"
+    },
+    "0a45f430": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [],
+     "post": "ŁOŁ2",
+     "postZ": "sasiedzi"
+    },
+    "435d2f5d": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [],
+     "post": "ŁOŁ2",
+     "postZ": "sasiedzi"
+    },
+    "343912c8": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [],
+     "post": "ŁOŁ2",
+     "postZ": "sasiedzi"
+    },
+    "e5d2e182": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l25_loc_it42"
+     ],
+     "post": "ŁOŁ2",
+     "postZ": "sasiedzi"
+    },
+    "9f1bd098": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [],
+     "post": "ŁOŁ2",
+     "postZ": "sasiedzi"
+    },
+    "9648243a": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [],
+     "post": "ŁOŁ2",
+     "postZ": "sasiedzi"
+    },
+    "ddfbd401": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [],
+     "post": "ŁOŁ2",
+     "postZ": "sasiedzi"
+    },
+    "2c3fcb1a": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [],
+     "post": "ŁOŁ2",
+     "postZ": "sasiedzi"
+    },
+    "11191e6d": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [],
+     "post": "ŁOŁ2",
+     "postZ": "sasiedzi"
+    },
+    "fbde4da0": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [],
+     "post": "ŁOŁ2",
+     "postZ": "sasiedzi"
+    },
+    "d1d70254": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [],
+     "post": "ŁOŁ2",
+     "postZ": "sasiedzi"
+    },
+    "622fe65f": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [],
+     "post": "ŁOŁ2",
+     "postZ": "sasiedzi"
     }
    }
   },
@@ -13061,8 +12988,8 @@
     "f34e9591": {
      "gra": "l25_it_g_zp_2",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "gra"
+     "post": "GA",
+     "postZ": "sasiedzi"
     },
     "ea7054bc": {
      "gra": "l17_g_iz38",
@@ -13415,8 +13342,8 @@
     "5ac3d02a": {
      "gra": "l25_it_g_zp_1",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "gra"
+     "post": "GA",
+     "postZ": "sasiedzi"
     },
     "a1e0074a": {
      "gra": "l17_g_itd",
@@ -13759,7 +13686,7 @@
      "gra": "l25_it_zp_mi_2",
      "stan": "mapa",
      "post": "ŻP",
-     "postZ": "gra"
+     "postZ": "sasiedzi"
     },
     "fd745992": {
      "gra": "l25_zp_itd",
@@ -13778,7 +13705,7 @@
      "gra": "l25_it_zp_mi_1",
      "stan": "mapa",
      "post": "ŻP",
-     "postZ": "gra"
+     "postZ": "sasiedzi"
     },
     "56edf591": {
      "gra": "l25_zp_itc",
@@ -13797,7 +13724,7 @@
      "gra": "l25_it_g_zp_2",
      "stan": "mapa",
      "post": "ŻP",
-     "postZ": "gra"
+     "postZ": "sasiedzi"
     },
     "43803fc6": {
      "gra": "l25_zp_ita",
@@ -13816,7 +13743,7 @@
      "gra": "l25_it_g_zp_1",
      "stan": "mapa",
      "post": "ŻP",
-     "postZ": "gra"
+     "postZ": "sasiedzi"
     },
     "cc2d432c": {
      "gra": "l25_zp_itb",
@@ -13841,8 +13768,8 @@
     "0dcb3917": {
      "gra": "l537_it_zp_slo_1",
      "stan": "mapa",
-     "post": "GEN",
-     "postZ": "gra"
+     "post": "ŻP",
+     "postZ": "sasiedzi"
     },
     "1f63fa93": {
      "gra": "t39633",
@@ -13902,7 +13829,7 @@
      "gra": "l535_it_zp_ko_1",
      "stan": "mapa",
      "post": "ŻP",
-     "postZ": "gra"
+     "postZ": "sasiedzi"
     },
     "baf2d850": {
      "gra": "t39624",
@@ -14477,7 +14404,7 @@
      "gra": "l534_it_ko_slo_1",
      "stan": "mapa",
      "post": "GEN",
-     "postZ": "gra"
+     "postZ": "sasiedzi"
     },
     "ee14769a": {
      "gra": "l534_sl_ita",
@@ -14496,7 +14423,7 @@
      "gra": "l537_it_zp_slo_1",
      "stan": "mapa",
      "post": "GEN",
-     "postZ": "gra"
+     "postZ": "sasiedzi"
     },
     "262a6145": {
      "gra": "l534_sl_itb",
@@ -14515,7 +14442,7 @@
      "gra": "l536_it_ko_slo_1",
      "stan": "mapa",
      "post": "GEN",
-     "postZ": "gra"
+     "postZ": "sasiedzi"
     },
     "927e49f5": {
      "gra": "l534_sl_itc",
@@ -15066,7 +14993,7 @@
      "gra": "l534_it_sl_mi_1",
      "stan": "mapa",
      "post": "GEN",
-     "postZ": "gra"
+     "postZ": "sasiedzi"
     },
     "46427738": {
      "gra": "t41330",
@@ -15171,8 +15098,8 @@
     "d36b8fe8": {
      "gra": "l534_it_sl_mi_2",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "gra"
+     "post": "GEN",
+     "postZ": "sasiedzi"
     },
     "44d31a9a": {
      "gra": "t41336",
@@ -15376,19 +15303,19 @@
      "gra": "l534_it_ko_slo_1",
      "stan": "mapa",
      "post": "GEN",
-     "postZ": "gra"
+     "postZ": "sasiedzi"
     },
     "22d32f5d": {
      "gra": "l537_it_zp_slo_1",
      "stan": "mapa",
      "post": "GEN",
-     "postZ": "gra"
+     "postZ": "sasiedzi"
     },
     "b47413e5": {
      "gra": "l536_it_ko_slo_1",
      "stan": "mapa",
      "post": "GEN",
-     "postZ": "gra"
+     "postZ": "sasiedzi"
     },
     "011900ef": {
      "gra": "l534_sl_iz5/6",
@@ -16108,146 +16035,146 @@
     "493dada7": {
      "gra": "1803_ko_tm62",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "e31a9672": {
      "gra": "1803_ko_tm63",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "eccedce4": {
      "gra": "1803_ko_g7",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "e7d0cffa": {
      "gra": "1803_ko_g5",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "713e0c59": {
      "gra": "1803_ko_g3",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "3c7035f2": {
      "gra": "1803_ko_g4",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "85c68b65": {
      "gra": "1803_ko_g6",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "6fc3bf3c": {
      "gra": "1803_ko_g8",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "341ecb3e": {
      "gra": "1803_ko_g10",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "68cedd83": {
      "gra": "1803_ko_tm71",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "7ea184fd": {
      "gra": "1803_ko_g1",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "96729e5b": {
      "gra": "1803_ko_g2",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "d83299d4": {
      "gra": "1803_ko_tm61",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "1eb9c306": {
      "gra": "1803_ko_tm60",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "06c47829": {
      "gra": "1803_ko_tm58",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "6238b450": {
      "gra": "1803_ko_tm64",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "904610fa": {
      "gra": "1803_ko_tm59",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "e3e5a91d": {
      "gra": "1803_ko_e102",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "7080ac45": {
      "gra": "1803_ko_e101",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "b633c1dd": {
      "gra": "1803_ko_tm56",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "f00303c5": {
      "gra": "1803_ko_e104",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "20ac1225": {
      "gra": "1803_ko_e106",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "2c697edf": {
      "gra": "1803_ko_e108",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "b2cc4868": {
      "gra": "1803_ko_tm65",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "b4620409": {
      "gra": "t39791k",
@@ -16258,14 +16185,14 @@
     "e5c13a19": {
      "gra": "1803_ko_tm57",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "4edaa2a7": {
      "gra": "1803_ko_tm68",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "a4f342e6": {
      "gra": "t39842k",
@@ -16276,182 +16203,182 @@
     "ab0b793b": {
      "gra": "1803_ko_e103",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "163177b3": {
      "gra": "1803_ko_e105",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "c927c223": {
      "gra": "1803_ko_e107",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "e55a305d": {
      "gra": "1803_ko_e109",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "32ce90a2": {
      "gra": "1803_ko_c108",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "c5a3a6ea": {
      "gra": "1803_ko_c106",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "90de96d4": {
      "gra": "1803_ko_c104",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "1bd1adc0": {
      "gra": "1803_ko_c102",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "74b760f1": {
      "gra": "1803_ko_c101",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "8b9e0a30": {
      "gra": "1803_ko_c103",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "b5f8af3f": {
      "gra": "1803_ko_c105",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "2ecf6543": {
      "gra": "1803_ko_c107",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "6cb5ca0d": {
      "gra": "1803_ko_c109",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "e2f53ee5": {
      "gra": "1803_ko_e111",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "096808a2": {
      "gra": "1803_ko_c111",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "19bea02b": {
      "gra": "1803_ko_tm55",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "fb27fbe1": {
      "gra": "1803_ko_tm20",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "96f6e988": {
      "gra": "1803_ko_tm21",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "5a4a1d78": {
      "gra": "1803_ko_tm22",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "eba3f06b": {
      "gra": "1803_ko_tm23",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "737c8e2c": {
      "gra": "1803_ko_tm18",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "d19f7acf": {
      "gra": "1803_ko_tm17",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "9dd3778f": {
      "gra": "1803_ko_tm19",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "612b59c5": {
      "gra": "1803_ko_tm1",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "8c9d736b": {
      "gra": "1803_ko_tm2",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "58707746": {
      "gra": "1803_ko_tm3",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "045069af": {
      "gra": "1803_ko_b",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "56c0d9bb": {
      "gra": "1803_ko_a",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "710cafb0": {
      "gra": "1803_ko_tm8",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "0a9cc032": {
      "gra": "1803_ko_tm4",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "8a454d2c": {
      "gra": "t40045k",
@@ -16462,8 +16389,8 @@
     "fbf60fa1": {
      "gra": "1803_ko_tm10",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "3923ec6e": {
      "gra": "t40030k",
@@ -16474,8 +16401,8 @@
     "e8bd945d": {
      "gra": "1803_ko_tm14",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "924c3db4": {
      "gra": "t40025k",
@@ -16486,20 +16413,20 @@
     "c5f4cce1": {
      "gra": "1803_ko_tm6",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "06b5f593": {
      "gra": "1803_ko_tm5",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "9e560e91": {
      "gra": "1803_ko_tm7",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "b89acf66": {
      "gra": "t40083k",
@@ -16510,8 +16437,8 @@
     "bcc46b8f": {
      "gra": "1803_ko_tm9",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "34d28c2b": {
      "gra": "t40720k",
@@ -16522,8 +16449,8 @@
     "3e6e33ae": {
      "gra": "1803_ko_tm16",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "5686e8d5": {
      "gra": "t39963k",
@@ -16534,14 +16461,14 @@
     "62ad8c3c": {
      "gra": "1803_ko_r2",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "91a4ff1e": {
      "gra": "1803_ko_r1",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "808c35e2": {
      "gra": "924_g_tbl",
@@ -16570,188 +16497,188 @@
     "bbe22645": {
      "gra": "1803_ko_t",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "gra"
+     "post": "KO",
+     "postZ": "tor"
     },
     "ce5a4793": {
      "gra": "1803_ko_m",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "gra"
+     "post": "KO",
+     "postZ": "tor"
     },
     "d235b12c": {
      "gra": "1803_ko_u2",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "615bee3e": {
      "gra": "1803_ko_u1",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "03479d6d": {
      "gra": "3928_sl_c",
      "stan": "mapa",
-     "post": "GEN",
-     "postZ": "gra"
+     "post": "KO",
+     "postZ": "tor"
     },
     "6d01853f": {
      "gra": "5377_zp_w",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "gra"
+     "post": "KO",
+     "postZ": "tor"
     },
     "50a4e99e": {
      "gra": "3928_sl_cbl",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "gra"
+     "post": "KO",
+     "postZ": "tor"
     },
     "e1a50eeb": {
      "gra": "5377_zp_wbl",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "gra"
+     "post": "KO",
+     "postZ": "tor"
     },
     "58163d61": {
      "gra": "1803_ko_n",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "gra"
+     "post": "KO",
+     "postZ": "tor"
     },
     "dccf2293": {
      "gra": "1803_ko_ispm",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "860a3e23": {
      "gra": "1803_ko_iispm",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "0ad37645": {
      "gra": "1803_ko_o2",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "6cb94494": {
      "gra": "1803_ko_o1",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "64ddfd99": {
      "gra": "1803_ko_p2",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "e378cf58": {
      "gra": "1803_ko_p1",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "0bbccb43": {
      "gra": "1803_ko_ispp2",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "06a4f3f6": {
      "gra": "1803_ko_ispp1",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "397b8249": {
      "gra": "1803_ko_iispp2",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "e44cf420": {
      "gra": "1803_ko_iispp1",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "9dea58cf": {
      "gra": "1803_ko_s3",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "f8dc5eab": {
      "gra": "1803_ko_s4",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "91153633": {
      "gra": "1803_ko_s1",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "ebe8880d": {
      "gra": "1803_ko_s2",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "5e54a8e9": {
      "gra": "1803_ko_isps3",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "459d87e3": {
      "gra": "1803_ko_isps4",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "4a1ac4c9": {
      "gra": "1803_ko_iisps3",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "4d8a1ba0": {
      "gra": "1803_ko_iisps4",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "fb99056c": {
      "gra": "1803_ko_k2",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "d3c9b458": {
      "gra": "1803_ko_k1",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "9c2efe75": {
      "gra": "1803_ko_l1",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "0a2ee941": {
      "gra": "1803_ko_l2",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "98d4948d": {
      "gra": "1903_ko_ispk1",
@@ -16780,14 +16707,14 @@
     "48aff0dc": {
      "gra": "1803_ko_tm99",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "d468665c": {
      "gra": "1803_ko_tm101",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "f10c002b": {
      "gra": "t40105k",
@@ -16798,104 +16725,104 @@
     "f3f314e3": {
      "gra": "1803_ko_tm100",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "efc11e1f": {
      "gra": "1803_ko_tm96",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "fe4cf274": {
      "gra": "1803_ko_tm92",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "28942bb2": {
      "gra": "1803_ko_tm93",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "b1eed26b": {
      "gra": "1803_ko_tm97",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "89943d87": {
      "gra": "1803_ko_tm98",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "81e5bf95": {
      "gra": "1803_ko_tm88",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "12a8ceff": {
      "gra": "1803_ko_tm89",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "70bfee1a": {
      "gra": "1803_ko_tm90",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "616ae0cb": {
      "gra": "1803_ko_tm95",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "5aa92894": {
      "gra": "1803_ko_tm94",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "708ca2d0": {
      "gra": "1803_ko_tm91",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "153c043b": {
      "gra": "1803_ko_j5",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "2a8f9d41": {
      "gra": "1803_ko_j7",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "5c3f685e": {
      "gra": "1803_ko_tm83",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "5ce8db75": {
      "gra": "1803_ko_tm84",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "d5d48424": {
      "gra": "1803_ko_tm87",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "6d7b583d": {
      "gra": "t40190k",
@@ -16906,86 +16833,86 @@
     "b4ca4c65": {
      "gra": "1803_ko_tm70",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "97c4f616": {
      "gra": "1803_ko_tm69",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "4d41f05a": {
      "gra": "1803_ko_tm66",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "f7446d50": {
      "gra": "1803_ko_tm67",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "a61eaf69": {
      "gra": "1803_ko_tm62",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "54237e95": {
      "gra": "1803_ko_j3",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "02180afe": {
      "gra": "1803_ko_j1",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "777e2f0a": {
      "gra": "1803_ko_j2",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "a1d78c71": {
      "gra": "1803_ko_j4",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "6aa1eab6": {
      "gra": "1803_ko_j6",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "779a49be": {
      "gra": "1803_ko_tm86",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "c1e61009": {
      "gra": "1803_ko_j8",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "e925f02f": {
      "gra": "1803_ko_j10",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "71c24884": {
      "gra": "1803_ko_tm82",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "b322a5b6": {
      "gra": "t39764k",
@@ -16996,8 +16923,8 @@
     "030cc0d5": {
      "gra": "1803_ko_tm85",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "fb4036de": {
      "gra": "t40301k",
@@ -17008,80 +16935,80 @@
     "9b36db92": {
      "gra": "1803_ko_ispt",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "5d1a907a": {
      "gra": "1803_ko_iispt",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "d112aee8": {
      "gra": "1803_ko_tot",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "57c40a08": {
      "gra": "1803_ko_ton",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "fe32d2f2": {
      "gra": "1803_ko_wk63",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "529292e1": {
      "gra": "1803_ko_wk74",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "6b2d10c3": {
      "gra": "1803_ko_wk66",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "14af9763": {
      "gra": "1803_ko_wk58",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "cbb8ddea": {
      "gra": "1803_ko_wk16",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "fc5702f7": {
      "gra": "1803_ko_wk11",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "f8af355c": {
      "gra": "1803_ko_wk12",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "f3cf34a8": {
      "gra": "1803_ko_wk128",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "0c11d499": {
      "gra": "1803_ko_wk109",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "6bb7c989": {
      "gra": "l1_103.742_a",
@@ -17110,55 +17037,61 @@
     "641a91ee": {
      "gra": "1803_ko_bbl",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "6fd0e833": {
      "gra": "1803_ko_abl",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "dc7e760e": {
      "gra": "1803_ko_r2bl",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "aa065a1d": {
      "gra": "1803_ko_r1bl",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "b070e5b1": {
      "gra": "1803_ko_u1bl",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "f7de075e": {
      "gra": "1803_ko_u2bl",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "prefiks"
+     "post": "KO",
+     "postZ": "tor"
     },
     "72e2d409": {
      "gra": "1803_ko_tbl",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "gra"
+     "post": "KO",
+     "postZ": "tor"
     },
     "01bec04f": {
      "gra": "1803_ko_mbl",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "gra"
+     "post": "KO",
+     "postZ": "tor"
     },
     "3874de5b": {
      "gra": "1803_ko_nbl",
      "stan": "mapa",
-     "post": "ŻP",
+     "post": "KO",
+     "postZ": "tor"
+    },
+    "09af1139": {
+     "gra": "3928_Sl_B",
+     "stan": "mapa",
+     "post": "GEN",
      "postZ": "gra"
     },
     "fcb8b7bb": {
@@ -17166,80 +17099,6 @@
      "stan": "brak",
      "kandydaci": [],
      "post": "KO",
-     "postZ": "tor"
-    },
-    "f3b45470": {
-     "gra": null,
-     "stan": "niejednoznaczny",
-     "kandydaci": [
-      "1803_KO_M",
-      "1803_KO_N",
-      "1803_KO_R1",
-      "1803_KO_R2",
-      "1803_KO_T",
-      "2422_LA_A",
-      "2422_LA_B",
-      "2439_LOC_Z1",
-      "2439_LOC_Z2",
-      "2457_LW_C1",
-      "2457_LW_C2",
-      "2457_LW_V",
-      "2457_LW_Vbl",
-      "2457_LW_W",
-      "2457_LW_Wbl",
-      "2463_LZ_W",
-      "2463_LZ_X",
-      "2628_Mi_A",
-      "2628_Mi_B",
-      "3577_Rt_A",
-      "3577_Rt_B",
-      "3577_Rt_C",
-      "3577_Rt_D",
-      "3928_Sl_B",
-      "3928_sl_c",
-      "5377_ZP_A",
-      "5377_ZP_B",
-      "5377_ZP_U",
-      "5377_zp_w",
-      "924_g_s",
-      "924_g_t"
-     ],
-     "post": "GEN",
-     "postZ": "tor"
-    },
-    "d07ac6f7": {
-     "gra": null,
-     "stan": "niejednoznaczny",
-     "kandydaci": [
-      "1803_KO_Mbl",
-      "1803_KO_Nbl",
-      "1803_KO_R1bl",
-      "1803_KO_R2bl",
-      "1803_KO_Tbl",
-      "2422_LA_Abl",
-      "2422_LA_Bbl",
-      "2439_LOC_Z1bl",
-      "2439_LOC_Z2bl",
-      "2457_LW_C1bl",
-      "2457_LW_C2bl",
-      "2463_LZ_Wbl",
-      "2463_LZ_Xbl",
-      "2628_Mi_Abl",
-      "2628_Mi_Bbl",
-      "3577_Rt_Abl",
-      "3577_Rt_Bbl",
-      "3577_Rt_Cbl",
-      "3577_Rt_Dbl",
-      "3928_Sl_Bbl",
-      "3928_sl_cbl",
-      "5377_ZP_Abl",
-      "5377_ZP_Bbl",
-      "5377_ZP_Ubl",
-      "5377_zp_wbl",
-      "924_g_sbl",
-      "924_g_tbl"
-     ],
-     "post": "GEN",
      "postZ": "tor"
     }
    },
@@ -18946,14 +18805,12 @@
     "a456db1c": {
      "gra": "l1_it1013",
      "stan": "mapa",
-     "topologia": "l1_it1021",
      "post": "KO",
      "postZ": "sasiedzi"
     },
     "b79dcea1": {
      "gra": "l1_it1003",
      "stan": "mapa",
-     "topologia": "l1_it1021",
      "post": "KO",
      "postZ": "sasiedzi"
     },
@@ -19010,14 +18867,12 @@
     "7d6f7161": {
      "gra": "l1_it1020",
      "stan": "mapa",
-     "topologia": "l1_it1036",
      "post": "KO",
      "postZ": "sasiedzi"
     },
     "9b8c41db": {
      "gra": "l1_it1014",
      "stan": "mapa",
-     "topologia": "l1_it1036",
      "post": "KO",
      "postZ": "sasiedzi"
     },
@@ -19183,21 +19038,18 @@
     "53a13ac1": {
      "gra": "l1_it1126",
      "stan": "mapa",
-     "topologia": "l1_it1090",
      "post": "KO",
      "postZ": "sasiedzi"
     },
     "89485902": {
      "gra": "l1_it1116",
      "stan": "mapa",
-     "topologia": "l1_it1090",
      "post": "KO",
      "postZ": "sasiedzi"
     },
     "e8684b34": {
      "gra": "l1_it1102",
      "stan": "mapa",
-     "topologia": "l1_it1090",
      "post": "KO",
      "postZ": "sasiedzi"
     },
@@ -19223,21 +19075,18 @@
     "40e8c646": {
      "gra": "l1_it1115",
      "stan": "mapa",
-     "topologia": "l1_it1077",
      "post": "KO",
      "postZ": "sasiedzi"
     },
     "e861b233": {
      "gra": "l1_it1103",
      "stan": "mapa",
-     "topologia": "l1_it1077",
      "post": "KO",
      "postZ": "sasiedzi"
     },
     "997aeaba": {
      "gra": "l1_it1089",
      "stan": "mapa",
-     "topologia": "l1_it1077",
      "post": "KO",
      "postZ": "sasiedzi"
     },
@@ -19274,7 +19123,6 @@
     "b38754a8": {
      "gra": "l17_it203",
      "stan": "mapa",
-     "topologia": "l17_it219",
      "post": "KO",
      "postZ": "sasiedzi"
     },
@@ -19538,7 +19386,6 @@
     "d86d6a7f": {
      "gra": "l17_it222",
      "stan": "mapa",
-     "topologia": "l17_it242",
      "post": "KO",
      "postZ": "sasiedzi"
     },
@@ -19601,6 +19448,18 @@
     "681d7d34": {
      "gra": "l1_kol_its2",
      "stan": "mapa",
+     "podzial": {
+      "punkty": [
+       [
+        2864,
+        528
+       ]
+      ],
+      "obwody": [
+       "l1_kol_its2",
+       "l1_kol_it2b"
+      ]
+     },
      "post": "KO",
      "postZ": "gra"
     },
@@ -19688,8 +19547,8 @@
     "8e26be21": {
      "gra": "l536_it_ko_slo_1",
      "stan": "mapa",
-     "post": "GEN",
-     "postZ": "gra"
+     "post": "KO",
+     "postZ": "sasiedzi"
     },
     "e8c684b8": {
      "gra": "t40377",
@@ -19713,6 +19572,18 @@
     "40150583": {
      "gra": "l1_kol_its1",
      "stan": "mapa",
+     "podzial": {
+      "punkty": [
+       [
+        2912,
+        592
+       ]
+      ],
+      "obwody": [
+       "l1_kol_its1",
+       "l1_kol_it1c"
+      ]
+     },
      "post": "KO",
      "postZ": "gra"
     },
@@ -19883,8 +19754,8 @@
     "9466593a": {
      "gra": "l535_it_zp_ko_1",
      "stan": "mapa",
-     "post": "ŻP",
-     "postZ": "gra"
+     "post": "KO",
+     "postZ": "sasiedzi"
     },
     "ce04e455": {
      "gra": "l1_kol_iz122/123",
@@ -19993,8 +19864,8 @@
     "64e673a3": {
      "gra": "l534_it_ko_slo_1",
      "stan": "mapa",
-     "post": "GEN",
-     "postZ": "gra"
+     "post": "KO",
+     "postZ": "sasiedzi"
     },
     "c34b589d": {
      "gra": "t39670",
@@ -20205,6 +20076,18 @@
     "a9c22aa2": {
      "gra": "l1_kol_it23",
      "stan": "mapa",
+     "podzial": {
+      "punkty": [
+       [
+        2176,
+        976
+       ]
+      ],
+      "obwody": [
+       "l1_kol_it23",
+       "l1_kol_iz106/108"
+      ]
+     },
      "post": "KO",
      "postZ": "gra"
     },
@@ -21144,12 +21027,6 @@
      "post": "KO",
      "postZ": "gra"
     },
-    "15b00049": {
-     "gra": "l1_kol_it2b",
-     "stan": "mapa",
-     "post": "KO",
-     "postZ": "gra"
-    },
     "6e38f6be": {
      "gra": "l1_kol_iz156",
      "stan": "mapa",
@@ -21170,12 +21047,6 @@
     },
     "4699c1c8": {
      "gra": "l1_kol_its1",
-     "stan": "mapa",
-     "post": "KO",
-     "postZ": "gra"
-    },
-    "15fd35df": {
-     "gra": "l1_kol_it1c",
      "stan": "mapa",
      "post": "KO",
      "postZ": "gra"

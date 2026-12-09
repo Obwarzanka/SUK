@@ -80,6 +80,7 @@ public partial class MainWindow : Window
         InitKlocki();
         InitGra();
         InitBlokadaStacyjna();
+        InitSprzezenia();
         InitNapisStacji();
         View.EmptyText = "Nowy… – zobrazowanie do projektu UT (*.ut.json)\nOtwórz… – istniejące zobrazowanie (*.zob.json)";
         GridBox.Click += (s, e) => { View.ShowGrid = GridBox.IsChecked == true; View.InvalidateVisual(); };

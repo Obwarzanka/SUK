@@ -146,6 +146,8 @@ public static class ObrKompilacja
         }
         if (p.BlokiStacyjne is { Count: > 0 })
             z.BlokiStacyjne = System.Text.Json.JsonSerializer.Deserialize<List<ObrBlokStacyjny>>(System.Text.Json.JsonSerializer.Serialize(p.BlokiStacyjne, UtDocument.Json), UtDocument.Json);
+        if (p.Sprzezenia is { Count: > 0 })
+            z.Sprzezenia = p.Sprzezenia.Select(s => new ObrSprzezenie { A = s.A, B = s.B, Odwrotne = s.Odwrotne }).ToList();
         return new Wynik(z, uw);
     }
 

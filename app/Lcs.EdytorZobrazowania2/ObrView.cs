@@ -569,6 +569,7 @@ public partial class ObrView : FrameworkElement
         DrawSymbolCien(dc, preview ?? Obraz);
         if (!Czysty) DrawKlockiNakladki(dc);
         if (!Czysty) DrawGra(dc);
+        if (!Czysty) DrawSprzezenia(dc, preview ?? Obraz);
         DrawRamkiBs(dc);
         DrawNapisStacji(dc);
         DrawTool(dc);

@@ -37,12 +37,22 @@ public partial class KomputerZaleznosci
             case "MINBZ":
             {
                 var w = key;
+                if (Sprzezona(w, code == "PLUSBZ" ? "+" : "-") is var (b, bp))
+                {
+                    var wb = Sws[b]; var nb = $"Zwrotnica sprzężona {Station.Lbl(b)}: ";
+                    if (wb.Lock != null) return (nb + "utwierdzona w przebiegu", null, null);
+                    if (wb.Flank.Count > 0 || wb.Ov.Count > 0) return (nb + "utwierdzona w ochronie przebiegu " + FlankOwner(wb.Flank.Concat(wb.Ov).ToHashSet(), null), null, null);
+                    if (ZwrotnicaTrzymana(b, bp) is string bsb) return (nb + $"zamknięta blokiem stacyjnym {L.BlokiStacyjne[bsb].Label}", null, null);
+                    if (wb.Stopped) return (nb + "zastopowana", null, null);
+                }
                 if (Sws[w].Lock != null) return ("Zwrotnica utwierdzona w przebiegu", null, null);
                 if (Sws[w].Flank.Count > 0) return ($"Zwrotnica utwierdzona w ochronie bocznej przebiegu {FlankOwner(Sws[w].Flank, null)}", null, null);
                 if (Sws[w].Ov.Count > 0) return ($"Zwrotnica utwierdzona w drodze ochronnej przebiegu {FlankOwner(Sws[w].Ov, null)}", null, null);
                 if (ZwrotnicaTrzymana(w, code == "PLUSBZ" ? "+" : "-") is string bsz) return ($"Zwrotnica zamknięta blokiem stacyjnym {L.BlokiStacyjne[bsz].Label}", null, null);
                 if (Sws[w].Stopped) return ("Zwrotnica zastopowana", null, null);
-                return (null, w, new() { w, L.Switches[w].Sec });
+                var cele = new List<string> { w, L.Switches[w].Sec };
+                if (L.Switches[w].Sprz is string sb && Sws.ContainsKey(sb)) cele.AddRange(new[] { sb, L.Switches[sb].Sec });
+                return (null, w, cele);
             }
             case "KSR":
                 return Sws[key].Rozpr ? (null, key, new() { key }) : ($"Zwrotnica {Station.Lbl(key)} nie sygnalizuje rozprucia", null, null);
@@ -208,18 +218,10 @@ public partial class KomputerZaleznosci
                     if (SecOcc(L.Derailers[k].Sec)) return new(false, "Odcinek zajęty");
                     DerCmd(k, code == "PLUS"); return new(true, code == "PLUS" ? "zakładanie wykolejnicy" : "zdejmowanie wykolejnicy");
                 }
-                var w = Sws[k]; var pos = code == "PLUS" ? "+" : "-";
-                if (w.NoData) return new(false, "Brak danych o zwrotnicy");
-                if (w.Lock != null) return new(false, "Zwrotnica utwierdzona w przebiegu");
-                if (w.Flank.Count > 0) return new(false, $"Zwrotnica utwierdzona w ochronie bocznej przebiegu {FlankOwner(w.Flank, null)}");
-                if (w.Ov.Count > 0) return new(false, $"Zwrotnica utwierdzona w drodze ochronnej przebiegu {FlankOwner(w.Ov, null)}");
-                if (w.Stopped) return new(false, "Zwrotnica zastopowana (Ie-20 §15 ust. 6)");
-                if (w.Local) return new(false, "Zwrotnica przekazana do nastawiania lokalnego");
-                if (w.Rozpr) return new(false, "Sygnalizowane rozprucie – najpierw KSR po sprawdzeniu w terenie");
-                if (!Power.NN) return new(false, "Napięcie nastawcze wyłączone");
-                if (SecOcc(L.Switches[k].Sec)) return new(false, "Odcinek zwrotnicowy zajęty – tylko PlusBZ/MinBZ (Ie-20 §15 ust. 3)");
-                if (w.Moving == null && w.Pos == pos) return new(false, $"Zwrotnica już w położeniu „{pos}”");
-                if (ZwrotnicaTrzymana(k, pos) is string bsz) return new(false, $"Zwrotnica zamknięta blokiem stacyjnym {L.BlokiStacyjne[bsz].Label} (Ie-20 § 19) – najpierw zwrot bloku");
+                var pos = code == "PLUS" ? "+" : "-";
+                if (PrzeszkodaPrzestawienia(k, pos) is string pw) return new(false, pw);
+                // zwrotnica sprzężona – te same warunki, przestawiana razem (MoveSwitch)
+                if (Sprzezona(k, pos) is var (b, bp) && PrzeszkodaPrzestawienia(b, bp, true) is string pb) return new(false, $"Zwrotnica sprzężona {Station.Lbl(b)}: {pb}");
                 MoveSwitch(k, pos); return new(true, "");
             }
             case "ZMK":

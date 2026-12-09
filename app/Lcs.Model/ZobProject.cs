@@ -17,6 +17,8 @@ public class ZobProject
     public List<ZobObraz> Obrazy { get; set; } = new();
     /// <summary>Blokada stacyjna (nowy edytor, z <see cref="ObrProject.BlokiStacyjne"/>); null – brak.</summary>
     public List<ObrBlokStacyjny> BlokiStacyjne { get; set; }
+    /// <summary>Zwrotnice sprzężone (z <see cref="ObrProject.Sprzezenia"/>); null – brak.</summary>
+    public List<ObrSprzezenie> Sprzezenia { get; set; }
 }
 
 /// <summary>Obraz pulpitu: szczegółowy (posterunek, Ie-104 § 5) albo poglądowy (obszar, § 6).</summary>

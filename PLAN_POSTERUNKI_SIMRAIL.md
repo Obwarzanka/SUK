@@ -141,6 +141,8 @@ Gotowe, gdy: odświeżenie Koluszek z nowego zrzutu nie zmienia rysunku, a rapor
    jako nadpisanie). Zmiany w `ustawienia.json` użytkownika – tylko za zgodą.
 3. Pulpit domino (Łazy Ła) – polecenia idą przez `DominoPanelButtonRenderer.SendOrder`; w rejestrze `pulpit: domino`,
    konwerter ma rysunek z innego źródła niż EBI – **osobne rozpoznanie** przed P5.3 (jaki zrzut daje mod dla domina).
+   > 2026-12-09 (mod 0.12.11): polecenia SUK na Domino – pojedyncze, dwuetapowe (samo potwierdzenie), przebiegi (przycisk
+   > początku + końca), ZD / ZDM; droga Mirror gry, więc także oficjalny serwer. Niesprawdzone w grze. Rysunek nadal ręcznie.
 
 ### P6. Sprawdzenie
 

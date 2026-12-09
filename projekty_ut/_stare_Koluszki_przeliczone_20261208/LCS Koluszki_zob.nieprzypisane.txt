@@ -1,0 +1,4 @@
+Elementy zobrazowania bez obiektu gry (nie będą sterowane/pokazywane z SimRail):
+Koluszki: pk „61k” (id fcb8b7bb) – brak obiektu gry o tym numerze
+Koluszki: powtarzacz „WJ” (id f3b45470) – numer niejednoznaczny: ['3928_sl_c', '5377_zp_w', '924_g_s', '924_g_t']
+Koluszki: powtarzacz „WY” (id d07ac6f7) – numer niejednoznaczny: ['3928_sl_cbl', '5377_zp_wbl', '924_g_sbl', '924_g_tbl']

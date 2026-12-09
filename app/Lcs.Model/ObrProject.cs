@@ -24,6 +24,8 @@ public class ObrProject
     public List<ObrPrzebieg> Przebiegi { get; set; }
     /// <summary>Blokada stacyjna (Ie-104 § 8 pkt 20) – bloki nakazu i zgody; null – brak.</summary>
     public List<ObrBlokStacyjny> BlokiStacyjne { get; set; }
+    /// <summary>Zwrotnice sprzężone – przestawiane razem jednym poleceniem (<see cref="ObrSprzezenie"/>); null – brak.</summary>
+    public List<ObrSprzezenie> Sprzezenia { get; set; }
 }
 
 /// <summary>

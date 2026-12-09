@@ -51,6 +51,13 @@ public static partial class Test
             "strzałka blokady – przypinana (ID blokady gry), napis – nie");
         w.MapaGry.UstawBlokade("l1_bl_test", "sbl"); w.MapaGry.Zapisz();
         Ok(w.MapaGry.Znane(ObrMapaGry.Elementy, ObrMapaGry.Blokada).Contains("l1_bl_test"), "strzałka blokady – na liście ID blokad z mapy");
+        // strzałka przypięta ręcznie do blokady bez wpisu w „blokady” (pulpit Domino – Będzin): na liście typów blokad, typ do wyboru
+        var strT = ObrSymbole.Nowy(o0, ObrSymbole.StrzalkaBlokady, o0.Odcinki[^1].Id, 0.9, 1);
+        w.MapaGry.Ustaw(o0.Id, ObrMapaGry.Elementy, strT.Id, "b_test_pbl"); w.MapaGry.Zapisz();
+        w.RefreshGra(); await Settle(w);
+        Ok(All<TextBlock>(w.GraPanel).Any(t => t.Text.StartsWith("b_test_pbl") && t.Text.Contains("typ niewybrany")),
+            "Domino: przypięta strzałka bez wpisu blokady – na liście „Blokady liniowe”, typ niewybrany (SBL)");
+        o0.Elementy.Remove(strT); w.MapaGry.Ustaw(o0.Id, ObrMapaGry.Elementy, strT.Id, null); w.MapaGry.Zapisz(); w.RefreshGra(); await Settle(w);
 
         // mapa gry i stan przypięć jak z pulpit_do_zob.py / zob_do_suk.py: pierwszy odcinek z mapy, drugi – brak, sygnalizator – niejednoznaczny
         var o = w.Obraz;

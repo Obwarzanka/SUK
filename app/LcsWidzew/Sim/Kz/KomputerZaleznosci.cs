@@ -88,6 +88,7 @@ public partial class KomputerZaleznosci
                 r.VSet = zv > 0 ? zv : (L.Przebiegi ?? L.RouteRules).FirstOrDefault(q => q.VMax > 0 && Pasuje(q, r))?.VMax ?? 0;
                 r.VCalc = RouteSpeed(r);
                 ApplySpecial(r);
+                DodajSprzezone(r);
             }
             var basic = list.FirstOrDefault(r => !r.Off && (L.Przebiegi ?? L.RouteRules).Any(q => q.Basic && Pasuje(q, r)));
             if (basic != null) { list.Remove(basic); list.Insert(0, basic); }
@@ -185,6 +186,7 @@ public partial class KomputerZaleznosci
                     int v = 0;
                     foreach (var c in grp.OrderBy(c => c.Reqs.Count(r => r.Item2 == "-")).ThenBy(c => c.Edges.Count))
                     {
+                        if (SprzezeniaSprzeczne(c.Reqs) != null) continue;   // droga przez zwrotnice sprzężone w niezgodnych położeniach
                         var rd = new RouteDef { Start = s.Name, End = c.End, EndKind = c.Kind, Type = type, EndNode = c.EndNode, Minus = c.Reqs.Count(r => r.Item2 == "-"), Variant = v++ };
                         rd.Id = (type == "P" ? "P " : "M ") + Station.Lbl(s.Name) + "→" + Station.Lbl(c.End) + (type == "M" && s.Type == "wjazdowy" ? " (powrót ze szlaku)" : "") + c.Kind switch { "gr" => " (do semafora wjazdowego)", "szlakM" => " (na szlak)", _ => "" } + (rd.Variant > 0 ? $" (wariant {rd.Variant})" : "");
                         rd.Edges.AddRange(c.Edges);
@@ -194,6 +196,7 @@ public partial class KomputerZaleznosci
                         rd.Sw.AddRange(c.Reqs);
                         rd.Ders.AddRange(L.Derailers.Values.Where(d => rd.Secs.Contains(d.Sec)).Select(d => d.Name));
                         rd.Flank.AddRange(FlankFor(rd));
+                        DodajSprzezone(rd);
                         if (type == "P" && c.Kind == "sig")
                         {
                             var nx = Forward(c.EndNode, s.Dir, c.Edges[^1]);
@@ -245,6 +248,32 @@ public partial class KomputerZaleznosci
         }
         // ten sam element dla kilku zwrotnic – raz; sprzeczne położenia tej samej zwrotnicy – bez ochrony
         return res.GroupBy(f => (f.Item1, f.Item2)).Where(g => g.Select(x => x.Item3).Distinct().Count() == 1).Select(g => g.First()).ToList();
+    }
+
+    /// <summary>
+    /// Zwrotnice sprzężone ze zwrotnicami przebiegu i ochrony bocznej, które same nie są w przebiegu ani w ochronie – do ochrony bocznej
+    /// w położeniu wynikającym ze sprzężenia (przestawiane i utwierdzane razem z parą, zwalniane z tą samą zwrotnicą przebiegu).
+    /// </summary>
+    internal void DodajSprzezone(RouteDef rd)
+    {
+        var req = rd.Sw.Select(q => (Num: q.Num, Pos: q.Pos, For: q.Num)).Concat(rd.Flank.Where(f => f.Kind == "sw").Select(f => (Num: f.Id, Pos: f.Pos, f.For))).ToList();
+        foreach (var (num, pos, forSw) in req)
+        {
+            if (!L.Switches.TryGetValue(num, out var d) || d.Sprz is not string b || !L.Switches.ContainsKey(b)) continue;
+            if (rd.Sw.Any(q => q.Num == b) || rd.Flank.Any(f => f.Kind == "sw" && f.Id == b)) continue;
+            rd.Flank.Add(("sw", b, d.SprzPos(pos), forSw));
+        }
+    }
+
+    /// <summary>Para zwrotnic sprzężonych wymagana w niezgodnych położeniach – opis; null – zgodne.</summary>
+    internal string SprzezeniaSprzeczne(IEnumerable<(string Num, string Pos)> req)
+    {
+        var m = new Dictionary<string, string>();
+        foreach (var (n, p) in req) m.TryAdd(n, p);
+        foreach (var (n, p) in m)
+            if (L.Switches.TryGetValue(n, out var d) && d.Sprz is string b && m.TryGetValue(b, out var pb) && pb != d.SprzPos(p))
+                return $"zwr. {Station.Lbl(n)} i {Station.Lbl(b)} sprzężone – przebieg wymaga {Station.Lbl(n)}{p} i {Station.Lbl(b)}{pb}";
+        return null;
     }
 
     /// <summary>

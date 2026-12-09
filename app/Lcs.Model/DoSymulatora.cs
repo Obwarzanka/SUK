@@ -285,7 +285,17 @@ public static class DoSymulatora
             var typ = Katalog.Find(c.Type);
             var o = new JsonObject { ["num"] = key, ["node"] = node, ["label"] = label, ["sec"] = SecName(c.TrackA, c.SA, out _, out _), ["post"] = Kod(tr), ["kind"] = c.Type };
             if (typ != null) { o["radius"] = typ.R; o["ratio"] = $"1:{typ.N:0.##}".Replace('.', ','); if (typ.Vbok > 0) o["vbok"] = typ.Vbok; }
-            switches[key] = o;
+            switches[key] = o; swKey[Krzyzowe.Id(c.Id, k)] = key;
+        }
+
+        // zwrotnice sprzężone (edytor zobrazowania): „sprz” – druga zwrotnica pary, „sprzOdwr” – położenia przeciwne
+        foreach (var sp in zob?.Sprzezenia ?? new())
+        {
+            if (swKey.GetValueOrDefault(sp.A) is not string ka || swKey.GetValueOrDefault(sp.B) is not string kb)
+            { uw.Add($"sprzężenie zwrotnic {ObrSprzezenia.Numer(ut, sp.A)} i {ObrSprzezenia.Numer(ut, sp.B)}: zwrotnicy nie ma w układzie – pominięte"); continue; }
+            if (switches[ka]["sprz"] != null || switches[kb]["sprz"] != null) { uw.Add($"sprzężenie {ka} i {kb}: zwrotnica już sprzężona z inną – pominięte"); continue; }
+            switches[ka]["sprz"] = kb; switches[kb]["sprz"] = ka;
+            if (sp.Odwrotne) { switches[ka]["sprzOdwr"] = true; switches[kb]["sprzOdwr"] = true; }
         }
 
         // ---------- szlaki ----------

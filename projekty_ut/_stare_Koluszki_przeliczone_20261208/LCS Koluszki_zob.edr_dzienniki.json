@@ -1,0 +1,113 @@
+{
+  "Wersja": 1,
+  "Dzienniki": [
+    {
+      "Id": "KO|sąsiad|",
+      "Post": "KO",
+      "Nazwa": "sąsiad",
+      "Prowadzi": "Dyżurny ruchu",
+      "Zdany": false,
+      "Strony": [
+        {
+          "Doba": 0,
+          "Data": "27-11-2026",
+          "Wiersze": [
+            {
+              "Pierwszy": false,
+              "Kompletny": true,
+              "Id": 1,
+              "Rodzaj": "tekst",
+              "Tekst": "Północ dnia 27-11-2026",
+              "Wersje": [
+                {
+                  "Nr": "",
+                  "Tor": "",
+                  "Dw": "",
+                  "Odj": "",
+                  "Prz": "",
+                  "Uwagi": "",
+                  "Zad": "",
+                  "DataWpisu": "",
+                  "Lewy": false,
+                  "Kto": null,
+                  "Zmiana": "27-11-2026 06:00:00",
+                  "Pole": null,
+                  "T": 0.1,
+                  "Dr": {},
+                  "Wpis": {},
+                  "Wykreslono": null
+                }
+              ],
+              "Tel": null,
+              "Para": 0,
+              "Wymagane": []
+            },
+            {
+              "Pierwszy": false,
+              "Kompletny": true,
+              "Id": 2,
+              "Rodzaj": "tekst",
+              "Tekst": "Dyżur przyjął Dyżurny ruchu dnia 27-11-2026 o godzinie 06:00",
+              "Wersje": [
+                {
+                  "Nr": "",
+                  "Tor": "",
+                  "Dw": "",
+                  "Odj": "",
+                  "Prz": "",
+                  "Uwagi": "",
+                  "Zad": "",
+                  "DataWpisu": "",
+                  "Lewy": false,
+                  "Kto": "Dyżurny ruchu",
+                  "Zmiana": "27-11-2026 06:00:00",
+                  "Pole": null,
+                  "T": 0.1,
+                  "Dr": {},
+                  "Wpis": {},
+                  "Wykreslono": null
+                }
+              ],
+              "Tel": null,
+              "Para": 0,
+              "Wymagane": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "Telefoniczny": {
+    "KO": [
+      {
+        "Rodzaj": "sluzbowy",
+        "Nr": 0,
+        "NrOdbiorcy": "",
+        "Nadaje": true,
+        "Data": "27-11-2026",
+        "Godz": "06:00",
+        "CzasZak": "06:00",
+        "Nadal": "Dyżurny ruchu",
+        "Odebral": "",
+        "Wzor": "[bez szablonu]",
+        "Tresc": "Dyżur przyjął: Dyżurny ruchu dnia 27-11-2026 o godzinie 06:00",
+        "Notatka": "",
+        "NadalPost": "Koluszki",
+        "OdebralPost": "",
+        "Dziennik": null,
+        "Post": "KO",
+        "Doba": 0,
+        "Zmiany": [],
+        "Kto": "Dyżurny ruchu",
+        "Zapisano": "27-11-2026 06:00:00",
+        "Wprowadzono": "06:00",
+        "WzorNr": "",
+        "Pola": {}
+      }
+    ]
+  },
+  "Historia": [],
+  "Lokalne": {},
+  "Uslugi": [],
+  "PociagiLok": []
+}

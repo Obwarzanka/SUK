@@ -1,0 +1,101 @@
+Elementy zobrazowania bez obiektu gry (nie będą sterowane/pokazywane z SimRail):
+Słotwiny: odcinek toru 430ae399 [1088, 904]–[904, 904] – bez obwodu gry (bez zajętości)
+Słotwiny: odcinek toru 25cf4caf [160, 600]–[88, 600] – bez obwodu gry (bez zajętości)
+Słotwiny: odcinek toru 8038213e [648, 1024]–[488, 1024] – bez obwodu gry (bez zajętości)
+Słotwiny: odcinek toru 3e02fc31 [560, 720]–[512, 720] – bez obwodu gry (bez zajętości)
+Słotwiny: odcinek toru 0ec5053b [544, 656]–[480, 656] – bez obwodu gry (bez zajętości)
+Słotwiny: odcinek toru ed93d215 [464, 600]–[216, 600] – bez obwodu gry (bez zajętości)
+Słotwiny: odcinek toru 826ecfd7 [456, 720]–[512, 720] – bez obwodu gry (bez zajętości)
+Słotwiny: odcinek toru a61e9105 [440, 904]–[152, 904] – bez obwodu gry (bez zajętości)
+Słotwiny: odcinek toru fd399185 [496, 776]–[384, 776] – bez obwodu gry (bez zajętości)
+Słotwiny: odcinek toru 0ad72b81 [384, 776]–[232, 776] – bez obwodu gry (bez zajętości)
+Słotwiny: odcinek toru a484cbe9 [368, 960]–[232, 960] – bez obwodu gry (bez zajętości)
+Słotwiny: odcinek toru ea935b0b [1480, 296]–[1384, 296] – bez obwodu gry (bez zajętości)
+Słotwiny: odcinek toru 55e4ad7b [1400, 176]–[1480, 176] – bez obwodu gry (bez zajętości)
+Mikołajów: odcinek toru 931f7832 [552, 560]–[440, 560] – bez obwodu gry (bez zajętości)
+Mikołajów: odcinek toru e64e565f [520, 368]–[392, 368] – bez obwodu gry (bez zajętości)
+Mikołajów: odcinek toru 918735fa [136, 688]–[0, 688] – bez obwodu gry (bez zajętości)
+Żakowice Południowe: zwrotnica „1” (id bbe14505) – numer niejednoznaczny: ['z1714', 'z1844', 'z1866', 'z1874', 'z1909', 'z2005', 'z2155', 'z2186', 'z2203', 'z3074']
+Żakowice Południowe: zwrotnica „13” (id a77e0a47) – numer niejednoznaczny: ['z1777', 'z1858', 'z1877', 'z1981', 'z2190', 'z3012']
+Żakowice Południowe: zwrotnica „16” (id 5baaed85) – numer niejednoznaczny: ['z1781', 'z1862', 'z2001', 'z2194cd', 'zx1258']
+Żakowice Południowe: semafor „D” (id b9bd40fb) – numer niejednoznaczny: ['2437_LM_D', '2439_LOA_D', '2457_LW_D', '2628_Mi_D', '5377_ZP_D', '924_G_D']
+Żakowice Południowe: semafor „C” (id 644c5c48) – numer niejednoznaczny: ['2427_LD_C', '2437_LM_C', '2439_LOA_C', '2628_Mi_C', '3928_Sl_C', '5377_ZP_C', '924_G_C']
+Żakowice Południowe: tarcza „3” (id 921c9d8b) – numer niejednoznaczny: ['1803_ko_tm3', '2432_LK_Tm3', '2457_LW_Tm3', '2628_Mi_Tm3', '3928_Sl_Tm3', '924_G_Tm3']
+Żakowice Południowe: semafor „F” (id de23a1a8) – numer niejednoznaczny: ['2422_LA_F', '2437_LM_F', '2628_Mi_F', '3928_Sl_F', '924_G_F']
+Żakowice Południowe: tarcza „11” (id 02d9d73a) – numer niejednoznaczny: ['2432_LK_Tm11', '2457_LW_Tm11', '2628_Mi_Tm11', '3928_Sl_Tm11']
+Żakowice Południowe: tarcza „4” (id 326a8af0) – numer niejednoznaczny: ['1803_ko_tm4', '2432_LK_Tm4', '2457_LW_Tm4', '2628_Mi_Tm4', '3928_Sl_Tm4', '924_G_Tm4']
+Żakowice Południowe: odcinek toru 46d067df [2256, 360]–[1616, 360] – bez obwodu gry (bez zajętości)
+Żakowice Południowe: odcinek toru fce534ba [2248, 352]–[2248, 176] – bez obwodu gry (bez zajętości)
+Żakowice Południowe: odcinek toru 69efbefb [2240, 168]–[1520, 168] – bez obwodu gry (bez zajętości)
+Żakowice Południowe: odcinek toru 9dff9e75 [1632, 448]–[1624, 440] – bez obwodu gry (bez zajętości)
+Żakowice Południowe: odcinek toru 67a72fc2 [1624, 440]–[1624, 368] – bez obwodu gry (bez zajętości)
+Żakowice Południowe: odcinek toru c2b5b05b [1624, 368]–[1616, 360] – bez obwodu gry (bez zajętości)
+Żakowice Południowe: odcinek toru ee180d92 [1512, 352]–[1512, 176] – bez obwodu gry (bez zajętości)
+Żakowice Południowe: odcinek toru 33fc1578 [1512, 176]–[1520, 168] – bez obwodu gry (bez zajętości)
+Żakowice Południowe: odcinek toru ce689d94 [1584, 360]–[1616, 360] – bez obwodu gry (bez zajętości)
+Żakowice Południowe: odcinek toru 3a10b18c [1584, 360]–[1576, 368] – bez obwodu gry (bez zajętości)
+Żakowice Południowe: odcinek toru 33304506 [1576, 368]–[1576, 440] – bez obwodu gry (bez zajętości)
+Żakowice Południowe: odcinek toru 64e021b2 [1000, 360]–[888, 360] – bez obwodu gry (bez zajętości)
+Żakowice Południowe: odcinek toru 6a24c43d [968, 168]–[840, 168] – bez obwodu gry (bez zajętości)
+Żakowice Południowe: odcinek toru 7972dbcd [584, 488]–[448, 488] – bez obwodu gry (bez zajętości)
+Żakowice Południowe: odcinek toru 568ee069 [584, 488]–[728, 488] – bez obwodu gry (bez zajętości)
+Żakowice Południowe: odcinek toru 4de12416 [584, 488]–[576, 496] – bez obwodu gry (bez zajętości)
+Żakowice Południowe: odcinek toru 086f43b0 [576, 496]–[576, 576] – bez obwodu gry (bez zajętości)
+Żakowice Południowe: odcinek toru 737506fa [576, 576]–[568, 584] – bez obwodu gry (bez zajętości)
+Żakowice Południowe: odcinek toru fab9e92d [568, 584]–[528, 584] – bez obwodu gry (bez zajętości)
+Żakowice Południowe: odcinek toru eda2fcdd [1520, 168]–[1272, 168] – bez obwodu gry (bez zajętości)
+Żakowice Południowe: odcinek toru 67644e52 [1504, 360]–[1512, 352] – bez obwodu gry (bez zajętości)
+Żakowice Południowe: odcinek toru 9977395a [1568, 448]–[1576, 440] – bez obwodu gry (bez zajętości)
+Koluszki: pk „61k” (id fcb8b7bb) – brak obiektu gry o tym numerze
+Koluszki: powtarzacz „WJ” (id f3b45470) – numer niejednoznaczny: ['1803_KO_R1', '1803_KO_R2', '2422_LA_A', '2422_LA_B', '2439_LOC_Z1', '2439_LOC_Z2', '2457_LW_C1', '2457_LW_C2', '2457_LW_V', '2457_LW_Vbl', '2457_LW_W', '2457_LW_Wbl', '2463_LZ_W', '2463_LZ_X', '3577_Rt_A', '3577_Rt_B', '3577_Rt_C', '3577_Rt_D', '3928_sl_c', '5377_ZP_A', '5377_ZP_B', '5377_zp_w', '924_g_s', '924_g_t']
+Koluszki: powtarzacz „WY” (id d07ac6f7) – numer niejednoznaczny: ['1803_KO_R1bl', '1803_KO_R2bl', '2422_LA_Abl', '2422_LA_Bbl', '2439_LOC_Z1bl', '2439_LOC_Z2bl', '2457_LW_C1bl', '2457_LW_C2bl', '2463_LZ_Wbl', '2463_LZ_Xbl', '3577_Rt_Abl', '3577_Rt_Bbl', '3577_Rt_Cbl', '3577_Rt_Dbl', '3928_sl_cbl', '5377_ZP_Abl', '5377_ZP_Bbl', '5377_zp_wbl', '924_g_sbl', '924_g_tbl']
+Koluszki: odcinek toru bf206588 [1648, 336]–[1688, 336] – bez obwodu gry (bez zajętości)
+Koluszki: odcinek toru ce03adc8 [536, 400]–[640, 400] – bez obwodu gry (bez zajętości)
+Koluszki: odcinek toru 883b6075 [576, 1008]–[520, 1008] – bez obwodu gry (bez zajętości)
+Koluszki: odcinek toru ceef7f5c [2544, 304]–[3544, 304] – bez obwodu gry (bez zajętości)
+Koluszki: odcinek toru cca3c856 [1928, 336]–[2032, 336] – bez obwodu gry (bez zajętości)
+Łódź Widzew: semafor „A” (id c19e03d9) – numer niejednoznaczny: ['1803_ko_a', '2422_LA_A', '2427_LD_A', '2437_LM_A', '2457_LW_A', '2628_Mi_A', '3928_Sl_A', '5377_ZP_A', '924_G_A']
+Łódź Widzew: powtarzacz „ToA” (id c4fdf51e) – numer niejednoznaczny: ['2427_LD_ToA', '2437_LM_ToA', '2457_LW_ToA']
+Łódź Widzew: zwrotnica „1” (id 661f130f) – numer niejednoznaczny: ['z1714', 'z1844', 'z1866', 'z1874', 'z1909', 'z2005', 'z2155', 'z2186', 'z2203', 'z3074']
+Łódź Widzew: semafor „C” (id e89c5719) – numer niejednoznaczny: ['2427_LD_C', '2437_LM_C', '2439_LOA_C', '2628_Mi_C', '3928_Sl_C', '5377_ZP_C', '924_G_C']
+Łódź Widzew: powtarzacz „ToC” (id 71393400) – numer niejednoznaczny: ['2427_LD_ToC', '924_G_ToC']
+Łódź Widzew: semafor „B” (id 0bf95c17) – numer niejednoznaczny: ['1803_ko_b', '2422_LA_B', '2427_LD_B', '2628_Mi_B', '3928_Sl_B', '5377_ZP_B', '924_G_B']
+Łódź Widzew: semafor „A” (id 46f78405) – numer niejednoznaczny: ['1803_ko_a', '2422_LA_A', '2427_LD_A', '2437_LM_A', '2457_LW_A', '2628_Mi_A', '3928_Sl_A', '5377_ZP_A', '924_G_A']
+Łódź Widzew: powtarzacz „ToA” (id 9743f7d9) – numer niejednoznaczny: ['2427_LD_ToA', '2437_LM_ToA', '2457_LW_ToA']
+Łódź Widzew: odcinek toru 49c9cab9 [1064, 336]–[1136, 336] – bez obwodu gry (bez zajętości)
+Łódź Widzew: odcinek toru 215381e6 [1896, 1040]–[1880, 1040] – bez obwodu gry (bez zajętości)
+Łódź Widzew: odcinek toru 8503c225 [880, 336]–[936, 336] – bez obwodu gry (bez zajętości)
+Łódź Widzew: odcinek toru 4251e69d [672, 464]–[520, 464] – bez obwodu gry (bez zajętości)
+Łódź Widzew: odcinek toru 40974331 [640, 1008]–[568, 1008] – bez obwodu gry (bez zajętości)
+Łódź Widzew: odcinek toru d0dcbada [864, 136]–[1352, 136] – bez obwodu gry (bez zajętości)
+Łódź Widzew: odcinek toru d652380a [936, 1136]–[432, 1136] – bez obwodu gry (bez zajętości)
+Łódź Widzew: odcinek toru 325b716f [16, 1136]–[432, 1136] – bez obwodu gry (bez zajętości)
+Łódź Widzew: odcinek toru c36743a1 [432, 1136]–[424, 1144] – bez obwodu gry (bez zajętości)
+Łódź Widzew: odcinek toru 1a1680e0 [424, 1144]–[424, 1224] – bez obwodu gry (bez zajętości)
+Łódź Widzew: odcinek toru def68835 [416, 1232]–[424, 1224] – bez obwodu gry (bez zajętości)
+Łódź Olechów Łoc: odcinek toru 807ac87f [512, 560]–[600, 560] – bez obwodu gry (bez zajętości)
+Łódź Olechów Łoc: odcinek toru 9b8eaa83 [320, 464]–[40, 464] – bez obwodu gry (bez zajętości)
+Łódź Olechów Łoc: odcinek toru 1a056dcc [536, 848]–[728, 848] – bez obwodu gry (bez zajętości)
+Łódź Olechów Łoc: odcinek toru bcad939e [536, 752]–[728, 752] – bez obwodu gry (bez zajętości)
+ŁK Lewa: pk „(bez numeru)” (id 69ce038f) – brak obiektu gry o tym numerze
+ŁK Lewa: pk „(bez numeru)” (id ec7a7f8d) – brak obiektu gry o tym numerze
+ŁK Lewa: pk „(bez numeru)” (id 7528581e) – brak obiektu gry o tym numerze
+ŁK Lewa: pk „(bez numeru)” (id 12bfe83f) – brak obiektu gry o tym numerze
+ŁK Lewa: pk „(bez numeru)” (id 9b502e5f) – brak obiektu gry o tym numerze
+ŁK Lewa: pk „(bez numeru)” (id e7d9adb6) – brak obiektu gry o tym numerze
+ŁK Lewa: pk „(bez numeru)” (id d44df705) – brak obiektu gry o tym numerze
+ŁK Lewa: pk „(bez numeru)” (id 4ffc72a8) – brak obiektu gry o tym numerze
+ŁK Lewa: pk „(bez numeru)” (id 6ebb3fb3) – brak obiektu gry o tym numerze
+ŁK Lewa: pk „(bez numeru)” (id 002409a5) – brak obiektu gry o tym numerze
+ŁK Lewa: odcinek toru 56e5a324 [848, 912]–[904, 912] – bez obwodu gry (bez zajętości)
+ŁK Lewa: odcinek toru 1f249c6d [528, 464]–[600, 464] – bez obwodu gry (bez zajętości)
+ŁK Lewa: odcinek toru 2f245fc6 [544, 400]–[600, 400] – bez obwodu gry (bez zajętości)
+ŁK Lewa: odcinek toru 7b5daa8a [528, 528]–[600, 528] – bez obwodu gry (bez zajętości)
+ŁK Lewa: odcinek toru fb391932 [1600, 464]–[1896, 464] – bez obwodu gry (bez zajętości)
+ŁK Prawa: odcinek toru 9d664c62 [696, 656]–[672, 656] – bez obwodu gry (bez zajętości)
+ŁK Prawa: odcinek toru 52a99619 [760, 656]–[816, 656] – bez obwodu gry (bez zajętości)
+Gałkówek: odcinek toru 866d3766 [1912, 912]–[1896, 912] – bez obwodu gry (bez zajętości)
+Gałkówek: odcinek toru 245ec9f2 [360, 336]–[448, 336] – bez obwodu gry (bez zajętości)
+Gałkówek: odcinek toru f1f30a7f [976, 880]–[1536, 880] – bez obwodu gry (bez zajętości)
+Gałkówek: odcinek toru 5c8804a5 [960, 784]–[1520, 784] – bez obwodu gry (bez zajętości)
+Gałkówek: odcinek toru 0f687341 [944, 336]–[1064, 336] – bez obwodu gry (bez zajętości)

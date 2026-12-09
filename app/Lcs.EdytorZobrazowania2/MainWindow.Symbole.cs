@@ -533,7 +533,10 @@ public partial class MainWindow
                 m.Items.Insert(1, Item("„+” na wprost", () => UstawStylEl(z.Id, null), z.Styl != ObrSymbole.PlusBok));
                 m.Items.Insert(2, Item("„+” na bok", () => UstawStylEl(z.Id, ObrSymbole.PlusBok), z.Styl == ObrSymbole.PlusBok));
             }
-            m.Items.Insert(z == null ? 1 : 3, new Separator());
+            int at = z == null ? 1 : 3;
+            m.Items.Insert(at++, new Separator());
+            foreach (var c in MenuSprzezenia(wezel)) m.Items.Insert(at++, c);
+            m.Items.Insert(at, new Separator());
         }
         if (odcinek != null)
             m.Items.Insert(0, Item("Wstaw przerwę izolacyjną tutaj", () =>

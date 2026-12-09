@@ -73,6 +73,10 @@ public class SwitchDef
     public double[] Lbl;
     /// <summary>Położenie zasadnicze na tor zwrotny (JSON "zas": "-") – wtedy (+) to odgałęzienie. Diverging – odgałęzienie wg geometrii (prędkość na bok).</summary>
     public bool BasicMinus; public string Diverging;
+    /// <summary>Zwrotnica sprzężona (JSON "sprz") – przestawiana razem z tą; SprzOdwr ("sprzOdwr") – w położeniu przeciwnym. Null – bez sprzężenia.</summary>
+    public string Sprz; public bool SprzOdwr;
+    /// <summary>Położenie zwrotnicy sprzężonej, gdy ta jest w położeniu <paramref name="pos"/>.</summary>
+    public string SprzPos(string pos) => SprzOdwr ? (pos == "+" ? "-" : "+") : pos;
     /// <summary>Prędkość przy jeździe na bok (na ostrze i z ostrza) [km/h]; VProsto – na wprost (0 – bez ograniczenia).</summary>
     public double VBok = 40, VProsto;
     /// <summary>Typ rozjazdu (np. „Rz 60E1-190-1:9”), promień toru zwrotnego [m] i skos (np. „1:9”).</summary>
@@ -619,10 +623,13 @@ public class Station
                 VBok = v.TryGetProperty("vbok", out var vb) && vb.ValueKind == JsonValueKind.Number ? vb.GetDouble()
                      : SwitchDef.Types.FirstOrDefault(t => t.Kind == S(v, "kind")).V is double tv && tv > 0 ? tv : 40,
                 VProsto = v.TryGetProperty("vprosto", out var vp) && vp.ValueKind == JsonValueKind.Number ? vp.GetDouble() : 0,
-                BasicMinus = S(v, "zas") == "-" };
+                BasicMinus = S(v, "zas") == "-", Sprz = S(v, "sprz"), SprzOdwr = v.TryGetProperty("sprzOdwr", out var so) && so.ValueKind == JsonValueKind.True };
             s.Lbl = Przesuniecie(v);
             st.Switches[s.Num] = s; st.Nodes[s.Node].Switch = s.Num;
         }
+        // sprzężenie tylko w parze wzajemnej (obie zwrotnice wskazują siebie)
+        foreach (var s in st.Switches.Values.Where(s => s.Sprz != null && !(st.Switches.TryGetValue(s.Sprz, out var b) && b.Sprz == s.Num && b.SprzOdwr == s.SprzOdwr)).ToList())
+            s.Sprz = null;
         foreach (var p in r.GetProperty("signals").EnumerateObject())
         {
             var v = p.Value;

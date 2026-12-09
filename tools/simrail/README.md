@@ -54,7 +54,9 @@ Widoczna tylko przy zobrazowaniu z mapą gry (`<układ>.simrail.json` obok). Sta
 Topologia gry (`topologia_gry.py`, wołane z `zob_do_suk.py`): ze zrzutu logiki moda (`zrzut_*.json`, pola `sasiedzi` i `obwody`
 elementów fizycznych) – stan `topologia` (zwrotnica po numerze / sąsiedztwie w grze, odcinek między dwiema zwrotnicami z obiektem gry
 z jedną izolacją) i propozycje podziału (`podzial`: punkty i izolacje części) do przyjęcia w edytorze („Przyjmij podziały i izolacje”).
-Pamięć podręczna `<układ>.topologia_gry.json` obok zobrazowania. Edytor przy „Przelicz” podaje `--zrzuty` (katalog danych moda).
+Pamięć podręczna `<układ>.topologia_gry.json` obok zobrazowania (tory stacji do 3 km od obszaru, tory szlaku bez posterunku do 15 km –
+cały szlak między dwiema stacjami obszaru). Edytor przy „Przelicz” podaje `--zrzuty` (katalog danych moda). Szlak narysowany jednym
+torem między zwrotnicami dwóch stacji (szlak wewnętrzny): droga w grze do 15 km, granica stacja/szlak na semaforach wjazdowych.
 
 - **Przelicz (F5)** – zapisuje zobrazowanie i liczy stan od nowa (potrzebny Python 3).
 - Zaznacz element (semafor, tarcza, zwrotnica – także klik w rozjazd) albo tor → pole ID gry z kandydatami (najpierw z konwertera,

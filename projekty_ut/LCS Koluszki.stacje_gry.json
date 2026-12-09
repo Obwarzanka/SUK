@@ -1,7 +1,7 @@
 {
 "opis": "ID obiektu gry → posterunek gry (zrzut logiki moda SimRailMost). Pamięć podręczna zob_do_suk.py – można usunąć.",
-"zrodlo": "zrzut_20261208_064145.json",
-"czas": 1796708512.704268,
+"zrodlo": "zrzut_20261209_212648.json",
+"czas": 1796848016.0464475,
 "stacje": {
 " 2317_lpn_iz12": "Lublin Północny",
 "1057_Gl_A": "Glinnik",
@@ -43516,7 +43516,7 @@
 "t8305": "Sosnowiec Główny",
 "t8306": "Sosnowiec Główny",
 "t8307": "Sosnowiec Południowy",
-"t8308": "Sosnowiec Główny",
+"t8308": "Sosnowiec Południowy",
 "t8309": "Sosnowiec Południowy",
 "t831": "Dąbrowa Górnicza Wschodnia",
 "t8310": "Sosnowiec Główny",

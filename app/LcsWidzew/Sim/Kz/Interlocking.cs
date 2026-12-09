@@ -84,6 +84,8 @@ public partial class KomputerZaleznosci
             if (!Power.NN) why.Add("droga ochronna: wyłączone napięcie nastawcze");
             if (forSetting && SecOcc(L.Switches[num].Sec)) why.Add($"droga ochronna: zwr. {num} – odcinek zajęty");
         }
+        // zwrotnice sprzężone wymagane w niezgodnych położeniach (przebieg, ochrona boczna, droga ochronna)
+        if (SprzezeniaSprzeczne(rt.Sw.Concat(rt.Flank.Where(f => f.Kind == "sw").Select(f => (f.Id, f.Pos))).Concat(rt.OvSw)) is string sk) why.Add(sk);
         // przebiegi sprzeczne i dodatkowe warunki z zależności specjalnych
         foreach (var o in Routes.Values) if (o.Uid != rt.Uid && Sprzeczne(rt, o)) why.Add($"przebieg sprzeczny {o.Id} (zależność specjalna)");
         foreach (var c in rt.Conds)
@@ -134,12 +136,15 @@ public partial class KomputerZaleznosci
     }
 
     /// <summary>Droga ochronna przebiegu: wariant z zależności specjalnej albo (null) z układu – pierwszy odcinek za końcem przebiegu.</summary>
-    static void ChooseOverlap(Route r, ZalOchronna alt, string fromLayout)
+    void ChooseOverlap(Route r, ZalOchronna alt, string fromLayout)
     {
         r.OvSecs.Clear(); r.OvSw.Clear();
         if (r.NoOverlap) { }
         else if (alt != null) { r.OvSecs.AddRange(alt.Odcinki); r.OvSw.AddRange(alt.Zwrotnice.Where(z => z.Length > 1).Select(z => (z[..^1], z[^1..]))); }
         else if (fromLayout != null) r.OvSecs.Add(fromLayout);
+        // zwrotnica sprzężona ze zwrotnicą drogi ochronnej – też w drodze ochronnej
+        foreach (var (num, pos) in r.OvSw.ToList())
+            if (Sprzezona(num, pos) is var (b, bp) && !r.OvSw.Any(x => x.Item1 == b) && !r.Sw.Any(x => x.Num == b)) r.OvSw.Add((b, bp));
         r.Overlap = r.OvSecs.FirstOrDefault();
     }
 
@@ -331,13 +336,42 @@ public partial class KomputerZaleznosci
 
     string FlankOwner(HashSet<string> set, string except) => string.Join(", ", set.Where(u => u != except).Select(u => Routes.TryGetValue(u, out var r) ? r.Id : u));
 
-    void MoveSwitch(string num, string pos, bool byRoute = false)
+    void MoveSwitch(string num, string pos, bool byRoute = false, bool sprz = false)
     {
         var w = Sws[num];
         double time = L.Switches[num].Manual ? Cfg.SwTime * 4 : Cfg.SwTime;
         w.Moving = new MoveInfo { Target = pos, From = w.Pos, Until = T + time, Started = T };
         Efekt(RodzajEfektu.Zwrotnica, num, pos);
-        Log("Zdarzenie", $"Przestawianie do „{pos}”" + (byRoute ? " (przebiegowo)" : ""), "Zwrotnica", num);
+        Log("Zdarzenie", $"Przestawianie do „{pos}”" + (byRoute ? " (przebiegowo)" : "") + (sprz ? " (sprzężona)" : ""), "Zwrotnica", num);
+        // zwrotnica sprzężona: przestawiana razem jednym poleceniem
+        if (!sprz && Sprzezona(num, pos) is var (b, bp) && (Sws[b].Moving?.Target ?? Sws[b].Pos) != bp) MoveSwitch(b, bp, byRoute, true);
+    }
+
+    /// <summary>Zwrotnica sprzężona z <paramref name="num"/> i jej położenie, gdy <paramref name="num"/> jest w <paramref name="pos"/>; null – bez sprzężenia.</summary>
+    (string Num, string Pos)? Sprzezona(string num, string pos) =>
+        L.Switches.TryGetValue(num, out var d) && d.Sprz is string b && Sws.ContainsKey(b) ? (b, d.SprzPos(pos)) : null;
+
+    /// <summary>
+    /// Warunki przestawienia zwrotnicy poleceniem PLUS / MINUS (Ie-20 § 15) – przeszkoda albo null. <paramref name="sprzezona"/> – zwrotnica
+    /// przestawiana razem ze sprzężoną: już w położeniu – bez warunków.
+    /// </summary>
+    string PrzeszkodaPrzestawienia(string k, string pos, bool sprzezona = false)
+    {
+        var w = Sws[k];
+        bool Jest(string n, string p) => Sws[n].Moving == null && Sws[n].Pos == p;
+        if (w.NoData) return "Brak danych o zwrotnicy";
+        if (sprzezona && Jest(k, pos)) return null;
+        if (w.Lock != null) return "Zwrotnica utwierdzona w przebiegu";
+        if (w.Flank.Count > 0) return $"Zwrotnica utwierdzona w ochronie bocznej przebiegu {FlankOwner(w.Flank, null)}";
+        if (w.Ov.Count > 0) return $"Zwrotnica utwierdzona w drodze ochronnej przebiegu {FlankOwner(w.Ov, null)}";
+        if (w.Stopped) return "Zwrotnica zastopowana (Ie-20 §15 ust. 6)";
+        if (w.Local) return "Zwrotnica przekazana do nastawiania lokalnego";
+        if (w.Rozpr) return "Sygnalizowane rozprucie – najpierw KSR po sprawdzeniu w terenie";
+        if (!Power.NN) return "Napięcie nastawcze wyłączone";
+        if (SecOcc(L.Switches[k].Sec)) return "Odcinek zwrotnicowy zajęty – tylko PlusBZ/MinBZ (Ie-20 §15 ust. 3)";
+        if (!sprzezona && Jest(k, pos) && (Sprzezona(k, pos) is not var (b, bp) || Jest(b, bp))) return $"Zwrotnica już w położeniu „{pos}”";
+        if (ZwrotnicaTrzymana(k, pos) is string bsz) return $"Zwrotnica zamknięta blokiem stacyjnym {L.BlokiStacyjne[bsz].Label} (Ie-20 § 19) – najpierw zwrot bloku";
+        return null;
     }
 
     /// <summary>Kontrola praktyki przy sygnale zastępczym (§18 ust. 2, §27 ust. 1).</summary>

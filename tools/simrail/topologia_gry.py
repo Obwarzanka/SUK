@@ -21,8 +21,12 @@ import json, os, glob, re, heapq, collections, math
 TYPY = {"PhysicalTrack": "t", "PhysicalSwitch": "z", "PhysicalSwitchCross": "zk", "PhysicalDerail": "w", "PhysicalCrossing": "p"}
 ZWROTNICE = ("z", "zk")
 OTOCZENIE_M = 3000          # ile metrów toru poza elementami posterunków obszaru trzymać w pamięci podręcznej
-LIMIT_DROGI_M = 6000        # najdłuższa droga w grze między dwiema kotwicami
-WERSJA = 2
+# tory szlaku (w grze bez posterunku) – dalej: szlak między dwiema stacjami obszaru (Gałkówek – Andrzejów, ~8 km) musi być w pamięci
+# w całości, inaczej droga między zwrotnicami obu stacji szła objazdem przez inne stacje albo jej nie było (tor szlaku bez obwodu)
+OTOCZENIE_SZLAKU_M = 15000
+LIMIT_DROGI_M = 6000        # najdłuższe ramię zwrotnicy w grze (sąsiednie zwrotnice, tor szlaku do krawędzi rysunku)
+LIMIT_DROGI_KOTWIC_M = 15000  # najdłuższa droga w grze między dwiema kotwicami (łańcuch rysunku bez zwrotnic – także cały szlak)
+WERSJA = 3
 # prefiks nastawni w ID gry: „z_2020_KPm_3” → „2020_KPm”, „z_B_18” / „B_A” → „B” (Będzin – bez numeru linii)
 _RE_PREF = re.compile(r"^(?:z_)?((?:\d+_)?[A-Za-z]+)_")
 
@@ -149,7 +153,7 @@ def wczytaj(zob_plik, katalogi, ids_gry, nazwy_gry, raport):
         if not ziarno:
             raport.append(f"topologia gry: w {os.path.basename(z)} brak elementów posterunków zobrazowania – bez propozycji z topologii")
             return None
-        # otoczenie: do OTOCZENIE_M po torach od elementów obszaru
+        # otoczenie: do OTOCZENIE_M po torach od elementów obszaru, elementy bez posterunku (tory szlaku) – do OTOCZENIE_SZLAKU_M
         dist = {k: 0.0 for k in ziarno}; q = [(0.0, k) for k in ziarno]
         while q:
             dd, n = heapq.heappop(q)
@@ -157,7 +161,7 @@ def wczytaj(zob_plik, katalogi, ids_gry, nazwy_gry, raport):
             for s in el[n][2]:
                 if s not in el: continue
                 nd = dd + max(el[s][1], 0.1)
-                if nd <= OTOCZENIE_M and nd < dist.get(s, 1e18): dist[s] = nd; heapq.heappush(q, (nd, s))
+                if nd <= (OTOCZENIE_M if el[s][4] else OTOCZENIE_SZLAKU_M) and nd < dist.get(s, 1e18): dist[s] = nd; heapq.heappush(q, (nd, s))
         wyn = {k: el[k] for k in sorted(dist)}
         cache = {"opis": "Topologia gry (zrzut logiki moda SimRailMost): element fizyczny → [typ, długość m, sąsiedzi, obwody, posterunek]. "
                          "Pamięć podręczna zob_do_suk.py – można usunąć.",
@@ -302,19 +306,24 @@ def dopasuj(T, o, m_el, m_odc, bez_el, bez_odc):
                 if len(inc[wb]) == 1 and wb not in zw_rys: widziane.add(klucz); szlaki.append((wa, za, wb, segs))
                 continue
             widziane.add(klucz)
-            droga = T.droga(za, kotw[wb])
+            droga = T.droga(za, kotw[wb], LIMIT_DROGI_KOTWIC_M)
             if not droga: continue
             uzyte_ramiona[droga[0]].add(droga[1]); uzyte_ramiona[droga[-1]].add(droga[-2])
             ob, Lg = T.obwody_drogi(droga)
             if not ob or Lg <= 0: continue
             dl = [dl_seg(x) for x, _ in segs]; Lr = sum(dl)
             if Lr <= 0: continue
-            skale.append(Lr / Lg)
+            # szlak między dwiema stacjami narysowany jednym łańcuchem: proporcja osobno w głowicach i na szlaku (semafory wjazdowe)
+            mapuj = _mapa_szlaku(T, droga, ob, Lg, segs, dl, Lr, na)
+            if mapuj: rap.append(f"topologia: szlak między {za} i {kotw[wb]} – granice stacja/szlak na semaforach wjazdowych")
+            else:
+                skale.append(Lr / Lg)
+                mapuj = lambda g, Lg=Lg, Lr=Lr: g / Lg * Lr
             # obwody krótsze na rysunku niż pół kroku siatki (np. własny obwód zwrotnicy końcowej) – pominięte, sąsiedni zajmuje ich miejsce
-            ob = [x for x in ob if (x[2] - x[1]) / Lg * Lr >= 4] or ob[:1]
+            ob = [x for x in ob if mapuj(x[2]) - mapuj(x[1]) >= 4] or ob[:1]
             ob = [x for i, x in enumerate(ob) if i == 0 or x[0] != ob[i - 1][0]]
             # granice obwodów na łańcuchu [0, Lr] (jednostki rysunku)
-            gr = [b / Lg * Lr for _, _, b in ob[:-1]]
+            gr = [mapuj(b) for _, _, b in ob[:-1]]
             gr = _dosun(gr, segs, dl, Lr, S, W, na, inc)
             if gr is None: sprz += 1; continue
             # obwody każdego odcinka łańcucha
@@ -589,6 +598,43 @@ def _szlaki(T, szlaki, kotw, uzyte, S, W, na, inc, m_odc, bez_odc, dl_seg, odc_w
 KARA_SYMBOLU = {"przerwa": 4.0, "semafor": 2.5, "tarcza": 2.0, "wykolejnica": 1.0, "pk": 0.3, "powtarzacz": 0.2}
 KARA_GRANICY = 2.0          # granica z gry bez symbolu (np. styk przy zwrotnicy) – tyle co odchyłka 2 kroków
 KROK_DOP = 16.0
+
+
+def _mapa_szlaku(T, droga, ob, Lg, segs, dl, Lr, na):
+    """
+    Łańcuch między kotwicami, który jest szlakiem między dwiema stacjami (szlak wewnętrzny, np. Gałkówek – Andrzejów, ~8 km na kilkuset
+    jednostkach rysunku, głowice narysowane szeroko): sama proporcja długości stawiała granicę stacja/szlak daleko od semafora wjazdowego.
+    W grze obwody szlaku leżą głównie na torach bez posterunku, obwody stacji – na torach posterunku; granica między nimi to miejsce
+    semafora wjazdowego. Punkty zaczepienia: początek pierwszego i koniec ostatniego obwodu szlaku ↔ semafor wjazdowy zwrócony do stacji
+    na początku łańcucha (najdalszy od niej) i do stacji na końcu (najdalszy od niej). Wynik: funkcja metry gry → jednostki rysunku
+    (odcinkami liniowa) albo None (łańcuch nie jest szlakiem, brak semafora albo kolejność się nie zgadza).
+    """
+    # obwód → długość na torach bez posterunku / z posterunkiem (końcowe zwrotnice połową, jak w obwody_drogi)
+    bez, z = collections.Counter(), collections.Counter()
+    for i, n in enumerate(droga):
+        o_ = T.obw(n)
+        if not o_: continue
+        L = max(T.dl(n), 0.1) / (2 if i in (0, len(droga) - 1) else 1) / len(o_)
+        for x in o_: (z if T.el[n][4] else bez)[x] += L
+    szl = [i for i, (o_, _, _) in enumerate(ob) if bez[o_] > z[o_]]
+    if not szl or szl[0] == 0 or szl[-1] == len(ob) - 1: return None          # bez stacji po obu stronach – nie szlak między stacjami
+    gA, gB = ob[szl[0]][1], ob[szl[-1]][2]
+    # semafory wjazdowe na łańcuchu: położenie od początku, zwrócony do początku (stacji kotwicy początkowej) czy do końca
+    sem, poz = [], 0.0
+    for (x, kier), L in zip(segs, dl):
+        for e in na.get(x, []):
+            if e["typ"] == "semafor" and (e.get("styl") or "").startswith("wjazdowy"):
+                t = min(max(e.get("t", 0.0), 0.0), 1.0)
+                sem.append((poz + (t if kier == 1 else 1 - t) * L, e.get("kier", 1) == -kier))
+        poz += L
+    pA = max((p for p, do_pocz in sem if do_pocz), default=None)
+    pB = min((p for p, do_pocz in sem if not do_pocz), default=None)
+    if pA is None or pB is None or not (0 < pA < pB < Lr) or not (0 < gA < gB < Lg): return None
+    xs, ys = [0.0, gA, gB, Lg], [0.0, pA, pB, Lr]
+    def mapuj(g):
+        for i in range(3):
+            if g <= xs[i + 1] or i == 2: return ys[i] + (ys[i + 1] - ys[i]) * (g - xs[i]) / (xs[i + 1] - xs[i])
+    return mapuj
 
 
 def _dosun(gr, segs, dl, Lr, S, W, na, inc):

@@ -1,38 +1,48 @@
 Elementy zobrazowania bez obiektu gry (nie będą sterowane/pokazywane z SimRail):
-Mikołajów: odcinek toru 931f7832 [552, 560]–[440, 560] – bez obwodu gry (bez zajętości)
 Mikołajów: odcinek toru e64e565f [520, 368]–[392, 368] – bez obwodu gry (bez zajętości)
 Mikołajów: odcinek toru 918735fa [136, 688]–[0, 688] – bez obwodu gry (bez zajętości)
-Łódź Widzew: semafor „A” (id c19e03d9) – numer niejednoznaczny: ['1803_ko_a', '2422_LA_A', '2427_LD_A', '2437_LM_A', '2457_LW_A', '2628_Mi_A', '3928_Sl_A', '5377_ZP_A', '924_G_A']
-Łódź Widzew: powtarzacz „ISpA” (id 869887eb) – numer niejednoznaczny: ['2437_LM_ISpA', '5377_ZP_ISpA']
-Łódź Widzew: powtarzacz „ToA” (id c4fdf51e) – numer niejednoznaczny: ['2427_LD_ToA', '2437_LM_ToA', '2457_LW_ToA', '3928_Sl_ToA', '5377_ZP_ToA']
-Łódź Widzew: zwrotnica „1” (id 661f130f) – numer niejednoznaczny: ['z1714', 'z1844', 'z1866', 'z1874', 'z1903', 'z1909', 'z2005', 'z2057', 'z2155', 'z2186', 'z2203', 'z3074']
-Łódź Widzew: semafor „C” (id e89c5719) – numer niejednoznaczny: ['2427_LD_C', '2437_LM_C', '2439_LOA_C', '2628_Mi_C', '3928_Sl_C', '5377_ZP_C', '924_G_C']
-Łódź Widzew: powtarzacz „ToC” (id 71393400) – numer niejednoznaczny: ['2427_LD_ToC', '3928_Sl_ToC', '5377_ZP_ToC', '924_G_ToC']
-Łódź Widzew: semafor „B” (id 0bf95c17) – numer niejednoznaczny: ['1803_ko_b', '2422_LA_B', '2427_LD_B', '2628_Mi_B', '3928_Sl_B', '5377_ZP_B', '924_G_B']
-Łódź Widzew: semafor „A” (id 46f78405) – numer niejednoznaczny: ['1803_ko_a', '2422_LA_A', '2427_LD_A', '2437_LM_A', '2457_LW_A', '2628_Mi_A', '3928_Sl_A', '5377_ZP_A', '924_G_A']
-Łódź Widzew: powtarzacz „ToA” (id 9743f7d9) – numer niejednoznaczny: ['2427_LD_ToA', '2437_LM_ToA', '2457_LW_ToA', '3928_Sl_ToA', '5377_ZP_ToA']
+Łódź Widzew: powtarzacz „ISpA” (id be0b2b26) – numer niejednoznaczny: ['2437_LM_ISpA', '5377_ZP_ISpA']
+Łódź Widzew: powtarzacz „ToA” (id 11aad858) – numer niejednoznaczny: ['2427_LD_ToA', '2437_LM_ToA', '2457_LW_ToA', '3928_Sl_ToA', '5377_ZP_ToA']
+Łódź Widzew: powtarzacz „ToC” (id aba91c92) – numer niejednoznaczny: ['2427_LD_ToC', '3928_Sl_ToC', '5377_ZP_ToC', '924_G_ToC']
+Łódź Widzew: semafor „B” (id 3c58bb7a) – numer niejednoznaczny: ['1803_ko_b', '2422_LA_B', '2427_LD_B', '2628_Mi_B', '3928_Sl_B', '5377_ZP_B', '924_G_B']
+Łódź Widzew: powtarzacz „ToA” (id 94f108b4) – numer niejednoznaczny: ['2427_LD_ToA', '2437_LM_ToA', '2457_LW_ToA', '3928_Sl_ToA', '5377_ZP_ToA']
 Łódź Widzew: odcinek toru 215381e6 [1896, 1040]–[1880, 1040] – bez obwodu gry (bez zajętości)
-Łódź Widzew: odcinek toru d0dcbada [864, 136]–[1352, 136] – bez obwodu gry (bez zajętości)
-Łódź Widzew: odcinek toru d652380a [936, 1136]–[432, 1136] – bez obwodu gry (bez zajętości)
-Łódź Widzew: odcinek toru 325b716f [16, 1136]–[432, 1136] – bez obwodu gry (bez zajętości)
-Łódź Widzew: odcinek toru c36743a1 [432, 1136]–[424, 1144] – bez obwodu gry (bez zajętości)
-Łódź Widzew: odcinek toru 1a1680e0 [424, 1144]–[424, 1224] – bez obwodu gry (bez zajętości)
-Łódź Widzew: odcinek toru def68835 [416, 1232]–[424, 1224] – bez obwodu gry (bez zajętości)
+Łódź Olechów Łoc: semafor „(bez numeru)” (id 91fb1fd8) – brak obiektu gry o tym numerze
+Łódź Olechów Łoc: semafor „(bez numeru)” (id 01b4726f) – brak obiektu gry o tym numerze
 Łódź Olechów Łoc: odcinek toru 807ac87f [512, 560]–[600, 560] – bez obwodu gry (bez zajętości)
-Łódź Olechów Łoc: odcinek toru 9b8eaa83 [320, 464]–[40, 464] – bez obwodu gry (bez zajętości)
-Łódź Olechów Łoc: odcinek toru 1a056dcc [536, 848]–[728, 848] – bez obwodu gry (bez zajętości)
-Łódź Olechów Łoc: odcinek toru bcad939e [536, 752]–[728, 752] – bez obwodu gry (bez zajętości)
-ŁK Lewa: pk „(bez numeru)” (id 69ce038f) – brak obiektu gry o tym numerze
-ŁK Lewa: pk „(bez numeru)” (id ec7a7f8d) – brak obiektu gry o tym numerze
-ŁK Lewa: pk „(bez numeru)” (id 7528581e) – brak obiektu gry o tym numerze
-ŁK Lewa: pk „(bez numeru)” (id 12bfe83f) – brak obiektu gry o tym numerze
-ŁK Lewa: pk „(bez numeru)” (id 9b502e5f) – brak obiektu gry o tym numerze
-ŁK Lewa: pk „(bez numeru)” (id e7d9adb6) – brak obiektu gry o tym numerze
-ŁK Lewa: pk „(bez numeru)” (id d44df705) – brak obiektu gry o tym numerze
-ŁK Lewa: pk „(bez numeru)” (id 4ffc72a8) – brak obiektu gry o tym numerze
-ŁK Lewa: pk „(bez numeru)” (id 6ebb3fb3) – brak obiektu gry o tym numerze
-ŁK Lewa: pk „(bez numeru)” (id 002409a5) – brak obiektu gry o tym numerze
-ŁK Lewa: odcinek toru fb391932 [1600, 464]–[1896, 464] – bez obwodu gry (bez zajętości)
+Łódź Olechów Łoc: odcinek toru d269717e [1064, 656]–[1024, 656] – bez obwodu gry (bez zajętości)
+Łódź Olechów Łoc: odcinek toru 0c23af0b [1024, 656]–[1016, 664] – bez obwodu gry (bez zajętości)
+Łódź Olechów Łoc: odcinek toru f0ea0fbb [1016, 664]–[1016, 848] – bez obwodu gry (bez zajętości)
+Łódź Olechów Łoc: odcinek toru 7b5a135c [1016, 848]–[1008, 856] – bez obwodu gry (bez zajętości)
+Łódź Olechów Łoc: odcinek toru bde45747 [1008, 856]–[760, 856] – bez obwodu gry (bez zajętości)
+Łódź Olechów Łoc: odcinek toru 7fd2fcd1 [760, 856]–[664, 856] – bez obwodu gry (bez zajętości)
+Łódź Olechów Łoc: odcinek toru 3ab006ac [664, 856]–[584, 856] – bez obwodu gry (bez zajętości)
+Łódź Olechów Łoc: odcinek toru 9c3a9964 [592, 760]–[680, 760] – bez obwodu gry (bez zajętości)
+Łódź Olechów Łoc: odcinek toru b1f9e560 [680, 760]–[744, 760] – bez obwodu gry (bez zajętości)
+Łódź Olechów Łoc: odcinek toru 9980cec0 [744, 760]–[928, 760] – bez obwodu gry (bez zajętości)
+Łódź Olechów Łoc: odcinek toru 0a45f430 [928, 760]–[936, 752] – bez obwodu gry (bez zajętości)
+Łódź Olechów Łoc: odcinek toru 435d2f5d [936, 752]–[936, 568] – bez obwodu gry (bez zajętości)
+Łódź Olechów Łoc: odcinek toru 343912c8 [936, 568]–[944, 560] – bez obwodu gry (bez zajętości)
+Łódź Olechów Łoc: odcinek toru e5d2e182 [944, 560]–[1016, 560] – bez obwodu gry (bez zajętości)
+Łódź Olechów Łoc: odcinek toru 9f1bd098 [664, 856]–[672, 848] – bez obwodu gry (bez zajętości)
+Łódź Olechów Łoc: odcinek toru 9648243a [672, 848]–[672, 768] – bez obwodu gry (bez zajętości)
+Łódź Olechów Łoc: odcinek toru ddfbd401 [672, 768]–[680, 760] – bez obwodu gry (bez zajętości)
+Łódź Olechów Łoc: odcinek toru 2c3fcb1a [744, 760]–[752, 768] – bez obwodu gry (bez zajętości)
+Łódź Olechów Łoc: odcinek toru 11191e6d [752, 768]–[752, 848] – bez obwodu gry (bez zajętości)
+Łódź Olechów Łoc: odcinek toru fbde4da0 [752, 848]–[760, 856] – bez obwodu gry (bez zajętości)
+Łódź Olechów Łoc: odcinek toru d1d70254 [584, 856]–[400, 856] – bez obwodu gry (bez zajętości)
+Łódź Olechów Łoc: odcinek toru 622fe65f [592, 760]–[400, 760] – bez obwodu gry (bez zajętości)
+Łodź Kaliska L: pk „(bez numeru)” (id 69ce038f) – brak obiektu gry o tym numerze
+Łodź Kaliska L: pk „(bez numeru)” (id ec7a7f8d) – brak obiektu gry o tym numerze
+Łodź Kaliska L: pk „(bez numeru)” (id 7528581e) – brak obiektu gry o tym numerze
+Łodź Kaliska L: pk „(bez numeru)” (id 12bfe83f) – brak obiektu gry o tym numerze
+Łodź Kaliska L: pk „(bez numeru)” (id 9b502e5f) – brak obiektu gry o tym numerze
+Łodź Kaliska L: pk „(bez numeru)” (id e7d9adb6) – brak obiektu gry o tym numerze
+Łodź Kaliska L: pk „(bez numeru)” (id d44df705) – brak obiektu gry o tym numerze
+Łodź Kaliska L: pk „(bez numeru)” (id 4ffc72a8) – brak obiektu gry o tym numerze
+Łodź Kaliska L: pk „(bez numeru)” (id 6ebb3fb3) – brak obiektu gry o tym numerze
+Łodź Kaliska L: pk „(bez numeru)” (id 002409a5) – brak obiektu gry o tym numerze
+Łodź Kaliska L: odcinek toru fb391932 [1600, 464]–[1896, 464] – bez obwodu gry (bez zajętości)
 Gałkówek: odcinek toru 866d3766 [1912, 912]–[1896, 912] – bez obwodu gry (bez zajętości)
 Gałkówek: odcinek toru f1f30a7f [976, 880]–[1536, 880] – bez obwodu gry (bez zajętości)
 Gałkówek: odcinek toru 5c8804a5 [960, 784]–[1520, 784] – bez obwodu gry (bez zajętości)
@@ -42,5 +52,3 @@ Słotwiny: odcinek toru 564e6b55 [1552, 272]–[1624, 272] – bez obwodu gry (b
 Słotwiny: odcinek toru f77927ec [1568, 208]–[1624, 208] – bez obwodu gry (bez zajętości)
 Słotwiny: odcinek toru 44707a61 [736, 912]–[680, 912] – bez obwodu gry (bez zajętości)
 Koluszki: pk „61k” (id fcb8b7bb) – brak obiektu gry o tym numerze
-Koluszki: powtarzacz „WJ” (id f3b45470) – numer niejednoznaczny: ['1803_KO_M', '1803_KO_N', '1803_KO_R1', '1803_KO_R2', '1803_KO_T', '2422_LA_A', '2422_LA_B', '2439_LOC_Z1', '2439_LOC_Z2', '2457_LW_C1', '2457_LW_C2', '2457_LW_V', '2457_LW_Vbl', '2457_LW_W', '2457_LW_Wbl', '2463_LZ_W', '2463_LZ_X', '2628_Mi_A', '2628_Mi_B', '3577_Rt_A', '3577_Rt_B', '3577_Rt_C', '3577_Rt_D', '3928_Sl_B', '3928_sl_c', '5377_ZP_A', '5377_ZP_B', '5377_ZP_U', '5377_zp_w', '924_g_s', '924_g_t']
-Koluszki: powtarzacz „WY” (id d07ac6f7) – numer niejednoznaczny: ['1803_KO_Mbl', '1803_KO_Nbl', '1803_KO_R1bl', '1803_KO_R2bl', '1803_KO_Tbl', '2422_LA_Abl', '2422_LA_Bbl', '2439_LOC_Z1bl', '2439_LOC_Z2bl', '2457_LW_C1bl', '2457_LW_C2bl', '2463_LZ_Wbl', '2463_LZ_Xbl', '2628_Mi_Abl', '2628_Mi_Bbl', '3577_Rt_Abl', '3577_Rt_Bbl', '3577_Rt_Cbl', '3577_Rt_Dbl', '3928_Sl_Bbl', '3928_sl_cbl', '5377_ZP_Abl', '5377_ZP_Bbl', '5377_ZP_Ubl', '5377_zp_wbl', '924_g_sbl', '924_g_tbl']

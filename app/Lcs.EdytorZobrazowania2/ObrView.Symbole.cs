@@ -489,6 +489,9 @@ public partial class ObrView
         if (ObrSymbole.Pozycja(Obraz ?? new ObrObraz(), el) is not var (x, y, ux, _)) return;
         int d = ux < 0 ? -1 : 1;
         var info = PowtorzenieInfo?.Invoke(el.Powtarza);
+        // stacja z gry: przypięte do obiektu gry (rodzaj „syg”) – pusty trójkąt jak powtórzenie sygnalizatora
+        if (info == null && string.IsNullOrEmpty(el.Powtarza) && Obraz != null && ObrSymbole.PowtorzenieZGry?.Invoke(Obraz.Id, el.Id) == true)
+            info = (ObrPowtorzenia.Sygnalizator, null, null);
         if (el.Na != null && c != Ghost) dc.DrawRectangle(PulpitSymbole.Bg, null, new Rect(x - 9, y - 4, 18, 8));     // przerwa w torze pod symbolem
         var bg = PulpitSymbole.Bg;
         void Znak(string t, double size)

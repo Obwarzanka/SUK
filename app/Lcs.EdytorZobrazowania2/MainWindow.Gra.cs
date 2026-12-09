@@ -60,7 +60,7 @@ public partial class MainWindow
     string OpisGra(string rodzaj, string id) =>
         rodzaj == ObrMapaGry.Odcinki ? $"odcinek {id}" : ObrSprawdz.Opis(Obraz, id);
 
-    void RefreshGra()
+    internal void RefreshGra()
     {
         GraPanel.Children.Clear();
         graZbudowana = true;
@@ -421,21 +421,43 @@ public partial class MainWindow
     /// </summary>
     void BlokadyGra()
     {
+        // opis szlaku ze wszystkich obrazów: strzałka blokady przypięta do „…bl” albo semafor przypięty do ID bez „bl” (np. 3928_Sl_Abl ↔ semafor 3928_Sl_A)
+        var nazwy = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var strzalki = new List<string>();
+        foreach (var o in Doc?.P.Obrazy ?? new())
+            foreach (var e in o.Elementy)
+            {
+                if (MapaGry.Gra(o.Id, ObrMapaGry.Elementy, e.Id) is not string g || g.Length == 0 || g == ObrMapaGry.Bez) continue;
+                var opis = e.Opisy.FirstOrDefault(d => !string.IsNullOrWhiteSpace(d.Tekst))?.Tekst?.Trim() ?? "";
+                if (e.Typ == ObrSymbole.StrzalkaBlokady) { nazwy[g] = $"{o.Nazwa} – strzałka{(opis.Length > 0 ? " " + opis : "")}"; strzalki.Add(g); }
+                else if (e.Typ == ObrSymbole.Semafor && !nazwy.ContainsKey(g + "bl")) nazwy[g + "bl"] = $"{o.Nazwa} – semafor {(opis.Length > 0 ? opis : g)}";
+            }
+        // wpisy mapy (z pulpitu EBI gry albo wybrane tu) i strzałki przypięte ręcznie do blokady bez wpisu – pulpit Domino (Będzin)
+        // nie daje typów blokad, więc bez tego nie było jak wybrać typu (uwaga właściciela 2026-12-09)
         var bl = MapaGry.Blokady();
+        foreach (var g in strzalki.Distinct(StringComparer.OrdinalIgnoreCase))
+            if (!bl.Any(b => string.Equals(b.Gra, g, StringComparison.OrdinalIgnoreCase))) bl.Add((g, ""));
         GraPanel.Children.Add(new TextBlock { Text = $"Blokady liniowe ({bl.Count})", FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 12, 0, 4) });
-        if (bl.Count == 0) { GraPanel.Children.Add(Note("Mapa nie ma typów blokad (pole „blokady”) – szlaki będą SBL dwukierunkowe.")); return; }
+        if (bl.Count == 0) { GraPanel.Children.Add(Note("Mapa nie ma typów blokad (pole „blokady”) ani przypiętych strzałek blokady – szlaki będą SBL dwukierunkowe. Przypnij strzałkę blokady (Właściwości → Obiekt SimRail), a pojawi się tu wybór typu.")); return; }
         GraPanel.Children.Add(Note("Typ szlaku na pulpicie SUK. Wpis z gry (SHL, Eac, Eap…) albo wybrany tu typ – zapisuje się od razu, pulpit po „posterunek uruchom”."));
-        var nazwy = Obraz?.Elementy.Where(e => e.Typ == ObrSymbole.StrzalkaBlokady && MapaGry.Gra(Obraz.Id, ObrMapaGry.Elementy, e.Id) is string)
-                        .ToDictionary(e => MapaGry.Gra(Obraz.Id, ObrMapaGry.Elementy, e.Id), e => e.Opisy.FirstOrDefault(d => !string.IsNullOrWhiteSpace(d.Tekst))?.Tekst ?? "",
-                                      StringComparer.OrdinalIgnoreCase) ?? new();
-        foreach (var (gra, wpis) in bl)
+        string Opis(string gra)
         {
-            var row = new DockPanel { Margin = new Thickness(0, 1, 0, 1) };
-            var cb = new ComboBox { Width = 270, ToolTip = $"Typ blokady {gra} na pulpicie SUK" };
+            if (nazwy.TryGetValue(gra, out var n)) return n;
+            // nieprzypięte: z ID gry – posterunek_semafor + „bl”
+            var cz = gra.Split('_');
+            return cz.Length >= 3 && cz[^1].EndsWith("bl", StringComparison.OrdinalIgnoreCase)
+                ? $"(nieprzypięte) posterunek {cz[^2]}, semafor {cz[^1][..^2]}" : "(nieprzypięte)";
+        }
+        foreach (var (gra, wpis) in bl.OrderBy(b => nazwy.ContainsKey(b.Gra) ? 0 : 1).ThenBy(b => Opis(b.Gra), StringComparer.CurrentCulture))
+        {
+            // nazwa szlaku nad listą typu (wcześniej obok – lista 270 px zabierała cały wiersz i nazwy nie było widać)
+            var row = new StackPanel { Margin = new Thickness(0, 3, 0, 3) };
+            var cb = new ComboBox { ToolTip = $"Typ blokady {gra} na pulpicie SUK" };
             foreach (var (kod, nazwa) in ObrMapaGry.TypyBlokadSuk) cb.Items.Add(new ComboBoxItem { Content = nazwa, Tag = kod });
             var suk = ObrMapaGry.TypSuk(wpis);
             cb.SelectedItem = cb.Items.OfType<ComboBoxItem>().First(i => (string)i.Tag == suk);
-            bool zGry = !ObrMapaGry.TypyBlokadSuk.Any(t => t.Kod == wpis.Trim().ToLowerInvariant());
+            bool bezWpisu = string.IsNullOrWhiteSpace(wpis);
+            bool zGry = !bezWpisu && !ObrMapaGry.TypyBlokadSuk.Any(t => t.Kod == wpis.Trim().ToLowerInvariant());
             bool nieznany = zGry && !new[] { "shl", "eac", "ea", "e", "cbl2010", "eap", "c", "ctz", "tel" }.Contains(wpis.Trim().ToLowerInvariant());
             cb.SelectionChanged += (s, e) =>
             {
@@ -444,11 +466,11 @@ public partial class MainWindow
                 try { ZapiszMape(); Message($"Blokada {gra}: {it.Content} (zapisane w {Path.GetFileName(MapaGry.Plik)}; pulpit – posterunek uruchom)"); }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Message("Nie można zapisać mapy gry: " + ex.Message); }
             };
-            DockPanel.SetDock(cb, System.Windows.Controls.Dock.Right); row.Children.Add(cb);
-            var n = nazwy.GetValueOrDefault(gra);
-            row.Children.Add(new TextBlock { Text = $"{(string.IsNullOrEmpty(n) ? "" : n + "  ")}{gra}" + (zGry ? $"  (gra: {(nieznany ? "nieznany" : wpis)})" : ""),
-                                             VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis,
-                                             Foreground = nieznany ? BladFg : Brushes.Black, ToolTip = wpis });
+            row.Children.Add(new TextBlock { Text = Opis(gra), TextWrapping = TextWrapping.Wrap, FontWeight = FontWeights.SemiBold,
+                                             Foreground = nieznany ? BladFg : Brushes.Black });
+            row.Children.Add(new TextBlock { Text = gra + (bezWpisu ? "   typ niewybrany – na pulpicie SBL" : zGry ? $"   gra: {(nieznany ? "nieznany typ " + wpis : wpis)}" : "   typ wybrany ręcznie"),
+                                             FontSize = 11, Foreground = Brushes.DimGray, TextWrapping = TextWrapping.Wrap });
+            row.Children.Add(cb);
             GraPanel.Children.Add(row);
         }
     }
