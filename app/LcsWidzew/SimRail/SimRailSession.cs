@@ -813,7 +813,6 @@ public sealed class SimRailSession : ILcsSession, IDisposable
     {
         var blokady = new Dictionary<string, SimRailOdbiornik.Obiekt>(StringComparer.OrdinalIgnoreCase);
         foreach (var o in obiekty) if (o.Lb >= 0) blokady[o.Nazwa] = o;
-        if (blokady.Count == 0) return;
         var nazwy = new HashSet<string>(blokady.Keys, StringComparer.OrdinalIgnoreCase);
         foreach (var b in L.Blocks.Values)
         {
@@ -822,7 +821,13 @@ public sealed class SimRailSession : ILcsSession, IDisposable
             int e = 0; string ng = null; SimRailOdbiornik.Obiekt o = null;
             for (int k = 0; k < (b.Internal ? Math.Min(2, b.Ends.Count) : 1) && o == null; k++)
                 if ((ng = BlokadaGryKonca(b, k, nazwy)) != null && blokady.TryGetValue(ng, out o)) e = k;
-            if (o == null) continue;
+            // gra nie podała stanu blokady tego szlaku – „brak danych” (biała strzałka), a nie stan neutralny z zieloną kreską
+            // (Łazy Łc 2026-12-11: LC_Ybl, LC_Zbl, LC_W1bl … bez stanu wyglądały jak blokady w stanie zasadniczym)
+            if (o == null)
+            {
+                if (!b.NoBlock) { bi.NoData = true; bi.Info = $"gra: brak stanu blokady {BlokadaGryOczekiwana(b) ?? "(brak semafora wjazdowego w mapie)"}"; }
+                continue;
+            }
             int lb = o.Lb, outw = b.Ends[e].Outward, inny = b.Ends.Count > 1 ? 1 - e : 1;
             if (o.GrotBlokady is int grot)
             {
@@ -857,6 +862,16 @@ public sealed class SimRailSession : ILcsSession, IDisposable
     }
 
     readonly Dictionary<string, string> grotBlokady = new(StringComparer.Ordinal);
+
+    /// <summary>Nazwa blokady gry, której stanu pulpit oczekuje dla szlaku (do opisu braku danych).</summary>
+    string BlokadaGryOczekiwana(BlockDef b)
+    {
+        if (blokadaGry.TryGetValue(b.Id, out var n)) return n;
+        if (doSimRail.GetValueOrDefault(b.Id)?.FirstOrDefault() is { } m) return m;
+        foreach (var en in b.Ends)
+            if (en.EntrySig != null && doSimRail.TryGetValue(en.EntrySig, out var sygn) && sygn.Count > 0) return sygn[0] + "bl";
+        return null;
+    }
 
     /// <summary>
     /// Blokada typu C z gry – koniec 0 to ta stacja. HIPOTEZY do sprawdzenia na żywej grze (Łazy, tory 4 i 6):

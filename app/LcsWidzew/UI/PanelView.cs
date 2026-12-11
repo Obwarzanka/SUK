@@ -371,7 +371,7 @@ public partial class PanelView : FrameworkElement
                           + (b.SemiAuto && bs.Pwl.Length > e && bs.Pwl[e] ? ", Pwl – po wyprawieniu pociągu daj Po" : "")
                           + (b.SemiAuto && bs.AwaitEnd == e ? (bs.KoReady.Length > e && bs.KoReady[e] ? ", wjazd stwierdzony – można dać Ko" : bs.DKo.Length > e && bs.DKo[e] ? ", dKo – przygotowany wjazd na Sz / rozkaz" : ", oczekuje na Ko") : "")
                           + (bs.Info != null ? $" [{bs.Info}]" : "");
-                return $"Szlak {id} – {b.TypeName} (LK{b.Line}, tor {b.Tor}, {b.Nbr}): {(b.NoBlock ? "bez blokady" : bs.Dir == 0 ? "stan neutralny" : bs.Dir == b.Ends[e].Outward ? "kierunek WYJAZD" : "kierunek PRZYJAZD")}{req}{(bs.AwaitEnd != null ? ", ZABLOKOWANY – brak bloku końcowego" : "")}{(bs.StopEnd[e] ? ", wyjazd zamknięty" : "")}   ·  LPM: koniec przebiegu albo polecenia w panelu";
+                return $"Szlak {id} – {b.TypeName} (LK{b.Line}, tor {b.Tor}, {b.Nbr}): {(b.NoBlock ? "bez blokady" : bs.NoData ? "brak danych" + (bs.Info?.StartsWith("gra", StringComparison.Ordinal) == true ? " – " + bs.Info : "") : bs.Dir == 0 ? "stan neutralny" : bs.Dir == b.Ends[e].Outward ? "kierunek WYJAZD" : "kierunek PRZYJAZD")}{req}{(bs.AwaitEnd != null ? ", ZABLOKOWANY – brak bloku końcowego" : "")}{(bs.StopEnd[e] ? ", wyjazd zamknięty" : "")}   ·  LPM: koniec przebiegu albo polecenia w panelu";
             }
             case "bst": return OpisBlokuStacyjnego(id);
             case "te": return $"Znacznik końca przebiegu manewrowego {Station.Lbl(id)}";
@@ -610,7 +610,7 @@ public partial class PanelView : FrameworkElement
     /// Zielona kreska nad strzałką: szlak wolny i nie nastawiono przebiegu na ten szlak. Blokada ze stanem z SimRail (Info „gra …”)
     /// – jak na pulpicie gry: kreska tylko przy ustawionym kierunku, w stanie neutralnym brak.
     /// </summary>
-    bool FreeBar(BlockDef b) => !b.NoBlock && !Ind.NoLink && !b.SecsWE.Any(Ind.SecOcc) && !Ind.Routes.Values.Any(r => r.End == b.Id) && Ind.Blocks[b.Id].AwaitEnd == null
+    bool FreeBar(BlockDef b) => !b.NoBlock && !Ind.NoLink && !Ind.Blocks[b.Id].NoData &&!b.SecsWE.Any(Ind.SecOcc) && !Ind.Routes.Values.Any(r => r.End == b.Id) && Ind.Blocks[b.Id].AwaitEnd == null
                                 && !(Ind.Blocks[b.Id].Dir == 0 && Ind.Blocks[b.Id].Info?.StartsWith("gra ", StringComparison.Ordinal) == true);
 
     bool BlinkOn => (Environment.TickCount64 / 500) % 2 == 0;
