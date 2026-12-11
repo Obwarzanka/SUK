@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Pulpit kostkowy JZH-111 (IZH-111): model kostek, zależności przekaźnikowe (logika modułów), rysowanie i okno pulpitu.
+       Wspólne dla EdytorJZH (zobrazowanie) i PulpitJZH (uruchamianie). Opis: PLAN_JZH111.md. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>Lcs.Jzh</RootNamespace>
+    <AssemblyName>Lcs.Jzh</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- stacja testowa (propozycja do testów, nie układ rzeczywisty) -->
+    <None Update="Testy\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

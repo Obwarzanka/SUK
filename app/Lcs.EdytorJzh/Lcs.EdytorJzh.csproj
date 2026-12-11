@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>Lcs.EdytorJzh</RootNamespace>
+    <AssemblyName>EdytorJZH</AssemblyName>
+    <AssemblyTitle>Edytor zobrazowania JZH-111</AssemblyTitle>
+    <Product>Edytor zobrazowania JZH-111</Product>
+    <Version>0.1.0</Version>
+    <StartupObject>Lcs.EdytorJzh.Program</StartupObject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Lcs.Jzh\Lcs.Jzh.csproj" />
+  </ItemGroup>
+
+</Project>

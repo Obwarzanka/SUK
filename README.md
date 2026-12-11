@@ -622,6 +622,18 @@ Siatka, prowadnice i strefy są tylko w edytorze – nie trafiają na pulpit. Te
 - TW: tory 1–4, łączniki 1/2, 3/4, 5/6, 7/8, 9/10, 11/12, przejazd kat. C, perony.
 - „Sprawdź” – bez uwag w UT i na obu obrazach. Rozkład testowy `lcs_testowe.rozklad.json` (pociągi przez obie stacje, ŁKA 90501 na torze 3 TG, lokomotywa SM42 na bocznicy 6). Nazwy są przykładowe. Uruchomienie: `uruchom.bat --station app\LcsWidzew\Data\projekty\lcs_testowe.json`. Dwóch dyżurnych: jeden prowadzi serwer, drugi łączy się i przejmuje obszar drugiej stacji (rozdział „Gra wieloosobowa”) – na tym układzie przez sieć jeszcze nie sprawdzone.
 
+## Pulpit JZH-111 (EdytorJZH, PulpitJZH)
+
+Osobna gałąź SUK dla przekaźnikowych urządzeń stacyjnych JZH-111 (IZH-111) z pulpitem kostkowym. Plan, źródła i domysły: `PLAN_JZH111.md`.
+
+- **EdytorJZH** (`uruchom_edytor_jzh.bat [plik.jzh.json]`) – zobrazowanie z kostek. Paleta z lewej: tory (proste, ukośne, łuki, skrzyżowania), zwrotnice, sygnalizatory (semafor wjazdowy HSLF, wyjazdowy HSL, tarcza DSL), szlak, kozioł, przyciski rozkazu, lampka Uziemienie, liczniki, napis. Lewy przycisk – wstaw (tory można malować przeciągając), prawy – zaznacz, R – obróć o 90°, M – odbij, Delete – usuń, Ctrl+Z / Ctrl+Y / Ctrl+S. Właściwości z prawej: nazwa, odcinek izolowany, rodzaj i kierunek sygnalizatora, sygnał manewrowy, W24, wariant zasadniczy zwrotnicy. „Pędzel odcinka” przypisuje odcinek klikniętym torom. „Sprawdź” – niepołączone tory, brak odcinka lub nazwy, powtórzone nazwy (dwuklik na wierszu pokazuje kostkę). „Próba na pulpicie” otwiera pulpit z bieżącym zobrazowaniem.
+- **PulpitJZH** (`uruchom_pulpit_jzh.bat [plik.jzh.json]`, bez pliku – stacja testowa) – pulpit „ciemny”: w stanie zasadniczym lampki zgaszone.
+  - Przebieg: przycisk sygnalizatora początkowego, przycisk końcowego (sygnalizator, szlak, kozioł), potem **P** (pociągowy) albo **M** (manewrowy). Zwrotnice przestawiają się same; inny wariant drogi – najpierw zamknij zwrotnicę rozkazem STOP w potrzebnym położeniu.
+  - Zwrotnica: przycisk zwrotnicy + **+** / **−**; na zajętym odcinku: przycisk + **IZ**, potem + / −. **STOP** zamyka, **Zw** zwalnia, **Ln** – obsługa lokalna, **RZ** – kasowanie rozprucia. **PZ** – podświetlenie położenia wszystkich zwrotnic.
+  - Sygnalizator: **STOP** / **Zw**, **Sz** / **NSz** (trzymać przycisk myszy), **S** – samoczynność przebiegu. Zwolnienie przebiegu: **Zcz** na końcu przebiegu pociągowego (120 s), **Zw** – manewrowego (od razu).
+  - Prawy przycisk myszy – instruktor: zajęcie / zwolnienie odcinka, rozprucie i doprowadzenie iglic, brak kontroli, zwarcie doziemne, przepalona żarówka Stój, pociąg przed sygnalizatorem (rusza na sygnał zezwalający i zajmuje kolejne odcinki). Czas ×1 / ×5 / ×20, Esc – zwolnienie przycisków, Ctrl + kółko – wielkość kostek.
+- Testy: `PulpitJZH.exe --test wynik.txt zrzut.png`, `EdytorJZH.exe --test wynik.txt zrzut.png` (oba: `błędów: 0`).
+
 ## Edytor taboru
 
 Osobny program: `uruchom_edytor_taboru.bat` albo `app/Lcs.EdytorTaboru/bin/Release/net10.0-windows/EdytorTaboru.exe [plik.json]`. Bez pliku otwiera wspólny katalog `app/Lcs.Tabor/Data/tabor.json`, który czyta też symulator (zmiana zapisana w edytorze działa w symulatorze bez przebudowy). Plan i decyzje: `PLAN_EDYTOR_TABORU.md`, historia: `HISTORIA_EDYTOR_TABORU.md`.
@@ -723,6 +735,8 @@ symulator/
 ├── CLAUDE.md, AGENTS.md       ← instrukcje dla agentów AI
 ├── PLAN_EDYTOR_ZOBRAZOWANIA.md ← plan i decyzje – edytor zobrazowania
 ├── PLAN_EDYTOR_ZOBRAZOWANIA_V2.md ← plan nowego edytora zobrazowania (EdytorZobrazowania2)
+├── PLAN_JZH111.md             ← pulpit kostkowy JZH-111: zakres, źródła, domysły
+├── uruchom_edytor_jzh.bat, uruchom_pulpit_jzh.bat ← edytor zobrazowania i pulpit JZH-111
 ├── uruchom.bat, uruchom_edytor_ut.bat, uruchom_edytor_zobrazowania2.bat, uruchom_przechylka.bat
 ├── uruchom_wersje.bat         ← wybór wersji (bieżący kod / SUKdriver / wydania 0.1.x) i programu (SUK, EZ, UT)
 ├── archiwum/                  ← stare materiały (PLAN.md v0.5, prototypy)
@@ -738,6 +752,9 @@ symulator/
 ├── app/Lcs.EdytorUT/          ← edytor układu torowego (EdytorUT.exe), katalog rozjazdów i baza symboli w Dane/
 ├── app/Lcs.EdytorZobrazowania2/ ← edytor zobrazowania (EdytorZobrazowania2.exe, plik wersji 2, model Obr* w Lcs.Model), podgląd pulpitu, dane testowe w Testy/
 ├── app/Lcs.Przechylka/        ← kalkulator przechyłki (Przechylka.exe)
+├── app/Lcs.Jzh/               ← JZH-111: model kostek (*.jzh.json), zależności przekaźnikowe, rysowanie, okno pulpitu, stacja testowa w Testy/
+├── app/Lcs.EdytorJzh/         ← edytor zobrazowania JZH-111 (EdytorJZH.exe)
+├── app/Lcs.PulpitJzh/         ← pulpit JZH-111 (PulpitJZH.exe)
 ├── app/Lcs.Logi/              ← logi techniczne SUK (MEL + Serilog, JSONL, limity, redakcja) i testy w app/Lcs.Logi.Testy/
 └── app/LcsWidzew/             ← symulator C# / WPF (.NET 10)
     ├── Data/station.json      ← układ obszaru LCS

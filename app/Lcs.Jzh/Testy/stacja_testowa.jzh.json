@@ -1,0 +1,729 @@
+{
+  "Wersja": 1,
+  "Nazwa": "Stacja przykładowa (test JZH-111)",
+  "Kolumny": 32,
+  "Wiersze": 13,
+  "Kostki": [
+    {
+      "X": 0,
+      "Y": 6,
+      "Typ": "Szlak",
+      "Nazwa": "SzW",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "SzW"
+    },
+    {
+      "X": 1,
+      "Y": 6,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "SzW"
+    },
+    {
+      "X": 2,
+      "Y": 6,
+      "Typ": "Sygnalizator",
+      "Nazwa": "A",
+      "Rodzaj": "SemaforWjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "SzW"
+    },
+    {
+      "X": 3,
+      "Y": 6,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm1",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "Z1"
+    },
+    {
+      "X": 4,
+      "Y": 6,
+      "Typ": "Zwrotnica",
+      "Nazwa": "1",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "NE",
+      "Odcinek": "Z1"
+    },
+    {
+      "X": 5,
+      "Y": 6,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z1"
+    },
+    {
+      "X": 6,
+      "Y": 6,
+      "Typ": "Zwrotnica",
+      "Nazwa": "3",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "SE",
+      "Odcinek": "Z3"
+    },
+    {
+      "X": 7,
+      "Y": 6,
+      "Typ": "Sygnalizator",
+      "Nazwa": "E",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "1",
+      "Manewrowy": true
+    },
+    {
+      "X": 8,
+      "Y": 6,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "1"
+    },
+    {
+      "X": 9,
+      "Y": 6,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "1"
+    },
+    {
+      "X": 10,
+      "Y": 6,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "1"
+    },
+    {
+      "X": 11,
+      "Y": 6,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "1"
+    },
+    {
+      "X": 12,
+      "Y": 6,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "1"
+    },
+    {
+      "X": 13,
+      "Y": 6,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "1"
+    },
+    {
+      "X": 14,
+      "Y": 6,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "1"
+    },
+    {
+      "X": 15,
+      "Y": 6,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "1"
+    },
+    {
+      "X": 16,
+      "Y": 6,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "1"
+    },
+    {
+      "X": 17,
+      "Y": 6,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "1"
+    },
+    {
+      "X": 18,
+      "Y": 6,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "1"
+    },
+    {
+      "X": 19,
+      "Y": 6,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "1"
+    },
+    {
+      "X": 20,
+      "Y": 6,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "1"
+    },
+    {
+      "X": 21,
+      "Y": 6,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "1"
+    },
+    {
+      "X": 22,
+      "Y": 6,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "1"
+    },
+    {
+      "X": 23,
+      "Y": 6,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "1"
+    },
+    {
+      "X": 24,
+      "Y": 6,
+      "Typ": "Sygnalizator",
+      "Nazwa": "H",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "1",
+      "Manewrowy": true,
+      "W24": true
+    },
+    {
+      "X": 25,
+      "Y": 6,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z2"
+    },
+    {
+      "X": 26,
+      "Y": 6,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z2"
+    },
+    {
+      "X": 27,
+      "Y": 6,
+      "Typ": "Zwrotnica",
+      "Nazwa": "2",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "NW",
+      "Odcinek": "Z2"
+    },
+    {
+      "X": 28,
+      "Y": 6,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z2"
+    },
+    {
+      "X": 29,
+      "Y": 6,
+      "Typ": "Sygnalizator",
+      "Nazwa": "B",
+      "Rodzaj": "SemaforWjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "SzE"
+    },
+    {
+      "X": 30,
+      "Y": 6,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "SzE"
+    },
+    {
+      "X": 31,
+      "Y": 6,
+      "Typ": "Szlak",
+      "Nazwa": "SzE",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "SzE"
+    },
+    {
+      "X": 5,
+      "Y": 5,
+      "Pary": [
+        "SW-NE"
+      ],
+      "Odcinek": "Z1"
+    },
+    {
+      "X": 6,
+      "Y": 4,
+      "Typ": "Zwrotnica",
+      "Nazwa": "5",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "SW",
+      "Odcinek": "Z5"
+    },
+    {
+      "X": 5,
+      "Y": 4,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "4"
+    },
+    {
+      "X": 4,
+      "Y": 4,
+      "Typ": "Koziol",
+      "Nazwa": "K4",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "4",
+      "PrzyciskAdresowy": true
+    },
+    {
+      "X": 7,
+      "Y": 4,
+      "Typ": "Sygnalizator",
+      "Nazwa": "D",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "2",
+      "Manewrowy": true
+    },
+    {
+      "X": 8,
+      "Y": 4,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "2"
+    },
+    {
+      "X": 9,
+      "Y": 4,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "2"
+    },
+    {
+      "X": 10,
+      "Y": 4,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "2"
+    },
+    {
+      "X": 11,
+      "Y": 4,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "2"
+    },
+    {
+      "X": 12,
+      "Y": 4,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "2"
+    },
+    {
+      "X": 13,
+      "Y": 4,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "2"
+    },
+    {
+      "X": 14,
+      "Y": 4,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "2"
+    },
+    {
+      "X": 15,
+      "Y": 4,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "2"
+    },
+    {
+      "X": 16,
+      "Y": 4,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "2"
+    },
+    {
+      "X": 17,
+      "Y": 4,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "2"
+    },
+    {
+      "X": 18,
+      "Y": 4,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "2"
+    },
+    {
+      "X": 19,
+      "Y": 4,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "2"
+    },
+    {
+      "X": 20,
+      "Y": 4,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "2"
+    },
+    {
+      "X": 21,
+      "Y": 4,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "2"
+    },
+    {
+      "X": 22,
+      "Y": 4,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "2"
+    },
+    {
+      "X": 23,
+      "Y": 4,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "2"
+    },
+    {
+      "X": 24,
+      "Y": 4,
+      "Typ": "Sygnalizator",
+      "Nazwa": "G",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "2",
+      "Manewrowy": true
+    },
+    {
+      "X": 25,
+      "Y": 4,
+      "Pary": [
+        "W-SE"
+      ],
+      "Odcinek": "Z2"
+    },
+    {
+      "X": 26,
+      "Y": 5,
+      "Pary": [
+        "NW-SE"
+      ],
+      "Odcinek": "Z2"
+    },
+    {
+      "X": 7,
+      "Y": 7,
+      "Pary": [
+        "NW-SE"
+      ],
+      "Odcinek": "Z3"
+    },
+    {
+      "X": 8,
+      "Y": 8,
+      "Pary": [
+        "NW-E"
+      ],
+      "Odcinek": "Z3"
+    },
+    {
+      "X": 9,
+      "Y": 8,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm3",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "3"
+    },
+    {
+      "X": 10,
+      "Y": 8,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm2",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "3"
+    },
+    {
+      "X": 11,
+      "Y": 8,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "3"
+    },
+    {
+      "X": 12,
+      "Y": 8,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "3"
+    },
+    {
+      "X": 13,
+      "Y": 8,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "3"
+    },
+    {
+      "X": 14,
+      "Y": 8,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "3"
+    },
+    {
+      "X": 15,
+      "Y": 8,
+      "Typ": "Koziol",
+      "Nazwa": "K3",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "3",
+      "PrzyciskAdresowy": true
+    },
+    {
+      "X": 1,
+      "Y": 1,
+      "Typ": "Napis",
+      "Tekst": "Stacja przykładowa – pulpit JZH-111 (stacja testowa, propozycja)"
+    },
+    {
+      "X": 14,
+      "Y": 3,
+      "Typ": "Napis",
+      "Tekst": "tor 2"
+    },
+    {
+      "X": 14,
+      "Y": 5,
+      "Typ": "Napis",
+      "Tekst": "tor 1"
+    },
+    {
+      "X": 12,
+      "Y": 9,
+      "Typ": "Napis",
+      "Tekst": "tor 3"
+    },
+    {
+      "X": 1,
+      "Y": 10,
+      "Typ": "Napis",
+      "Tekst": "Przyciski rozkazu"
+    },
+    {
+      "X": 1,
+      "Y": 11,
+      "Typ": "Przycisk",
+      "Rozkaz": "P"
+    },
+    {
+      "X": 2,
+      "Y": 11,
+      "Typ": "Przycisk",
+      "Rozkaz": "M"
+    },
+    {
+      "X": 3,
+      "Y": 11,
+      "Typ": "Przycisk",
+      "Rozkaz": "+"
+    },
+    {
+      "X": 4,
+      "Y": 11,
+      "Typ": "Przycisk",
+      "Rozkaz": "-"
+    },
+    {
+      "X": 5,
+      "Y": 11,
+      "Typ": "Przycisk",
+      "Rozkaz": "STOP"
+    },
+    {
+      "X": 6,
+      "Y": 11,
+      "Typ": "Przycisk",
+      "Rozkaz": "Zw"
+    },
+    {
+      "X": 7,
+      "Y": 11,
+      "Typ": "Przycisk",
+      "Rozkaz": "Zcz"
+    },
+    {
+      "X": 8,
+      "Y": 11,
+      "Typ": "Przycisk",
+      "Rozkaz": "Sz"
+    },
+    {
+      "X": 9,
+      "Y": 11,
+      "Typ": "Przycisk",
+      "Rozkaz": "NSz"
+    },
+    {
+      "X": 10,
+      "Y": 11,
+      "Typ": "Przycisk",
+      "Rozkaz": "S"
+    },
+    {
+      "X": 11,
+      "Y": 11,
+      "Typ": "Przycisk",
+      "Rozkaz": "IZ"
+    },
+    {
+      "X": 12,
+      "Y": 11,
+      "Typ": "Przycisk",
+      "Rozkaz": "RZ"
+    },
+    {
+      "X": 13,
+      "Y": 11,
+      "Typ": "Przycisk",
+      "Rozkaz": "Ln"
+    },
+    {
+      "X": 14,
+      "Y": 11,
+      "Typ": "Przycisk",
+      "Rozkaz": "PZ"
+    },
+    {
+      "X": 17,
+      "Y": 11,
+      "Typ": "Lampa",
+      "Rozkaz": "Uziemienie"
+    },
+    {
+      "X": 19,
+      "Y": 11,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz"
+    },
+    {
+      "X": 20,
+      "Y": 11,
+      "Typ": "Licznik",
+      "Rozkaz": "NSz"
+    },
+    {
+      "X": 21,
+      "Y": 11,
+      "Typ": "Licznik",
+      "Rozkaz": "Zcz"
+    }
+  ]
+}
