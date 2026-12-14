@@ -173,9 +173,10 @@ public partial class MainWindow
     /// <summary>
     /// Nowa stacja z pliku .ebis (pulpit komputerowy EBIScreen300): zrzut pulpitu obok zobrazowania, pusty UT, zobrazowanie z mapą obiektów gry,
     /// otwarcie i Przelicz (autoprzypinanie). <paramref name="zob"/> null – pytanie o miejsce. Istniejącego zobrazowania nie nadpisuje –
-    /// wersja z gry trafia obok (<c>X_z_gry_nowy.zob.json</c>). null – OK.
+    /// wersja z gry trafia obok (<c>X_z_gry_nowy.zob.json</c>). Plik z kilkoma ekranami – okno wyboru ekranów do wczytania;
+    /// <paramref name="ekranyWybrane"/> – numery ekranów (od 0) bez pytania, null bez okna (NoPrompt) – wszystkie. null – OK.
     /// </summary>
-    public string NowaStacjaZEbis(string ebis, string zob)
+    public string NowaStacjaZEbis(string ebis, string zob, IReadOnlyCollection<int> ekranyWybrane = null)
     {
         var tmp = Path.Combine(Path.GetTempPath(), "suk_ebis_" + Guid.NewGuid().ToString("N")[..8]);
         try
@@ -184,6 +185,17 @@ public partial class MainWindow
             if (blad != null) { Message("Z .ebis: " + blad); if (!NoPrompt) MessageBox.Show(this, blad, "Nowa stacja z .ebis"); return blad; }
             var ekrany = OstatnieWyjscie.Split('\n').Select(l => l.Trim().Split('\t')).Where(c => c.Length >= 2).ToList();
             if (ekrany.Count == 0) { Message("Z .ebis: brak pulpitu w pliku"); return "brak pulpitu"; }
+            // kilka ekranów w pliku – wybór, które wczytać (bez pytań: wszystkie albo podane w ekranyWybrane)
+            if (ekranyWybrane == null && ekrany.Count > 1 && !NoPrompt)
+            {
+                ekranyWybrane = WybierzEkranyEbis(Path.GetFileName(ebis), ekrany);
+                if (ekranyWybrane == null) { Message("Z .ebis: anulowano"); return "anulowano"; }
+            }
+            if (ekranyWybrane != null)
+            {
+                ekrany = ekrany.Where((_, i) => ekranyWybrane.Contains(i)).ToList();
+                if (ekrany.Count == 0) { Message("Z .ebis: nie wybrano żadnego ekranu"); return "nie wybrano ekranu"; }
+            }
             var post = ekrany[0][0];
             if (zob == null)
             {
@@ -245,12 +257,37 @@ public partial class MainWindow
                     + (wyniki.Count > 0 ? $". Pozostałe ekrany pliku ({wyniki.Count}) jako osobne zobrazowania: {string.Join("; ", wyniki)}" : "") + "." + uwaga);
             OstatnieZEbis = zapisane;
             if (wyniki.Count > 0 && !NoPrompt)
-                MessageBox.Show(this, $"Plik .ebis ma {cele.Count} ekrany – każdy zapisany jako osobne zobrazowanie:\n\n{Path.GetFileName(zobPierwszy)} ({post}) – otwarte\n"
+                MessageBox.Show(this, $"Wczytane ekrany pliku .ebis ({cele.Count}) – każdy zapisany jako osobne zobrazowanie:\n\n{Path.GetFileName(zobPierwszy)} ({post}) – otwarte\n"
                                       + string.Join("\n", wyniki), "Nowa stacja z .ebis");
             return null;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Message("Z .ebis: " + ex.Message); return ex.Message; }
         finally { try { if (Directory.Exists(tmp)) Directory.Delete(tmp, true); } catch (IOException) { } }
+    }
+
+    /// <summary>Okno wyboru ekranów pliku .ebis (pola wyboru, domyślnie wszystkie). null – anulowano.</summary>
+    List<int> WybierzEkranyEbis(string plik, List<string[]> ekrany)
+    {
+        var pola = ekrany.Select((e, i) => new System.Windows.Controls.CheckBox
+            { Content = e[0] + (e.Length >= 3 ? $"  ({e[2]})" : ""), IsChecked = true, Margin = new Thickness(10, 3, 10, 3) }).ToList();
+        var lista = new System.Windows.Controls.StackPanel();
+        lista.Children.Add(new System.Windows.Controls.TextBlock { Text = $"Plik {plik} ma {ekrany.Count} ekrany pulpitu. Zaznacz, które wczytać\n(każdy jako osobne zobrazowanie, pierwszy zaznaczony zostanie otwarty):",
+                                                                    Margin = new Thickness(10, 10, 10, 6) });
+        foreach (var c in pola) lista.Children.Add(c);
+        var ok = new System.Windows.Controls.Button { Content = "Wczytaj", IsDefault = true, Width = 90, Margin = new Thickness(4) };
+        var anuluj = new System.Windows.Controls.Button { Content = "Anuluj", IsCancel = true, Width = 90, Margin = new Thickness(4) };
+        var wszystkie = new System.Windows.Controls.Button { Content = "Wszystkie", Width = 90, Margin = new Thickness(4) };
+        var zaden = new System.Windows.Controls.Button { Content = "Żaden", Width = 90, Margin = new Thickness(4) };
+        wszystkie.Click += (s, e) => pola.ForEach(c => c.IsChecked = true);
+        zaden.Click += (s, e) => pola.ForEach(c => c.IsChecked = false);
+        void Odswiez() => ok.IsEnabled = pola.Any(c => c.IsChecked == true);
+        foreach (var c in pola) { c.Checked += (s, e) => Odswiez(); c.Unchecked += (s, e) => Odswiez(); }
+        lista.Children.Add(new System.Windows.Controls.StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right,
+                                                                    Margin = new Thickness(6, 8, 6, 6), Children = { wszystkie, zaden, ok, anuluj } });
+        var win = new Window { Title = "Nowa stacja z .ebis – wybór ekranów", Owner = this, SizeToContent = SizeToContent.WidthAndHeight, ResizeMode = ResizeMode.NoResize,
+                               WindowStartupLocation = WindowStartupLocation.CenterOwner, Content = lista };
+        ok.Click += (s, e) => win.DialogResult = true;
+        return win.ShowDialog() == true ? pola.Select((c, i) => (c, i)).Where(t => t.c.IsChecked == true).Select(t => t.i).ToList() : null;
     }
 
     /// <summary>Folder stacji paczki (<c>stacje</c> obok <c>programy</c>, z <c>ustawienia.cmd</c>) – w górę od programu; null – brak (repozytorium).</summary>

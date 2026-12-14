@@ -180,11 +180,18 @@ public partial class MainWindow : Window
     void MarkTargets()
     {
         Panel.Targets.Clear();
-        if (Panel.SelStart == null || !ses.RouteTable.TryGetValue(Panel.SelStart, out var l)) return;
-        foreach (var r in l.Where(r => Panel.SelVia.All(v => Passes(r, v))))
-            Panel.Targets.Add(r.EndKind is "szlak" or "szlakM" ? "blk:" + r.EndNode : r.End);
+        if (Panel.SelStart == null) return;
+        if (ses.RouteTable.TryGetValue(Panel.SelStart, out var l))
+            foreach (var r in l.Where(r => Panel.SelVia.All(v => Passes(r, v))))
+                Panel.Targets.Add(r.EndKind is "szlak" or "szlakM" ? "blk:" + r.EndNode : r.End);
+        // pulpit Domino (SimRail): koniec przebiegu – każdy semafor z obiektem gry (przycisk końca); drogę wybiera gra
+        if (Domino is SimRailSession d && Panel.SelVia.Count == 0)
+            foreach (var s in station.Signals.Keys) if (s != Panel.SelStart && d.SygnalWGrze(s)) Panel.Targets.Add(s);
         Panel.InvalidateVisual();
     }
+
+    /// <summary>Pulpit zdalny SimRail na posterunku z pulpitem Domino – przebiegi także spoza tablicy (przycisk początku i końca).</summary>
+    SimRailSession Domino => ses is SimRailSession s && s.Domino ? s : null;
 
     // ------------------------------------------------------------------ tryb zrzutu (testy wyglądu)
     /// <summary>Tryb zrzutu: żądania przejęcia obsługi czekają na OPO (bez samoczynnej zgody).</summary>
@@ -210,7 +217,7 @@ public partial class MainWindow : Window
             // „#simrail” – pulpit zdalny SimRail (bez gry: zapamiętany katalog przebiegów), tablica przebiegów do pliku .txt
             if (c == "#simrail")
             {
-                var err = JoinSimRail();
+                var err = JoinSimRail(App.AdresSrk);
                 File.AppendAllText(ShotPath + ".txt", (err ?? "pulpit zdalny SimRail") + "\n" + string.Join("\n", ses.RouteTable.SelectMany(kv => kv.Value.Select(r => $"{Station.Lbl(kv.Key)} {r.Type} → {Station.Lbl(r.End)} {r.Id}")).OrderBy(x => x)) + "\n");
                 continue;
             }
@@ -716,16 +723,35 @@ public partial class MainWindow : Window
     void StartSimRail()
     {
         if (!App.TrybSimRail) return;
-        var err = JoinSimRail();
+        var err = JoinSimRail(App.AdresSrk);
+        // port moda zajęty przez inny SUK – ten może działać obok przez serwer SRK gry
+        if (portModaZajety)
+        {
+            var adr = SimRail.SrkPolaczenie.ZapamietanyAdres();
+            if (MessageBox.Show(this, $"{err}\n\nPołączyć ten pulpit z serwerem SRK {adr}?", "Pulpit zdalny SimRail", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+                err = JoinSimRail(adr);
+        }
         if (err != null) MessageBox.Show(this, err + "\n\nPulpit działa jako gra jednoosobowa; pulpit zdalny: przycisk „SimRail” → „Pulpit zdalny SimRail”.", "Pulpit zdalny SimRail", MessageBoxButton.OK, MessageBoxImage.Warning);
     }
 
+    /// <summary>Ostatnie <see cref="JoinSimRail"/> nie powiodło się, bo port moda zajmuje inny SUK.</summary>
+    bool portModaZajety;
+
     /// <summary>Pulpit zdalny SimRail: stany z gry i polecenia do gry (mod SimRailMost), bez własnego komputera zależności.</summary>
-    public string JoinSimRail()
+    /// <param name="adresSrk">serwer SRK gry, z którym najpierw się połączyć; null – bieżące źródło stanów (mod albo SRK z okna „SimRail”)</param>
+    public string JoinSimRail(string adresSrk = null)
     {
+        portModaZajety = false;
+        var odb = SimRail.SimRailOdbiornik.Wspolny; bool nowySrk = false;
         try
         {
-            var rs = new SimRailSession(Station.Load(App.StationPath), Dispatcher);
+            var uklad = Station.Load(App.StationPath);
+            if (adresSrk != null)
+            {
+                SimRail.SrkPolaczenie.Polacz(odb, uklad, SimRail.SimRailMapa.Wczytaj(SimRail.SimRailMapa.PlikDla(uklad.SourcePath)), SimRail.SrkPolaczenie.PelnyAdres(adresSrk));
+                nowySrk = true;
+            }
+            var rs = new SimRailSession(uklad, Dispatcher);
             server?.Dispose(); server = null;
             serwis?.Dispose(); serwis = null;
             CloseWorldWindows(); localWorld?.Dispose(); localWorld = null;
@@ -734,7 +760,8 @@ public partial class MainWindow : Window
             BuildTabs(); ShowPage(station.Pages.Count - 1);
             return null;
         }
-        catch (Exception ex) { return "Nie można uruchomić pulpitu zdalnego SimRail: " + (ex.InnerException?.Message ?? ex.Message); }
+        catch (SimRailSession.PortModaZajety ex) { portModaZajety = true; return ex.Message; }
+        catch (Exception ex) { if (nowySrk) odb.Stop(); return "Nie można uruchomić pulpitu zdalnego SimRail: " + (ex.InnerException?.Message ?? ex.Message); }
     }
 
     /// <summary>Powrót do gry jednoosobowej (rozłączenie stanowiska sieciowego albo pulpitu zdalnego SimRail).</summary>
@@ -796,7 +823,7 @@ public partial class MainWindow : Window
     void ShowLogin()
     {
         var I = ses.Receive();
-        var w = new LoginWindow(I?.User != null) { Owner = this };
+        var w = new LoginWindow(I?.User != null, station?.Name ?? "LCS") { Owner = this };
         if (w.ShowDialog() == true)
         {
             var u = new User { Name = w.UserName, Role = w.Role };
@@ -955,7 +982,7 @@ public partial class MainWindow : Window
         if (Panel.SelStart != null && Panel.SelStart != name && Panel.TargetKey("sig", name) != null) { Dest(name); return; }
         if (Panel.SelStart == name && Panel.SelEnd == null && !Panel.Prepared) { ClearSel(); return; }
         ClearSel();
-        if (ses.RouteTable.TryGetValue(name, out var l) && l.Count > 0)
+        if (ses.RouteTable.TryGetValue(name, out var l) && l.Count > 0 || Domino?.SygnalWGrze(name) == true)
         {
             SetStart(name);
             Hint.Text = $"Początek: {L(name)} – wskaż koniec przebiegu (oznaczone turkusowo). Przebieg wariantowy: najpierw kliknij zwrotnice, przez które ma prowadzić. Esc – rezygnacja.";
@@ -991,7 +1018,9 @@ public partial class MainWindow : Window
     void Dest(string end)
     {
         var start = Panel.SelStart;
-        if (start == null || !ses.RouteTable.TryGetValue(start, out var od)) return;
+        if (start == null) return;
+        var od = ses.RouteTable.GetValueOrDefault(start) ?? new();
+        if (od.Count == 0 && Domino == null) return;
         selDest = end;
         var ends = new List<string> { end };
         string frame = end;
@@ -1001,20 +1030,26 @@ public partial class MainWindow : Window
             ends.AddRange(od.Where(r => r.EndNode == sd.Node && r.EndKind is "szlak" or "szlakM").Select(r => r.End).Distinct());
             if (Panel.Targets.Contains("blk:" + sd.Node)) frame = "blk:" + sd.Node;     // koniec na szlak – ramka na trójkącie końca przebiegu wyjazdowego
         }
-        else if (station.Blocks.ContainsKey(end))
+        else if (station.Blocks.TryGetValue(end, out var bd))
         {
             var r0 = od.FirstOrDefault(r => r.End == end && r.EndKind is "szlak" or "szlakM");
             if (r0 != null) frame = "blk:" + r0.EndNode;
+            // Domino: szlak spoza tablicy – ramka na trójkącie przy semaforze wjazdowym (po stronie posterunku początku)
+            else if (Domino != null && station.Signals.TryGetValue(start, out var ss0)
+                     && (bd.Ends.FirstOrDefault(x => x.EntrySig != null && x.Post == ss0.Post) ?? bd.Ends.FirstOrDefault(x => x.EntrySig != null)) is { } en
+                     && station.Signals.TryGetValue(en.EntrySig, out var es0)) frame = "blk:" + es0.Node;
         }
         var all = od.Where(r => ends.Contains(r.End)).ToList();
         var list = all.Where(r => Panel.SelVia.All(v => Passes(r, v))).ToList();
         bool chain = all.Count == 0 && station.Signals.ContainsKey(end) && od.Any(r => r.Type == "M");
-        if (list.Count == 0 && !chain) { Hint.Text = $"Brak przebiegu {L(start)} → {L(end)}{(Panel.SelVia.Count > 0 ? " przez wskazane punkty" : "")}"; return; }
+        // pulpit Domino: para spoza tablicy – przycisk początku i końca, drogę wybiera gra (semafor albo szlak)
+        bool domino = list.Count == 0 && Domino != null && (station.Signals.ContainsKey(end) || station.Blocks.ContainsKey(end));
+        if (list.Count == 0 && !chain && !domino) { Hint.Text = $"Brak przebiegu {L(start)} → {L(end)}{(Panel.SelVia.Count > 0 ? " przez wskazane punkty" : "")}"; return; }
         selAll = all; selRoutes = list; selEndKey = list.FirstOrDefault()?.End ?? end;
         Panel.SelEnd = frame; Panel.Targets.Clear(); Panel.HoverTarget = null;
         selKind = "route"; selId = start;
         RefreshPanel();
-        Hint.Text = $"Przebieg {L(start)} → {L(selEndKey)}: wybierz polecenie w panelu i „Wyślij”. Esc – rezygnacja.";
+        Hint.Text = $"Przebieg {L(start)} → {L(selEndKey)}{(domino ? " (pulpit Domino, poza tablicą – drogę wybiera gra)" : "")}: wybierz polecenie w panelu i „Wyślij”. Esc – rezygnacja.";
         Panel.InvalidateVisual();
     }
 
@@ -1137,10 +1172,15 @@ public partial class MainWindow : Window
         var cur = I.Routes.Values.FirstOrDefault(r => r.Start == start && (ends.Contains(r.End) || r.End == null && ses is SimRailSession));
         bool zdp = p?.Code == "ZDP" && p.Arg == start;
         var e = Oz(selEndKey);
+        // pulpit Domino: przebieg poza tablicą (albo rodzaj, którego tablica nie ma) – przycisk początku i końca, drogę wybiera gra
+        bool domino = Domino != null && selEndKey != null && (station.Signals.ContainsKey(selEndKey) || station.Blocks.ContainsKey(selEndKey));
+        const string DominoOpis = "Pulpit Domino: przycisk początku i końca przebiegu, drogę i zależności wybiera gra (przebiegu spoza tablicy SUK – bez podglądu drogi)";
         var list = new List<PolecenieBtn>
         {
-            new("POCIĄG", rp != null ? Line(rp, "Pociąg") : "", rp != null && cur == null, false, rp != null ? $"Przebieg pociągowy {(rp.Variant == 0 ? "zasadniczy" : "wariantowy " + rp.Variant)} [{rp.SwText}]" : null),
-            new("MANEWR", rm != null ? Line(rm, "Manewr") : $"{Oz(start)} {e} Manewr", cur == null && (rm != null || (selAll.Count == 0 && station.Signals.ContainsKey(selEndKey))), false, rm != null ? $"Przebieg manewrowy {(rm.Variant == 0 ? "zasadniczy" : "wariantowy " + rm.Variant)} [{rm.SwText}]" : "Przebieg manewrowy złożony"),
+            new("POCIĄG", rp != null ? Line(rp, "Pociąg") : domino ? $"{Oz(start)} {e} Pociąg" : "", (rp != null || domino) && cur == null, false,
+                rp != null ? $"Przebieg pociągowy {(rp.Variant == 0 ? "zasadniczy" : "wariantowy " + rp.Variant)} [{rp.SwText}]" : domino ? DominoOpis : null),
+            new("MANEWR", rm != null ? Line(rm, "Manewr") : $"{Oz(start)} {e} Manewr", cur == null && (rm != null || domino || (selAll.Count == 0 && station.Signals.ContainsKey(selEndKey))), false,
+                rm != null ? $"Przebieg manewrowy {(rm.Variant == 0 ? "zasadniczy" : "wariantowy " + rm.Variant)} [{rm.SwText}]" : domino ? DominoOpis : "Przebieg manewrowy złożony"),
             new("ZD", $"{Oz(start)} {e} ZD", cur != null && !cur.TimeRel, false, "Zwolnienie doraźne – przy pociągu w strefie zbliżania ze zwłoką 90 s"),
             new("ZDP", $"{Oz(start)} ZDP", cur?.Type == "P" && !cur.TimeRel && p == null, false, "Inicjalizacja zwolnienia doraźnego przebiegu pociągowego (1. etap), wykonanie – ZDPP po 5 s (zwolnienie natychmiastowe)"),
             new("OPS", $"{Oz(start)} {e} OPS", p != null, false, "Odwołanie zainicjowanego polecenia specjalnego"),
@@ -1252,7 +1292,7 @@ public partial class MainWindow : Window
             list.Add(new("OPO", $"{post} OPO", moj, false, zadanieDoMnie ? "Oddanie prawa obsługi – zgoda na żądanie innego stanowiska" : "Oddanie prawa obsługi – posterunek zostaje nieobsadzony"));
             list.Add(new("APO", $"{post} APO", !moj, true, "Awaryjne przejęcie obsługi obszaru (polecenie specjalne)"));
         }
-        return (label, list, "Nastawnia " + (station.Posts.GetValueOrDefault(post) ?? post));
+        return (label, list, "Nastawnia " + (station.Posts.GetValueOrDefault(post) ?? post) + (I.Posty.GetValueOrDefault(post)?.Opis is string us ? $" – USTERKA: {us}" : ""));
     }
 
     /// <summary>

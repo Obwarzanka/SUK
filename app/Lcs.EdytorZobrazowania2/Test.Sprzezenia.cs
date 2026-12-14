@@ -102,5 +102,24 @@ public static partial class Test
         Ok(w.Doc.P.Sprzezenia == null && w.View.SprzezeniaNaObrazie(o).Count == 0, "Rozłącz sprzężenie: brak pary");
         var sim3 = Path.Combine(dir, "bez.json"); w.DoSymulatora(sim3);
         Ok(Stacja.Load(sim3).Switches.Values.All(s => s.Sprz == null), "eksport bez sprzężeń");
+
+        // --- „Dołącz zob…” (ten sam UT): sprzężenia dołączanego zobrazowania przechodzą do bieżącego
+        Ok(w.Sprzez(wa.Id, wb.Id, true) == null, "sprzężenie przeciwne do pliku dołączanego");
+        var zobS = Path.Combine(dir, "sprz_zrodlo.zob.json");
+        Ok(w.SaveDoc(false, zobS), "zapis zobrazowania ze sprzężeniem");
+        var zobCel = Path.Combine(dir, "sprz_cel.zob.json");
+        Ok(w.OpenPath(v1) && w.SaveDoc(false, zobCel) && w.Doc.P.Sprzezenia == null, "nowe zobrazowanie tego samego UT – bez sprzężeń");
+        var rd1 = w.DolaczZob(zobS); await Settle(w);
+        var sd = w.Doc.P.Sprzezenia?.SingleOrDefault();
+        Ok(rd1 == null && sd != null && sd.Odwrotne && new[] { sd.A, sd.B }.OrderBy(x => x).SequenceEqual(new[] { ua, ub }.OrderBy(x => x)),
+            $"Dołącz zob…: sprzężenie {na} i {nb} (położenia przeciwne) przeniesione");
+        Ok(w.View.SprzezeniaNaObrazie(w.Doc.P.Obrazy[^1]).Count == 1, "dołączony obraz: oznaczenie pary na płótnie");
+        w.Doc.Undo(); Ok(w.Doc.P.Sprzezenia == null, "Ctrl+Z: dołączenie i sprzężenie cofnięte");
+        w.Doc.Redo();
+        w.DolaczZob(zobS); await Settle(w);
+        Ok(w.Doc.P.Sprzezenia?.Count == 1, "drugie dołączenie tego samego pliku – para nie powtarza się");
+        var simD = Path.Combine(dir, "dolaczone.json"); w.DoSymulatora(simD);
+        var stD = Stacja.Load(simD);
+        Ok(stD.Switches[ka].Sprz == kb && stD.Switches[ka].SprzOdwr, $"eksport po dołączeniu: {ka} sprzężona z {kb}");
     }
 }

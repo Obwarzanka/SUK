@@ -16,11 +16,15 @@ public class SecInd
     public string Mark;
     /// <summary>Odcinek chwilowo bez kontroli niezajętości (ze źródła stanów) – linia przerywana (Ie-104 § 8 pkt 1 ust. 1).</summary>
     public bool BezKontroli;
+    /// <summary>Usterki urządzenia słownie (serwer SRK gry) – do podpowiedzi; null – brak.</summary>
+    public string Usterka;
 }
+/// <summary>Stan awaryjny posterunku ze źródła stanów (serwer SRK gry, kod 38): napisy na pulpit, opis i czy posterunek nie przyjmuje poleceń (Ie-104 § 8 pkt 26 – szary).</summary>
+public class PostInd { public bool BrakPolecen; public List<string> Napisy = new(); public string Opis; }
 public class MoveInd { public string Target; public double Started; }
-public class SwInd { public string Pos = "+", Lock; public MoveInd Moving; public bool Stopped, Rozpr, NoCtrl, Frozen, NoData, Local; /** <summary>Zamknięta w ochronie bocznej nastawionego przebiegu (ISDR: żółta kreska na torze przy zwrotnicy).</summary> */ public bool Flank; }
-public class SigInd { public string Sig; public Aspect Aspect; public bool Closed, LampFault, FailAlarm, NoData, Dark; public string Route, RouteEnd; public double SzLeft; /** <summary>Przebieg od tego sygnalizatora w trakcie nastawiania (zwrotnice się przekładają).</summary> */ public bool Setting; /** <summary>Sygnał zastępczy z W24 (NSZ).</summary> */ public bool W24; /** <summary>Zastopowany w ochronie bocznej nastawionego przebiegu (ISDR: czerwony).</summary> */ public bool Flank; /** <summary>Przekazany do nastawiania miejscowego (turkusowy, Ie-104 § 8 pkt 3 lit. j).</summary> */ public bool Local; /** <summary>Pulpit zdalny SimRail: barwa symbolu w grze („rrggbb”; powtarzacze WJ / WY – szary 666666, czerwony e50000, zielony 00cc7f).</summary> */ public string BarwaGry; }
-public class DerInd { public bool On; public bool? MovingTo; public string Lock; public bool Flank; /** <summary>Brak danych, brak kontroli położenia, rozprucie, zastopowanie, nastawianie miejscowe (Ie-104 § 8 pkt 10).</summary> */ public bool NoData, NoCtrl, Rozpr, Stopped, Local; }
+public class SwInd { /** <summary>Usterki słownie (serwer SRK gry); Uszkodzony – ramka czerwona, sama Usterka – żółta (Ie-104 § 9).</summary> */ public string Usterka; public bool Uszkodzony; public string Pos = "+", Lock; public MoveInd Moving; public bool Stopped, Rozpr, NoCtrl, Frozen, NoData, Local; /** <summary>Zamknięta w ochronie bocznej nastawionego przebiegu (ISDR: żółta kreska na torze przy zwrotnicy).</summary> */ public bool Flank; }
+public class SigInd { /** <summary>Jak <see cref="SwInd.Usterka"/>.</summary> */ public string Usterka; public bool Uszkodzony; public string Sig; public Aspect Aspect; public bool Closed, LampFault, FailAlarm, NoData, Dark; public string Route, RouteEnd; public double SzLeft; /** <summary>Przebieg od tego sygnalizatora w trakcie nastawiania (zwrotnice się przekładają).</summary> */ public bool Setting; /** <summary>Sygnał zastępczy z W24 (NSZ).</summary> */ public bool W24; /** <summary>Zastopowany w ochronie bocznej nastawionego przebiegu (ISDR: czerwony).</summary> */ public bool Flank; /** <summary>Przekazany do nastawiania miejscowego (turkusowy, Ie-104 § 8 pkt 3 lit. j).</summary> */ public bool Local; /** <summary>Pulpit zdalny SimRail: barwa symbolu w grze („rrggbb”; powtarzacze WJ / WY – szary 666666, czerwony e50000, zielony 00cc7f).</summary> */ public string BarwaGry; }
+public class DerInd { /** <summary>Jak <see cref="SwInd.Usterka"/>.</summary> */ public string Usterka; public bool Uszkodzony; public bool On; public bool? MovingTo; public string Lock; public bool Flank; /** <summary>Brak danych, brak kontroli położenia, rozprucie, zastopowanie, nastawianie miejscowe (Ie-104 § 8 pkt 10).</summary> */ public bool NoData, NoCtrl, Rozpr, Stopped, Local; }
 public class ReqInd { public int EndIdx; }
 public class BlockInd
 {
@@ -34,6 +38,8 @@ public class BlockInd
     public bool[] DKo = new bool[2];
     /// <summary>Opis stanu z zewnętrznego źródła (pulpit zdalny SimRail: stan blokady z gry) – do podpowiedzi.</summary>
     public string Info;
+    /// <summary>Usterki urządzeń blokady słownie (serwer SRK gry); BezStanu – urządzenia nie podają stanu (symbol neutralny, biały / czerwony na przemian).</summary>
+    public string Usterka; public bool BezStanu;
 }
 /// <summary>Blok blokady stacyjnej na pulpicie (Ie-104 § 8 pkt 20): stan pary bloków; NoData – brak danych.</summary>
 public class BlokStInd { public StanBs Stan, Cel; public bool NoData, UzycieZakonczone; }
@@ -67,6 +73,8 @@ public class Indication
     public long Zycie = -1;
     /// <summary>Posterunki, o których informacja jest niekompletna – status obsługi biały (Ie-104 § 8 pkt 26 ust. 1 lit. a).</summary>
     public List<string> PostyBezDanych = new();
+    /// <summary>Stany awaryjne posterunków (klucz posterunku) – tylko źródło, które je podaje (serwer SRK gry).</summary>
+    public Dictionary<string, PostInd> Posty = new();
     public string Clock;
     public User User;
     public Dictionary<string, SecInd> Secs = new();
@@ -150,6 +158,10 @@ public partial class Simulator : IPulpitSource
         // i utwierdzeniu: do tego czasu odcinki, zwrotnice i sygnalizator końcowy jak bez przebiegu
         bool Shown(string uid) => uid != null && (!Routes.TryGetValue(uid, out var rr) || rr.State != "setting");
         foreach (var (k, s) in Secs) I.Secs[k] = new SecInd { TrainOcc = s.TrainOcc, Closed = s.Closed, NoData = s.NoData, Fault = s.Fault, LockType = Shown(s.Lock) ? s.LockType : null, Lock = Shown(s.Lock) ? s.Lock : null, TimeRel = s.TimeRel, Shared = s.Shared.Count == 0 ? null : s.Shared.Where(Shown).ToList() };
+        // zaznaczanie drogi przebiegu w trakcie nastawiania (Ie-104 § 8 pkt 1 ust. 2 lit. m); tory drogi – RouteInd.Edges
+        foreach (var r in Routes.Values.Where(r => r.State == "setting"))
+            foreach (var eid in r.Edges)
+                if (L.Edges.TryGetValue(eid, out var e) && e.Sec != null && I.Secs.TryGetValue(e.Sec, out var zs)) zs.Mark ??= r.Type == "M" ? "M" : "P";
         foreach (var (k, w) in Sws) I.Sws[k] = new SwInd { Pos = w.Pos, Lock = Shown(w.Lock) ? w.Lock : null, Moving = w.Moving == null ? null : new MoveInd { Target = w.Moving.Target, Started = w.Moving.Started }, Stopped = w.Stopped, Rozpr = w.Rozpr, NoCtrl = w.NoCtrl, Frozen = w.Frozen, NoData = w.NoData, Local = w.Local, Flank = w.Flank.Any(Shown) };
         foreach (var (k, s) in Sigs) I.Sigs[k] = new SigInd { Aspect = s.Aspect, Closed = s.Closed, LampFault = s.LampFault, FailAlarm = s.FailAlarm, NoData = s.NoData, Dark = s.Dark, Sig = s.Sig, Route = Shown(s.Route) ? s.Route : null, RouteEnd = Shown(s.RouteEnd) ? s.RouteEnd : null, SzLeft = s.SzUntil - T, Setting = s.Route != null && !Shown(s.Route), W24 = s.W24, Flank = s.Flank.Any(Shown) };
         foreach (var (k, x) in Ders) I.Ders[k] = new DerInd { On = x.On, MovingTo = x.MovingTo, Lock = Shown(x.Lock) ? x.Lock : null, Flank = x.Flank.Any(Shown) };

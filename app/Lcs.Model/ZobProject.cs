@@ -60,6 +60,10 @@ public class ZobObraz
     public List<ZobSymbol> Przejazdy { get; set; } = new();
     public List<ZobSymbol> Szlaki { get; set; } = new();
     public List<ZobNapis> Napisy { get; set; } = new();
+    /// <summary>Linie bez znaczenia ruchowego (ramki okręgów, podziały) – element <see cref="ObrSymbole.Linia"/>.</summary>
+    public List<ZobLinia> Linie { get; set; } = new();
+    /// <summary>Chlebki – półkola z turkusowym opisem (<see cref="ObrSymbole.Chlebek"/>).</summary>
+    public List<ZobChlebek> Chlebki { get; set; } = new();
     /// <summary>
     /// Okna numeru pociągu dla szlaku (nowy edytor, etap E6; stary edytor ich nie rysuje): <see cref="ZobSymbol.Ut"/> – szlak UT, <see cref="ZobSymbol.P"/> –
     /// lewy górny róg, <see cref="ZobSymbol.Zasieg"/> – szerokość i wysokość [j.]; null – brak (plik starego edytora bez zmian).
@@ -127,6 +131,8 @@ public class ZobSymbol
     public int[] Zasieg { get; set; }
     /// <summary>Semafor wjazdowy bez trójkąta końca przebiegu wyjazdowego (nowy edytor, odmiana semafora); null – zwykły.</summary>
     public bool? BezKonca { get; set; }
+    /// <summary>Semafor wjazdowy niewidoczny na pulpicie – tylko trójkąt końca przebiegu wyjazdowego (blokada bez semafora); null – zwykły.</summary>
+    public bool? BezSymbolu { get; set; }
     /// <summary>Powtórzenie stanu: napis pod symbolem; <see cref="Strona"/> – zwrot symbolu sygnalizatora (−1 w lewo); null – inne symbole.</summary>
     public string Tekst { get; set; }
 }
@@ -136,6 +142,22 @@ public class ZobPeron
 {
     public string Ut { get; set; }
     public int[] Prost { get; set; }
+}
+
+/// <summary>Linia bez znaczenia ruchowego: łamana [j.], przerywana albo ciągła.</summary>
+public class ZobLinia
+{
+    public List<int[]> Pkt { get; set; } = new();
+    public bool Przerywana { get; set; } = true;
+}
+
+/// <summary>Chlebek: półkole w punkcie <see cref="P"/> (Kier +1 – nad, −1 – pod), opis turkusowy w punkcie <see cref="Op"/>.</summary>
+public class ZobChlebek
+{
+    public int[] P { get; set; }
+    public int Kier { get; set; } = 1;
+    public string Tekst { get; set; } = "";
+    public int[] Op { get; set; }
 }
 
 /// <summary>Napis bez znaczenia ruchowego: nazwa posterunku sąsiedniego, oznaczenie nastawni, dowolny tekst.</summary>

@@ -63,12 +63,15 @@ public partial class MainWindow
         sp.Children.Add(new TextBlock { Text = "Symbole", FontWeight = FontWeights.SemiBold, Margin = new Thickness(2, 10, 0, 4) });
         foreach (var (typ, nazwa, klawisz) in ObrSymbole.Paleta)
         {
+            if (klawisz == "H") sp.Children.Add(new TextBlock { Text = "Rysunek", FontWeight = FontWeights.SemiBold, Margin = new Thickness(2, 10, 0, 4) });
             if (klawisz == "N") sp.Children.Add(new TextBlock { Text = "Opisy", FontWeight = FontWeights.SemiBold, Margin = new Thickness(2, 10, 0, 4) });
             var row = PaletteRow(nazwa, klawisz);
             var ic = new Image { Source = Ikona(typ), Width = 30, Height = 18, Margin = new Thickness(0, 0, 6, 0) };
             var grid = new DockPanel(); DockPanel.SetDock(ic, System.Windows.Controls.Dock.Left); grid.Children.Add(ic); grid.Children.Add(row);
             var b = new ToggleButton { Content = grid, Focusable = false, HorizontalContentAlignment = HorizontalAlignment.Stretch, Padding = new Thickness(4, 2, 6, 2), Margin = new Thickness(0, 1, 0, 1),
-                ToolTip = $"{nazwa} ({klawisz}): klik na torze – wstawienie" + (ObrSymbole.Kierunkowy(typ) ? "; ostrze w stronę środka obrazu, spacja – odwrotnie" : "") + (ObrSymbole.RolaOpisu(typ) != null ? "; potem wpisz opis i Enter" : "") };
+                ToolTip = typ == ObrSymbole.Linia ? $"{nazwa} ({klawisz}): klikaj kolejne punkty, koniec – dwuklik, Enter albo PPM; przerywana albo ciągła – Właściwości (np. ramka okręgu)"
+                    : typ == ObrSymbole.Chlebek ? $"{nazwa} ({klawisz}): klik na torze albo w dowolnym miejscu, potem opis (np. 300k) i Enter; spacja – półkole pod torem"
+                    : $"{nazwa} ({klawisz}): klik na torze – wstawienie" + (ObrSymbole.Kierunkowy(typ) ? "; ostrze w stronę środka obrazu, spacja – odwrotnie" : "") + (ObrSymbole.RolaOpisu(typ) != null ? "; potem wpisz opis i Enter" : "") };
             var t = typ;
             b.Click += (s, e) => SetSymbol(t);
             SymBtns[typ] = b;
@@ -116,7 +119,7 @@ public partial class MainWindow
             var (a, b) = ObrGraf.Konce(q, qe);
             double len = Math.Sqrt(Math.Pow(b[0] - a[0], 2) + Math.Pow(b[1] - a[1], 2));
             var od = q.Elementy.FirstOrDefault(x => x.Typ == ObrSymbole.OdstepySbl && x.Na == wezel);
-            double d0 = od != null ? (od.Pola ?? 0) * ObrSymbole.PoleSbl + 18 : 60;     // strzałka wycina tor od 18 j. przed środkiem – zaraz za polami
+            double d0 = od != null ? (od.Pola ?? 0) * ObrSymbole.DlPolaSbl(od) + 18 : 60;     // strzałka wycina tor od 18 j. przed środkiem – zaraz za polami
             // położenie T na odcinku w odległości d od końca toru (węzła)
             double T(double d) { double f = Math.Clamp(d / Math.Max(1, len), 0.02, 0.95); return qe.A == wezel ? f : 1 - f; }
             int kierDoStacji = qe.A == wezel ? 1 : -1;
@@ -206,6 +209,13 @@ public partial class MainWindow
                     PulpitSymbole.Wjazdowy(dc, 12, 0, 1, g, bg);
                     break;
                 case ObrSymbole.Napis: break;
+                case ObrSymbole.Linia:
+                    PulpitSymbole.Linia(dc, new[] { new Point(-18, 8), new Point(-18, -8), new Point(18, -8) }, PulpitSymbole.PioroLinii(true));
+                    break;
+                case ObrSymbole.Chlebek:
+                    dc.DrawLine(new Pen(PulpitSymbole.Grey, PulpitSymbole.Tor) { DashStyle = new DashStyle(new double[] { 1.2, 0.8 }, 0) }, new Point(-20, 0), new Point(20, 0));
+                    PulpitSymbole.Chlebek(dc, 0, -2, 1, PulpitSymbole.Label);
+                    break;
                 case ObrSymbole.PowtorzenieStanu:
                     dc.DrawLine(tor, new Point(-20, 0), new Point(-12, 0)); dc.DrawLine(tor, new Point(12, 0), new Point(20, 0));
                     PulpitSymbole.Powtarzacz(dc, -2, 0, 1, g, true); PulpitSymbole.Powtarzacz(dc, 2, 0, -1, g, true);
@@ -244,6 +254,8 @@ public partial class MainWindow
         View.Tool = ObrTool.Symbol;
         // nowe wstawianie – spacja nie obraca symbolu zaznaczonego wcześniej
         View.Select(View.SelW.ToList(), View.SelE.ToList(), null);
+        if (typ == ObrSymbole.Linia) { Message("Linia: klikaj kolejne punkty; koniec – dwuklik, Enter albo PPM; Backspace – cofnij punkt; Esc – przerwij"); return; }
+        if (typ == ObrSymbole.Chlebek) { Message("Chlebek: klik na torze albo w dowolnym miejscu, potem opis (np. 300k); spacja – półkole pod torem; PPM / Esc – Wskaż"); return; }
         Message($"{ObrSymbole.NazwaTypu(typ)}: " + (ObrSymbole.Wolny(typ) ? "klik w miejscu" : typ == ObrSymbole.Koziol ? "klik przy końcu toru" : "klik na torze")
             + (ObrSymbole.Kierunkowy(typ) ? "; spacja – ostrze w drugą stronę" : "") + "; PPM / Esc – Wskaż");
     }
@@ -283,6 +295,13 @@ public partial class MainWindow
             View.Select(null, null, new[] { el.Id });
             if (ObrSymbole.RolaOpisu(typ) != null) EdytujOpis(el.Id);
             else Message($"Wstawiono: {ObrSymbole.NazwaTypu(typ)}");
+        };
+        View.LiniaDone += pts =>
+        {
+            ObrElement ln = null;
+            Ch("Wstawienie: linia", o => { ln = ObrSymbole.Nowy(o, ObrSymbole.Linia, null, 0, 1, pts[0]); ObrSymbole.UstawPunktyLinii(ln, pts); });
+            View.Select(null, null, new[] { ln.Id });
+            Message($"Linia: {pts.Count} punkty; przerywana albo ciągła – Właściwości; następna – klikaj dalej (Esc – Wskaż)");
         };
         View.ElementNaInnyOdcinek += (id, na, t, k) => Ch("Przesunięcie symbolu", o => { var el = o.Elementy.FirstOrDefault(x => x.Id == id); if (el == null || ObrGraf.Odcinek(o, na) == null) return; el.Na = na; el.T = t; el.Kier = k; });
         View.ElementMoved += (id, t, p) => Ch("Przesunięcie symbolu", o => { var el = o.Elementy.FirstOrDefault(x => x.Id == id); if (el == null) return; if (p != null) el.P = p; else el.T = t; });
@@ -347,6 +366,8 @@ public partial class MainWindow
             case Key.X: SetSymbol(ObrSymbole.Napis); return true;
             case Key.W: SetSymbol(ObrSymbole.PowtorzenieStanu); return true;
             case Key.Y: SetSymbol(ObrSymbole.IkonaNastawni); return true;
+            case Key.H: SetSymbol(ObrSymbole.Chlebek); return true;
+            case Key.L: SetSymbol(ObrSymbole.Linia); return true;
             case Key.Space: Obroc(); return true;
             case Key.E: EdytujZaznaczony(); return true;
         }
@@ -361,7 +382,7 @@ public partial class MainWindow
     {
         if (Obraz == null || OdbijKlocek()) return;
         // także strzałka blokady i odstępy SBL w środku toru (strona stacji)
-        var ids = View.SelEl.Where(id => Obraz.Elementy.FirstOrDefault(x => x.Id == id) is ObrElement el && (ObrSymbole.Kierunkowy(el.Typ) || el.Typ == ObrSymbole.StrzalkaBlokady
+        var ids = View.SelEl.Where(id => Obraz.Elementy.FirstOrDefault(x => x.Id == id) is ObrElement el && (ObrSymbole.Kierunkowy(el.Typ) || el.Typ is ObrSymbole.StrzalkaBlokady or ObrSymbole.Chlebek
             || el.Typ == ObrSymbole.OdstepySbl && el.Na != null && ObrGraf.Przy(Obraz, el.Na).Count == 2)).ToList();
         if (View.Tool == ObrTool.Symbol)
         {
@@ -491,10 +512,28 @@ public partial class MainWindow
         cb.SelectedIndex = r[1] < 0 ? 0 : 1;
         cb.SelectionChanged += (s, e) => UstawPolaSbl(el.Id, null, null, cb.SelectedIndex == 0 ? -1 : 1);
         PropPanel.Children.Add(cb);
+        PropPanel.Children.Add(Label($"Długość pola [j.] (domyślnie {ObrSymbole.PoleSbl})"));
+        int Dl() => ObrSymbole.DlPolaSbl(Obraz?.Elementy.FirstOrDefault(x => x.Id == el.Id) ?? el);
+        var dlBox = new TextBox { Text = Dl().ToString(), Margin = new Thickness(0, 2, 0, 4),
+            ToolTip = "Długość każdego pola odstępu w rzędzie i w kolumnie (z przerwą 6 j.); Enter – zatwierdź" };
+        void CommitDl()
+        {
+            if (!int.TryParse(dlBox.Text.Trim(), out var d) || d < ObrSymbole.PoleSblMin || d > ObrSymbole.PoleSblMax)
+            { Message($"Odstępy SBL: długość pola od {ObrSymbole.PoleSblMin} do {ObrSymbole.PoleSblMax} j."); return; }
+            if (d != Dl()) UstawPolaSbl(el.Id, null, null, null, d);
+        }
+        dlBox.LostFocus += (s, e) => CommitDl();
+        dlBox.KeyDown += (s, e) => { if (e.Key == Key.Enter) CommitDl(); };
+        PropPanel.Children.Add(dlBox);
+        var dr = new WrapPanel { Margin = new Thickness(0, 0, 0, 8) };
+        dr.Children.Add(Btn("Krótsze", (s, e) => UstawPolaSbl(el.Id, null, null, null, Math.Max(ObrSymbole.PoleSblMin, Dl() - 4)), "Pola krótsze o 4 j."));
+        dr.Children.Add(Btn("Dłuższe", (s, e) => UstawPolaSbl(el.Id, null, null, null, Math.Min(ObrSymbole.PoleSblMax, Dl() + 4)), "Pola dłuższe o 4 j."));
+        dr.Children.Add(Btn("Domyślne", (s, e) => UstawPolaSbl(el.Id, null, null, null, ObrSymbole.PoleSbl), $"Długość pola {ObrSymbole.PoleSbl} j."));
+        PropPanel.Children.Add(dr);
     }
 
-    /// <summary>Liczba pól odstępów SBL (rząd, kolumna) i kierunek kolumny; opisy pól dopełniane / obcinane.</summary>
-    public void UstawPolaSbl(string id, int? rzad, int? kolumna, int? kierunek) =>
+    /// <summary>Liczba pól odstępów SBL (rząd, kolumna), kierunek kolumny i długość pola [j.]; opisy pól dopełniane / obcinane.</summary>
+    public void UstawPolaSbl(string id, int? rzad, int? kolumna, int? kierunek, int? dlugosc = null) =>
         Ch("Odstępy SBL", q =>
         {
             var e = q.Elementy.FirstOrDefault(x => x.Id == id); if (e == null) return;
@@ -502,6 +541,7 @@ public partial class MainWindow
             if (rzad is int n) e.Pola = n;
             if (kolumna is int m) r[0] = m;
             if (kierunek is int k) r[1] = k;
+            if (dlugosc is int d) r = d == ObrSymbole.PoleSbl ? r.Take(2).ToArray() : new[] { r[0], r[1], d };
             e.Rozm = r;
             int ile = (e.Pola ?? 0) + r[0];
             while (e.Opisy.Count < ile) e.Opisy.Add(new ObrOpis { Rola = ObrSymbole.Numer, Tekst = "", D = new[] { 0, -12 } });
@@ -511,10 +551,11 @@ public partial class MainWindow
     /// <summary>Odmiany elementu (styl): semafor, powtarzacz, zwrotnica.</summary>
     static (string Styl, string Nazwa)[] Odmiany(string typ) => typ switch
     {
-        ObrSymbole.Semafor => new[] { (ObrSymbole.SemManewrowy, "semafor z funkcją tarczy manewrowej"), (ObrSymbole.SemPociagowy, "semafor tylko pociągowy"), (ObrSymbole.SemWjazdowy, "semafor wjazdowy z końcem przebiegu wyjazdowego (trójkąt)"), (ObrSymbole.SemWjazdowyBez, "semafor wjazdowy bez końca przebiegu (bez trójkąta)") },
+        ObrSymbole.Semafor => new[] { (ObrSymbole.SemManewrowy, "semafor z funkcją tarczy manewrowej"), (ObrSymbole.SemPociagowy, "semafor tylko pociągowy"), (ObrSymbole.SemWjazdowy, "semafor wjazdowy z końcem przebiegu wyjazdowego (trójkąt)"), (ObrSymbole.SemWjazdowyBez, "semafor wjazdowy bez końca przebiegu (bez trójkąta)"), (ObrSymbole.SemWjazdowyUkryty, "blokada bez semafora wjazdowego (tylko trójkąt)") },
         ObrSymbole.Powtarzacz => new[] { (ObrSymbole.PowtSemafora, "powtarzacz semafora"), (ObrSymbole.PowtTarcza, "tarcza ostrzegawcza") },
         ObrSymbole.Zwrotnica => new[] { ((string)null, "„+” na wprost"), (ObrSymbole.PlusBok, "„+” na bok") },
         ObrSymbole.NumerToru => new[] { ((string)null, "numer toru widoczny na pulpicie"), (ObrSymbole.NumerUkryty, "numer toru niewidoczny – tylko do przypięcia toru") },
+        ObrSymbole.Linia => new[] { ((string)null, "przerywana"), (ObrSymbole.LiniaCiagla, "ciągła") },
         ObrSymbole.Napis => new[] { ((string)null, "napis dowolny (szary)"), (ZobNapis.Nastawnia, "nastawnia – ikona i skrót w cudzysłowie"), (ZobNapis.Sasiad, "nazwa posterunku sąsiedniego") },
         _ => Array.Empty<(string, string)>(),
     };
@@ -554,6 +595,14 @@ public partial class MainWindow
     public void SkalujRozmiar(string id, double k)
     {
         if (Obraz?.Elementy.FirstOrDefault(x => x.Id == id) is ObrElement nap && nap.Typ == ObrSymbole.Napis) { SkalujNapis(nap, k); return; }
+        if (Obraz?.Elementy.FirstOrDefault(x => x.Id == id) is ObrElement od && od.Typ == ObrSymbole.OdstepySbl)
+        {
+            // odstępy SBL: dłuższe / krótsze pola (krok co najmniej 2 j.)
+            int d0 = ObrSymbole.DlPolaSbl(od), d1 = (int)Math.Round(d0 * k / 2) * 2; if (d1 == d0) d1 += k > 1 ? 2 : -2;
+            d1 = Math.Clamp(d1, ObrSymbole.PoleSblMin, ObrSymbole.PoleSblMax);
+            if (d1 == d0) { Message(k > 1 ? "Najdłuższe pola" : "Najkrótsze pola"); return; }
+            UstawPolaSbl(id, null, null, null, d1); return;
+        }
         if (Obraz?.Elementy.FirstOrDefault(x => x.Id == id) is not ObrElement el || el.Typ is not (ObrSymbole.PolePip or ObrSymbole.Peron)) return;
         var r = ObrSymbole.Rozmiar(el);
         int Nowy(int a) { int n = (int)Math.Round(a * k / 2) * 2; if (n == a) n += k > 1 ? 2 : -2; return Math.Clamp(n, ObrView.MinRozm, ObrView.MaxRozm); }
@@ -653,6 +702,8 @@ public partial class MainWindow
         }
         var row = new WrapPanel();
         if (ObrSymbole.Kierunkowy(el.Typ)) row.Children.Add(Btn("Obróć", (s, e) => Obroc(), "Ostrze w drugą stronę (Spacja)"));
+        if (el.Typ == ObrSymbole.Chlebek) row.Children.Add(Btn("Odwróć", (s, e) => Obroc(), "Półkole na drugą stronę toru (Spacja)"));
+        if (el.Typ == ObrSymbole.Linia) PropPanel.Children.Add(Note("Przeciągnij linię myszą (Wskaż), żeby ją przesunąć; kształt – narysuj od nowa (L)."));
         row.Children.Add(Btn("Usuń", (s, e) => DeleteSel(), "Usuń element (Del)"));
         PropPanel.Children.Add(row);
     }

@@ -1,0 +1,7799 @@
+{
+  "Wersja": 1,
+  "Nazwa": "Zawiercie – wg planu pulpitu (JZH-111)",
+  "Kolumny": 65,
+  "Wiersze": 25,
+  "OdcinkiGry": {
+    "122": "l1_zw_it122",
+    "JT104": "l1_zw_it104",
+    "JT106": "l1_zw_it106",
+    "JT108": "l1_zw_it108",
+    "JT110": "l1_zw_it110",
+    "JT112": "l1_zw_it112",
+    "JT114": "l1_zw_it114",
+    "JT116": "l1_zw_it116",
+    "JT118": "l1_zw_it118",
+    "JT120": "l1_zw_it120",
+    "JT13": "l1_zw_it13",
+    "JT13a": "l1_zw_it13a",
+    "JT15a": "l1_zw_it15",
+    "JT15b": "l1_zw_it15a",
+    "JT15c": "l1_zw_it15b",
+    "JT1a": "l1_zw_it1a",
+    "JT1b": "l1_zw_it1",
+    "JT1c": "l1_zw_it1d",
+    "JT1Ł": "l1_zw_la_it1",
+    "JT21": "l1_zw_itk",
+    "JT2a": "l1_zw_it2a",
+    "JT2b": "l1_zw_it2",
+    "JT2c": "l1_zw_it2d",
+    "JT2Ł": "l1_zw_la_it2",
+    "JT3a": "l1_zw_it3a",
+    "JT3b": "l1_zw_it3",
+    "JT3c": "l1_zw_it3b",
+    "JT3d": "l1_zw_it3d",
+    "JT3Ł": "l1_zw_la_it3",
+    "JT4a": "l1_zw_it4a",
+    "JT4b": "l1_zw_it4",
+    "JT4c": "l1_zw_it4b",
+    "JT4d": "l1_zw_it4d",
+    "JT4Ł": "l1_zw_la_it4",
+    "JT5": "l1_zw_it5",
+    "JT7": "l1_zw_it7",
+    "JTA": "l1_zw_ita",
+    "JTB": "l1_zw_itb",
+    "JTC": "l1_zw_itc",
+    "JTD": "l1_zw_itd",
+    "JTM": "l1_zw_itm",
+    "JTN": "l1_zw_itn",
+    "JTR": "l1_zw_itr",
+    "JTW": "l1_zw_itw",
+    "Z100": "l1_zw_it122",
+    "it2141": "l4_it2141",
+    "it2142": "l4_it2142",
+    "it2161": "l4_it2161",
+    "it2162": "l4_it2162",
+    "it2182": "l4_it2182",
+    "it2183": "l4_it2183",
+    "it2199": "l4_it2199",
+    "it2206": "l4_it2206",
+    "it2213": "l4_it2213",
+    "it2228": "l4_it2228",
+    "it2665": "l1_it2665",
+    "it2676": "l1_it2676",
+    "it2677": "l1_it2677",
+    "it2692": "l1_it2692",
+    "it2693": "l1_it2693",
+    "it2707": "l1_it2707",
+    "it2708": "l1_it2706",
+    "it2718": "l1_it2718",
+    "it2719": "l1_it219",
+    "it2728": "l1_it2728"
+  },
+  "Kostki": [
+    {
+      "X": 1,
+      "Y": 1,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "U"
+    },
+    {
+      "X": 2,
+      "Y": 1,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "W"
+    },
+    {
+      "X": 3,
+      "Y": 1,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "T21"
+    },
+    {
+      "X": 4,
+      "Y": 1,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "T23"
+    },
+    {
+      "X": 5,
+      "Y": 1,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "T25"
+    },
+    {
+      "X": 6,
+      "Y": 1,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "S3"
+    },
+    {
+      "X": 7,
+      "Y": 1,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "S23"
+    },
+    {
+      "X": 8,
+      "Y": 1,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "S25"
+    },
+    {
+      "X": 14,
+      "Y": 1,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "O120"
+    },
+    {
+      "X": 15,
+      "Y": 1,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "O118"
+    },
+    {
+      "X": 16,
+      "Y": 1,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "O116"
+    },
+    {
+      "X": 17,
+      "Y": 1,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "O114"
+    },
+    {
+      "X": 18,
+      "Y": 1,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "O112"
+    },
+    {
+      "X": 19,
+      "Y": 1,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "O110"
+    },
+    {
+      "X": 20,
+      "Y": 1,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "O108"
+    },
+    {
+      "X": 21,
+      "Y": 1,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "O106"
+    },
+    {
+      "X": 22,
+      "Y": 1,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "O104"
+    },
+    {
+      "X": 23,
+      "Y": 1,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "O4"
+    },
+    {
+      "X": 28,
+      "Y": 1,
+      "Typ": "Przycisk",
+      "Rozkaz": "PZ",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 34,
+      "Y": 1,
+      "Typ": "Przycisk",
+      "Rozkaz": "DN"
+    },
+    {
+      "X": 38,
+      "Y": 1,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "K"
+    },
+    {
+      "X": 39,
+      "Y": 1,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "L"
+    },
+    {
+      "X": 40,
+      "Y": 1,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "M"
+    },
+    {
+      "X": 41,
+      "Y": 1,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "N"
+    },
+    {
+      "X": 42,
+      "Y": 1,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "H4"
+    },
+    {
+      "X": 43,
+      "Y": 1,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "H2"
+    },
+    {
+      "X": 44,
+      "Y": 1,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "H1"
+    },
+    {
+      "X": 45,
+      "Y": 1,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "H3"
+    },
+    {
+      "X": 46,
+      "Y": 1,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "H5"
+    },
+    {
+      "X": 47,
+      "Y": 1,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "H7"
+    },
+    {
+      "X": 48,
+      "Y": 1,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "H13"
+    },
+    {
+      "X": 49,
+      "Y": 1,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "H15"
+    },
+    {
+      "X": 51,
+      "Y": 1,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "E7"
+    },
+    {
+      "X": 52,
+      "Y": 1,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "E5"
+    },
+    {
+      "X": 53,
+      "Y": 1,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "E3"
+    },
+    {
+      "X": 54,
+      "Y": 1,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "E1"
+    },
+    {
+      "X": 55,
+      "Y": 1,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "E2"
+    },
+    {
+      "X": 56,
+      "Y": 1,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "E4"
+    },
+    {
+      "X": 57,
+      "Y": 1,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "D"
+    },
+    {
+      "X": 58,
+      "Y": 1,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "C"
+    },
+    {
+      "X": 59,
+      "Y": 1,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "B"
+    },
+    {
+      "X": 60,
+      "Y": 1,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "A"
+    },
+    {
+      "X": 1,
+      "Y": 2,
+      "Typ": "Licznik",
+      "Rozkaz": "dPo",
+      "Nazwa": "Siewierz",
+      "Tekst": "dPoT"
+    },
+    {
+      "X": 2,
+      "Y": 2,
+      "Typ": "PrzyciskBlokady",
+      "Rozkaz": "dPo",
+      "Szlak": "Siewierz",
+      "Tekst": "dPoT",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 3,
+      "Y": 2,
+      "Typ": "PrzyciskBlokady",
+      "Rozkaz": "dKo",
+      "Szlak": "Siewierz",
+      "Tekst": "dKoU",
+      "KolorPrzycisku": "#161616",
+      "ZLampka": true
+    },
+    {
+      "X": 4,
+      "Y": 2,
+      "Typ": "Licznik",
+      "Rozkaz": "dKo",
+      "Nazwa": "Siewierz",
+      "Tekst": "dKoU"
+    },
+    {
+      "X": 7,
+      "Y": 2,
+      "Typ": "Szlak",
+      "Nazwa": "Przędzalnia",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Tekst": "Bocznica",
+      "KolorPrzycisku": "#C42A22",
+      "Odcinek": "Przędzalnia"
+    },
+    {
+      "X": 8,
+      "Y": 2,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Przędzalnia"
+    },
+    {
+      "X": 9,
+      "Y": 2,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Przędzalnia"
+    },
+    {
+      "X": 10,
+      "Y": 2,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm71",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "Przędzalnia",
+      "ObiektGry": "Zw_Tm71"
+    },
+    {
+      "X": 11,
+      "Y": 2,
+      "Typ": "Zwrotnica",
+      "Nazwa": "122",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "S",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z122"
+    },
+    {
+      "X": 12,
+      "Y": 2,
+      "Typ": "Koziol",
+      "Nazwa": "t122",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "PrzyciskAdresowy": true,
+      "Odcinek": "t122"
+    },
+    {
+      "X": 18,
+      "Y": 2,
+      "Typ": "Licznik",
+      "Rozkaz": "Zwbl",
+      "Nazwa": "1Ł",
+      "Tekst": "Zw1Ł"
+    },
+    {
+      "X": 19,
+      "Y": 2,
+      "Typ": "Licznik",
+      "Rozkaz": "Zwbl",
+      "Nazwa": "2Ł",
+      "Tekst": "Zw2Ł"
+    },
+    {
+      "X": 20,
+      "Y": 2,
+      "Typ": "Licznik",
+      "Rozkaz": "Aw",
+      "Nazwa": "1Ł",
+      "Tekst": "Aw1Ł"
+    },
+    {
+      "X": 21,
+      "Y": 2,
+      "Typ": "Licznik",
+      "Rozkaz": "Aw",
+      "Nazwa": "2Ł",
+      "Tekst": "Aw2Ł"
+    },
+    {
+      "X": 27,
+      "Y": 2,
+      "Typ": "Lampa",
+      "Rozkaz": "Uziemienie",
+      "Tekst": "Uziemienie"
+    },
+    {
+      "X": 0,
+      "Y": 3,
+      "Typ": "Szlak",
+      "Nazwa": "Siewierz",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Tekst": "Tarnowskie Góry",
+      "KolorPrzycisku": "#C42A22",
+      "Odcinek": "JTUa",
+      "ObiektGry": "Zw_Ukps"
+    },
+    {
+      "X": 1,
+      "Y": 3,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JTUa"
+    },
+    {
+      "X": 2,
+      "Y": 3,
+      "Typ": "StrzalkiBlokady",
+      "Szlak": "Siewierz",
+      "Kierunek": "W",
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JTUa"
+    },
+    {
+      "X": 3,
+      "Y": 3,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JTUa"
+    },
+    {
+      "X": 4,
+      "Y": 3,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JTUa"
+    },
+    {
+      "X": 5,
+      "Y": 3,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JTUa",
+      "Tekst": "JTUa"
+    },
+    {
+      "X": 6,
+      "Y": 3,
+      "Typ": "Sygnalizator",
+      "Nazwa": "U",
+      "Rodzaj": "SemaforWjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "JTUa",
+      "ObiektGry": "Zw_U"
+    },
+    {
+      "X": 7,
+      "Y": 3,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JTU",
+      "Tekst": "JTU"
+    },
+    {
+      "X": 8,
+      "Y": 3,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm72",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "JTU",
+      "ObiektGry": "Zw_Tm72"
+    },
+    {
+      "X": 9,
+      "Y": 3,
+      "Typ": "Zwrotnica",
+      "Nazwa": "125",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "S",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z125",
+      "ObiektGry": "z_Zw_125"
+    },
+    {
+      "X": 10,
+      "Y": 3,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z121"
+    },
+    {
+      "X": 11,
+      "Y": 3,
+      "Typ": "Zwrotnica",
+      "Nazwa": "121",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "N",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z121"
+    },
+    {
+      "X": 12,
+      "Y": 3,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z121"
+    },
+    {
+      "X": 13,
+      "Y": 3,
+      "Typ": "Sygnalizator",
+      "Nazwa": "T21",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "Odcinek": "JT21",
+      "ObiektGry": "Zw_T21"
+    },
+    {
+      "X": 14,
+      "Y": 3,
+      "Pary": [
+        "W-S"
+      ],
+      "Odcinek": "JT21"
+    },
+    {
+      "X": 19,
+      "Y": 3,
+      "Typ": "Przycisk",
+      "Rozkaz": "oWbl",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 20,
+      "Y": 3,
+      "Typ": "Przycisk",
+      "Rozkaz": "Aw",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 58,
+      "Y": 3,
+      "Typ": "Licznik",
+      "Rozkaz": "IZ",
+      "Tekst": "JZ"
+    },
+    {
+      "X": 59,
+      "Y": 3,
+      "Typ": "Licznik",
+      "Rozkaz": "RZ",
+      "Tekst": "RZ"
+    },
+    {
+      "X": 60,
+      "Y": 3,
+      "Typ": "Licznik",
+      "Rozkaz": "Zcz",
+      "Tekst": "Zcz"
+    },
+    {
+      "X": 2,
+      "Y": 4,
+      "Typ": "PrzyciskBlokady",
+      "Rozkaz": "Po",
+      "Szlak": "Siewierz",
+      "Tekst": "PoT",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 3,
+      "Y": 4,
+      "Typ": "PrzyciskBlokady",
+      "Rozkaz": "Ko",
+      "Szlak": "Siewierz",
+      "Tekst": "KoU",
+      "KolorPrzycisku": "#C42A22",
+      "ZLampka": true
+    },
+    {
+      "X": 4,
+      "Y": 4,
+      "Typ": "PrzyciskBlokady",
+      "Rozkaz": "Poz",
+      "Szlak": "Siewierz",
+      "Tekst": "Poz",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 5,
+      "Y": 4,
+      "Typ": "LampkaBlokady",
+      "Rozkaz": "Pwl",
+      "Szlak": "Siewierz",
+      "Tekst": "PwlT",
+      "Szczelina": true
+    },
+    {
+      "X": 8,
+      "Y": 4,
+      "Typ": "Koziol",
+      "Nazwa": "t123",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "PrzyciskAdresowy": true,
+      "Odcinek": "t123"
+    },
+    {
+      "X": 9,
+      "Y": 4,
+      "Typ": "Zwrotnica",
+      "Nazwa": "123",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "N",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z123",
+      "ObiektGry": "z_Zw_123ab",
+      "GraOdwrotnie": true
+    },
+    {
+      "X": 10,
+      "Y": 4,
+      "Typ": "Zwrotnica",
+      "Nazwa": "124",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "S",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z124",
+      "ObiektGry": "z_Zw_123cd",
+      "GraOdwrotnie": true
+    },
+    {
+      "X": 11,
+      "Y": 4,
+      "Typ": "Sygnalizator",
+      "Nazwa": "T23",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "Odcinek": "JT23",
+      "ObiektGry": "Zw_T23"
+    },
+    {
+      "X": 12,
+      "Y": 4,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT23"
+    },
+    {
+      "X": 13,
+      "Y": 4,
+      "Pary": [
+        "W-S"
+      ],
+      "Odcinek": "JT23"
+    },
+    {
+      "X": 14,
+      "Y": 4,
+      "Pary": [
+        "N-E"
+      ],
+      "Odcinek": "JT21"
+    },
+    {
+      "X": 15,
+      "Y": 4,
+      "Pary": [
+        "W-S"
+      ],
+      "Odcinek": "JT21"
+    },
+    {
+      "X": 17,
+      "Y": 4,
+      "Typ": "Przycisk",
+      "Rozkaz": "Wbl",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 18,
+      "Y": 4,
+      "Typ": "Przycisk",
+      "Rozkaz": "Zwbl",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 19,
+      "Y": 4,
+      "Typ": "Przycisk",
+      "Rozkaz": "Pzk",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 20,
+      "Y": 4,
+      "Typ": "Przycisk",
+      "Rozkaz": "Ln",
+      "KolorPrzycisku": "#E8C21E"
+    },
+    {
+      "X": 21,
+      "Y": 4,
+      "Typ": "Przycisk",
+      "Rozkaz": "Zcz",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 22,
+      "Y": 4,
+      "Typ": "Przycisk",
+      "Rozkaz": "RZ",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 23,
+      "Y": 4,
+      "Typ": "Przycisk",
+      "Rozkaz": "IZ",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 24,
+      "Y": 4,
+      "Typ": "Przycisk",
+      "Rozkaz": "Zw",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 25,
+      "Y": 4,
+      "Typ": "Przycisk",
+      "Rozkaz": "STOP",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 26,
+      "Y": 4,
+      "Typ": "Przycisk",
+      "Rozkaz": "NSz",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 27,
+      "Y": 4,
+      "Typ": "Przycisk",
+      "Rozkaz": "Sz",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 28,
+      "Y": 4,
+      "Typ": "Przycisk",
+      "Rozkaz": "S",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 29,
+      "Y": 4,
+      "Typ": "Przycisk",
+      "Rozkaz": "ZwS",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 34,
+      "Y": 4,
+      "Pary": [
+        "S-E"
+      ],
+      "Odcinek": "t704"
+    },
+    {
+      "X": 35,
+      "Y": 4,
+      "Typ": "Koziol",
+      "Nazwa": "t704",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "PrzyciskAdresowy": true,
+      "Odcinek": "t704"
+    },
+    {
+      "X": 36,
+      "Y": 4,
+      "Pary": [
+        "S-E"
+      ],
+      "Odcinek": "t702"
+    },
+    {
+      "X": 37,
+      "Y": 4,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "t702"
+    },
+    {
+      "X": 38,
+      "Y": 4,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "t702"
+    },
+    {
+      "X": 39,
+      "Y": 4,
+      "Typ": "Koziol",
+      "Nazwa": "t702",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "PrzyciskAdresowy": true,
+      "Odcinek": "t702"
+    },
+    {
+      "X": 52,
+      "Y": 4,
+      "Typ": "Przycisk",
+      "Rozkaz": "ZwS",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 53,
+      "Y": 4,
+      "Typ": "Przycisk",
+      "Rozkaz": "S",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 54,
+      "Y": 4,
+      "Typ": "Przycisk",
+      "Rozkaz": "Sz",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 55,
+      "Y": 4,
+      "Typ": "Przycisk",
+      "Rozkaz": "NSz",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 56,
+      "Y": 4,
+      "Typ": "Przycisk",
+      "Rozkaz": "STOP",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 57,
+      "Y": 4,
+      "Typ": "Przycisk",
+      "Rozkaz": "Zw",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 58,
+      "Y": 4,
+      "Typ": "Przycisk",
+      "Rozkaz": "IZ",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 59,
+      "Y": 4,
+      "Typ": "Przycisk",
+      "Rozkaz": "RZ",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 60,
+      "Y": 4,
+      "Typ": "Przycisk",
+      "Rozkaz": "Zcz",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 63,
+      "Y": 4,
+      "Typ": "Przycisk",
+      "Rozkaz": "Wbl",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 64,
+      "Y": 4,
+      "Typ": "Przycisk",
+      "Rozkaz": "oWbl",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 1,
+      "Y": 5,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "R"
+    },
+    {
+      "X": 2,
+      "Y": 5,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "P4"
+    },
+    {
+      "X": 3,
+      "Y": 5,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "P104"
+    },
+    {
+      "X": 4,
+      "Y": 5,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "P106"
+    },
+    {
+      "X": 5,
+      "Y": 5,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "P108"
+    },
+    {
+      "X": 6,
+      "Y": 5,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "P110"
+    },
+    {
+      "X": 10,
+      "Y": 5,
+      "Pary": [
+        "N-E"
+      ],
+      "Odcinek": "Z124"
+    },
+    {
+      "X": 11,
+      "Y": 5,
+      "Typ": "Sygnalizator",
+      "Nazwa": "T25",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "Odcinek": "JT25",
+      "ObiektGry": "Zw_T25"
+    },
+    {
+      "X": 12,
+      "Y": 5,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT25"
+    },
+    {
+      "X": 13,
+      "Y": 5,
+      "Pary": [
+        "N-E",
+        "W-S"
+      ],
+      "Odcinek": "JT23",
+      "Odcinek2": "JT25"
+    },
+    {
+      "X": 14,
+      "Y": 5,
+      "Pary": [
+        "W-S"
+      ],
+      "Odcinek": "JT23"
+    },
+    {
+      "X": 15,
+      "Y": 5,
+      "Pary": [
+        "N-E"
+      ],
+      "Odcinek": "JT21"
+    },
+    {
+      "X": 16,
+      "Y": 5,
+      "Pary": [
+        "W-S"
+      ],
+      "Odcinek": "JT21"
+    },
+    {
+      "X": 33,
+      "Y": 5,
+      "Typ": "Koziol",
+      "Nazwa": "t703",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "PrzyciskAdresowy": true,
+      "Odcinek": "t703"
+    },
+    {
+      "X": 34,
+      "Y": 5,
+      "Typ": "Zwrotnica",
+      "Nazwa": "702",
+      "Wsp": "W",
+      "Plus": "N",
+      "Minus": "E",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z702"
+    },
+    {
+      "X": 35,
+      "Y": 5,
+      "Typ": "Zwrotnica",
+      "Nazwa": "701cd",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "S",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z701cd"
+    },
+    {
+      "X": 36,
+      "Y": 5,
+      "Typ": "Zwrotnica",
+      "Nazwa": "701ab",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "N",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z701ab"
+    },
+    {
+      "X": 37,
+      "Y": 5,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "t701"
+    },
+    {
+      "X": 38,
+      "Y": 5,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "t701"
+    },
+    {
+      "X": 39,
+      "Y": 5,
+      "Typ": "Koziol",
+      "Nazwa": "t701",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "PrzyciskAdresowy": true,
+      "Odcinek": "t701"
+    },
+    {
+      "X": 42,
+      "Y": 5,
+      "Typ": "Peron",
+      "Tekst": "Peron 4",
+      "Szerokosc": 3
+    },
+    {
+      "X": 1,
+      "Y": 6,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "P112"
+    },
+    {
+      "X": 2,
+      "Y": 6,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "P114"
+    },
+    {
+      "X": 3,
+      "Y": 6,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "P116"
+    },
+    {
+      "X": 4,
+      "Y": 6,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "P118"
+    },
+    {
+      "X": 5,
+      "Y": 6,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz",
+      "Nazwa": "P120"
+    },
+    {
+      "X": 13,
+      "Y": 6,
+      "Pary": [
+        "N-S"
+      ],
+      "Odcinek": "JT25"
+    },
+    {
+      "X": 14,
+      "Y": 6,
+      "Pary": [
+        "N-S"
+      ],
+      "Odcinek": "JT23"
+    },
+    {
+      "X": 16,
+      "Y": 6,
+      "Pary": [
+        "N-E"
+      ],
+      "Odcinek": "JT21"
+    },
+    {
+      "X": 17,
+      "Y": 6,
+      "Pary": [
+        "W-S"
+      ],
+      "Odcinek": "JT21"
+    },
+    {
+      "X": 29,
+      "Y": 6,
+      "Typ": "Koziol",
+      "Nazwa": "t33",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "PrzyciskAdresowy": true,
+      "Odcinek": "t33"
+    },
+    {
+      "X": 30,
+      "Y": 6,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm27",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "t33",
+      "ObiektGry": "Zw_Tm27"
+    },
+    {
+      "X": 31,
+      "Y": 6,
+      "Typ": "Zwrotnica",
+      "Nazwa": "Wk52a",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "S",
+      "KolorPrzycisku": "#161616",
+      "KoniecToru": "E",
+      "Odcinek": "Z52a",
+      "ObiektGry": "l1_zw_wk56"
+    },
+    {
+      "X": 33,
+      "Y": 6,
+      "Typ": "Zwrotnica",
+      "Nazwa": "Wk52b",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "S",
+      "KolorPrzycisku": "#161616",
+      "KoniecToru": "W",
+      "Odcinek": "Z52b"
+    },
+    {
+      "X": 34,
+      "Y": 6,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm26",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "oTm26",
+      "ObiektGry": "Zw_Tm26"
+    },
+    {
+      "X": 35,
+      "Y": 6,
+      "Pary": [
+        "W-N"
+      ],
+      "Odcinek": "oTm26"
+    },
+    {
+      "X": 37,
+      "Y": 6,
+      "Typ": "Zwrotnica",
+      "Nazwa": "Wk42",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "S",
+      "KolorPrzycisku": "#161616",
+      "KoniecToru": "W",
+      "Odcinek": "Z42",
+      "ObiektGry": "l1_zw_wk42"
+    },
+    {
+      "X": 38,
+      "Y": 6,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm23",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "tMag",
+      "ObiektGry": "Zw_Tm23"
+    },
+    {
+      "X": 39,
+      "Y": 6,
+      "Typ": "Koziol",
+      "Nazwa": "tMag",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "PrzyciskAdresowy": true,
+      "Odcinek": "tMag"
+    },
+    {
+      "X": 41,
+      "Y": 6,
+      "Pary": [
+        "S-E"
+      ],
+      "Odcinek": "Z41"
+    },
+    {
+      "X": 42,
+      "Y": 6,
+      "Typ": "Sygnalizator",
+      "Nazwa": "H15",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "Odcinek": "JT15a",
+      "ObiektGry": "Zw_H15"
+    },
+    {
+      "X": 43,
+      "Y": 6,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT15a",
+      "Tekst": "JT15a"
+    },
+    {
+      "X": 44,
+      "Y": 6,
+      "Typ": "Sygnalizator",
+      "Nazwa": "E15",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "Odcinek": "JT15a",
+      "ObiektGry": "Zw_E15"
+    },
+    {
+      "X": 45,
+      "Y": 6,
+      "Pary": [
+        "W-S"
+      ],
+      "Odcinek": "Z19"
+    },
+    {
+      "X": 13,
+      "Y": 7,
+      "Pary": [
+        "N-S"
+      ],
+      "Odcinek": "JT25"
+    },
+    {
+      "X": 14,
+      "Y": 7,
+      "Pary": [
+        "N-S"
+      ],
+      "Odcinek": "JT23"
+    },
+    {
+      "X": 17,
+      "Y": 7,
+      "Pary": [
+        "N-E"
+      ],
+      "Odcinek": "JT21"
+    },
+    {
+      "X": 18,
+      "Y": 7,
+      "Pary": [
+        "W-S"
+      ],
+      "Odcinek": "JT21"
+    },
+    {
+      "X": 25,
+      "Y": 7,
+      "Typ": "Koziol",
+      "Nazwa": "t31",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "PrzyciskAdresowy": true,
+      "Odcinek": "t31"
+    },
+    {
+      "X": 26,
+      "Y": 7,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "t31"
+    },
+    {
+      "X": 27,
+      "Y": 7,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "t31"
+    },
+    {
+      "X": 28,
+      "Y": 7,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "t31"
+    },
+    {
+      "X": 29,
+      "Y": 7,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm28",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "t31",
+      "ObiektGry": "Zw_Tm28"
+    },
+    {
+      "X": 30,
+      "Y": 7,
+      "Typ": "Zwrotnica",
+      "Nazwa": "Wk55",
+      "Wsp": "W",
+      "Plus": "N",
+      "Minus": "E",
+      "KolorPrzycisku": "#161616",
+      "KoniecToru": "N",
+      "Odcinek": "ZWk55",
+      "ObiektGry": "l1_zw_wk55"
+    },
+    {
+      "X": 31,
+      "Y": 7,
+      "Typ": "Zwrotnica",
+      "Nazwa": "52a",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "N",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z52a",
+      "ObiektGry": "z_Zw_56"
+    },
+    {
+      "X": 32,
+      "Y": 7,
+      "Typ": "Zwrotnica",
+      "Nazwa": "51",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "S",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z51",
+      "ObiektGry": "z_Zw_52ab"
+    },
+    {
+      "X": 33,
+      "Y": 7,
+      "Typ": "Zwrotnica",
+      "Nazwa": "52b",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "N",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z52b",
+      "ObiektGry": "z_Zw_52cd"
+    },
+    {
+      "X": 34,
+      "Y": 7,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm25",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "JT15c",
+      "ObiektGry": "Zw_Tm25"
+    },
+    {
+      "X": 35,
+      "Y": 7,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT15c",
+      "Tekst": "JT15c  43"
+    },
+    {
+      "X": 36,
+      "Y": 7,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm24",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "JT15c",
+      "ObiektGry": "Zw_Tm24"
+    },
+    {
+      "X": 37,
+      "Y": 7,
+      "Typ": "Zwrotnica",
+      "Nazwa": "42",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "N",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z42",
+      "ObiektGry": "z_Zw_42"
+    },
+    {
+      "X": 38,
+      "Y": 7,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm22",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "JT15b",
+      "ObiektGry": "Zw_Tm22"
+    },
+    {
+      "X": 39,
+      "Y": 7,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT15b",
+      "Tekst": "JT15b"
+    },
+    {
+      "X": 40,
+      "Y": 7,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm21",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "JT15b",
+      "ObiektGry": "Zw_Tm21"
+    },
+    {
+      "X": 41,
+      "Y": 7,
+      "Typ": "Zwrotnica",
+      "Nazwa": "41",
+      "Wsp": "W",
+      "Plus": "N",
+      "Minus": "E",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z41",
+      "ObiektGry": "z_Zw_41"
+    },
+    {
+      "X": 42,
+      "Y": 7,
+      "Typ": "Sygnalizator",
+      "Nazwa": "H13",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "Odcinek": "JT13",
+      "ObiektGry": "Zw_H13"
+    },
+    {
+      "X": 43,
+      "Y": 7,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT13",
+      "Tekst": "JT13"
+    },
+    {
+      "X": 44,
+      "Y": 7,
+      "Typ": "Sygnalizator",
+      "Nazwa": "E13",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "Odcinek": "JT13",
+      "ObiektGry": "Zw_E13"
+    },
+    {
+      "X": 45,
+      "Y": 7,
+      "Typ": "Zwrotnica",
+      "Nazwa": "19",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "N",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z19",
+      "ObiektGry": "z_Zw_19",
+      "GraOdwrotnie": true
+    },
+    {
+      "X": 46,
+      "Y": 7,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z19",
+      "Tekst": "DOE13/15"
+    },
+    {
+      "X": 47,
+      "Y": 7,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm15",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "JT13a",
+      "ObiektGry": "Zw_Tm15"
+    },
+    {
+      "X": 48,
+      "Y": 7,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT13a"
+    },
+    {
+      "X": 49,
+      "Y": 7,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT13a",
+      "Tekst": "JT13a"
+    },
+    {
+      "X": 50,
+      "Y": 7,
+      "Typ": "Koziol",
+      "Nazwa": "t13a",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "PrzyciskAdresowy": true,
+      "Odcinek": "JT13a"
+    },
+    {
+      "X": 1,
+      "Y": 8,
+      "Typ": "Przycisk",
+      "Rozkaz": "Zcz",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 2,
+      "Y": 8,
+      "Typ": "Przycisk",
+      "Rozkaz": "RZ",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 3,
+      "Y": 8,
+      "Typ": "Przycisk",
+      "Rozkaz": "IZ",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 4,
+      "Y": 8,
+      "Typ": "Przycisk",
+      "Rozkaz": "Zw",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 5,
+      "Y": 8,
+      "Typ": "Przycisk",
+      "Rozkaz": "STOP",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 6,
+      "Y": 8,
+      "Typ": "Przycisk",
+      "Rozkaz": "Sz",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 7,
+      "Y": 8,
+      "Typ": "Przycisk",
+      "Rozkaz": "Ln",
+      "KolorPrzycisku": "#E8C21E"
+    },
+    {
+      "X": 10,
+      "Y": 8,
+      "Pary": [
+        "S-E"
+      ],
+      "Odcinek": "Z97"
+    },
+    {
+      "X": 11,
+      "Y": 8,
+      "Typ": "Sygnalizator",
+      "Nazwa": "S25",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "Odcinek": "JT25",
+      "ObiektGry": "Zw_S25"
+    },
+    {
+      "X": 12,
+      "Y": 8,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT25"
+    },
+    {
+      "X": 13,
+      "Y": 8,
+      "Pary": [
+        "N-W"
+      ],
+      "Odcinek": "JT25"
+    },
+    {
+      "X": 14,
+      "Y": 8,
+      "Pary": [
+        "N-S"
+      ],
+      "Odcinek": "JT23"
+    },
+    {
+      "X": 18,
+      "Y": 8,
+      "Pary": [
+        "N-E"
+      ],
+      "Odcinek": "JT21"
+    },
+    {
+      "X": 19,
+      "Y": 8,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT21"
+    },
+    {
+      "X": 20,
+      "Y": 8,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT21"
+    },
+    {
+      "X": 21,
+      "Y": 8,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT21"
+    },
+    {
+      "X": 22,
+      "Y": 8,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT21"
+    },
+    {
+      "X": 23,
+      "Y": 8,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT21",
+      "Tekst": "II SpK"
+    },
+    {
+      "X": 24,
+      "Y": 8,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT21",
+      "Tekst": "I SpK"
+    },
+    {
+      "X": 25,
+      "Y": 8,
+      "Typ": "Sygnalizator",
+      "Nazwa": "K",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "Odcinek": "JT21",
+      "ObiektGry": "Zw_K"
+    },
+    {
+      "X": 26,
+      "Y": 8,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z60"
+    },
+    {
+      "X": 27,
+      "Y": 8,
+      "Typ": "Zwrotnica",
+      "Nazwa": "60",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "S",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z60",
+      "ObiektGry": "z_Zw_60",
+      "GraOdwrotnie": true
+    },
+    {
+      "X": 28,
+      "Y": 8,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z59"
+    },
+    {
+      "X": 29,
+      "Y": 8,
+      "Typ": "Zwrotnica",
+      "Nazwa": "59",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "S",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z59",
+      "ObiektGry": "z_Zw_59"
+    },
+    {
+      "X": 30,
+      "Y": 8,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z55"
+    },
+    {
+      "X": 31,
+      "Y": 8,
+      "Typ": "Zwrotnica",
+      "Nazwa": "55",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "S",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z55",
+      "ObiektGry": "z_Zw_55"
+    },
+    {
+      "X": 32,
+      "Y": 8,
+      "Typ": "Zwrotnica",
+      "Nazwa": "54",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "N",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z54",
+      "ObiektGry": "z_Zw_54"
+    },
+    {
+      "X": 33,
+      "Y": 8,
+      "Typ": "Sygnalizator",
+      "Nazwa": "H7",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "Odcinek": "JT7",
+      "ObiektGry": "Zw_H7"
+    },
+    {
+      "X": 34,
+      "Y": 8,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT7"
+    },
+    {
+      "X": 35,
+      "Y": 8,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT7"
+    },
+    {
+      "X": 36,
+      "Y": 8,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT7"
+    },
+    {
+      "X": 37,
+      "Y": 8,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT7"
+    },
+    {
+      "X": 38,
+      "Y": 8,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT7"
+    },
+    {
+      "X": 39,
+      "Y": 8,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT7",
+      "Tekst": "JT7"
+    },
+    {
+      "X": 40,
+      "Y": 8,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT7"
+    },
+    {
+      "X": 41,
+      "Y": 8,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT7"
+    },
+    {
+      "X": 42,
+      "Y": 8,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT7"
+    },
+    {
+      "X": 43,
+      "Y": 8,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT7"
+    },
+    {
+      "X": 44,
+      "Y": 8,
+      "Typ": "Sygnalizator",
+      "Nazwa": "E7",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "Odcinek": "JT7",
+      "ObiektGry": "Zw_E7"
+    },
+    {
+      "X": 45,
+      "Y": 8,
+      "Pary": [
+        "W-S"
+      ],
+      "Odcinek": "Z16"
+    },
+    {
+      "X": 60,
+      "Y": 8,
+      "Typ": "Przycisk",
+      "Rozkaz": "Pzk",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 61,
+      "Y": 8,
+      "Typ": "Licznik",
+      "Rozkaz": "Zwbl",
+      "Nazwa": "1GW",
+      "Tekst": "Zwbl1GW"
+    },
+    {
+      "X": 62,
+      "Y": 8,
+      "Typ": "Przycisk",
+      "Rozkaz": "Zwbl",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 64,
+      "Y": 8,
+      "Typ": "Przycisk",
+      "Rozkaz": "Aw",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 1,
+      "Y": 9,
+      "Typ": "PrzyciskBlokady",
+      "Rozkaz": "Wbl",
+      "Szlak": "3Ł",
+      "Tekst": "Wbl3Ł",
+      "KolorPrzycisku": "#C42A22",
+      "ZLampka": true
+    },
+    {
+      "X": 2,
+      "Y": 9,
+      "Typ": "PrzyciskBlokady",
+      "Rozkaz": "Poz",
+      "Szlak": "3Ł",
+      "Tekst": "Poz3Ł",
+      "KolorPrzycisku": "#161616",
+      "ZLampka": true
+    },
+    {
+      "X": 3,
+      "Y": 9,
+      "Typ": "PrzyciskBlokady",
+      "Rozkaz": "Ko",
+      "Szlak": "3Ł",
+      "Tekst": "Ko3Ł",
+      "KolorPrzycisku": "#C42A22",
+      "ZLampka": true
+    },
+    {
+      "X": 4,
+      "Y": 9,
+      "Typ": "PrzyciskBlokady",
+      "Rozkaz": "dPo",
+      "Szlak": "3Ł",
+      "Tekst": "dPo3Ł",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 5,
+      "Y": 9,
+      "Typ": "Licznik",
+      "Rozkaz": "dPo",
+      "Nazwa": "3Ł",
+      "Tekst": "dPo3Ł"
+    },
+    {
+      "X": 6,
+      "Y": 9,
+      "Typ": "PrzyciskBlokady",
+      "Rozkaz": "dKo",
+      "Szlak": "3Ł",
+      "Tekst": "dKo3Ł",
+      "KolorPrzycisku": "#161616",
+      "ZLampka": true
+    },
+    {
+      "X": 7,
+      "Y": 9,
+      "Typ": "Licznik",
+      "Rozkaz": "dKo",
+      "Nazwa": "3Ł",
+      "Tekst": "dKo3Ł"
+    },
+    {
+      "X": 9,
+      "Y": 9,
+      "Pary": [
+        "S-E"
+      ],
+      "Odcinek": "Z97"
+    },
+    {
+      "X": 10,
+      "Y": 9,
+      "Pary": [
+        "W-N",
+        "S-E"
+      ],
+      "Odcinek": "Z97",
+      "Odcinek2": "Z96"
+    },
+    {
+      "X": 11,
+      "Y": 9,
+      "Typ": "Sygnalizator",
+      "Nazwa": "S23",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "Odcinek": "JT23",
+      "ObiektGry": "Zw_S23"
+    },
+    {
+      "X": 12,
+      "Y": 9,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT23",
+      "Tekst": "II SpS23"
+    },
+    {
+      "X": 13,
+      "Y": 9,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT23",
+      "Tekst": "II SpS23"
+    },
+    {
+      "X": 14,
+      "Y": 9,
+      "Pary": [
+        "N-W"
+      ],
+      "Odcinek": "JT23"
+    },
+    {
+      "X": 26,
+      "Y": 9,
+      "Pary": [
+        "S-E"
+      ],
+      "Odcinek": "Z60"
+    },
+    {
+      "X": 27,
+      "Y": 9,
+      "Pary": [
+        "N-W"
+      ],
+      "Odcinek": "Z60"
+    },
+    {
+      "X": 28,
+      "Y": 9,
+      "Pary": [
+        "S-E"
+      ],
+      "Odcinek": "Z62"
+    },
+    {
+      "X": 29,
+      "Y": 9,
+      "Typ": "Zwrotnica",
+      "Nazwa": "62",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "N",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z62",
+      "ObiektGry": "z_Zw_62"
+    },
+    {
+      "X": 30,
+      "Y": 9,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z53"
+    },
+    {
+      "X": 31,
+      "Y": 9,
+      "Typ": "Zwrotnica",
+      "Nazwa": "53",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "N",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z53",
+      "ObiektGry": "z1004"
+    },
+    {
+      "X": 32,
+      "Y": 9,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z53"
+    },
+    {
+      "X": 33,
+      "Y": 9,
+      "Typ": "Sygnalizator",
+      "Nazwa": "H5",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "Odcinek": "JT5",
+      "ObiektGry": "Zw_H5"
+    },
+    {
+      "X": 34,
+      "Y": 9,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT5"
+    },
+    {
+      "X": 35,
+      "Y": 9,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT5"
+    },
+    {
+      "X": 36,
+      "Y": 9,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT5"
+    },
+    {
+      "X": 37,
+      "Y": 9,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT5"
+    },
+    {
+      "X": 38,
+      "Y": 9,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT5"
+    },
+    {
+      "X": 39,
+      "Y": 9,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT5",
+      "Tekst": "JT5"
+    },
+    {
+      "X": 40,
+      "Y": 9,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT5"
+    },
+    {
+      "X": 41,
+      "Y": 9,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT5"
+    },
+    {
+      "X": 42,
+      "Y": 9,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT5"
+    },
+    {
+      "X": 43,
+      "Y": 9,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT5"
+    },
+    {
+      "X": 44,
+      "Y": 9,
+      "Typ": "Sygnalizator",
+      "Nazwa": "E5",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "Odcinek": "JT5",
+      "ObiektGry": "Zw_E5"
+    },
+    {
+      "X": 45,
+      "Y": 9,
+      "Typ": "Zwrotnica",
+      "Nazwa": "16",
+      "Wsp": "E",
+      "Plus": "N",
+      "Minus": "W",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z16",
+      "ObiektGry": "z_zw_16",
+      "GraOdwrotnie": true
+    },
+    {
+      "X": 46,
+      "Y": 9,
+      "Pary": [
+        "W-S"
+      ],
+      "Odcinek": "Z15"
+    },
+    {
+      "X": 55,
+      "Y": 9,
+      "Typ": "Koziol",
+      "Nazwa": "t101",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "PrzyciskAdresowy": true,
+      "Odcinek": "t101"
+    },
+    {
+      "X": 56,
+      "Y": 9,
+      "Typ": "Zwrotnica",
+      "Nazwa": "1",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "S",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z1",
+      "ObiektGry": "z_zw_1"
+    },
+    {
+      "X": 57,
+      "Y": 9,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm1",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "ZZPB",
+      "ObiektGry": "Zw_Tm1"
+    },
+    {
+      "X": 58,
+      "Y": 9,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "ZZPB"
+    },
+    {
+      "X": 59,
+      "Y": 9,
+      "Typ": "Szlak",
+      "Nazwa": "ZZPB",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Tekst": "Bocznica",
+      "KolorPrzycisku": "#C42A22",
+      "Odcinek": "ZZPB"
+    },
+    {
+      "X": 61,
+      "Y": 9,
+      "Typ": "Licznik",
+      "Rozkaz": "Zwbl",
+      "Nazwa": "2GW",
+      "Tekst": "Zwbl2GW"
+    },
+    {
+      "X": 63,
+      "Y": 9,
+      "Typ": "Licznik",
+      "Rozkaz": "Aw",
+      "Nazwa": "2GW",
+      "Tekst": "Aw2GW"
+    },
+    {
+      "X": 64,
+      "Y": 9,
+      "Typ": "Licznik",
+      "Rozkaz": "Aw",
+      "Nazwa": "1GW",
+      "Tekst": "Aw1GW"
+    },
+    {
+      "X": 0,
+      "Y": 10,
+      "Typ": "Szlak",
+      "Nazwa": "3Ł",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Tekst": "St. Łazy",
+      "KolorPrzycisku": "#C42A22",
+      "Odcinek": "JT3Ł",
+      "ObiektGry": "Zw_Wkps"
+    },
+    {
+      "X": 1,
+      "Y": 10,
+      "Typ": "StrzalkiBlokady",
+      "Szlak": "3Ł",
+      "Kierunek": "W",
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT3Ł"
+    },
+    {
+      "X": 2,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT3Ł"
+    },
+    {
+      "X": 3,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT3Ł"
+    },
+    {
+      "X": 4,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT3Ł",
+      "Tekst": "JT3Ł"
+    },
+    {
+      "X": 5,
+      "Y": 10,
+      "Typ": "Sygnalizator",
+      "Nazwa": "W",
+      "Rodzaj": "SemaforWjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "JT3Ł",
+      "ObiektGry": "Zw_W"
+    },
+    {
+      "X": 6,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JTW",
+      "Tekst": "JTW"
+    },
+    {
+      "X": 7,
+      "Y": 10,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm81",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "JTW",
+      "ObiektGry": "Zw_Tm81"
+    },
+    {
+      "X": 8,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z97",
+      "Tekst": "DOS3"
+    },
+    {
+      "X": 9,
+      "Y": 10,
+      "Typ": "Zwrotnica",
+      "Nazwa": "97",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "N",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z97",
+      "ObiektGry": "z_Zw_97"
+    },
+    {
+      "X": 10,
+      "Y": 10,
+      "Typ": "Zwrotnica",
+      "Nazwa": "96",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "N",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z96",
+      "ObiektGry": "z_Zw_96"
+    },
+    {
+      "X": 11,
+      "Y": 10,
+      "Typ": "Sygnalizator",
+      "Nazwa": "S3",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "Odcinek": "JT3d",
+      "ObiektGry": "Zw_S3"
+    },
+    {
+      "X": 12,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT3d"
+    },
+    {
+      "X": 13,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT3d"
+    },
+    {
+      "X": 14,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT3d"
+    },
+    {
+      "X": 15,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT3d"
+    },
+    {
+      "X": 16,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT3d",
+      "Tekst": "JT3d"
+    },
+    {
+      "X": 17,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT3d"
+    },
+    {
+      "X": 18,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT3d"
+    },
+    {
+      "X": 19,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT3d"
+    },
+    {
+      "X": 20,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT3d"
+    },
+    {
+      "X": 21,
+      "Y": 10,
+      "Typ": "Sygnalizator",
+      "Nazwa": "L",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "Odcinek": "JT3d",
+      "ObiektGry": "Zw_L"
+    },
+    {
+      "X": 22,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z66"
+    },
+    {
+      "X": 23,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z66"
+    },
+    {
+      "X": 24,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z66"
+    },
+    {
+      "X": 25,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z66"
+    },
+    {
+      "X": 26,
+      "Y": 10,
+      "Typ": "Zwrotnica",
+      "Nazwa": "66",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "N",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z66",
+      "ObiektGry": "z_Zw_66",
+      "GraOdwrotnie": true
+    },
+    {
+      "X": 27,
+      "Y": 10,
+      "Typ": "Zwrotnica",
+      "Nazwa": "64",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "S",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z64",
+      "ObiektGry": "z_Zw_65ab"
+    },
+    {
+      "X": 28,
+      "Y": 10,
+      "Typ": "Zwrotnica",
+      "Nazwa": "65",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "N",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z65",
+      "ObiektGry": "z_Zw_65cd"
+    },
+    {
+      "X": 29,
+      "Y": 10,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm44",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "JT3c",
+      "ObiektGry": "Zw_Tm44"
+    },
+    {
+      "X": 30,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT3c"
+    },
+    {
+      "X": 31,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT3c"
+    },
+    {
+      "X": 32,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT3c",
+      "Tekst": "JT3c"
+    },
+    {
+      "X": 33,
+      "Y": 10,
+      "Typ": "Sygnalizator",
+      "Nazwa": "H3",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "Odcinek": "JT3b",
+      "ObiektGry": "Zw_H3"
+    },
+    {
+      "X": 34,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT3b"
+    },
+    {
+      "X": 35,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT3b"
+    },
+    {
+      "X": 36,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT3b",
+      "Tekst": "JT3b"
+    },
+    {
+      "X": 37,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT3b"
+    },
+    {
+      "X": 38,
+      "Y": 10,
+      "Typ": "Sygnalizator",
+      "Nazwa": "E3",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "Odcinek": "JT3b",
+      "ObiektGry": "Zw_E3"
+    },
+    {
+      "X": 39,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z20"
+    },
+    {
+      "X": 40,
+      "Y": 10,
+      "Typ": "Zwrotnica",
+      "Nazwa": "20",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "S",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z20",
+      "ObiektGry": "z_zw_20"
+    },
+    {
+      "X": 41,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z15"
+    },
+    {
+      "X": 42,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z15"
+    },
+    {
+      "X": 43,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z15"
+    },
+    {
+      "X": 44,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z15"
+    },
+    {
+      "X": 45,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z15"
+    },
+    {
+      "X": 46,
+      "Y": 10,
+      "Typ": "Zwrotnica",
+      "Nazwa": "15",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "N",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z15",
+      "ObiektGry": "z_zw_15"
+    },
+    {
+      "X": 47,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z13"
+    },
+    {
+      "X": 48,
+      "Y": 10,
+      "Typ": "Zwrotnica",
+      "Nazwa": "13",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "S",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z13",
+      "ObiektGry": "z_zw_13"
+    },
+    {
+      "X": 49,
+      "Y": 10,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm9",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "JT3a",
+      "ObiektGry": "Zw_Tm9"
+    },
+    {
+      "X": 50,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT3a"
+    },
+    {
+      "X": 51,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT3a",
+      "Tekst": "JT3a"
+    },
+    {
+      "X": 52,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT3a"
+    },
+    {
+      "X": 53,
+      "Y": 10,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm6",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "JT3a",
+      "ObiektGry": "Zw_Tm6"
+    },
+    {
+      "X": 54,
+      "Y": 10,
+      "Typ": "Zwrotnica",
+      "Nazwa": "3",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "S",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z3",
+      "ObiektGry": "z_zw_3"
+    },
+    {
+      "X": 55,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z2"
+    },
+    {
+      "X": 56,
+      "Y": 10,
+      "Typ": "Zwrotnica",
+      "Nazwa": "2",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "N",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z2",
+      "ObiektGry": "z_zw_2"
+    },
+    {
+      "X": 57,
+      "Y": 10,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm2",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "JTD",
+      "ObiektGry": "Zw_Tm2"
+    },
+    {
+      "X": 58,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JTD",
+      "Tekst": "JTD"
+    },
+    {
+      "X": 59,
+      "Y": 10,
+      "Typ": "Sygnalizator",
+      "Nazwa": "D",
+      "Rodzaj": "SemaforWjazdowy",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "it2213",
+      "ObiektGry": "Zw_D"
+    },
+    {
+      "X": 60,
+      "Y": 10,
+      "Typ": "StrzalkiBlokady",
+      "Szlak": "1GW",
+      "Kierunek": "E",
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "it2213",
+      "PrzyciskAdresowy": true,
+      "KolorPrzycisku": "#C42A22",
+      "Tekst": "1GW"
+    },
+    {
+      "X": 61,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "it2213",
+      "Tekst": "2213 2199",
+      "Odcinek2": "it2199"
+    },
+    {
+      "X": 62,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "it2183",
+      "Tekst": "2183 2161",
+      "Odcinek2": "it2161"
+    },
+    {
+      "X": 63,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "it2141",
+      "Tekst": "2141"
+    },
+    {
+      "X": 64,
+      "Y": 10,
+      "Typ": "Szlak",
+      "Nazwa": "1GW",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Tekst": "Góra Włod.",
+      "KolorPrzycisku": "#C42A22",
+      "Odcinek": "it2141",
+      "ObiektGry": "Zw_Dkps"
+    },
+    {
+      "X": 13,
+      "Y": 11,
+      "Typ": "Szlak",
+      "Nazwa": "1Ł",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Tekst": "St. Łazy",
+      "KolorPrzycisku": "#C42A22",
+      "Odcinek": "JT1Ł",
+      "ObiektGry": "Zw_Mkps"
+    },
+    {
+      "X": 14,
+      "Y": 11,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT1Ł"
+    },
+    {
+      "X": 15,
+      "Y": 11,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT1Ł"
+    },
+    {
+      "X": 16,
+      "Y": 11,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT1Ł",
+      "Tekst": "JT1Ł"
+    },
+    {
+      "X": 17,
+      "Y": 11,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT1Ł"
+    },
+    {
+      "X": 18,
+      "Y": 11,
+      "Typ": "StrzalkiBlokady",
+      "Szlak": "1Ł",
+      "Kierunek": "W",
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT1Ł",
+      "PrzyciskAdresowy": true,
+      "KolorPrzycisku": "#C42A22",
+      "Tekst": "1Ł"
+    },
+    {
+      "X": 19,
+      "Y": 11,
+      "Typ": "Sygnalizator",
+      "Nazwa": "M",
+      "Rodzaj": "SemaforWjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "JT1Ł",
+      "ObiektGry": "Zw_M"
+    },
+    {
+      "X": 20,
+      "Y": 11,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JTM",
+      "Tekst": "JTM"
+    },
+    {
+      "X": 21,
+      "Y": 11,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm50",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "JTM",
+      "ObiektGry": "Zw_Tm50"
+    },
+    {
+      "X": 22,
+      "Y": 11,
+      "Typ": "Zwrotnica",
+      "Nazwa": "76",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "S",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z76",
+      "ObiektGry": "z_Zw_76"
+    },
+    {
+      "X": 23,
+      "Y": 11,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z68"
+    },
+    {
+      "X": 24,
+      "Y": 11,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z68"
+    },
+    {
+      "X": 25,
+      "Y": 11,
+      "Typ": "Zwrotnica",
+      "Nazwa": "68",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "S",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z68",
+      "ObiektGry": "z_Zw_68"
+    },
+    {
+      "X": 26,
+      "Y": 11,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z67"
+    },
+    {
+      "X": 27,
+      "Y": 11,
+      "Typ": "Zwrotnica",
+      "Nazwa": "67",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "N",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z67",
+      "ObiektGry": "z_Zw_67"
+    },
+    {
+      "X": 28,
+      "Y": 11,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z67"
+    },
+    {
+      "X": 29,
+      "Y": 11,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm43",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "JT1c",
+      "ObiektGry": "Zw_Tm43"
+    },
+    {
+      "X": 30,
+      "Y": 11,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT1c"
+    },
+    {
+      "X": 31,
+      "Y": 11,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT1c"
+    },
+    {
+      "X": 32,
+      "Y": 11,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT1c",
+      "Tekst": "JT1c"
+    },
+    {
+      "X": 33,
+      "Y": 11,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm31",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "JT1c",
+      "ObiektGry": "Zw_Tm31"
+    },
+    {
+      "X": 34,
+      "Y": 11,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z45",
+      "Tekst": "DOH1"
+    },
+    {
+      "X": 35,
+      "Y": 11,
+      "Typ": "Zwrotnica",
+      "Nazwa": "45",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "S",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z45",
+      "ObiektGry": "z_Zw_45"
+    },
+    {
+      "X": 36,
+      "Y": 11,
+      "Typ": "Sygnalizator",
+      "Nazwa": "H1",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "Odcinek": "JT1b",
+      "ObiektGry": "Zw_G1"
+    },
+    {
+      "X": 37,
+      "Y": 11,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT1b",
+      "Tekst": "JT1b"
+    },
+    {
+      "X": 38,
+      "Y": 11,
+      "Typ": "Sygnalizator",
+      "Nazwa": "E1",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "Odcinek": "JT1b",
+      "ObiektGry": "Zw_E1"
+    },
+    {
+      "X": 39,
+      "Y": 11,
+      "Typ": "Zwrotnica",
+      "Nazwa": "29",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "S",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z29",
+      "ObiektGry": "z_zw_29"
+    },
+    {
+      "X": 40,
+      "Y": 11,
+      "Typ": "Zwrotnica",
+      "Nazwa": "21",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "N",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z21",
+      "ObiektGry": "z_zw_21"
+    },
+    {
+      "X": 41,
+      "Y": 11,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm19",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "JT1a",
+      "ObiektGry": "Zw_Tm19"
+    },
+    {
+      "X": 42,
+      "Y": 11,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT1a"
+    },
+    {
+      "X": 43,
+      "Y": 11,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT1a",
+      "Tekst": "JT1a"
+    },
+    {
+      "X": 44,
+      "Y": 11,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT1a"
+    },
+    {
+      "X": 45,
+      "Y": 11,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT1a"
+    },
+    {
+      "X": 46,
+      "Y": 11,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT1a"
+    },
+    {
+      "X": 47,
+      "Y": 11,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm10",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "JT1a",
+      "ObiektGry": "Zw_Tm10"
+    },
+    {
+      "X": 48,
+      "Y": 11,
+      "Typ": "Zwrotnica",
+      "Nazwa": "11",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "N",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z11",
+      "ObiektGry": "z_zw_11"
+    },
+    {
+      "X": 49,
+      "Y": 11,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z9"
+    },
+    {
+      "X": 50,
+      "Y": 11,
+      "Typ": "Zwrotnica",
+      "Nazwa": "9",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "S",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z9",
+      "ObiektGry": "z_zw_9"
+    },
+    {
+      "X": 51,
+      "Y": 11,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z8"
+    },
+    {
+      "X": 52,
+      "Y": 11,
+      "Typ": "Zwrotnica",
+      "Nazwa": "8",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "S",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z8",
+      "ObiektGry": "z_zw_8"
+    },
+    {
+      "X": 53,
+      "Y": 11,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z5"
+    },
+    {
+      "X": 54,
+      "Y": 11,
+      "Typ": "Zwrotnica",
+      "Nazwa": "5",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "N",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z5",
+      "ObiektGry": "z_zw_5"
+    },
+    {
+      "X": 55,
+      "Y": 11,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm5",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "JTC",
+      "ObiektGry": "Zw_Tm5"
+    },
+    {
+      "X": 56,
+      "Y": 11,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JTC"
+    },
+    {
+      "X": 57,
+      "Y": 11,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JTC",
+      "Tekst": "JTC"
+    },
+    {
+      "X": 58,
+      "Y": 11,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JTC"
+    },
+    {
+      "X": 59,
+      "Y": 11,
+      "Typ": "Sygnalizator",
+      "Nazwa": "C",
+      "Rodzaj": "SemaforWjazdowy",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "it2719",
+      "ObiektGry": "Zw_C"
+    },
+    {
+      "X": 60,
+      "Y": 11,
+      "Typ": "StrzalkiBlokady",
+      "Szlak": "1M",
+      "Kierunek": "E",
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "it2719",
+      "PrzyciskAdresowy": true,
+      "KolorPrzycisku": "#C42A22",
+      "Tekst": "1M"
+    },
+    {
+      "X": 61,
+      "Y": 11,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "it2719",
+      "Tekst": "2719 2707",
+      "Odcinek2": "it2707"
+    },
+    {
+      "X": 62,
+      "Y": 11,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "it2693",
+      "Tekst": "2693 2677",
+      "Odcinek2": "it2677"
+    },
+    {
+      "X": 63,
+      "Y": 11,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "it2665",
+      "Tekst": "2665"
+    },
+    {
+      "X": 64,
+      "Y": 11,
+      "Typ": "Szlak",
+      "Nazwa": "1M",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Tekst": "Myszków",
+      "KolorPrzycisku": "#C42A22",
+      "Odcinek": "it2665",
+      "ObiektGry": "Zw_Ckps"
+    },
+    {
+      "X": 1,
+      "Y": 12,
+      "Typ": "PrzyciskBlokady",
+      "Rozkaz": "Wbl",
+      "Szlak": "4Ł",
+      "Tekst": "Wbl4Ł",
+      "KolorPrzycisku": "#C42A22",
+      "ZLampka": true
+    },
+    {
+      "X": 2,
+      "Y": 12,
+      "Typ": "PrzyciskBlokady",
+      "Rozkaz": "Poz",
+      "Szlak": "4Ł",
+      "Tekst": "Poz4Ł",
+      "KolorPrzycisku": "#C42A22",
+      "ZLampka": true
+    },
+    {
+      "X": 3,
+      "Y": 12,
+      "Typ": "PrzyciskBlokady",
+      "Rozkaz": "Ko",
+      "Szlak": "4Ł",
+      "Tekst": "Ko4Ł",
+      "KolorPrzycisku": "#C42A22",
+      "ZLampka": true
+    },
+    {
+      "X": 4,
+      "Y": 12,
+      "Typ": "PrzyciskBlokady",
+      "Rozkaz": "dPo",
+      "Szlak": "4Ł",
+      "Tekst": "dPo4Ł",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 5,
+      "Y": 12,
+      "Typ": "Licznik",
+      "Rozkaz": "dPo",
+      "Nazwa": "4Ł",
+      "Tekst": "dPo4Ł"
+    },
+    {
+      "X": 6,
+      "Y": 12,
+      "Typ": "PrzyciskBlokady",
+      "Rozkaz": "dKo",
+      "Szlak": "4Ł",
+      "Tekst": "dKo4Ł",
+      "KolorPrzycisku": "#161616",
+      "ZLampka": true
+    },
+    {
+      "X": 7,
+      "Y": 12,
+      "Typ": "Licznik",
+      "Rozkaz": "dKo",
+      "Nazwa": "4Ł",
+      "Tekst": "dKo4Ł"
+    },
+    {
+      "X": 13,
+      "Y": 12,
+      "Typ": "Szlak",
+      "Nazwa": "2Ł",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Tekst": "St. Łazy",
+      "KolorPrzycisku": "#C42A22",
+      "Odcinek": "JT2Ł",
+      "ObiektGry": "Zw_Nkps"
+    },
+    {
+      "X": 14,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT2Ł"
+    },
+    {
+      "X": 15,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT2Ł"
+    },
+    {
+      "X": 16,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT2Ł",
+      "Tekst": "JT2Ł"
+    },
+    {
+      "X": 17,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT2Ł"
+    },
+    {
+      "X": 18,
+      "Y": 12,
+      "Typ": "StrzalkiBlokady",
+      "Szlak": "2Ł",
+      "Kierunek": "W",
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT2Ł",
+      "PrzyciskAdresowy": true,
+      "KolorPrzycisku": "#C42A22",
+      "Tekst": "2Ł"
+    },
+    {
+      "X": 19,
+      "Y": 12,
+      "Typ": "Sygnalizator",
+      "Nazwa": "N",
+      "Rodzaj": "SemaforWjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "JT2Ł",
+      "ObiektGry": "Zw_N"
+    },
+    {
+      "X": 20,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JTN",
+      "Tekst": "JTN"
+    },
+    {
+      "X": 21,
+      "Y": 12,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm49",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "JTN",
+      "ObiektGry": "Zw_Tm49"
+    },
+    {
+      "X": 22,
+      "Y": 12,
+      "Typ": "Zwrotnica",
+      "Nazwa": "75",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "N",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z75",
+      "ObiektGry": "z_Zw_75"
+    },
+    {
+      "X": 23,
+      "Y": 12,
+      "Typ": "Zwrotnica",
+      "Nazwa": "72",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "S",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z72",
+      "ObiektGry": "z_Zw_72"
+    },
+    {
+      "X": 24,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z69"
+    },
+    {
+      "X": 25,
+      "Y": 12,
+      "Typ": "Zwrotnica",
+      "Nazwa": "69",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "N",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z69",
+      "ObiektGry": "z_Zw_69"
+    },
+    {
+      "X": 26,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z63"
+    },
+    {
+      "X": 27,
+      "Y": 12,
+      "Typ": "Zwrotnica",
+      "Nazwa": "63",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "S",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z63",
+      "ObiektGry": "z_Zw_63"
+    },
+    {
+      "X": 28,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z63"
+    },
+    {
+      "X": 29,
+      "Y": 12,
+      "Pary": [
+        "W-S"
+      ],
+      "Odcinek": "Z63"
+    },
+    {
+      "X": 30,
+      "Y": 12,
+      "Typ": "Zwrotnica",
+      "Nazwa": "56",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "S",
+      "KolorPrzycisku": "#161616",
+      "KoniecToru": "W",
+      "Odcinek": "Z56"
+    },
+    {
+      "X": 31,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT16",
+      "Tekst": "JT16"
+    },
+    {
+      "X": 32,
+      "Y": 12,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm33",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "JT16",
+      "ObiektGry": "Zw_Tm33"
+    },
+    {
+      "X": 33,
+      "Y": 12,
+      "Typ": "Zwrotnica",
+      "Nazwa": "50",
+      "Wsp": "W",
+      "Plus": "SE",
+      "Minus": "E",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z50",
+      "ObiektGry": "z_Zw_50"
+    },
+    {
+      "X": 34,
+      "Y": 12,
+      "Typ": "Zwrotnica",
+      "Nazwa": "48",
+      "Wsp": "E",
+      "Plus": "SW",
+      "Minus": "W",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z48",
+      "ObiektGry": "z_Zw_48",
+      "GraOdwrotnie": true
+    },
+    {
+      "X": 35,
+      "Y": 12,
+      "Pary": [
+        "W-N"
+      ],
+      "Odcinek": "Z45"
+    },
+    {
+      "X": 36,
+      "Y": 12,
+      "Typ": "Peron",
+      "Tekst": "Peron 2",
+      "Szerokosc": 3
+    },
+    {
+      "X": 39,
+      "Y": 12,
+      "Pary": [
+        "N-E"
+      ],
+      "Odcinek": "Z27"
+    },
+    {
+      "X": 40,
+      "Y": 12,
+      "Typ": "Zwrotnica",
+      "Nazwa": "27",
+      "Wsp": "W",
+      "Plus": "SE",
+      "Minus": "E",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z27",
+      "ObiektGry": "z_zw_27",
+      "GraOdwrotnie": true
+    },
+    {
+      "X": 41,
+      "Y": 12,
+      "Typ": "Zwrotnica",
+      "Nazwa": "24",
+      "Wsp": "E",
+      "Plus": "SW",
+      "Minus": "W",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z24",
+      "ObiektGry": "z_zw_24"
+    },
+    {
+      "X": 42,
+      "Y": 12,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm17",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "JT12",
+      "ObiektGry": "Zw_Tm17"
+    },
+    {
+      "X": 43,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT12",
+      "Tekst": "JT12"
+    },
+    {
+      "X": 44,
+      "Y": 12,
+      "Typ": "Zwrotnica",
+      "Nazwa": "17",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "S",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z17",
+      "ObiektGry": "z_zw_17",
+      "GraOdwrotnie": true
+    },
+    {
+      "X": 45,
+      "Y": 12,
+      "Typ": "Koziol",
+      "Nazwa": "t17",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "PrzyciskAdresowy": true,
+      "Odcinek": "t17"
+    },
+    {
+      "X": 46,
+      "Y": 12,
+      "Pary": [
+        "S-E"
+      ],
+      "Odcinek": "JT2a"
+    },
+    {
+      "X": 47,
+      "Y": 12,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm11",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "JT2a",
+      "ObiektGry": "Zw_Tm11"
+    },
+    {
+      "X": 48,
+      "Y": 12,
+      "Typ": "Zwrotnica",
+      "Nazwa": "12",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "S",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z12",
+      "ObiektGry": "z_zw_12"
+    },
+    {
+      "X": 49,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z10"
+    },
+    {
+      "X": 50,
+      "Y": 12,
+      "Typ": "Zwrotnica",
+      "Nazwa": "10",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "N",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z10",
+      "ObiektGry": "z_zw_10"
+    },
+    {
+      "X": 51,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z7"
+    },
+    {
+      "X": 52,
+      "Y": 12,
+      "Typ": "Zwrotnica",
+      "Nazwa": "7",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "N",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z7",
+      "ObiektGry": "z_zw_7"
+    },
+    {
+      "X": 53,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z6"
+    },
+    {
+      "X": 54,
+      "Y": 12,
+      "Typ": "Zwrotnica",
+      "Nazwa": "6",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "S",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z6",
+      "ObiektGry": "z_zw_6"
+    },
+    {
+      "X": 55,
+      "Y": 12,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm4",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "JTB",
+      "ObiektGry": "Zw_Tm4"
+    },
+    {
+      "X": 56,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JTB"
+    },
+    {
+      "X": 57,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JTB",
+      "Tekst": "JTB"
+    },
+    {
+      "X": 58,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JTB"
+    },
+    {
+      "X": 59,
+      "Y": 12,
+      "Typ": "Sygnalizator",
+      "Nazwa": "B",
+      "Rodzaj": "SemaforWjazdowy",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "it2728",
+      "ObiektGry": "Zw_B"
+    },
+    {
+      "X": 60,
+      "Y": 12,
+      "Typ": "StrzalkiBlokady",
+      "Szlak": "2M",
+      "Kierunek": "E",
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "it2728",
+      "PrzyciskAdresowy": true,
+      "KolorPrzycisku": "#C42A22",
+      "Tekst": "2M"
+    },
+    {
+      "X": 61,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "it2728",
+      "Tekst": "2728 2718",
+      "Odcinek2": "it2718"
+    },
+    {
+      "X": 62,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "it2708",
+      "Tekst": "2708 2692",
+      "Odcinek2": "it2692"
+    },
+    {
+      "X": 63,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "it2676",
+      "Tekst": "2676"
+    },
+    {
+      "X": 64,
+      "Y": 12,
+      "Typ": "Szlak",
+      "Nazwa": "2M",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Tekst": "Myszków",
+      "KolorPrzycisku": "#C42A22",
+      "Odcinek": "it2676",
+      "ObiektGry": "Zw_Bkps"
+    },
+    {
+      "X": 0,
+      "Y": 13,
+      "Typ": "Szlak",
+      "Nazwa": "4Ł",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Tekst": "St. Łazy",
+      "KolorPrzycisku": "#C42A22",
+      "Odcinek": "JT4Ł",
+      "ObiektGry": "Zw_Rkps"
+    },
+    {
+      "X": 1,
+      "Y": 13,
+      "Typ": "StrzalkiBlokady",
+      "Szlak": "4Ł",
+      "Kierunek": "W",
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT4Ł"
+    },
+    {
+      "X": 2,
+      "Y": 13,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT4Ł"
+    },
+    {
+      "X": 3,
+      "Y": 13,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT4Ł",
+      "Tekst": "JT4Ł"
+    },
+    {
+      "X": 4,
+      "Y": 13,
+      "Typ": "Sygnalizator",
+      "Nazwa": "R",
+      "Rodzaj": "SemaforWjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "JT4Ł",
+      "ObiektGry": "Zw_R"
+    },
+    {
+      "X": 5,
+      "Y": 13,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JTR",
+      "Tekst": "JTR"
+    },
+    {
+      "X": 6,
+      "Y": 13,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm61",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "JTR",
+      "ObiektGry": "Zw_Tm61"
+    },
+    {
+      "X": 7,
+      "Y": 13,
+      "Typ": "Zwrotnica",
+      "Nazwa": "114",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "S",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z114",
+      "ObiektGry": "z_Zw_114"
+    },
+    {
+      "X": 8,
+      "Y": 13,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z110"
+    },
+    {
+      "X": 9,
+      "Y": 13,
+      "Typ": "Zwrotnica",
+      "Nazwa": "110",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "S",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z110",
+      "ObiektGry": "z_Zw_110"
+    },
+    {
+      "X": 10,
+      "Y": 13,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z110"
+    },
+    {
+      "X": 11,
+      "Y": 13,
+      "Typ": "Sygnalizator",
+      "Nazwa": "P4",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "Odcinek": "JT4d",
+      "ObiektGry": "Zw_P4"
+    },
+    {
+      "X": 12,
+      "Y": 13,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT4d"
+    },
+    {
+      "X": 13,
+      "Y": 13,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT4d"
+    },
+    {
+      "X": 14,
+      "Y": 13,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT4d",
+      "Tekst": "JT4d"
+    },
+    {
+      "X": 15,
+      "Y": 13,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT4d"
+    },
+    {
+      "X": 16,
+      "Y": 13,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT4d"
+    },
+    {
+      "X": 17,
+      "Y": 13,
+      "Typ": "Sygnalizator",
+      "Nazwa": "O4",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "Odcinek": "JT4d",
+      "ObiektGry": "Zw_O4"
+    },
+    {
+      "X": 18,
+      "Y": 13,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z88"
+    },
+    {
+      "X": 19,
+      "Y": 13,
+      "Typ": "Zwrotnica",
+      "Nazwa": "88",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "S",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z88",
+      "ObiektGry": "z_Zw_88"
+    },
+    {
+      "X": 20,
+      "Y": 13,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z73"
+    },
+    {
+      "X": 21,
+      "Y": 13,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z73"
+    },
+    {
+      "X": 22,
+      "Y": 13,
+      "Typ": "Zwrotnica",
+      "Nazwa": "73",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "S",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z73",
+      "ObiektGry": "z_Zw_74ab"
+    },
+    {
+      "X": 23,
+      "Y": 13,
+      "Typ": "Zwrotnica",
+      "Nazwa": "74",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "N",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z74",
+      "ObiektGry": "z_Zw_74cd"
+    },
+    {
+      "X": 24,
+      "Y": 13,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm47",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "JT4c",
+      "ObiektGry": "Zw_Tm47"
+    },
+    {
+      "X": 25,
+      "Y": 13,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT4c",
+      "Tekst": "JT4c"
+    },
+    {
+      "X": 26,
+      "Y": 13,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm45",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "JT4c",
+      "ObiektGry": "Zw_Tm45"
+    },
+    {
+      "X": 27,
+      "Y": 13,
+      "Typ": "Zwrotnica",
+      "Nazwa": "61",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "N",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z61",
+      "ObiektGry": "z_Zw_61"
+    },
+    {
+      "X": 28,
+      "Y": 13,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z61"
+    },
+    {
+      "X": 29,
+      "Y": 13,
+      "Pary": [
+        "W-S",
+        "N-E"
+      ],
+      "Odcinek": "Z61",
+      "Odcinek2": "Z63"
+    },
+    {
+      "X": 30,
+      "Y": 13,
+      "Pary": [
+        "W-S",
+        "N-E"
+      ],
+      "Odcinek": "Z63",
+      "Odcinek2": "JT18"
+    },
+    {
+      "X": 31,
+      "Y": 13,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT18",
+      "Tekst": "JT18"
+    },
+    {
+      "X": 32,
+      "Y": 13,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm34",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "JT18",
+      "ObiektGry": "Zw_Tm34"
+    },
+    {
+      "X": 33,
+      "Y": 13,
+      "Typ": "Zwrotnica",
+      "Nazwa": "49",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "NE",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z49",
+      "ObiektGry": "z_Zw_49"
+    },
+    {
+      "X": 34,
+      "Y": 13,
+      "Typ": "Zwrotnica",
+      "Nazwa": "46",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "NW",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z46",
+      "ObiektGry": "z_Zw_47ab",
+      "GraOdwrotnie": true
+    },
+    {
+      "X": 35,
+      "Y": 13,
+      "Typ": "Zwrotnica",
+      "Nazwa": "47",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "S",
+      "KolorPrzycisku": "#161616",
+      "KoniecToru": "E",
+      "Odcinek": "Z47",
+      "ObiektGry": "z_Zw_47cd"
+    },
+    {
+      "X": 36,
+      "Y": 13,
+      "Typ": "Napis",
+      "Tekst": "Dyż. per."
+    },
+    {
+      "X": 39,
+      "Y": 13,
+      "Typ": "Zwrotnica",
+      "Nazwa": "25",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "S",
+      "KolorPrzycisku": "#161616",
+      "KoniecToru": "W",
+      "Odcinek": "Z25",
+      "ObiektGry": "z_Zw_25ab"
+    },
+    {
+      "X": 40,
+      "Y": 13,
+      "Typ": "Zwrotnica",
+      "Nazwa": "26",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "NE",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z26",
+      "ObiektGry": "z_Zw_25cd",
+      "GraOdwrotnie": true
+    },
+    {
+      "X": 41,
+      "Y": 13,
+      "Typ": "Zwrotnica",
+      "Nazwa": "23",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "NW",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z23",
+      "ObiektGry": "z_zw_23"
+    },
+    {
+      "X": 42,
+      "Y": 13,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm16",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "JT14",
+      "ObiektGry": "Zw_Tm16"
+    },
+    {
+      "X": 43,
+      "Y": 13,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT14",
+      "Tekst": "JT14"
+    },
+    {
+      "X": 44,
+      "Y": 13,
+      "Pary": [
+        "W-N"
+      ],
+      "Odcinek": "JT14"
+    },
+    {
+      "X": 45,
+      "Y": 13,
+      "Pary": [
+        "S-E"
+      ],
+      "Odcinek": "JT2a"
+    },
+    {
+      "X": 46,
+      "Y": 13,
+      "Pary": [
+        "W-N",
+        "S-E"
+      ],
+      "Odcinek": "JT2a",
+      "Odcinek2": "Z14"
+    },
+    {
+      "X": 47,
+      "Y": 13,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z14"
+    },
+    {
+      "X": 48,
+      "Y": 13,
+      "Typ": "Zwrotnica",
+      "Nazwa": "14",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "N",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z14",
+      "ObiektGry": "z_zw_14"
+    },
+    {
+      "X": 49,
+      "Y": 13,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm8",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "JT4a",
+      "ObiektGry": "Zw_Tm8"
+    },
+    {
+      "X": 50,
+      "Y": 13,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT4a"
+    },
+    {
+      "X": 51,
+      "Y": 13,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT4a",
+      "Tekst": "JT4a"
+    },
+    {
+      "X": 52,
+      "Y": 13,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT4a"
+    },
+    {
+      "X": 53,
+      "Y": 13,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm7",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "JT4a",
+      "ObiektGry": "Zw_Tm7"
+    },
+    {
+      "X": 54,
+      "Y": 13,
+      "Typ": "Zwrotnica",
+      "Nazwa": "4",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "N",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z4",
+      "ObiektGry": "z_zw_4"
+    },
+    {
+      "X": 55,
+      "Y": 13,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm3",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "JTA",
+      "ObiektGry": "Zw_Tm3"
+    },
+    {
+      "X": 56,
+      "Y": 13,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JTA"
+    },
+    {
+      "X": 57,
+      "Y": 13,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JTA",
+      "Tekst": "JTA"
+    },
+    {
+      "X": 58,
+      "Y": 13,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JTA"
+    },
+    {
+      "X": 59,
+      "Y": 13,
+      "Typ": "Sygnalizator",
+      "Nazwa": "A",
+      "Rodzaj": "SemaforWjazdowy",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "it2228",
+      "ObiektGry": "Zw_A"
+    },
+    {
+      "X": 60,
+      "Y": 13,
+      "Typ": "StrzalkiBlokady",
+      "Szlak": "2GW",
+      "Kierunek": "E",
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "it2228",
+      "PrzyciskAdresowy": true,
+      "KolorPrzycisku": "#C42A22",
+      "Tekst": "2GW"
+    },
+    {
+      "X": 61,
+      "Y": 13,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "it2228",
+      "Tekst": "2228 2206",
+      "Odcinek2": "it2206"
+    },
+    {
+      "X": 62,
+      "Y": 13,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "it2182",
+      "Tekst": "2182 2162",
+      "Odcinek2": "it2162"
+    },
+    {
+      "X": 63,
+      "Y": 13,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "it2142",
+      "Tekst": "2142"
+    },
+    {
+      "X": 64,
+      "Y": 13,
+      "Typ": "Szlak",
+      "Nazwa": "2GW",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Tekst": "Góra Włod.",
+      "KolorPrzycisku": "#C42A22",
+      "Odcinek": "it2142",
+      "ObiektGry": "Zw_Akps"
+    },
+    {
+      "X": 2,
+      "Y": 14,
+      "Typ": "Koziol",
+      "Nazwa": "t132",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "PrzyciskAdresowy": true,
+      "Odcinek": "t132"
+    },
+    {
+      "X": 3,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "t132"
+    },
+    {
+      "X": 4,
+      "Y": 14,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm62",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "t132",
+      "ObiektGry": "Zw_Tm62"
+    },
+    {
+      "X": 5,
+      "Y": 14,
+      "Typ": "Zwrotnica",
+      "Nazwa": "Wk113",
+      "Wsp": "W",
+      "Plus": "S",
+      "Minus": "E",
+      "KolorPrzycisku": "#161616",
+      "KoniecToru": "S",
+      "Odcinek": "Z113",
+      "ObiektGry": "l1_zw_wk113"
+    },
+    {
+      "X": 6,
+      "Y": 14,
+      "Typ": "Zwrotnica",
+      "Nazwa": "113",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "S",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z113",
+      "ObiektGry": "z_Zw_113",
+      "GraOdwrotnie": true
+    },
+    {
+      "X": 7,
+      "Y": 14,
+      "Typ": "Zwrotnica",
+      "Nazwa": "111",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "N",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z111",
+      "ObiektGry": "z_Zw_111ab"
+    },
+    {
+      "X": 8,
+      "Y": 14,
+      "Typ": "Zwrotnica",
+      "Nazwa": "112",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "S",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z112",
+      "ObiektGry": "z_Zw_111cd"
+    },
+    {
+      "X": 9,
+      "Y": 14,
+      "Typ": "Zwrotnica",
+      "Nazwa": "107",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "N",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z107",
+      "ObiektGry": "z_Zw_108ab"
+    },
+    {
+      "X": 10,
+      "Y": 14,
+      "Typ": "Zwrotnica",
+      "Nazwa": "108",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "S",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z108",
+      "ObiektGry": "z_Zw_108cd"
+    },
+    {
+      "X": 11,
+      "Y": 14,
+      "Typ": "Zwrotnica",
+      "Nazwa": "104",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "S",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z104",
+      "ObiektGry": "z_Zw_104"
+    },
+    {
+      "X": 12,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z104"
+    },
+    {
+      "X": 13,
+      "Y": 14,
+      "Typ": "Sygnalizator",
+      "Nazwa": "P104",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "Odcinek": "JT104",
+      "ObiektGry": "Zw_P104"
+    },
+    {
+      "X": 14,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT104",
+      "Tekst": "JT104"
+    },
+    {
+      "X": 15,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT104"
+    },
+    {
+      "X": 16,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT104"
+    },
+    {
+      "X": 17,
+      "Y": 14,
+      "Typ": "Sygnalizator",
+      "Nazwa": "O104",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "Odcinek": "JT104",
+      "ObiektGry": "Zw_O104"
+    },
+    {
+      "X": 18,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z86"
+    },
+    {
+      "X": 19,
+      "Y": 14,
+      "Typ": "Zwrotnica",
+      "Nazwa": "86",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "N",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z86",
+      "ObiektGry": "z_Zw_86ab"
+    },
+    {
+      "X": 20,
+      "Y": 14,
+      "Typ": "Zwrotnica",
+      "Nazwa": "87",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "SE",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z87",
+      "ObiektGry": "z_Zw_86cd"
+    },
+    {
+      "X": 21,
+      "Y": 14,
+      "Typ": "Zwrotnica",
+      "Nazwa": "82",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "SW",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z82",
+      "ObiektGry": "z_Zw_83ab"
+    },
+    {
+      "X": 22,
+      "Y": 14,
+      "Typ": "Zwrotnica",
+      "Nazwa": "83",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "N",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z83",
+      "ObiektGry": "z_Zw_83cd"
+    },
+    {
+      "X": 23,
+      "Y": 14,
+      "Typ": "Zwrotnica",
+      "Nazwa": "Wk82",
+      "Wsp": "E",
+      "Plus": "S",
+      "Minus": "W",
+      "KolorPrzycisku": "#161616",
+      "KoniecToru": "S",
+      "Odcinek": "Z83",
+      "ObiektGry": "l1_zw_wk82"
+    },
+    {
+      "X": 24,
+      "Y": 14,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm48",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "t140",
+      "ObiektGry": "Zw_Tm48"
+    },
+    {
+      "X": 25,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "t140"
+    },
+    {
+      "X": 26,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "t140"
+    },
+    {
+      "X": 27,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "t140"
+    },
+    {
+      "X": 28,
+      "Y": 14,
+      "Typ": "Koziol",
+      "Nazwa": "t140",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "PrzyciskAdresowy": true,
+      "Odcinek": "t140"
+    },
+    {
+      "X": 29,
+      "Y": 14,
+      "Pary": [
+        "N-E"
+      ],
+      "Odcinek": "Z61"
+    },
+    {
+      "X": 30,
+      "Y": 14,
+      "Pary": [
+        "W-S",
+        "N-E"
+      ],
+      "Odcinek": "Z61",
+      "Odcinek2": "Z63"
+    },
+    {
+      "X": 31,
+      "Y": 14,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm42",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "JT2c",
+      "ObiektGry": "Zw_Tm42"
+    },
+    {
+      "X": 32,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT2c",
+      "Tekst": "JT2c"
+    },
+    {
+      "X": 33,
+      "Y": 14,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm32",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "JT2c",
+      "ObiektGry": "Zw_Tm32"
+    },
+    {
+      "X": 34,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z44",
+      "Tekst": "DOH2"
+    },
+    {
+      "X": 35,
+      "Y": 14,
+      "Typ": "Zwrotnica",
+      "Nazwa": "44",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "N",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z44",
+      "ObiektGry": "z_Zw_44"
+    },
+    {
+      "X": 36,
+      "Y": 14,
+      "Typ": "Sygnalizator",
+      "Nazwa": "H2",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "Odcinek": "JT2b",
+      "ObiektGry": "Zw_G2"
+    },
+    {
+      "X": 37,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT2b",
+      "Tekst": "JT2b"
+    },
+    {
+      "X": 38,
+      "Y": 14,
+      "Typ": "Sygnalizator",
+      "Nazwa": "E2",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "Odcinek": "JT2b",
+      "ObiektGry": "Zw_E2"
+    },
+    {
+      "X": 39,
+      "Y": 14,
+      "Typ": "Zwrotnica",
+      "Nazwa": "28",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "N",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z28",
+      "ObiektGry": "z_zw_28"
+    },
+    {
+      "X": 40,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z28",
+      "Tekst": "DOE2"
+    },
+    {
+      "X": 41,
+      "Y": 14,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm18",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "JT2a",
+      "ObiektGry": "Zw_Tm18"
+    },
+    {
+      "X": 42,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT2a"
+    },
+    {
+      "X": 43,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT2a",
+      "Tekst": "JT2a"
+    },
+    {
+      "X": 44,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT2a"
+    },
+    {
+      "X": 45,
+      "Y": 14,
+      "Pary": [
+        "W-N",
+        "S-E"
+      ],
+      "Odcinek": "JT2a",
+      "Odcinek2": "Z14"
+    },
+    {
+      "X": 46,
+      "Y": 14,
+      "Pary": [
+        "W-N"
+      ],
+      "Odcinek": "Z14"
+    },
+    {
+      "X": 61,
+      "Y": 14,
+      "Typ": "LampkaBlokady",
+      "Rozkaz": "kTor",
+      "Szlak": "1GW",
+      "Tekst": "kTor1GW",
+      "Szczelina": true
+    },
+    {
+      "X": 62,
+      "Y": 14,
+      "Typ": "LampkaBlokady",
+      "Rozkaz": "kTor",
+      "Szlak": "1M",
+      "Tekst": "kTor1M",
+      "Szczelina": true
+    },
+    {
+      "X": 63,
+      "Y": 14,
+      "Typ": "LampkaBlokady",
+      "Rozkaz": "kTor",
+      "Szlak": "2M",
+      "Tekst": "kTor2M",
+      "Szczelina": true
+    },
+    {
+      "X": 64,
+      "Y": 14,
+      "Typ": "LampkaBlokady",
+      "Rozkaz": "kTor",
+      "Szlak": "2GW",
+      "Tekst": "kTor2GW",
+      "Szczelina": true
+    },
+    {
+      "X": 3,
+      "Y": 15,
+      "Typ": "Koziol",
+      "Nazwa": "t134",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "PrzyciskAdresowy": true,
+      "Odcinek": "JT134"
+    },
+    {
+      "X": 4,
+      "Y": 15,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT134",
+      "Tekst": "JT134"
+    },
+    {
+      "X": 5,
+      "Y": 15,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm63",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "JT134",
+      "ObiektGry": "Zw_Tm63"
+    },
+    {
+      "X": 6,
+      "Y": 15,
+      "Pary": [
+        "W-N"
+      ],
+      "Odcinek": "Z113"
+    },
+    {
+      "X": 7,
+      "Y": 15,
+      "Typ": "Rejon",
+      "Nazwa": "IIRLn",
+      "KolorPrzycisku": "#E8C21E",
+      "RejonZwrotnice": [
+        "Wk113",
+        "113",
+        "111",
+        "112",
+        "107",
+        "108",
+        "104",
+        "103",
+        "102",
+        "101",
+        "109",
+        "105",
+        "106",
+        "Wk106",
+        "100",
+        "Wk100"
+      ],
+      "RejonOchrona": [
+        "114+",
+        "110+"
+      ]
+    },
+    {
+      "X": 8,
+      "Y": 15,
+      "Pary": [
+        "N-E"
+      ],
+      "Odcinek": "Z109"
+    },
+    {
+      "X": 9,
+      "Y": 15,
+      "Pary": [
+        "W-S"
+      ],
+      "Odcinek": "Z109"
+    },
+    {
+      "X": 10,
+      "Y": 15,
+      "Pary": [
+        "N-S"
+      ],
+      "Odcinek": "Z108"
+    },
+    {
+      "X": 11,
+      "Y": 15,
+      "Pary": [
+        "N-S"
+      ],
+      "Odcinek": "Z103"
+    },
+    {
+      "X": 12,
+      "Y": 15,
+      "Pary": [
+        "S-E"
+      ],
+      "Odcinek": "Z102"
+    },
+    {
+      "X": 13,
+      "Y": 15,
+      "Typ": "Sygnalizator",
+      "Nazwa": "P106",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "Odcinek": "JT106",
+      "ObiektGry": "Zw_P106"
+    },
+    {
+      "X": 14,
+      "Y": 15,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT106",
+      "Tekst": "JT106"
+    },
+    {
+      "X": 15,
+      "Y": 15,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT106"
+    },
+    {
+      "X": 16,
+      "Y": 15,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT106"
+    },
+    {
+      "X": 17,
+      "Y": 15,
+      "Typ": "Sygnalizator",
+      "Nazwa": "O106",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "Odcinek": "JT106",
+      "ObiektGry": "Zw_O106"
+    },
+    {
+      "X": 18,
+      "Y": 15,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z84"
+    },
+    {
+      "X": 19,
+      "Y": 15,
+      "Typ": "Zwrotnica",
+      "Nazwa": "84",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "S",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z84",
+      "ObiektGry": "z_Zw_85ab"
+    },
+    {
+      "X": 20,
+      "Y": 15,
+      "Typ": "Zwrotnica",
+      "Nazwa": "85",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "NE",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z85",
+      "ObiektGry": "z_Zw_85cd"
+    },
+    {
+      "X": 21,
+      "Y": 15,
+      "Typ": "Zwrotnica",
+      "Nazwa": "81",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "NW",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z81",
+      "ObiektGry": "81"
+    },
+    {
+      "X": 22,
+      "Y": 15,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm59",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "JT160a",
+      "ObiektGry": "Zw_Tm59"
+    },
+    {
+      "X": 23,
+      "Y": 15,
+      "Pary": [
+        "W-S"
+      ],
+      "Odcinek": "JT160a"
+    },
+    {
+      "X": 30,
+      "Y": 15,
+      "Pary": [
+        "N-E"
+      ],
+      "Odcinek": "Z61"
+    },
+    {
+      "X": 31,
+      "Y": 15,
+      "Typ": "Sygnalizator",
+      "Nazwa": "H4",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "Odcinek": "JT4b",
+      "ObiektGry": "Zw_H4"
+    },
+    {
+      "X": 32,
+      "Y": 15,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT4b"
+    },
+    {
+      "X": 33,
+      "Y": 15,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT4b"
+    },
+    {
+      "X": 34,
+      "Y": 15,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT4b"
+    },
+    {
+      "X": 35,
+      "Y": 15,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT4b"
+    },
+    {
+      "X": 36,
+      "Y": 15,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT4b"
+    },
+    {
+      "X": 37,
+      "Y": 15,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT4b"
+    },
+    {
+      "X": 38,
+      "Y": 15,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT4b"
+    },
+    {
+      "X": 39,
+      "Y": 15,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT4b",
+      "Tekst": "JT4b"
+    },
+    {
+      "X": 40,
+      "Y": 15,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT4b"
+    },
+    {
+      "X": 41,
+      "Y": 15,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT4b"
+    },
+    {
+      "X": 42,
+      "Y": 15,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT4b"
+    },
+    {
+      "X": 43,
+      "Y": 15,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT4b"
+    },
+    {
+      "X": 44,
+      "Y": 15,
+      "Typ": "Sygnalizator",
+      "Nazwa": "E4",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "Odcinek": "JT4b",
+      "ObiektGry": "Zw_E4"
+    },
+    {
+      "X": 45,
+      "Y": 15,
+      "Pary": [
+        "W-N"
+      ],
+      "Odcinek": "Z14"
+    },
+    {
+      "X": 61,
+      "Y": 15,
+      "Typ": "Licznik",
+      "Rozkaz": "Zwbl",
+      "Nazwa": "1M",
+      "Tekst": "Zwbl1M"
+    },
+    {
+      "X": 62,
+      "Y": 15,
+      "Typ": "Licznik",
+      "Rozkaz": "Zwbl",
+      "Nazwa": "2M",
+      "Tekst": "Zwbl2M"
+    },
+    {
+      "X": 63,
+      "Y": 15,
+      "Typ": "Licznik",
+      "Rozkaz": "Aw",
+      "Nazwa": "1M",
+      "Tekst": "Aw1M"
+    },
+    {
+      "X": 64,
+      "Y": 15,
+      "Typ": "Licznik",
+      "Rozkaz": "Aw",
+      "Nazwa": "2M",
+      "Tekst": "Aw2M"
+    },
+    {
+      "X": 9,
+      "Y": 16,
+      "Pary": [
+        "N-S"
+      ],
+      "Odcinek": "Z109"
+    },
+    {
+      "X": 10,
+      "Y": 16,
+      "Pary": [
+        "N-S"
+      ],
+      "Odcinek": "Z108"
+    },
+    {
+      "X": 11,
+      "Y": 16,
+      "Typ": "Zwrotnica",
+      "Nazwa": "103",
+      "Wsp": "N",
+      "Plus": "S",
+      "Minus": "E",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z103",
+      "ObiektGry": "z_Zw_103",
+      "GraOdwrotnie": true
+    },
+    {
+      "X": 12,
+      "Y": 16,
+      "Typ": "Zwrotnica",
+      "Nazwa": "102",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "N",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z102",
+      "ObiektGry": "z_Zw_102"
+    },
+    {
+      "X": 13,
+      "Y": 16,
+      "Typ": "Sygnalizator",
+      "Nazwa": "P108",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "Odcinek": "JT108",
+      "ObiektGry": "Zw_P108"
+    },
+    {
+      "X": 14,
+      "Y": 16,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT108",
+      "Tekst": "JT108"
+    },
+    {
+      "X": 15,
+      "Y": 16,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT108"
+    },
+    {
+      "X": 16,
+      "Y": 16,
+      "Typ": "Sygnalizator",
+      "Nazwa": "O108",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "Odcinek": "JT108",
+      "ObiektGry": "Zw_O108"
+    },
+    {
+      "X": 17,
+      "Y": 16,
+      "Typ": "Zwrotnica",
+      "Nazwa": "91",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "S",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z91",
+      "ObiektGry": "z_Zw_91"
+    },
+    {
+      "X": 18,
+      "Y": 16,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z89"
+    },
+    {
+      "X": 19,
+      "Y": 16,
+      "Typ": "Zwrotnica",
+      "Nazwa": "89",
+      "Wsp": "N",
+      "Plus": "S",
+      "Minus": "W",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z89",
+      "ObiektGry": "z_Zw_89",
+      "GraOdwrotnie": true
+    },
+    {
+      "X": 20,
+      "Y": 16,
+      "Typ": "Rejon",
+      "Nazwa": "IRLn",
+      "KolorPrzycisku": "#E8C21E",
+      "RejonZwrotnice": [
+        "82",
+        "83",
+        "Wk82",
+        "84",
+        "85",
+        "89",
+        "90",
+        "91",
+        "92",
+        "93",
+        "94",
+        "95",
+        "Wk94"
+      ],
+      "RejonOchrona": [
+        "73+"
+      ]
+    },
+    {
+      "X": 23,
+      "Y": 16,
+      "Pary": [
+        "N-E"
+      ],
+      "Odcinek": "JT160a"
+    },
+    {
+      "X": 24,
+      "Y": 16,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm58",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "JT160a",
+      "ObiektGry": "Zw_Tm58"
+    },
+    {
+      "X": 25,
+      "Y": 16,
+      "Pary": [
+        "W-S"
+      ],
+      "Odcinek": "Z157"
+    },
+    {
+      "X": 32,
+      "Y": 16,
+      "Pary": [
+        "S-E"
+      ],
+      "Odcinek": "t144"
+    },
+    {
+      "X": 33,
+      "Y": 16,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "t144"
+    },
+    {
+      "X": 34,
+      "Y": 16,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "t144"
+    },
+    {
+      "X": 35,
+      "Y": 16,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "t144"
+    },
+    {
+      "X": 36,
+      "Y": 16,
+      "Typ": "Koziol",
+      "Nazwa": "t144",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "PrzyciskAdresowy": true,
+      "Odcinek": "t144"
+    },
+    {
+      "X": 37,
+      "Y": 16,
+      "Typ": "Peron",
+      "Tekst": "Peron 1",
+      "Szerokosc": 3
+    },
+    {
+      "X": 47,
+      "Y": 16,
+      "Typ": "Przycisk",
+      "Rozkaz": "P",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 48,
+      "Y": 16,
+      "Typ": "Przycisk",
+      "Rozkaz": "M",
+      "KolorPrzycisku": "#E8E6DC"
+    },
+    {
+      "X": 49,
+      "Y": 16,
+      "Typ": "Przycisk",
+      "Rozkaz": "+",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 50,
+      "Y": 16,
+      "Typ": "Przycisk",
+      "Rozkaz": "-",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 9,
+      "Y": 17,
+      "Pary": [
+        "N-S"
+      ],
+      "Odcinek": "Z109"
+    },
+    {
+      "X": 10,
+      "Y": 17,
+      "Pary": [
+        "N-S"
+      ],
+      "Odcinek": "Z108"
+    },
+    {
+      "X": 11,
+      "Y": 17,
+      "Typ": "Zwrotnica",
+      "Nazwa": "101",
+      "Wsp": "N",
+      "Plus": "S",
+      "Minus": "E",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z101",
+      "ObiektGry": "z_Zw_101",
+      "GraOdwrotnie": true
+    },
+    {
+      "X": 12,
+      "Y": 17,
+      "Typ": "Sygnalizator",
+      "Nazwa": "P110",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "Odcinek": "JT110",
+      "ObiektGry": "Zw_P110"
+    },
+    {
+      "X": 13,
+      "Y": 17,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT110"
+    },
+    {
+      "X": 14,
+      "Y": 17,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT110",
+      "Tekst": "JT110"
+    },
+    {
+      "X": 15,
+      "Y": 17,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT110"
+    },
+    {
+      "X": 16,
+      "Y": 17,
+      "Typ": "Sygnalizator",
+      "Nazwa": "O110",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "Odcinek": "JT110",
+      "ObiektGry": "Zw_O110"
+    },
+    {
+      "X": 17,
+      "Y": 17,
+      "Pary": [
+        "W-N"
+      ],
+      "Odcinek": "Z91"
+    },
+    {
+      "X": 19,
+      "Y": 17,
+      "Pary": [
+        "N-S"
+      ],
+      "Odcinek": "Z89"
+    },
+    {
+      "X": 25,
+      "Y": 17,
+      "Pary": [
+        "N-E"
+      ],
+      "Odcinek": "Z157"
+    },
+    {
+      "X": 26,
+      "Y": 17,
+      "Pary": [
+        "W-S"
+      ],
+      "Odcinek": "Z157"
+    },
+    {
+      "X": 31,
+      "Y": 17,
+      "Pary": [
+        "S-E"
+      ],
+      "Odcinek": "t144"
+    },
+    {
+      "X": 32,
+      "Y": 17,
+      "Pary": [
+        "W-N"
+      ],
+      "Odcinek": "t144"
+    },
+    {
+      "X": 33,
+      "Y": 17,
+      "Pary": [
+        "S-E"
+      ],
+      "Odcinek": "t146"
+    },
+    {
+      "X": 34,
+      "Y": 17,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "t146"
+    },
+    {
+      "X": 35,
+      "Y": 17,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "t146"
+    },
+    {
+      "X": 36,
+      "Y": 17,
+      "Typ": "Koziol",
+      "Nazwa": "t146",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "PrzyciskAdresowy": true,
+      "Odcinek": "t146"
+    },
+    {
+      "X": 9,
+      "Y": 18,
+      "Pary": [
+        "N-S"
+      ],
+      "Odcinek": "Z109"
+    },
+    {
+      "X": 10,
+      "Y": 18,
+      "Pary": [
+        "N-S"
+      ],
+      "Odcinek": "Z108"
+    },
+    {
+      "X": 11,
+      "Y": 18,
+      "Pary": [
+        "N-E"
+      ],
+      "Odcinek": "Z101"
+    },
+    {
+      "X": 12,
+      "Y": 18,
+      "Typ": "Sygnalizator",
+      "Nazwa": "P112",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "Odcinek": "JT112",
+      "ObiektGry": "Zw_P112"
+    },
+    {
+      "X": 13,
+      "Y": 18,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT112"
+    },
+    {
+      "X": 14,
+      "Y": 18,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT112",
+      "Tekst": "JT112"
+    },
+    {
+      "X": 15,
+      "Y": 18,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT112"
+    },
+    {
+      "X": 16,
+      "Y": 18,
+      "Typ": "Sygnalizator",
+      "Nazwa": "O112",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "Odcinek": "JT112",
+      "ObiektGry": "Zw_O112"
+    },
+    {
+      "X": 17,
+      "Y": 18,
+      "Typ": "Zwrotnica",
+      "Nazwa": "93",
+      "Wsp": "E",
+      "Plus": "S",
+      "Minus": "W",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z93",
+      "ObiektGry": "z_Zw_93",
+      "GraOdwrotnie": true
+    },
+    {
+      "X": 18,
+      "Y": 18,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z90"
+    },
+    {
+      "X": 19,
+      "Y": 18,
+      "Typ": "Zwrotnica",
+      "Nazwa": "90",
+      "Wsp": "N",
+      "Plus": "W",
+      "Minus": "S",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z90",
+      "ObiektGry": "z_Zw_90"
+    },
+    {
+      "X": 26,
+      "Y": 18,
+      "Pary": [
+        "N-E"
+      ],
+      "Odcinek": "Z157"
+    },
+    {
+      "X": 27,
+      "Y": 18,
+      "Typ": "Zwrotnica",
+      "Nazwa": "157",
+      "Wsp": "W",
+      "Plus": "S",
+      "Minus": "E",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z157",
+      "ObiektGry": "z1409"
+    },
+    {
+      "X": 28,
+      "Y": 18,
+      "Typ": "Zwrotnica",
+      "Nazwa": "Wk157",
+      "Wsp": "E",
+      "Plus": "N",
+      "Minus": "W",
+      "KolorPrzycisku": "#161616",
+      "KoniecToru": "N",
+      "Odcinek": "Z157"
+    },
+    {
+      "X": 29,
+      "Y": 18,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm55",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "oTm55",
+      "ObiektGry": "Zw_Tm55"
+    },
+    {
+      "X": 30,
+      "Y": 18,
+      "Typ": "Zwrotnica",
+      "Nazwa": "154",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "S",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z154"
+    },
+    {
+      "X": 31,
+      "Y": 18,
+      "Typ": "Zwrotnica",
+      "Nazwa": "153",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "N",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z153"
+    },
+    {
+      "X": 32,
+      "Y": 18,
+      "Typ": "Zwrotnica",
+      "Nazwa": "152",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "S",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z152"
+    },
+    {
+      "X": 33,
+      "Y": 18,
+      "Typ": "Zwrotnica",
+      "Nazwa": "151",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "N",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z151"
+    },
+    {
+      "X": 34,
+      "Y": 18,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "t148"
+    },
+    {
+      "X": 35,
+      "Y": 18,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "t148"
+    },
+    {
+      "X": 36,
+      "Y": 18,
+      "Typ": "Koziol",
+      "Nazwa": "t148",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "PrzyciskAdresowy": true,
+      "Odcinek": "t148"
+    },
+    {
+      "X": 4,
+      "Y": 19,
+      "Typ": "Przycisk",
+      "Rozkaz": "-",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 5,
+      "Y": 19,
+      "Typ": "Przycisk",
+      "Rozkaz": "+",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 6,
+      "Y": 19,
+      "Typ": "Przycisk",
+      "Rozkaz": "M",
+      "KolorPrzycisku": "#E8E6DC"
+    },
+    {
+      "X": 7,
+      "Y": 19,
+      "Typ": "Przycisk",
+      "Rozkaz": "P",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 9,
+      "Y": 19,
+      "Typ": "Zwrotnica",
+      "Nazwa": "109",
+      "Wsp": "N",
+      "Plus": "E",
+      "Minus": "S",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z109",
+      "ObiektGry": "z_Zw_109"
+    },
+    {
+      "X": 10,
+      "Y": 19,
+      "Pary": [
+        "N-E",
+        "W-S"
+      ],
+      "Odcinek": "Z108",
+      "Odcinek2": "Z105"
+    },
+    {
+      "X": 11,
+      "Y": 19,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z108"
+    },
+    {
+      "X": 12,
+      "Y": 19,
+      "Typ": "Sygnalizator",
+      "Nazwa": "P114",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "Odcinek": "JT114",
+      "ObiektGry": "Zw_P114"
+    },
+    {
+      "X": 13,
+      "Y": 19,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT114",
+      "Tekst": "SpP114"
+    },
+    {
+      "X": 14,
+      "Y": 19,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT114",
+      "Tekst": "JT114"
+    },
+    {
+      "X": 15,
+      "Y": 19,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT114"
+    },
+    {
+      "X": 16,
+      "Y": 19,
+      "Typ": "Sygnalizator",
+      "Nazwa": "O114",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "Odcinek": "JT114",
+      "ObiektGry": "Zw_O114"
+    },
+    {
+      "X": 17,
+      "Y": 19,
+      "Pary": [
+        "W-N"
+      ],
+      "Odcinek": "Z93"
+    },
+    {
+      "X": 19,
+      "Y": 19,
+      "Pary": [
+        "N-S"
+      ],
+      "Odcinek": "Z90"
+    },
+    {
+      "X": 27,
+      "Y": 19,
+      "Pary": [
+        "N-E"
+      ],
+      "Odcinek": "Z155"
+    },
+    {
+      "X": 28,
+      "Y": 19,
+      "Pary": [
+        "W-S"
+      ],
+      "Odcinek": "Z155"
+    },
+    {
+      "X": 30,
+      "Y": 19,
+      "Pary": [
+        "N-E"
+      ],
+      "Odcinek": "t152"
+    },
+    {
+      "X": 31,
+      "Y": 19,
+      "Pary": [
+        "W-S"
+      ],
+      "Odcinek": "t152"
+    },
+    {
+      "X": 32,
+      "Y": 19,
+      "Pary": [
+        "N-E"
+      ],
+      "Odcinek": "t150"
+    },
+    {
+      "X": 33,
+      "Y": 19,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "t150"
+    },
+    {
+      "X": 34,
+      "Y": 19,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "t150"
+    },
+    {
+      "X": 35,
+      "Y": 19,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "t150"
+    },
+    {
+      "X": 36,
+      "Y": 19,
+      "Typ": "Koziol",
+      "Nazwa": "t150",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "PrzyciskAdresowy": true,
+      "Odcinek": "t150"
+    },
+    {
+      "X": 9,
+      "Y": 20,
+      "Pary": [
+        "N-S"
+      ],
+      "Odcinek": "Z106"
+    },
+    {
+      "X": 10,
+      "Y": 20,
+      "Pary": [
+        "N-E"
+      ],
+      "Odcinek": "Z105"
+    },
+    {
+      "X": 11,
+      "Y": 20,
+      "Typ": "Zwrotnica",
+      "Nazwa": "105",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "S",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z105",
+      "ObiektGry": "z_Zw_105"
+    },
+    {
+      "X": 12,
+      "Y": 20,
+      "Typ": "Sygnalizator",
+      "Nazwa": "P116",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "Odcinek": "JT116",
+      "ObiektGry": "Zw_P116"
+    },
+    {
+      "X": 13,
+      "Y": 20,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT116",
+      "Tekst": "SpP116"
+    },
+    {
+      "X": 14,
+      "Y": 20,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT116",
+      "Tekst": "JT116"
+    },
+    {
+      "X": 15,
+      "Y": 20,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT116"
+    },
+    {
+      "X": 16,
+      "Y": 20,
+      "Typ": "Sygnalizator",
+      "Nazwa": "O116",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "Odcinek": "JT116",
+      "ObiektGry": "Zw_O116"
+    },
+    {
+      "X": 17,
+      "Y": 20,
+      "Typ": "Zwrotnica",
+      "Nazwa": "95",
+      "Wsp": "E",
+      "Plus": "S",
+      "Minus": "W",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z95",
+      "ObiektGry": "z_Zw_95",
+      "GraOdwrotnie": true
+    },
+    {
+      "X": 18,
+      "Y": 20,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z92"
+    },
+    {
+      "X": 19,
+      "Y": 20,
+      "Typ": "Zwrotnica",
+      "Nazwa": "92",
+      "Wsp": "N",
+      "Plus": "S",
+      "Minus": "W",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z92",
+      "ObiektGry": "z_Zw_92",
+      "GraOdwrotnie": true
+    },
+    {
+      "X": 21,
+      "Y": 20,
+      "Typ": "Przycisk",
+      "Rozkaz": "-",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 22,
+      "Y": 20,
+      "Typ": "Przycisk",
+      "Rozkaz": "+",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 23,
+      "Y": 20,
+      "Typ": "Przycisk",
+      "Rozkaz": "M",
+      "KolorPrzycisku": "#E8E6DC"
+    },
+    {
+      "X": 24,
+      "Y": 20,
+      "Typ": "Przycisk",
+      "Rozkaz": "P",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 25,
+      "Y": 20,
+      "Typ": "Koziol",
+      "Nazwa": "t156",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "PrzyciskAdresowy": true,
+      "Odcinek": "t156"
+    },
+    {
+      "X": 26,
+      "Y": 20,
+      "Pary": [
+        "W-S"
+      ],
+      "Odcinek": "t156"
+    },
+    {
+      "X": 28,
+      "Y": 20,
+      "Pary": [
+        "N-E"
+      ],
+      "Odcinek": "Z155"
+    },
+    {
+      "X": 29,
+      "Y": 20,
+      "Pary": [
+        "W-S"
+      ],
+      "Odcinek": "Z155"
+    },
+    {
+      "X": 31,
+      "Y": 20,
+      "Pary": [
+        "N-E"
+      ],
+      "Odcinek": "t152"
+    },
+    {
+      "X": 32,
+      "Y": 20,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "t152"
+    },
+    {
+      "X": 33,
+      "Y": 20,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "t152"
+    },
+    {
+      "X": 34,
+      "Y": 20,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "t152"
+    },
+    {
+      "X": 35,
+      "Y": 20,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "t152"
+    },
+    {
+      "X": 36,
+      "Y": 20,
+      "Typ": "Koziol",
+      "Nazwa": "t152",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "PrzyciskAdresowy": true,
+      "Odcinek": "t152"
+    },
+    {
+      "X": 38,
+      "Y": 20,
+      "Pary": [
+        "S-E"
+      ],
+      "Odcinek": "t160a"
+    },
+    {
+      "X": 39,
+      "Y": 20,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "t160a"
+    },
+    {
+      "X": 40,
+      "Y": 20,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "t160a"
+    },
+    {
+      "X": 41,
+      "Y": 20,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "t160a"
+    },
+    {
+      "X": 42,
+      "Y": 20,
+      "Typ": "Koziol",
+      "Nazwa": "t160a",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "PrzyciskAdresowy": true,
+      "Odcinek": "t160a"
+    },
+    {
+      "X": 9,
+      "Y": 21,
+      "Pary": [
+        "N-E"
+      ],
+      "Odcinek": "Z106"
+    },
+    {
+      "X": 10,
+      "Y": 21,
+      "Pary": [
+        "W-S"
+      ],
+      "Odcinek": "Z106"
+    },
+    {
+      "X": 11,
+      "Y": 21,
+      "Pary": [
+        "N-E"
+      ],
+      "Odcinek": "Z105"
+    },
+    {
+      "X": 12,
+      "Y": 21,
+      "Typ": "Sygnalizator",
+      "Nazwa": "P118",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "Odcinek": "JT118",
+      "ObiektGry": "Zw_P118"
+    },
+    {
+      "X": 13,
+      "Y": 21,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT118",
+      "Tekst": "SpP118"
+    },
+    {
+      "X": 14,
+      "Y": 21,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT118",
+      "Tekst": "JT118"
+    },
+    {
+      "X": 15,
+      "Y": 21,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT118"
+    },
+    {
+      "X": 16,
+      "Y": 21,
+      "Typ": "Sygnalizator",
+      "Nazwa": "O118",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "Odcinek": "JT118",
+      "ObiektGry": "Zw_O118"
+    },
+    {
+      "X": 17,
+      "Y": 21,
+      "Pary": [
+        "W-N"
+      ],
+      "Odcinek": "Z95"
+    },
+    {
+      "X": 18,
+      "Y": 21,
+      "Pary": [
+        "E-S"
+      ],
+      "Odcinek": "Z92"
+    },
+    {
+      "X": 19,
+      "Y": 21,
+      "Pary": [
+        "N-W"
+      ],
+      "Odcinek": "Z92"
+    },
+    {
+      "X": 24,
+      "Y": 21,
+      "Typ": "Koziol",
+      "Nazwa": "tPodst",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "PrzyciskAdresowy": true,
+      "Odcinek": "tPodst"
+    },
+    {
+      "X": 25,
+      "Y": 21,
+      "Typ": "Zwrotnica",
+      "Nazwa": "Wk156",
+      "Wsp": "W",
+      "Plus": "S",
+      "Minus": "E",
+      "KolorPrzycisku": "#161616",
+      "KoniecToru": "S",
+      "Odcinek": "Z156"
+    },
+    {
+      "X": 26,
+      "Y": 21,
+      "Typ": "Zwrotnica",
+      "Nazwa": "156",
+      "Wsp": "E",
+      "Plus": "N",
+      "Minus": "W",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z156"
+    },
+    {
+      "X": 27,
+      "Y": 21,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z155"
+    },
+    {
+      "X": 28,
+      "Y": 21,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z155"
+    },
+    {
+      "X": 29,
+      "Y": 21,
+      "Typ": "Zwrotnica",
+      "Nazwa": "155",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "N",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z155"
+    },
+    {
+      "X": 30,
+      "Y": 21,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm154",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "oTm154",
+      "ObiektGry": "Zw_Tm54"
+    },
+    {
+      "X": 31,
+      "Y": 21,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "oTm154"
+    },
+    {
+      "X": 32,
+      "Y": 21,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "oTm154"
+    },
+    {
+      "X": 33,
+      "Y": 21,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "oTm154"
+    },
+    {
+      "X": 34,
+      "Y": 21,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "oTm154"
+    },
+    {
+      "X": 35,
+      "Y": 21,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "oTm154"
+    },
+    {
+      "X": 36,
+      "Y": 21,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "oTm154"
+    },
+    {
+      "X": 37,
+      "Y": 21,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "oTm154"
+    },
+    {
+      "X": 38,
+      "Y": 21,
+      "Typ": "Zwrotnica",
+      "Nazwa": "r1",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "N",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Zr1"
+    },
+    {
+      "X": 39,
+      "Y": 21,
+      "Typ": "Zwrotnica",
+      "Nazwa": "r2",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "S",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Zr2"
+    },
+    {
+      "X": 40,
+      "Y": 21,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "t160"
+    },
+    {
+      "X": 41,
+      "Y": 21,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "t160"
+    },
+    {
+      "X": 42,
+      "Y": 21,
+      "Typ": "Koziol",
+      "Nazwa": "t160",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "PrzyciskAdresowy": true,
+      "Odcinek": "t160"
+    },
+    {
+      "X": 10,
+      "Y": 22,
+      "Pary": [
+        "N-E"
+      ],
+      "Odcinek": "Z106"
+    },
+    {
+      "X": 11,
+      "Y": 22,
+      "Typ": "Zwrotnica",
+      "Nazwa": "106",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "S",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z106",
+      "ObiektGry": "z_Zw_106"
+    },
+    {
+      "X": 12,
+      "Y": 22,
+      "Typ": "Sygnalizator",
+      "Nazwa": "P120",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "Odcinek": "JT120",
+      "ObiektGry": "Zw_P120"
+    },
+    {
+      "X": 13,
+      "Y": 22,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT120",
+      "Tekst": "SpP120"
+    },
+    {
+      "X": 14,
+      "Y": 22,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT120",
+      "Tekst": "JT120"
+    },
+    {
+      "X": 15,
+      "Y": 22,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT120"
+    },
+    {
+      "X": 16,
+      "Y": 22,
+      "Typ": "Sygnalizator",
+      "Nazwa": "O120",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "Odcinek": "JT120",
+      "ObiektGry": "Zw_O120"
+    },
+    {
+      "X": 17,
+      "Y": 22,
+      "Typ": "Zwrotnica",
+      "Nazwa": "94",
+      "Wsp": "E",
+      "Plus": "S",
+      "Minus": "W",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z94",
+      "ObiektGry": "z_Zw_94",
+      "GraOdwrotnie": true
+    },
+    {
+      "X": 18,
+      "Y": 22,
+      "Pary": [
+        "N-W"
+      ],
+      "Odcinek": "Z92"
+    },
+    {
+      "X": 39,
+      "Y": 22,
+      "Pary": [
+        "N-E"
+      ],
+      "Odcinek": "t160b"
+    },
+    {
+      "X": 40,
+      "Y": 22,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "t160b"
+    },
+    {
+      "X": 41,
+      "Y": 22,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "t160b"
+    },
+    {
+      "X": 42,
+      "Y": 22,
+      "Typ": "Koziol",
+      "Nazwa": "t160b",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "PrzyciskAdresowy": true,
+      "Odcinek": "t160b"
+    },
+    {
+      "X": 11,
+      "Y": 23,
+      "Typ": "Zwrotnica",
+      "Nazwa": "Wk106",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "N",
+      "KolorPrzycisku": "#161616",
+      "KoniecToru": "W",
+      "Odcinek": "Z106",
+      "ObiektGry": "l1_zw_wk106"
+    },
+    {
+      "X": 12,
+      "Y": 23,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm60",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "oTm60",
+      "ObiektGry": "Zw_Tm60"
+    },
+    {
+      "X": 13,
+      "Y": 23,
+      "Typ": "Zwrotnica",
+      "Nazwa": "100",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "S",
+      "KolorPrzycisku": "#161616",
+      "Odcinek": "Z100",
+      "ObiektGry": "z_Zw_100"
+    },
+    {
+      "X": 14,
+      "Y": 23,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "122"
+    },
+    {
+      "X": 15,
+      "Y": 23,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "122",
+      "Tekst": "122"
+    },
+    {
+      "X": 16,
+      "Y": 23,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm51",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "KolorPrzycisku": "#2E8B3E",
+      "Odcinek": "122",
+      "ObiektGry": "Zw_Tm51"
+    },
+    {
+      "X": 17,
+      "Y": 23,
+      "Typ": "Zwrotnica",
+      "Nazwa": "Wk94",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "N",
+      "KolorPrzycisku": "#161616",
+      "KoniecToru": "E",
+      "Odcinek": "Z94",
+      "ObiektGry": "l1_zw_wk94"
+    },
+    {
+      "X": 13,
+      "Y": 24,
+      "Typ": "Zwrotnica",
+      "Nazwa": "Wk100",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "N",
+      "KolorPrzycisku": "#161616",
+      "KoniecToru": "W",
+      "Odcinek": "Z100"
+    },
+    {
+      "X": 14,
+      "Y": 24,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "t124"
+    },
+    {
+      "X": 15,
+      "Y": 24,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "t124"
+    },
+    {
+      "X": 16,
+      "Y": 24,
+      "Typ": "Koziol",
+      "Nazwa": "t124",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "PrzyciskAdresowy": true,
+      "Odcinek": "t124"
+    }
+  ],
+  "Blokady": [
+    {
+      "Szlak": "Siewierz",
+      "Typ": "C",
+      "SemaforWjazdowy": "U",
+      "Sasiad": "Siewierz"
+    },
+    {
+      "Szlak": "3Ł",
+      "Typ": "Eap",
+      "SemaforWjazdowy": "W",
+      "Sasiad": "Łazy"
+    },
+    {
+      "Szlak": "4Ł",
+      "Typ": "Eap",
+      "SemaforWjazdowy": "R",
+      "Sasiad": "Łazy"
+    },
+    {
+      "Szlak": "1Ł",
+      "Typ": "Eac",
+      "SemaforWjazdowy": "M",
+      "Odstepy": [
+        "JT1Ł"
+      ],
+      "Sasiad": "Łazy"
+    },
+    {
+      "Szlak": "2Ł",
+      "Typ": "Eac",
+      "SemaforWjazdowy": "N",
+      "Odstepy": [
+        "JT2Ł"
+      ],
+      "Sasiad": "Łazy"
+    },
+    {
+      "Szlak": "1GW",
+      "Typ": "Eac",
+      "SemaforWjazdowy": "D",
+      "Odstepy": [
+        "it2213",
+        "it2199",
+        "it2183",
+        "it2161",
+        "it2141"
+      ],
+      "Sasiad": "Góra Włodowska"
+    },
+    {
+      "Szlak": "1M",
+      "Typ": "Eac",
+      "SemaforWjazdowy": "C",
+      "Odstepy": [
+        "it2719",
+        "it2707",
+        "it2693",
+        "it2677",
+        "it2665"
+      ],
+      "Sasiad": "Myszków"
+    },
+    {
+      "Szlak": "2M",
+      "Typ": "Eac",
+      "SemaforWjazdowy": "B",
+      "Odstepy": [
+        "it2728",
+        "it2718",
+        "it2708",
+        "it2692",
+        "it2676"
+      ],
+      "Sasiad": "Myszków"
+    },
+    {
+      "Szlak": "2GW",
+      "Typ": "Eac",
+      "SemaforWjazdowy": "A",
+      "Odstepy": [
+        "it2228",
+        "it2206",
+        "it2182",
+        "it2162",
+        "it2142"
+      ],
+      "Sasiad": "Góra Włodowska"
+    }
+  ]
+}

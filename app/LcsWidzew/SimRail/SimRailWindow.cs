@@ -67,12 +67,8 @@ public class SimRailWindow : DarkWindow
     readonly CheckBox tylkoOdcinki = new() { Content = "tylko odcinki", Foreground = Brushes.LightGray, Margin = new Thickness(0, 6, 10, 0) };
     readonly CheckBox tylkoBezMapy = new() { Content = "tylko bez przypisania w SUK", Foreground = Brushes.LightGray, Margin = new Thickness(0, 6, 10, 0) };
     readonly Button btnStart;
-    readonly TextBox srkAdres = Box(WczytajAdresSrk());
+    readonly TextBox srkAdres = Box(SrkPolaczenie.ZapamietanyAdres());
     Button btnSrk;
-
-    /// <summary>Adres serwera SRK gry (SimRailLAN / PortSrk), zapamiętany w %LocalAppData%\SUK\LcsWidzew\srk_adres.txt.</summary>
-    static string PlikAdresuSrk => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SUK", "LcsWidzew", "srk_adres.txt");
-    static string WczytajAdresSrk() { try { if (File.Exists(PlikAdresuSrk)) return File.ReadAllText(PlikAdresuSrk).Trim(); } catch { } return SrkKlient.DomyslnyAdres; }
 
     public SimRailWindow(Station station) : base("SimRail – podgląd stanów (etap 1)", 1150, 680)
     {
@@ -197,74 +193,13 @@ public class SimRailWindow : DarkWindow
         }
         if (mapaZmieniona) ZapiszMape();
         if (mapa.Mapa.Count == 0) { status.Text = "Mapa SimRail → SUK jest pusta – SRK nie wie, które obiekty zbierać."; return; }
-        var adr = srkAdres.Text.Trim();
-        if (!adr.StartsWith("tcp://", StringComparison.OrdinalIgnoreCase)) adr = "tcp://" + adr;
-        if (!adr[6..].Contains(':')) adr += ":51528";
-        srkAdres.Text = adr;
-        try { Directory.CreateDirectory(Path.GetDirectoryName(PlikAdresuSrk)); File.WriteAllText(PlikAdresuSrk, adr); } catch { }
-        var v = station?.View;
-        // Obiekty blokad liniowych gry („1803_ko_t” → „1803_ko_tbl”) nie trafiają do mapy układu, a SRK podaje stan tylko
-        // obiektów, o które się zapyta – bez nich pulpit zdalny nie zna blokady i odrzuca Wbl/Pzk („brak blokady w stanach z gry”).
-        // Dopisujemy więc „<semafor wjazdowy szlaku>bl” dla każdego szlaku układu, którego semafor jest w mapie.
-        var blokadySrk = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        if (v != null)
-            foreach (var b in v.Blocks.Values)
-                foreach (var en in b.Ends)
-                {
-                    if (string.IsNullOrEmpty(en.EntrySig)) continue;
-                    foreach (var kv in mapa.Mapa)
-                    {
-                        var i = kv.Value.IndexOf('~');
-                        // także gdy „…bl” jest w mapie: mapa LCS_CMK wiąże kn_bbl, wp_tbl… z powtarzaczami WY (test 2026-12-07 – blokady
-                        // Włoszczowa Płn – Knapówka szare, bez kierunku, bo szły jako sygnalizatory)
-                        if ((i > 0 ? kv.Value[..i] : kv.Value) == en.EntrySig) blokadySrk.Add(kv.Key + "bl");
-                    }
-                }
-        // nazwy przychodzą w pisowni SRK (inna wielkość liter niż w mapie) – słownik bez rozróżniania wielkości liter
-        var mapaBezWielkosci = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var kv in mapa.Mapa) mapaBezWielkosci.TryAdd(kv.Key, kv.Value);
-        string IdSuk(string nazwaGry)
-        {
-            if (!mapaBezWielkosci.TryGetValue(nazwaGry, out var id)) return null;
-            var i = id.IndexOf('~'); return i > 0 ? id[..i] : id;
-        }
-        string Rodzaj(string nazwaGry)
-        {
-            if (blokadySrk.Contains(nazwaGry)) return "blokada";
-            var id = v == null ? null : IdSuk(nazwaGry);
-            if (id == null) return "odcinek";
-            // blokada liniowa SRK „<semafor>bl” (Kn_Bbl, WP_Tbl), choć w mapie wskazuje powtarzacz – semafor bez „bl” też jest w mapie
-            if (nazwaGry.Length > 2 && nazwaGry.EndsWith("bl", StringComparison.OrdinalIgnoreCase) && IdSuk(nazwaGry[..^2]) is { } sem && v.Signals.ContainsKey(sem))
-                return "blokada";
-            bool zw = v.Switches.ContainsKey(id), sg = v.Signals.ContainsKey(id);
-            // ten sam identyfikator SUK dla zwrotnicy i tarczy (GW:1 – z_GW_1 i GW_Tm1): tarcza manewrowa po nazwie gry
-            if (zw && sg) return System.Text.RegularExpressions.Regex.IsMatch(nazwaGry, @"_tm\d", System.Text.RegularExpressions.RegexOptions.IgnoreCase) ? "sygnalizator" : "zwrotnica";
-            return zw ? "zwrotnica" : sg ? "sygnalizator" : v.Blocks.ContainsKey(id) ? "blokada"
-                 : v.Derailers.ContainsKey(id) ? "wykolejnica" : "odcinek";
-        }
-        // Posterunek obiektu (pulpit LCS z kilku stacji): kod z identyfikatora SUK („PS:12” → PS) → nazwa z „posts” układu
-        // → ta sama nazwa z listy posterunków mapy (pisownia gry). Blokada „<semafor>bl” – posterunek semafora.
-        var postyUkladu = station?.Posts ?? new Dictionary<string, string>();
-        string Posterunek(string nazwaGry)
-        {
-            if (mapa.Posterunki.Count <= 1) return mapa.Posterunki.FirstOrDefault();
-            if (string.IsNullOrEmpty(nazwaGry)) return null;
-            // blokada „<semafor>bl” i koniec na szlak „<semafor>kps” – posterunek semafora (wp_tbl w mapie LCS wskazuje
-            // powtarzacz WY na pulpicie Knapówki, a blokada należy do Włoszczowej, jak semafor wp_t)
-            string id = null;
-            foreach (var k in new[] { "bl", "kps" })
-                if (id == null && nazwaGry.Length > k.Length && nazwaGry.EndsWith(k, StringComparison.OrdinalIgnoreCase)) mapaBezWielkosci.TryGetValue(nazwaGry[..^k.Length], out id);
-            if (id == null && !mapaBezWielkosci.TryGetValue(nazwaGry, out id)) return null;
-            var i = id.IndexOf(':');
-            if (i <= 0 || !postyUkladu.TryGetValue(id[..i], out var nazwa)) return null;
-            return mapa.Posterunki.FirstOrDefault(p => SimRailMapa.Klucz(p) == SimRailMapa.Klucz(nazwa));
-        }
+        var adr = srkAdres.Text = SrkPolaczenie.PelnyAdres(srkAdres.Text);
+        SrkPolaczenie.ZapamietajAdres(adr);
         try
         {
-            odb.Wyczysc();
-            odb.UzyjSrk(adr, mapa.Mapa.Keys.Concat(blokadySrk), Rodzaj, mapa.Posterunki, Posterunek);
+            int blokad = SrkPolaczenie.Polacz(odb, station, mapa, adr);
             btnSrk.Content = "Rozłącz SRK"; btnStart.Content = "Nasłuchuj";
-            status.Text = $"Łączenie z serwerem SRK {adr} ({mapa.Mapa.Count} obiektów z mapy, {blokadySrk.Count} blokad liniowych)…";
+            status.Text = $"Łączenie z serwerem SRK {adr} ({mapa.Mapa.Count} obiektów z mapy, {blokad} blokad liniowych)…";
         }
         catch (Exception ex) { status.Text = "SRK: " + ex.Message; }
     }

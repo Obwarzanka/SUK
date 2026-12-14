@@ -18,6 +18,7 @@ Polecenia:
                                            poprawionego zobrazowania nie rusza
   posterunek buduj <układ>|--wszystkie     pulpit SUK z zobrazowania (zob_do_suk.py)
   posterunek uruchom <układ>               buduj + pulpit SUK (LcsWidzew --station …)
+  posterunek uruchom <układ> <układ>… [--srk [adres]]   kilka SUK naraz przez serwer SRK gry (SimRailLAN)
   posterunek edytuj <układ> [ut]           Edytor zobrazowania (albo Edytor UT)
   posterunek przypiecia <układ>            stan przypięć do obiektów gry (dla edytora, zakładka Gra)
 
@@ -296,9 +297,13 @@ def buduj(a):
 
 
 def uruchom(a):
-    r = wczytaj_rejestr(); u = znajdz_uklad(r, a.uklad); buduj_uklad(u)
+    r = wczytaj_rejestr(); lista_u = [znajdz_uklad(r, u) for u in (a.uklad or [None])]
     # --simrail: pulpit od razu jako pulpit zdalny SimRail (bez gry jednoosobowej na własnym komputerze zależności)
-    subprocess.Popen([program("LcsWidzew"), "--station", sciezki(u)["pulpit"], "--simrail"], close_fds=True)
+    # --srk [adres]: to samo przez serwer SRK gry (SimRailLAN); kilka SUK naraz działa tylko tak (port UDP moda dostaje jeden program)
+    srk = a.srk if a.srk is not None else ("" if len(lista_u) > 1 else None)
+    tryb = ["--simrail"] if srk is None else ["--srk"] + ([srk] if srk else [])
+    for u in lista_u: buduj_uklad(u)
+    for u in lista_u: subprocess.Popen([program("LcsWidzew"), "--station", sciezki(u)["pulpit"]] + tryb, close_fds=True)
 
 
 def edytuj(a):
@@ -319,8 +324,9 @@ def main():
     sp = ap.add_subparsers(dest="pol")
     sp.add_parser("lista").set_defaults(f=lista)
     p = sp.add_parser("nowy"); p.add_argument("nazwa", nargs="?"); p.add_argument("kod", nargs="?"); p.add_argument("--uklad"); p.set_defaults(f=nowy)
-    for n, f in (("odswiez", odswiez), ("uruchom", uruchom), ("przypiecia", przypiecia)):
+    for n, f in (("odswiez", odswiez), ("przypiecia", przypiecia)):
         p = sp.add_parser(n); p.add_argument("uklad", nargs="?"); p.set_defaults(f=f)
+    p = sp.add_parser("uruchom"); p.add_argument("uklad", nargs="*"); p.add_argument("--srk", nargs="?", const="", metavar="ADRES"); p.set_defaults(f=uruchom)
     p = sp.add_parser("buduj"); p.add_argument("uklad", nargs="?"); p.add_argument("--wszystkie", action="store_true"); p.set_defaults(f=buduj)
     p = sp.add_parser("edytuj"); p.add_argument("uklad", nargs="?"); p.add_argument("co", nargs="?", choices=["zob", "ut"], default="zob"); p.set_defaults(f=edytuj)
     a = ap.parse_args(sys.argv[1:] if len(sys.argv) > 1 else ["lista"])

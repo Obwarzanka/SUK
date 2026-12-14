@@ -182,6 +182,8 @@ public class ObrElement
     public double? Wys { get; set; }
     /// <summary>Powtórzenie stanu (<see cref="ObrSymbole.PowtorzenieStanu"/>): id obiektu UT, którego stan pokazuje; null – nie wskazano.</summary>
     public string Powtarza { get; set; }
+    /// <summary>Linia (<see cref="ObrSymbole.Linia"/>): kolejne punkty łamanej względem <see cref="P"/> [j.] (pierwszy – [0, 0]).</summary>
+    public List<int[]> Pkt { get; set; }
     public List<ObrOpis> Opisy { get; set; } = new();
 }
 

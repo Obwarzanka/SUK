@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using System.Text.Json.Nodes;
 
 namespace Lcs.Model;
@@ -14,7 +14,7 @@ public sealed class ObrMapaGry
 {
     /// <summary>Przypięcie „bez obiektu gry” (świadomie) – konwerter nie szuka wtedy obiektu po numerze ani położeniu.</summary>
     public const string Bez = "-";
-    public const string Elementy = "elementy", Odcinki = "odcinki";
+    public const string Elementy = "elementy", Odcinki = "odcinki", PolaSbl = "pola";
 
     readonly JsonObject root;
     bool kopia;
@@ -204,6 +204,41 @@ public sealed class ObrMapaGry
     /// <summary>ID gry przypięte w mapie (null – brak, <see cref="Bez"/> – świadomie bez obiektu gry).</summary>
     public string Gra(string obraz, string rodzaj, string id) => Grupa(obraz, rodzaj, false)?[id]?.GetValue<string>();
 
+    /// <summary>Wszystkie przypięcia obrazu w mapie (elementy, odcinki i pola odstępów SBL – id „element#nr”; także <see cref="Bez"/>).</summary>
+    public IEnumerable<(string Rodzaj, string Id, string Gra)> Przypiete(string obraz)
+    {
+        foreach (var r in new[] { Elementy, Odcinki })
+            if (Grupa(obraz, r, false) is { } g)
+                foreach (var (id, v) in g)
+                    if (v is JsonValue jv && jv.TryGetValue<string>(out var s)) yield return (r, id, s);
+        if (Grupa(obraz, PolaSbl, false) is { } p)
+            foreach (var (id, _) in p)
+            {
+                var l = Pola(obraz, id);
+                for (int i = 0; i < l.Count; i++) if (l[i].Length > 0) yield return (PolaSbl, $"{id}#{i}", l[i]);
+            }
+    }
+
+    /// <summary>
+    /// Pola odstępów SBL (element „odstępy SBL”): ID izolacji gry każdego pola, po kolei od stacji (jak <see cref="ObrSymbole.PolaSbl"/>);
+    /// "" – pole nieprzypięte. Konwerter (zob_do_suk.py) zastępuje tor pod rzędem pól kreskami pól z tymi izolacjami i dokłada je do odstępów szlaku.
+    /// </summary>
+    public List<string> Pola(string obraz, string el) =>
+        Grupa(obraz, PolaSbl, false)?[el] is JsonArray a ? a.Select(x => x is JsonValue v && v.TryGetValue<string>(out var s) ? s : "").ToList() : new();
+
+    /// <summary>Przypięcie pola <paramref name="i"/> odstępów SBL (null / "" – usunięcie). Bez zapisu – <see cref="Zapisz"/>.</summary>
+    public void UstawPole(string obraz, string el, int i, string gra)
+    {
+        if (i < 0) return;
+        var l = Pola(obraz, el);
+        while (l.Count <= i) l.Add("");
+        l[i] = (gra ?? "").Trim();
+        while (l.Count > 0 && l[^1].Length == 0) l.RemoveAt(l.Count - 1);
+        var g = Grupa(obraz, PolaSbl, l.Count > 0);
+        if (g == null) return;
+        if (l.Count == 0) g.Remove(el); else g[el] = new JsonArray(l.Select(x => (JsonNode)JsonValue.Create(x)).ToArray());
+    }
+
     /// <summary>Przypięcie ręczne: ID gry, <see cref="Bez"/> albo null (usunięcie – konwerter znów zaproponuje).</summary>
     public void Ustaw(string obraz, string rodzaj, string id, string gra)
     {
@@ -254,6 +289,15 @@ public sealed class ObrMapaGry
         var w = (wpis ?? "").Trim().ToLowerInvariant();
         if (TypyBlokadSuk.Any(t => t.Kod == w)) return w;
         return w switch { "eap" or "ctz" => "pol", "tel" => "tel", _ => "sbl" };      // „c” (typ C z gry) – wprost, jest na liście
+    }
+
+    /// <summary>Pulpit gry, na który zobrazowanie jest nakładką (pole „pulpitGry”): komputerowy (EBI, domyślnie) albo Domino.</summary>
+    public const string PulpitKomputer = "komputer", PulpitDomino = "domino";
+
+    public string PulpitGry
+    {
+        get => string.Equals(root["pulpitGry"]?.GetValue<string>(), PulpitDomino, StringComparison.OrdinalIgnoreCase) ? PulpitDomino : PulpitKomputer;
+        set { if (value == PulpitDomino) root["pulpitGry"] = PulpitDomino; else root.Remove("pulpitGry"); }
     }
 
     public List<(string Gra, string Wpis)> Blokady() =>
@@ -510,7 +554,7 @@ public sealed class ObrStanGry
 
     public static string Opis(string stan) => stan switch
     {
-        Mapa => "z mapy", Numer => "po numerze z opisu", Polozenie => "po położeniu (leży na odcinku z gry)", Topologia => "po topologii gry (droga między zwrotnicami)", Sasiedzi => "po sąsiadach (ten sam obwód po obu końcach)",
-        BezObiektu => "świadomie bez obiektu gry", Niejednoznaczny => "do wyjaśnienia – numer niejednoznaczny", Brak => "brak obiektu gry", _ => stan,
+        Mapa => "z mapy", Numer => "po numerze z opisu", "semafor" => "od semafora przy strzałce (ID semafora w grze + „bl”)", Polozenie => "po położeniu (leży na odcinku z gry)", Topologia => "po topologii gry (droga między zwrotnicami)", Sasiedzi => "po sąsiadach (ten sam obwód po obu końcach)",
+        BezObiektu => "świadomie bez obiektu gry", "pola" => "pod polami odstępów SBL (izolacje pól)", Niejednoznaczny => "do wyjaśnienia – numer niejednoznaczny", Brak => "brak obiektu gry", _ => stan,
     };
 }

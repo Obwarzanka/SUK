@@ -298,7 +298,7 @@ public partial class PanelView : FrameworkElement
         {
             if (s.Type is "odstepowy" or "to" or "sp" || L.HiddenSyms.Contains(s.Name)) continue;
             var n = L.Nodes[s.Node];
-            if (Math.Abs(w.X - (n.X - s.VDir * 4)) < 13 && Math.Abs(w.Y - n.Y) < 9) return ("sig", s.Name);
+            if (!s.NoSignalMark && Math.Abs(w.X - (n.X - s.VDir * 4)) < 13 && Math.Abs(w.Y - n.Y) < 9) return ("sig", s.Name);
             if (s.Type == "wjazdowy" && Math.Abs(w.X - (n.X + s.VDir * 16)) < 8 && Math.Abs(w.Y - n.Y) < 9) return ("sig", s.Name);   // trójkąt końca przebiegu wyjazdowego
         }
         foreach (var sw in L.Switches.Values) { var n = L.Nodes[sw.Node]; if (Math.Abs(w.X - n.X) < r && Math.Abs(w.Y - n.Y) < r + 4) return ("sw", sw.Num); }
@@ -340,6 +340,32 @@ public partial class PanelView : FrameworkElement
         "uszkodzony" => "USZKODZENIE", "nieznany" => "stan z gry nieznany (podgląd symbolu)", _ => "brak danych",
     };
 
+    /// <summary>Usterki urządzenia w podpowiedzi (serwer SRK gry); bez usterki – nic.</summary>
+    static string OpisUsterki(string u) => u == null ? "" : $", USTERKA: {u}";
+
+    /// <summary>Ramka uszkodzenia wokół symbolu (Ie-104 § 9): system urządzenia uszkodzony – czerwona, ograniczone działanie – żółta.</summary>
+    static void RamkaUsterki(DrawingContext dc, string usterka, bool uszkodzony, Rect r)
+    {
+        if (usterka != null) dc.DrawRectangle(null, new Pen(uszkodzony ? Red : Yellow, 1.6), r);
+    }
+
+    /// <summary>
+    /// Stan awaryjny posterunku (brak napięcia, sterowania, odłączony komputer zależności …): migające napisy w ramkach, jeden pod drugim.
+    /// Wynik – miejsce następnego napisu.
+    /// </summary>
+    double StanAwaryjny(DrawingContext dc, double x, double y, IEnumerable<string> napisy, double dpi)
+    {
+        foreach (var n in napisy)
+        {
+            double w = n.Length * 5.5 * fontK + 12, h = 13 * fontK;                  // czcionka stałej szerokości, wielkość 9,5 × fontK
+            var r = new Rect(x - w / 2, y - h / 2, w, h);
+            dc.DrawRectangle(BlinkOn ? Red : Bg, new Pen(Red, 1.4), r);
+            Text(dc, n, x, y, 9.5, White, true, dpi, MonoB);
+            y += h + 4;
+        }
+        return y;
+    }
+
     string Describe(string kind, string id)
     {
         var S = Ind; var L = Lay; if (S == null) return ""; var lbl = Station.Lbl(id);
@@ -350,7 +376,7 @@ public partial class PanelView : FrameworkElement
                 var s = S.Sigs[id]; var d = L.Signals[id];
                 var asp = s.Aspect switch { Aspect.Train => "zezwalający dla pociągu", Aspect.Shunt => "zezwalający dla manewru", Aspect.Sz => $"zastępczy ({Math.Max(0, s.SzLeft):0} s)", _ => "„Stój”" };
                 var t = d.Type == "tm" ? "Tarcza manewrowa" : d.Type == "wjazdowy" ? "Semafor wjazdowy" : "Semafor";
-                return $"{t} {lbl}: {asp}{(s.Closed ? ", zastopowany" : "")}   ·  LPM: początek / koniec przebiegu i polecenia w panelu, Ctrl+LPM: punkt pośredni";
+                return $"{t} {lbl}: {asp}{(s.Closed ? ", zastopowany" : "")}{OpisUsterki(s.Usterka)}   ·  LPM: początek / koniec przebiegu i polecenia w panelu, Ctrl+LPM: punkt pośredni";
             }
             case "sw":
             {
@@ -360,9 +386,9 @@ public partial class PanelView : FrameworkElement
             case "sec":
             {
                 var s = S.Secs[id];
-                var st = s.Fault switch { "reset" => "wymagane potwierdzenie zerowania", "await" => "oczekiwanie na pierwszy przejazd", "occ" => "zajęty (usterka?)", _ => s.TrainOcc ? "zajęty" : "wolny" };
+                var st = s.Fault switch { "usterka" => "zajęty (usterka)", "reset" => "wymagane potwierdzenie zerowania", "await" => "oczekiwanie na pierwszy przejazd", "occ" => "zajęty (usterka?)", _ => s.TrainOcc ? "zajęty" : "wolny" };
                 var vs = L.Sections[id].Edges.Select(x => L.Edges[x]).Select(x => x.VMax > 0 ? x.VMax : 0).Where(x => x > 0).Distinct().ToList();
-                return $"Odcinek {lbl} – {L.Sections[id].DetectionName}, posterunek {L.Posts.GetValueOrDefault((id.Contains(':') ? id[..id.IndexOf(':')] : "")) ?? "?"} ({L.Sections[id].Edges.Sum(x => L.Edges[x].Len):0} m{(vs.Count > 0 ? ", V " + string.Join("/", vs) + " km/h" : "")}): {st}{(s.LockType != null ? ", utwierdzony" : "")}{(s.Closed ? ", ZAMKNIĘTY" : "")}   ·  LPM: polecenia w panelu";
+                return $"Odcinek {lbl} – {L.Sections[id].DetectionName}, posterunek {L.Posts.GetValueOrDefault((id.Contains(':') ? id[..id.IndexOf(':')] : "")) ?? "?"} ({L.Sections[id].Edges.Sum(x => L.Edges[x].Len):0} m{(vs.Count > 0 ? ", V " + string.Join("/", vs) + " km/h" : "")}): {st}{(s.LockType != null ? ", utwierdzony" : "")}{(s.Closed ? ", ZAMKNIĘTY" : "")}{OpisUsterki(s.Usterka)}   ·  LPM: polecenia w panelu";
             }
             case "blk":
             {
@@ -370,12 +396,12 @@ public partial class PanelView : FrameworkElement
                 var req = (bs.Req == null ? "" : bs.Req.EndIdx == e ? ", wysłano żądanie pozwolenia" : ", ŻĄDANIE POZWOLENIA od strony przeciwnej")
                           + (b.SemiAuto && bs.Pwl.Length > e && bs.Pwl[e] ? ", Pwl – po wyprawieniu pociągu daj Po" : "")
                           + (b.SemiAuto && bs.AwaitEnd == e ? (bs.KoReady.Length > e && bs.KoReady[e] ? ", wjazd stwierdzony – można dać Ko" : bs.DKo.Length > e && bs.DKo[e] ? ", dKo – przygotowany wjazd na Sz / rozkaz" : ", oczekuje na Ko") : "")
-                          + (bs.Info != null ? $" [{bs.Info}]" : "");
+                          + OpisUsterki(bs.Usterka) + (bs.Info != null ? $" [{bs.Info}]" : "");
                 return $"Szlak {id} – {b.TypeName} (LK{b.Line}, tor {b.Tor}, {b.Nbr}): {(b.NoBlock ? "bez blokady" : bs.NoData ? "brak danych" + (bs.Info?.StartsWith("gra", StringComparison.Ordinal) == true ? " – " + bs.Info : "") : bs.Dir == 0 ? "stan neutralny" : bs.Dir == b.Ends[e].Outward ? "kierunek WYJAZD" : "kierunek PRZYJAZD")}{req}{(bs.AwaitEnd != null ? ", ZABLOKOWANY – brak bloku końcowego" : "")}{(bs.StopEnd[e] ? ", wyjazd zamknięty" : "")}   ·  LPM: koniec przebiegu albo polecenia w panelu";
             }
             case "bst": return OpisBlokuStacyjnego(id);
             case "te": return $"Znacznik końca przebiegu manewrowego {Station.Lbl(id)}";
-            case "der": return $"Wykolejnica {L.Derailers[id].Label}: {(S.Ders[id].On ? "założona" : "zdjęta")}";
+            case "der": return $"Wykolejnica {L.Derailers[id].Label}: {(S.Ders[id].On ? "założona" : "zdjęta")}{OpisUsterki(S.Ders[id].Usterka)}";
             case "prz":
             {
                 var c = S.Crossings.GetValueOrDefault(id);
@@ -627,15 +653,23 @@ public partial class PanelView : FrameworkElement
     {
         var I = Ind; var L = sim?.L;
         if (I == null || L == null || Geometry != null || I.Control.Count == 0) return Dim2;
-        var f = SystemNadrzedny.Fold(etykieta ?? "");
-        var post = L.Posts.Keys.FirstOrDefault(k => SystemNadrzedny.Fold(k) == f || SystemNadrzedny.Fold(L.Posts[k] ?? "") == f || SystemNadrzedny.Fold(Simulator.PostShort(L, k)) == f)
-            ?? (Page?.Posts.Count == 1 ? Page.Posts[0] : null);
+        var post = PosterunekEtykiety(etykieta);
         if (post == null) return Dim2;
         if (I.NoLink || I.PostyBezDanych.Contains(post)) return White;
+        if (I.Posty.GetValueOrDefault(post)?.BrakPolecen == true) return Szary;                        // § 8 pkt 26 – pełna informacja, poleceń nie można wydać
         var owner = I.Control.GetValueOrDefault(post);
         if (owner == null || !I.Desks.Any(d => d.Id == owner)) return BlinkOn ? Red : Bg;
         if (owner == DeskId) return I.ControlReqs.Any(r => r.Post == post && r.To == DeskId) && !BlinkOn ? Bg : Yellow;
         return I.ControlReqs.Any(r => r.Post == post && r.From == DeskId) && !BlinkOn ? Bg : Szary;   // § 8 pkt 26 lit. c, d – szary (191)
+    }
+
+    /// <summary>Posterunek z napisu przy ikonie nastawni (kod, nazwa albo skrót); jeden posterunek na obrazie – ten.</summary>
+    string PosterunekEtykiety(string etykieta)
+    {
+        var L = sim?.L; if (L == null) return null;
+        var f = SystemNadrzedny.Fold(etykieta ?? "");
+        return L.Posts.Keys.FirstOrDefault(k => SystemNadrzedny.Fold(k) == f || SystemNadrzedny.Fold(L.Posts[k] ?? "") == f || SystemNadrzedny.Fold(Simulator.PostShort(L, k)) == f)
+            ?? (Page?.Posts.Count == 1 ? Page.Posts[0] : null);
     }
 
     // ------------------------------------------------------------------ rysowanie
@@ -667,6 +701,7 @@ public partial class PanelView : FrameworkElement
             PulpitSymbole.Peron(dc, new Rect(p.X, p.Y, p.W, p.H));
             Text(dc, p.Name, p.X + p.W / 2, p.Y + p.H / 2, 10, Label, true, dpi, Mono);
         }
+        var postyZIkona = new HashSet<string>();
         foreach (var l in L.Labels.Where(l => OnPage(l.X)))
         {
             if (l.Anchor == "nastawnia")
@@ -676,9 +711,25 @@ public partial class PanelView : FrameworkElement
                 PulpitSymbole.Nastawnia(dc, l.X, l.Y, k, Dim2);
                 Text(dc, "„" + l.Text + "”", l.X, l.Y + 3 * k, l.Size, StatusObslugi(l.Text), true, dpi, Mono);
                 if (SelObj == "post:" + l.Text) dc.DrawRoundedRectangle(null, new Pen(SetFrame, 2), new Rect(l.X - 17 * k, l.Y - 26 * k, 34 * k, 41 * k), 3, 3);
+                if (S.Posty.Count > 0 && PosterunekEtykiety(l.Text) is string pn && postyZIkona.Add(pn) && S.Posty.TryGetValue(pn, out var awaria))
+                    StanAwaryjny(dc, l.X, l.Y + 3 * k + (l.Size * 0.6 + 8) * fontK, awaria.Napisy, dpi);
                 continue;
             }
             Text(dc, l.Text, l.X, l.Y, l.Size, Grey, l.Anchor == "middle", dpi, Mono, l.Anchor == "end");
+        }
+        // posterunek bez ikony nastawni na tym obrazie – stan awaryjny pod napisem stacji
+        double yAw = ty + 24;
+        foreach (var (pk, aw) in S.Posty.Where(kv => Geometry == null && Page.Posts.Contains(kv.Key) && !postyZIkona.Contains(kv.Key)))
+        {
+            yAw = StanAwaryjny(dc, tx, yAw, aw.Napisy.Select(n => Page.Posts.Count > 1 ? $"{sim.L.Posts.GetValueOrDefault(pk) ?? pk}: {n}" : n), dpi);
+        }
+        // linie i chlebki z edytora zobrazowania (bez znaczenia ruchowego)
+        foreach (var ln in L.Lines.Where(l => l.Pts.Any(q => OnPage(q.X))))
+            PulpitSymbole.Linia(dc, ln.Pts.Select(q => new Point(q.X, q.Y)).ToList(), PulpitSymbole.PioroLinii(ln.Dashed));
+        foreach (var cb in L.Domes.Where(c => OnPage(c.X)))
+        {
+            PulpitSymbole.Chlebek(dc, cb.X, cb.Y, cb.Dir, PulpitSymbole.Label);
+            if (cb.Text.Length > 0) Text(dc, cb.Text, cb.Tx, cb.Ty, 8, PulpitSymbole.TmName, true, dpi, Mono);
         }
         var dash = new Pen(Grey, 4.5) { DashStyle = new DashStyle(new double[] { 2.2, 1.6 }, 0) };
         foreach (var d in L.Dashed.Where(d => OnPage(d.X0))) dc.DrawLine(dash, new Point(d.X0, d.Y), new Point(d.X1, d.Y));
@@ -867,11 +918,11 @@ public partial class PanelView : FrameworkElement
             {
                 int ti = trs.Count == 1 ? 0 : (int)(Environment.TickCount64 / 1000 % trs.Count);
                 var txt = trs.Count > 1 ? (ti == 0 ? trs[ti] + "*" : "*" + trs[ti]) : trs[0];
-                bool occ = S.Secs[sec].TrainOcc;
+                bool occ = S.Secs[sec].TrainOcc && PokazZaj(sec);
                 var ft = new FormattedText(txt, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, MonoB, 10 * fontK, occ ? White : SecBrush(sec), dpi);
                 oknaPoc.Add((new Rect(mx - ft.Width / 2 - 3, my - ft.Height / 2, ft.Width + 6, ft.Height), ft, occ));
             }
-            else if (track && !L.TrackLabels.Any(t => t.Text == e.Track))
+            else if (track && sd.NumerToru && !L.TrackLabels.Any(t => t.Text == e.Track))
                 etykToru.Add((e.Track, mx, my));
         }
         bool podOknem(Rect pole) => oknaPoc.Any(o => o.R.IntersectsWith(pole));
@@ -942,6 +993,7 @@ public partial class PanelView : FrameworkElement
             if (sw.Lbl != null) { lx = n.X + sw.Lbl[0]; ly = n.Y + sw.Lbl[1]; }     // położenie z edytora zobrazowania
             if (pend.Contains(sw.Num)) dc.DrawRectangle(Orange, null, new Rect(lx - 14, ly - 7, 28, 14));
             if (mark != null) dc.DrawRectangle(mark, null, new Rect(n.X - 4, n.Y - 4, 8, 8));
+            RamkaUsterki(dc, w.Usterka, w.Uszkodzony, new Rect(n.X - 8, n.Y - 8, 16, 16));
             Text(dc, sw.Label, lx, ly, 9.5, Grey, true, dpi, Mono);         // Ie-104 § 8 pkt 8 ust. 3 – stan podstawowy ciemny szary
             // „+” – położenie zasadnicze, od strony odgałęzienia zasadniczego
             int pd = L.EdgeDir(sw.Plus, sw.Node); if (pd == 0) pd = -sw.TipDir;
@@ -969,6 +1021,7 @@ public partial class PanelView : FrameworkElement
             Brush c = st.NoData ? White : st.Rozpr ? (BlinkOn ? Red : null) : st.NoCtrl ? (BlinkOn ? White : null) : st.MovingTo != null ? null
                     : st.Lock != null || st.Flank ? Yellow : st.Stopped ? Magenta : st.Local ? Cyan : st.On ? Grey : Dim;
             if (c != null) PulpitSymbole.Wykolejnica(dc, n.X, n.Y, c);
+            RamkaUsterki(dc, st.Usterka, st.Uszkodzony, new Rect(n.X - 9, n.Y - 9, 18, 18));
             Text(dc, d.Label, n.X, n.Y + 17, 9, SwLabel, true, dpi, Mono);
         }
         // kozły oporowe – sam symbol: nawias zamykający koniec toru, otwarty w stronę toru
@@ -1071,6 +1124,9 @@ public partial class PanelView : FrameworkElement
         else if (b.OneWay && bs.AzkUntil == null) { arrowDir = b.DefDir; if (sa == Grey) sa = sb = White; }
         if (b.TypC && !bs.NoData) TypCBarwy(b, bs, arrowDir, ref sa, ref sb);
         else if (bs.AwaitEnd != null) { sb = Red; if (!b.SecsWE.Any(S.SecOcc) && !BlinkOn) sb = Dim; if (sa == Grey || sa == White) sa = Red; }
+        // uszkodzone urządzenia blokady (Ie-104 § 8 pkt 19): symbol neutralny, biały na przemian z czerwonym
+        bool bezStanu = bs.BezStanu && !bs.NoData;
+        if (bezStanu) arrowDir = 0;
         Point P(double d) => new(bn.X + u.X * d, bn.Y + u.Y * d);
         double d0 = 14, d1 = 46;                                  // od granicy na zewnątrz
         var bg = new Pen(Bg, 9) { StartLineCap = PenLineCap.Flat, EndLineCap = PenLineCap.Flat };
@@ -1079,12 +1135,17 @@ public partial class PanelView : FrameworkElement
         var shaft = new Pen(sb, 6) { StartLineCap = PenLineCap.Flat, EndLineCap = PenLineCap.Flat };
         if (arrowDir == 0)
         {
-            var nc = bs.NoData ? White : Grey;
+            var nc = bs.NoData ? White : bezStanu ? (BlinkOn ? White : Red) : Grey;
             dc.DrawLine(new Pen(nc, 6), P(d0 + 9), P(d1 - 9));
             Head(d1, 1, nc); Head(d0, -1, nc);
         }
         else if (arrowDir == outward) { dc.DrawLine(shaft, P(d0), P(d1 - 9)); Head(d1, 1, sa); }
         else { dc.DrawLine(shaft, P(d0 + 9), P(d1)); Head(d0, -1, sa); }
+        if (!bezStanu && bs.Usterka != null)
+        {
+            var ru = new Rect(P(d0), P(d1)); ru.Inflate(3, 9);
+            RamkaUsterki(dc, bs.Usterka, true, ru);
+        }
         // oznaczenie szlaku (jedno, gdy oba końce szlaku wewnętrznego są tuż obok siebie)
         var lp = P((d0 + d1) / 2);
         var nazwaSzlaku = string.IsNullOrEmpty(b.Label) ? Station.Lbl(b.Id) : b.Label;   // LCS: „WPN:szB” → „szB”
@@ -1196,12 +1257,14 @@ public partial class PanelView : FrameworkElement
         var L = Lay; var S = Ind;
         var tory = L.Edges.Values.Where(e => e.Sec != null && S.Secs.TryGetValue(e.Sec, out var s) && s.Mark != null).Select(e => e.Id).ToHashSet();
         if (tory.Count == 0) return tory;
-        // pulpit zdalny SimRail: tory z drogi wariantu (SimRailSession); heurystyka tylko dla odcinków zaznaczanych spoza wariantów (rezerwa)
+        // tory drogi podane w meldunku: przebieg w trakcie nastawiania z własnego komputera zależności (Simulator.Publish) albo
+        // droga wariantu z pulpitu zdalnego SimRail (SimRailSession, klucz ZnaczenieSimRail); heurystyka tylko dla odcinków zaznaczanych spoza wariantów (rezerwa)
         var zWariantu = new HashSet<string>(StringComparer.Ordinal);
-        if (S.Routes.TryGetValue(ZnaczenieSimRail, out var zw) && zw.Edges.Count > 0)
+        var zMeldunku = S.Routes.Where(kv => kv.Key == ZnaczenieSimRail || kv.Value.State == "setting").SelectMany(kv => kv.Value.Edges).ToHashSet(StringComparer.Ordinal);
+        if (zMeldunku.Count > 0)
         {
-            zWariantu.UnionWith(zw.Edges.Where(tory.Contains));
-            var objete = zw.Edges.Select(e => L.Edges.TryGetValue(e, out var ed) ? ed.Sec : null).Where(x => x != null).ToHashSet();
+            zWariantu.UnionWith(zMeldunku.Where(tory.Contains));
+            var objete = zMeldunku.Select(e => L.Edges.TryGetValue(e, out var ed) ? ed.Sec : null).Where(x => x != null).ToHashSet();
             tory.RemoveWhere(t => objete.Contains(L.Edges[t].Sec));
             if (tory.Count == 0) return zWariantu;
         }
@@ -1373,15 +1436,16 @@ public partial class PanelView : FrameworkElement
     Brush LockedEdge(Edge e, Brush col)
     {
         var s = Ind.Secs[e.Sec];
+        bool zaj = s.TrainOcc && PokazZaj(e.Sec);
         // zajętość – na całym odcinku (licznik osi nie mówi, na którym torze grupy jest pojazd); z SimRail – tylko na torach
         // połączonych z resztą zajętości (SimRailSession.DrogaZGry), pozostałe tory odcinka jak bez zajętości
-        if (s.TrainOcc && Ind.Routes.TryGetValue(ZajetoscSimRail, out var zr) && zr.Edges.Count > 0 && !zr.Edges.Contains(e.Id))
+        if (zaj && Ind.Routes.TryGetValue(ZajetoscSimRail, out var zr) && zr.Edges.Count > 0 && !zr.Edges.Contains(e.Id))
             col = s.LockType == "train" ? Green : s.LockType is "shunt" or "overlap" ? Yellow : Grey;
-        else if (s.TrainOcc) return col;
+        else if (zaj) return col;
         // tor odcinka bez obwodu gry między częściami drogi / zajętości z SimRail (most) – barwa drogi
         if (s.Lock == null && !s.TrainOcc && s.Fault == null && !s.NoData)
         {
-            if (Ind.Routes.TryGetValue(ZajetoscSimRail, out var zm) && zm.Edges.Contains(e.Id)) return Red;
+            if (PokazZaj(e.Sec) && Ind.Routes.TryGetValue(ZajetoscSimRail, out var zm) && zm.Edges.Contains(e.Id)) return Red;
             if (Ind.Routes.TryGetValue("simrail", out var dm) && dm.Edges.Contains(e.Id)) return Green;
         }
         if (s.NoData || s.Lock == null || s.Fault != null) return col;
@@ -1395,6 +1459,9 @@ public partial class PanelView : FrameworkElement
         return Grey;
     }
 
+    /// <summary>Czy zajętość odcinka ma być widoczna na pulpicie (opcja odcinka w edytorze UT, domyślnie tak).</summary>
+    bool PokazZaj(string sec) => !(Lay.Sections.TryGetValue(sec, out var sd) && sd.BezZajetosci);
+
     Brush SecBrush(string sec)
     {
         var s = Ind.Secs[sec];
@@ -1402,7 +1469,7 @@ public partial class PanelView : FrameworkElement
         if (s.Fault == "usterka") return BlinkOn ? White : Red;      // uszkodzone urządzenie kontroli niezajętości (Ie-104 § 8 pkt 1 ust. 2 lit. b)
         if (s.Fault == "reset") return BlinkOn ? Red : Grey;
         if (s.Fault == "await") return DarkRed;
-        if (s.TrainOcc || s.Fault == "occ") return Red;
+        if ((s.TrainOcc || s.Fault == "occ") && PokazZaj(sec)) return Red;
         if (s.TimeRel != null) return Magenta;
         if (s.LockType == "train") return Green;
         if (s.LockType is "shunt" or "overlap") return Yellow;
@@ -1476,6 +1543,17 @@ public partial class PanelView : FrameworkElement
             Text(dc, s.Label, rx, ry, 8, SigName, true, dpi, Mono);
             return;
         }
+        if (s.Type == "wjazdowy" && s.NoSignalMark)
+        {
+            // blokada bez semafora wjazdowego: tylko trójkąt końca przebiegu wyjazdowego (z przerwą w torze), bez symbolu semafora i nazwy
+            bool endR = S.Routes.Values.Any(r => r.EndNode == s.Node && r.State != "setting" && r.EndKind is "szlak" or "szlakM" or "gr");
+            bool tgt = Targets.Contains("blk:" + s.Node);
+            dc.DrawRectangle(Bg, null, new Rect(cx + d * 15 - 6, cy - 4, 12, 8));
+            if (tgt) TargetMark(dc, new Rect(cx + d * 15 - 7, cy - 8, 14, 16), "blk:" + s.Node);
+            PulpitSymbole.KoniecWyjazdu(dc, cx, cy, d, endR ? Red : tgt ? TargetSym : Grey);
+            if (SelEnd == "blk:" + s.Node) EndFrame(dc, new Rect(cx + d * 15 - 8, cy - 9, 16, 18));
+            return;
+        }
         Brush c = SigBrush(st);
         if (c == Grey && Targets.Contains(s.Name) && !Targets.Contains("blk:" + s.Node)) c = TargetSym;      // symbol na turkusowym polu – ciemny
         double tipX = PulpitSymbole.Ostrze(cx, d);
@@ -1507,6 +1585,7 @@ public partial class PanelView : FrameworkElement
         else if (SelVia.Contains(s.Name)) dc.DrawRectangle(null, new Pen(Azure, 1.6), new Rect(x0 - 3, cy - h - 4, 28, 2 * h + 8));
         // przebieg od tego sygnalizatora w trakcie nastawiania – turkusowa ramka (jak na pulpicie), droga jeszcze nie wyświetlona
         if (st.Setting) dc.DrawRoundedRectangle(null, new Pen(SetFrame, 1.8), new Rect(x0 - 4, cy - h - 5, 30, 2 * h + 10), 3, 3);
+        RamkaUsterki(dc, st.Uszkodzony || !st.LampFault ? st.Usterka : null, st.Uszkodzony, new Rect(x0 - 3, cy - h - 4, 28, 2 * h + 8));   // żarówka światła zabraniającego – czerwony migający, bez ramki
         var (sx0, sy0) = OpisSyg(s, cx, cy, d > 0 ? 17 : -16);
         Text(dc, s.Label, sx0, sy0, 10, s.Type == "tm" ? TmName : SigName, true, dpi, Mono);
     }

@@ -299,7 +299,7 @@ public partial class ObrView : FrameworkElement
                 return;
             case ObrTool.Ciecie: CiecieDown(p); return;   // linia cięcia – ObrView.Wycinki.cs
             case ObrTool.Tor: PenClick(p, clicks); return;
-            case ObrTool.Symbol: SymbolClick(p); return;
+            case ObrTool.Symbol: SymbolClick(p, clicks); return;
             case ObrTool.Klocek: KlocekClick(p); return;
             case ObrTool.Szkic: rect = (p, p, false); return;
         }
@@ -468,6 +468,7 @@ public partial class ObrView : FrameworkElement
         if (Tool == ObrTool.Ciecie) CiecieRight(p);
         else if (Tool == ObrTool.Prowadnica && HitRzad(p) is int y) RzadRemoved?.Invoke(y);
         else if (Tool == ObrTool.Tor) { if (Draft.Count >= 2) FinishDraft(); else CancelDraft(); }
+        else if (Tool == ObrTool.Symbol && SymbolTyp == ObrSymbole.Linia && Draft.Count > 0) { if (Draft.Count >= 2) FinishLinia(); else CancelDraft(); }
         else if (Tool is ObrTool.Symbol or ObrTool.Klocek or ObrTool.Szkic) Tool = ObrTool.Wskaz;
         else if (Tool == ObrTool.Wskaz && Obraz != null)
         {
@@ -770,6 +771,15 @@ public partial class ObrView : FrameworkElement
             if (CursorPt is var (x, y)) pts.Add(new[] { x, y });
             for (int i = 1; i < pts.Count; i++) dc.DrawLine(DraftPen, ToScreen(pts[i - 1]), ToScreen(pts[i]));
             dc.DrawEllipse(null, DraftPen, ToScreen(Draft[0]), 4, 4);
+        }
+        if (Tool == ObrTool.Symbol && SymbolTyp == ObrSymbole.Linia && !Czysty)
+        {
+            // rysowana linia: punkty i odcinek do kursora (krzyżyk siatki, gdy jeszcze bez punktów)
+            var pts = new List<int[]>(Draft);
+            if (CursorPt is var (x, y)) pts.Add(new[] { x, y });
+            for (int i = 1; i < pts.Count; i++) dc.DrawLine(DraftPen, ToScreen(pts[i - 1]), ToScreen(pts[i]));
+            foreach (var q in Draft) dc.DrawEllipse(null, DraftPen, ToScreen(q), 3, 3);
+            if (Draft.Count == 0 && CursorPt is var (cx, cy)) dc.DrawEllipse(null, DraftPen, ToScreen(new[] { cx, cy }), 3, 3);
         }
         if (rect is var (a, b, _)) dc.DrawRectangle(RectFill, RectPen, new Rect(a, b));
     }

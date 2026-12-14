@@ -11,6 +11,8 @@ set "DOTNET_CLI_TELEMETRY_OPTOUT=1"
 set "DOTNET_ADD_GLOBAL_TOOLS_TO_PATH=0"
 set "DOTNET_NOLOGO=1"
 if not defined SUK_TARGET set "SUK_TARGET=net10.0-windows"
+rem Katalog wywolania - program startuje w nim, zeby sciezki wzgledne w argumentach (np. plik stacji) dzialaly.
+set "SUK_START=%CD%"
 pushd "%~dp0..\app"
 if errorlevel 1 exit /b 1
 
@@ -22,7 +24,7 @@ set "SUK_RESULT=%errorlevel%"
 if not "%SUK_RESULT%"=="0" goto build_failed
 
 rem Ten sam dotnet buduje i uruchamia DLL, takze z lokalnym runtime bez instalacji systemowej.
-start "" /wait "%SUK_DOTNET%" "%CD%\%SUK_PROJECT%\bin\Release\%SUK_TARGET%\%SUK_EXE%.dll" %*
+start "" /D "%SUK_START%" /wait "%SUK_DOTNET%" "%CD%\%SUK_PROJECT%\bin\Release\%SUK_TARGET%\%SUK_EXE%.dll" %*
 set "SUK_RESULT=%errorlevel%"
 if not "%SUK_RESULT%"=="0" goto run_failed
 popd

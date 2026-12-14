@@ -1,0 +1,115 @@
+{
+ "opis": "ID SimRail elementów i odcinków zobrazowania (obraz → id rysunku → railNetworkName). Tworzy pulpit_do_zob.py.",
+ "posterunek": "Kozłów",
+ "kod": "KZ",
+ "obrazy": {
+  "ac2f142d": {
+   "elementy": {
+    "dcb49d88": "Kl_D",
+    "d1d2263c": "Kl_A",
+    "067ddea4": "Kl_C",
+    "c277951c": "Kl_B",
+    "5bd353dc": "Gn_C",
+    "a103f630": "Gn_B",
+    "3d9f7cba": "Gn_D",
+    "b9450d4a": "Gn_A"
+   },
+   "odcinki": {
+    "899bfd5c": "l8_it_kl_kz_1",
+    "4289de57": "x",
+    "732c299e": "l8_it_gn_kl_1",
+    "b7f1647b": "x",
+    "3006b193": "l8_it_sd_gn_1",
+    "124befd2": "l8_it_kl_kz_2",
+    "1b557fa2": "x",
+    "b937fc04": "l8_it_gn_kl_2",
+    "6d6fe1dd": "x",
+    "ef0d6ec4": "l8_it_sd_gn_2"
+   },
+   "numery": {
+    "syg:A": [
+     "Gn_A",
+     "Kl_A"
+    ],
+    "syg:B": [
+     "Gn_B",
+     "Kl_B"
+    ],
+    "syg:C": [
+     "Gn_C",
+     "Kl_C"
+    ],
+    "syg:D": [
+     "Gn_D",
+     "Kl_D"
+    ]
+   },
+   "geom": {
+    "899bfd5c": [
+     712,
+     400,
+     1032,
+     400
+    ],
+    "4289de57": [
+     1032,
+     400,
+     1080,
+     400
+    ],
+    "732c299e": [
+     1080,
+     400,
+     1416,
+     400
+    ],
+    "b7f1647b": [
+     1416,
+     400,
+     1464,
+     400
+    ],
+    "3006b193": [
+     1464,
+     400,
+     1784,
+     400
+    ],
+    "124befd2": [
+     712,
+     496,
+     1032,
+     496
+    ],
+    "1b557fa2": [
+     1032,
+     496,
+     1080,
+     496
+    ],
+    "b937fc04": [
+     1080,
+     496,
+     1416,
+     496
+    ],
+    "6d6fe1dd": [
+     1416,
+     496,
+     1464,
+     496
+    ],
+    "ef0d6ec4": [
+     1464,
+     496,
+     1784,
+     496
+    ]
+   }
+  }
+ },
+ "blokady": {
+  "Kz_Abl": "SHL",
+  "Kz_Dbl": "SHL"
+ }
+}

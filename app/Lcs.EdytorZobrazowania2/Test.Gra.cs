@@ -39,7 +39,41 @@ public static partial class Test
             "nazwa wpisana ręcznie we Właściwościach – zapis w mapie");
         Ok(All<TextBlock>(w.PropPanel).Any(t => t.Text == "t_reczny;iz9 – przypięte w mapie"), "Właściwości pokazują przypięcie");
         if (shot != null) { w.View.Fit(); await Settle(w); Save(w, Path.ChangeExtension(shot, null) + "_wlasciwosci.png"); }
-        var zw0 = o0.Elementy.FirstOrDefault(x => x.Typ == ObrSymbole.Zwrotnica);
+
+        // mapa torów gry (mapa.html + mapa.json) połączona z edytorem: stan zaznaczenia i przypięcie przez lokalny serwer
+        var mj = Path.Combine(dir, "mapa.json"); File.WriteAllText(mj, "{\"tory\":[],\"obiekty\":[]}");
+        Ok(w.OtworzMapeTorow(mj, przegladarka: false) == null && w.MapaTorowUrl != null, "Mapa torów gry – serwer na localhost");
+        if (w.MapaTorowUrl != null)
+        {
+            using var http = new System.Net.Http.HttpClient { BaseAddress = new Uri(w.MapaTorowUrl) };
+            var strona = await http.GetStringAsync("/");
+            var stJ = JsonNode.Parse(await http.GetStringAsync("/api/stan"));
+            Ok(strona.Contains("/api/przypnij") && strona.Contains("/api/przelicz") && (await http.GetStringAsync("/mapa.json")).Contains("tory")
+               && stJ?["mapaGry"]?.GetValue<bool>() == true && stJ["ile"]?.GetValue<int>() == 1 && stJ["wybraneGra"]?[0]?.GetValue<string>() == "t_reczny;iz9",
+                "Mapa torów – strona, mapa.json, stan: zaznaczony tor i jego przypięcie");
+            var bez = await http.PostAsync("/api/przypnij", new System.Net.Http.StringContent("{\"gra\":\"l1_lc_its1\"}"));
+            Ok(bez.StatusCode == System.Net.HttpStatusCode.NotFound, "Mapa torów – przypięcie bez nagłówka X-SUK odrzucone");
+            var req = new System.Net.Http.HttpRequestMessage(System.Net.Http.HttpMethod.Post, "/api/przypnij") { Content = new System.Net.Http.StringContent("{\"gra\":\"l1_lc_its1\"}") };
+            req.Headers.Add("X-SUK", "1");
+            var odp = JsonNode.Parse(await (await http.SendAsync(req)).Content.ReadAsStringAsync());
+            Ok(odp?["ok"]?.GetValue<bool>() == true && JsonNode.Parse(File.ReadAllText(ObrMapaGry.PlikDla(zob)))["obrazy"][o0.Id]["odcinki"][e0]?.GetValue<string>() == "l1_lc_its1"
+               && JsonNode.Parse(await http.GetStringAsync("/api/stan"))?["przypiete"]?["l1_lc_its1"]?.GetValue<string>() == "mapa",
+                "Mapa torów – „Przypnij” z mapy zapisuje izolację w mapie gry (jak Łazy Łc na zobrazowaniu Łaz)");
+            w.PrzypnijGra("t_reczny;iz9");
+            w.ZatrzymajMapeTorow();
+        }
+        // pola odstępów SBL: izolacja gry każdego pola (mapa „pola”), puste pole w środku zostaje, usunięcie ostatnich – skrócenie listy
+        {
+            w.MapaGry.UstawPole(o0.Id, "odst_test", 0, "l1_sbl_1"); w.MapaGry.UstawPole(o0.Id, "odst_test", 2, "l1_sbl_3");
+            var pl = w.MapaGry.Pola(o0.Id, "odst_test");
+            w.MapaGry.UstawPole(o0.Id, "odst_test", 2, null);
+            Ok(pl.SequenceEqual(new[] { "l1_sbl_1", "", "l1_sbl_3" }) && w.MapaGry.Pola(o0.Id, "odst_test").SequenceEqual(new[] { "l1_sbl_1" })
+               && w.MapaGry.Przypiete(o0.Id).Any(x => x.Rodzaj == ObrMapaGry.PolaSbl && x.Id == "odst_test#0" && x.Gra == "l1_sbl_1"),
+                "pola odstępów SBL – izolacje pól w mapie gry, puste pole w środku, usunięcie ostatniego");
+            w.MapaGry.UstawPole(o0.Id, "odst_test", 0, null);
+            Ok(w.MapaGry.Pola(o0.Id, "odst_test").Count == 0, "pola odstępów SBL – usunięcie wszystkich");
+        }
+        var zw0 =o0.Elementy.FirstOrDefault(x => x.Typ == ObrSymbole.Zwrotnica);
         if (zw0 != null)
         {
             w.View.Select(new[] { zw0.Na }, null); await Settle(w);
@@ -58,6 +92,14 @@ public static partial class Test
         Ok(All<TextBlock>(w.GraPanel).Any(t => t.Text.StartsWith("b_test_pbl") && t.Text.Contains("typ niewybrany")),
             "Domino: przypięta strzałka bez wpisu blokady – na liście „Blokady liniowe”, typ niewybrany (SBL)");
         o0.Elementy.Remove(strT); w.MapaGry.Ustaw(o0.Id, ObrMapaGry.Elementy, strT.Id, null); w.MapaGry.Zapisz(); w.RefreshGra(); await Settle(w);
+        // nakładka na pulpit gry: domyślnie komputerowy, wybór Domino zapisuje „pulpitGry” w mapie, powrót – usuwa wpis
+        Ok(w.PulpitGryBox != null && w.MapaGry.PulpitGry == ObrMapaGry.PulpitKomputer
+           && (w.PulpitGryBox.SelectedItem as ComboBoxItem)?.Tag as string == ObrMapaGry.PulpitKomputer, "nakładka na pulpit gry – domyślnie komputerowy");
+        w.PulpitGryBox.SelectedIndex = 1; await Settle(w);
+        Ok(w.MapaGry.PulpitGry == ObrMapaGry.PulpitDomino && File.ReadAllText(w.MapaGry.Plik).Contains("\"pulpitGry\": \"domino\"")
+           && (w.PulpitGryBox.SelectedItem as ComboBoxItem)?.Tag as string == ObrMapaGry.PulpitDomino, "nakładka Domino – zapisana w mapie gry, lista po odświeżeniu");
+        w.PulpitGryBox.SelectedIndex = 0; await Settle(w);
+        Ok(w.MapaGry.PulpitGry == ObrMapaGry.PulpitKomputer && !File.ReadAllText(w.MapaGry.Plik).Contains("pulpitGry"), "nakładka z powrotem na pulpit komputerowy – bez wpisu w mapie");
 
         // mapa gry i stan przypięć jak z pulpit_do_zob.py / zob_do_suk.py: pierwszy odcinek z mapy, drugi – brak, sygnalizator – niejednoznaczny
         var o = w.Obraz;
@@ -226,6 +268,14 @@ public static partial class Test
             if (shot != null) { w.View.Fit(); await Settle(w); Save(w, Path.ChangeExtension(shot, null) + "_ebis.png"); }
             Ok(w.BudujPulpit() == null && File.Exists(Path.Combine(dir, "ebis", "S_zob.json")), "Z .ebis → Buduj pulpit SUK: S_zob.json");
             Ok(w.NowaStacjaZEbis(ebis, zobE) == null && w.Doc.Path.EndsWith("S_z_gry_nowy.zob.json"), "Z .ebis drugi raz – zobrazowanie nie nadpisane, wersja z gry obok");
+            {
+                // wybór ekranów – wczytany tylko ostatni ekran pliku (okno wyboru pomija się podaniem numerów)
+                var nEkr = w.OstatnieZEbis.Count; var zobW = Path.Combine(dir, "ebis_wybor", "W.zob.json");
+                var rw = w.NowaStacjaZEbis(ebis, zobW, new[] { nEkr - 1 });
+                Ok(rw == null && w.OstatnieZEbis.Count == 1 && File.Exists(zobW) && w.Doc.Path == zobW,
+                    $"Z .ebis z wyborem ekranu – tylko ekran {nEkr} z {nEkr} ({rw ?? "OK"})");
+                Ok(w.NowaStacjaZEbis(ebis, Path.Combine(dir, "ebis_wybor", "N.zob.json"), Array.Empty<int>()) == "nie wybrano ekranu", "Z .ebis bez wybranego ekranu – nic nie zapisano");
+            }
             Ok(w.OpenPath(zob), "powrót do zobrazowania testu");
             await Settle(w);
         }

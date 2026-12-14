@@ -70,6 +70,7 @@ public static partial class Test
                 log.AppendLine("== zwrotnice sprzężone: PPM „Sprzęż ze zwrotnicą”, położenia przeciwne, eksport, komputer zależności"); await RunSprzezenia(w, shot == null ? null : Path.ChangeExtension(shot, null) + "_sprzezenia.png");
                 log.AppendLine("== podział obrazu na zakładki pulpitu (jak w EbiScreen): równe części, linia cięcia, wycinki, eksport, Ctrl+Z"); await RunWycinki(w, shot == null ? null : Path.ChangeExtension(shot, null) + "_wycinki.png");
                 log.AppendLine("== napisy dowolnej wysokości, ikona nastawni, przesuwanie napisów i przejazdów bez toru"); await RunNapisy(w, shot == null ? null : Path.ChangeExtension(shot, null) + "_napisy.png");
+                log.AppendLine("== linie (ramki okręgów) i chlebki („300k”): rysowanie, odmiana, przeciąganie, spacja, F8, eksport, podgląd pulpitu"); await RunLinie(w, shot == null ? null : Path.ChangeExtension(shot, null) + "_linie.png");
                 log.AppendLine("== łączenie zobrazowań (Dołącz zob…): obrazy, mapa gry, posterunek obrazu, Ctrl+Z, Uruchom pulpit"); await RunLaczenie(w, shot == null ? null : Path.ChangeExtension(shot, null) + "_laczenie.png");
             }
             catch (Exception ex) { errors++; log.AppendLine("WYJĄTEK " + ex); }

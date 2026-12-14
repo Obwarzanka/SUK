@@ -177,6 +177,14 @@ public partial class MainWindow
         kb.SelectedIndex = Math.Max(0, Array.FindIndex(UtSection.Kinds, k => k.Key == s.Kind));
         kb.SelectionChanged += (q, e) => { if (kb.SelectedIndex >= 0) Doc.Change("Rodzaj odcinka", p => p.Sections.First(x => x.Id == s.Id).Kind = UtSection.Kinds[kb.SelectedIndex].Key); };
         P.Children.Add(kb);
+        var nt = new CheckBox { Content = "Pokazuj numer toru na pulpicie", IsChecked = s.NumerToru, Margin = new Thickness(0, 0, 0, 6),
+            ToolTip = "Numer toru na tym odcinku na pulpicie (tor stacyjny, gdy nie ma okna numeru pociągu); domyślnie wyłączone" };
+        nt.Click += (q, e) => Doc.Change("Numer toru na pulpicie", p => p.Sections.First(x => x.Id == s.Id).NumerToru = nt.IsChecked == true);
+        P.Children.Add(nt);
+        var zj = new CheckBox { Content = "Pokazuj zajętość na pulpicie", IsChecked = s.PokazZajetosc, Margin = new Thickness(0, 0, 0, 6),
+            ToolTip = "Zajęty odcinek rysowany na czerwono; domyślnie włączone. Wyłączone – pulpit nie pokazuje zajętości tego odcinka (zależności liczą ją dalej)" };
+        zj.Click += (q, e) => Doc.Change("Zajętość na pulpicie", p => p.Sections.First(x => x.Id == s.Id).PokazZajetosc = zj.IsChecked == true);
+        P.Children.Add(zj);
         if (comp >= 0)
         {
             P.Children.Add(new TextBlock { Text = $"Długość {UtView.Len3(o.Length(comp))}", FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 4) });

@@ -74,20 +74,26 @@ public partial class MainWindow
         bp.Children.Add(Btn("Podział odcinków od nowa", (s, e) => PodzialOdcinkowOdNowa(), "Scal wszystkie dotychczasowe podziały torów na prostej (bez elementów w węźle), zdejmij przypięcia scalonych torów i podziel je od nowa wg topologii gry – wszystkie obrazy"));
         bp.Children.Add(Btn("Buduj pulpit SUK", (s, e) => BudujPulpit(), "Pulpit SUK do pulpitu zdalnego SimRail z tego zobrazowania (zob_do_suk.py) – plik <stacja>_zob.json obok folderu edytor. Zobrazowanie zapisuje się najpierw."));
         bp.Children.Add(Btn("Uruchom pulpit", (s, e) => UruchomPulpit(), "Buduj pulpit SUK i uruchom go jako pulpit zdalny SimRail (LcsWidzew --simrail)"));
+        bp.Children.Add(Btn("Mapa torów gry", (s, e) => OtworzMapeTorow(), "Mapa torów i izolacji SimRail (mapa.json) w przeglądarce, połączona z edytorem: kliknij na mapie izolację, tor albo semafor i „Przypnij” – do zaznaczonego tutaj (np. obiekty sąsiedniego posterunku, jak Łazy Łc)"));
+        bp.Children.Add(Btn("Plik mapy torów…", (s, e) => OtworzMapeTorow(wybierz: true), "Wybierz inny plik mapa.json (zapamiętany na następny raz)"));
         GraPanel.Children.Add(bp);
+        if (MapaTorowUrl != null) GraPanel.Children.Add(Note($"Mapa torów działa: {MapaTorowUrl}"));
+        PulpitGryWybor();
         PosterunkiGra();
         if (StanGry == null) GraPanel.Children.Add(Note("Brak stanu przypięć – „Przelicz” (albo posterunek.cmd przypiecia <układ>)."));
         else
         {
             var st = StanGry.Obrazu(o.Id).ToList();
             int ile(Func<ObrStanGry.Poz, bool> f) => st.Count(x => f(x.P));
-            GraPanel.Children.Add(Note($"Stan z {StanGry.Utworzono:yyyy-MM-dd HH:mm}: z mapy {ile(p => p.Stan == ObrStanGry.Mapa)}, wyliczone {ile(p => p.Stan is ObrStanGry.Numer or ObrStanGry.Polozenie or ObrStanGry.Sasiedzi or ObrStanGry.Topologia)}, " +
+            GraPanel.Children.Add(Note($"Stan z {StanGry.Utworzono:yyyy-MM-dd HH:mm}: z mapy {ile(p => p.Stan == ObrStanGry.Mapa)}, wyliczone {ile(p => p.Stan is ObrStanGry.Numer or ObrStanGry.Polozenie or ObrStanGry.Sasiedzi or ObrStanGry.Topologia or "semafor")}, " +
                                        $"bez obiektu gry {ile(p => p.Stan == ObrStanGry.BezObiektu)}, do przypięcia {ile(ObrStanGry.DoPrzypiecia)}."));
         }
 
         // --- wybrane na płótnie
         var (rodzaj, ids) = WybraneGra();
-        if (ids.Count > 0 || WybranePosterunek().Count == 0)
+        var odst = WybraneOdstepy();
+        if (odst != null) PolaSblGra(odst);
+        else if (ids.Count > 0 || WybranePosterunek().Count == 0)
             GraPanel.Children.Add(Label(ids.Count == 0 ? "Zaznacz na płótnie element (semafor, tarcza, zwrotnica…) albo tor." :
                                         ids.Count == 1 ? OpisGra(rodzaj, ids[0]) : $"Zaznaczone odcinki toru (izolacja): {ids.Count}"));
         if (ids.Count > 0)
@@ -275,6 +281,31 @@ public partial class MainWindow
     /// Pierwszy – główny (kod układu SUK). Posterunek elementu / odcinka przypisuje konwerter (z gry, po prefiksie nastawni w ID, po sąsiadach);
     /// ręcznie – <see cref="PolePosterunku"/>.
     /// </summary>
+    /// <summary>Pulpit gry, na który pulpit SUK jest nakładką: komputerowy (EBI) albo Domino – „Buduj pulpit SUK” przenosi go do mapy pulpitu.</summary>
+    internal ComboBox PulpitGryBox;
+
+    void PulpitGryWybor()
+    {
+        GraPanel.Children.Add(new TextBlock { Text = "Nakładka na pulpit gry", FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 4, 0, 2) });
+        var cb = new ComboBox { Margin = new Thickness(0, 0, 0, 2), ToolTip = "Jaki pulpit ma posterunek w grze – SUK dobiera do niego polecenia i odczyt stanów" };
+        cb.Items.Add(new ComboBoxItem { Content = "pulpit komputerowy (EBI)", Tag = ObrMapaGry.PulpitKomputer });
+        cb.Items.Add(new ComboBoxItem { Content = "pulpit Domino (przyciskowy)", Tag = ObrMapaGry.PulpitDomino });
+        cb.SelectedItem = cb.Items.OfType<ComboBoxItem>().First(i => (string)i.Tag == MapaGry.PulpitGry);
+        cb.SelectionChanged += (s, e) =>
+        {
+            if (cb.SelectedItem is not ComboBoxItem it || (string)it.Tag == MapaGry.PulpitGry) return;
+            MapaGry.PulpitGry = (string)it.Tag;
+            try { ZapiszMape(); Message($"Nakładka na {it.Content} – zapisane w {Path.GetFileName(MapaGry.Plik)}; pulpit SUK po „Buduj pulpit SUK”"); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Message("Nie można zapisać mapy gry: " + ex.Message); }
+            RefreshGra();
+        };
+        PulpitGryBox = cb;
+        GraPanel.Children.Add(cb);
+        GraPanel.Children.Add(Note(MapaGry.PulpitGry == ObrMapaGry.PulpitDomino
+            ? "Domino: gra nie podaje typów blokad (wybierz je niżej w „Blokady liniowe”), nie ma ZDP, ZDPP, ZCZ ani OPS – pulpit SUK odmówi ich od razu."
+            : "Pulpit komputerowy: wszystkie polecenia SUK, typy blokad z pulpitu gry."));
+    }
+
     void PosterunkiGra()
     {
         var l = MapaGry.Posterunki;

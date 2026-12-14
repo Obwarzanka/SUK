@@ -116,6 +116,8 @@ public partial class MainWindow
         {
             case Key.Enter when View.Tool == ObrTool.Tor: View.FinishDraft(); return true;
             case Key.Back when View.Tool == ObrTool.Tor: View.UndoPoint(); return true;
+            case Key.Enter when View.Tool == ObrTool.Symbol && View.SymbolTyp == ObrSymbole.Linia: View.FinishLinia(); return true;
+            case Key.Back when View.Tool == ObrTool.Symbol && View.SymbolTyp == ObrSymbole.Linia: View.UndoPoint(); return true;
             case Key.Delete when !ctrl: DeleteSel(); return true;
             case Key.Left when !ctrl: MoveSel(-step, 0); return true;
             case Key.Right when !ctrl: MoveSel(step, 0); return true;

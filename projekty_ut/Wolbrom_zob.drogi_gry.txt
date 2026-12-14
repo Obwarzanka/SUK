@@ -1,0 +1,18 @@
+Drogi przebiegów gry – Wolbrom_zob.json, 2026-12-10 00:01
+Wariantów od semaforów pulpitu: 14
+  niekładalny: 8
+  zgodny: 6
+
+=== niezgodny ===
+
+=== niekładalny ===
+P W_K → W1_B [z_W_30=Minus z_W_29=Minus z_W_26=Minus z_W_24cd=Minus z_W_24ab=Minus z_W_22=Plus] id -1738520436: zwrotnica 16 na drodze, a wariant nie podaje jej położenia
+P W_K → W1_C [z_W_30=Minus z_W_29=Minus z_W_26=Minus z_W_24cd=Plus z_W_24ab=Minus] id 1447777504: zwrotnica 16 na drodze, a wariant nie podaje jej położenia
+P W_K → W1_E [z_W_30=Plus z_W_28=Plus z_W_27=Minus z_W_25cd=Minus z_W_25ab=Plus] id -1003994378: przejazd przez nieczynną gałąź zwrotnicy 13 (wariant: 13+, droga po -)
+P W1_A → W_G [z_W1_4ab=Minus z_W1_4cd=Minus] id 1522586890: przejazd przez nieczynną gałąź zwrotnicy 2 (wariant: 2-, droga po +)
+P W1_A → W_H [z_W1_4ab=Plus z_W1_4cd=Minus z_W-1_6=Plus z_W1_8=Plus] id 375231329: przejazd przez nieczynną gałąź zwrotnicy 2 (wariant: 2-, droga po +)
+P W1_A → W_J [z_W1_4ab=Plus z_W1_4cd=Minus z_W-1_6=Plus z_W1_8=Minus] id 239568016: przejazd przez nieczynną gałąź zwrotnicy 2 (wariant: 2-, droga po +)
+P W1_B → W1_Sz2Nkps [z_W1_8=Minus z_W-1_6=Plus z_W1_4cd=Plus z_W1_4ab=Plus z_W1_3=Minus] id -894958753: przejazd przez nieczynną gałąź zwrotnicy 3 (wariant: 3+, droga po -)
+P W1_C → W1_Sz2Nkps [z_W1_8=Plus z_W-1_6=Plus z_W1_4cd=Plus z_W1_4ab=Plus z_W1_3=Minus] id -1540622749: przejazd przez nieczynną gałąź zwrotnicy 3 (wariant: 3+, droga po -)
+
+=== bez obwodów ===

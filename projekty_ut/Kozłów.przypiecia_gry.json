@@ -1,0 +1,90 @@
+{
+ "opis": "Stan przypięć elementów i odcinków zobrazowania do obiektów SimRail (zob_do_suk.py). Stan: mapa – z mapy, numer – po numerze z opisu, polozenie – leży na odcinku z gry, topologia – droga w grze między zwrotnicami (podzial – propozycja podziału odcinka: punkty i obwody części, topologia – inny obwód niż w mapie), sasiedzi – obwód sąsiadów, bez – świadomie bez obiektu gry, brak / niejednoznaczny – do przypięcia. Plik tylko do odczytu – przypięcia zapisuje się w mapie.",
+ "utworzono": "2026-12-09T23:47:03",
+ "kod": "KZ",
+ "posterunek": "Kozłów",
+ "liczby": {
+  "mapa": 18
+ },
+ "obrazy": {
+  "ac2f142d": {
+   "elementy": {
+    "dcb49d88": {
+     "gra": "Kl_D",
+     "stan": "mapa"
+    },
+    "d1d2263c": {
+     "gra": "Kl_A",
+     "stan": "mapa"
+    },
+    "067ddea4": {
+     "gra": "Kl_C",
+     "stan": "mapa"
+    },
+    "c277951c": {
+     "gra": "Kl_B",
+     "stan": "mapa"
+    },
+    "5bd353dc": {
+     "gra": "Gn_C",
+     "stan": "mapa"
+    },
+    "a103f630": {
+     "gra": "Gn_B",
+     "stan": "mapa"
+    },
+    "3d9f7cba": {
+     "gra": "Gn_D",
+     "stan": "mapa"
+    },
+    "b9450d4a": {
+     "gra": "Gn_A",
+     "stan": "mapa"
+    }
+   },
+   "odcinki": {
+    "899bfd5c": {
+     "gra": "l8_it_kl_kz_1",
+     "stan": "mapa"
+    },
+    "4289de57": {
+     "gra": "x",
+     "stan": "mapa"
+    },
+    "732c299e": {
+     "gra": "l8_it_gn_kl_1",
+     "stan": "mapa"
+    },
+    "b7f1647b": {
+     "gra": "x",
+     "stan": "mapa"
+    },
+    "3006b193": {
+     "gra": "l8_it_sd_gn_1",
+     "stan": "mapa"
+    },
+    "124befd2": {
+     "gra": "l8_it_kl_kz_2",
+     "stan": "mapa"
+    },
+    "1b557fa2": {
+     "gra": "x",
+     "stan": "mapa"
+    },
+    "b937fc04": {
+     "gra": "l8_it_gn_kl_2",
+     "stan": "mapa"
+    },
+    "6d6fe1dd": {
+     "gra": "x",
+     "stan": "mapa"
+    },
+    "ef0d6ec4": {
+     "gra": "l8_it_sd_gn_2",
+     "stan": "mapa"
+    }
+   }
+  }
+ },
+ "nieumieszczone": []
+}

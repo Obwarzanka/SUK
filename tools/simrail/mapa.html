@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa torów SimRail</title>
+<style>
+:root{--tlo:#f4f3ef;--panel:#ffffffee;--tekst:#1d1d1b;--tor:#55524c;--rozjazd:#d9822b;--sem:#c8102e;--inne:#2f6fb5;--blk:#7b3fc4;--stacja:#2b8a3e;--ramka:#d0cec7}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--tlo:#16171a;--panel:#22242aee;--tekst:#e8e6e1;--tor:#a9a49a;--rozjazd:#f0a04b;--sem:#ff5a6e;--inne:#6aa7f0;--blk:#c39bff;--stacja:#5fd17a;--ramka:#3a3d44}}
+:root[data-theme="dark"]{--tlo:#16171a;--panel:#22242aee;--tekst:#e8e6e1;--tor:#a9a49a;--rozjazd:#f0a04b;--sem:#ff5a6e;--inne:#6aa7f0;--blk:#c39bff;--stacja:#5fd17a;--ramka:#3a3d44}
+html,body{margin:0;height:100%;background:var(--tlo);color:var(--tekst);font:14px/1.4 system-ui,"Segoe UI",sans-serif;overflow:hidden}
+canvas{display:block;width:100vw;height:100vh;cursor:grab}
+canvas.ciagnie{cursor:grabbing}
+#panel{position:fixed;top:12px;left:12px;right:12px;max-width:420px;background:var(--panel);border:1px solid var(--ramka);border-radius:10px;padding:10px 12px;backdrop-filter:blur(6px)}
+#panel h1{font-size:15px;margin:0 0 6px}
+#panel input[type=search]{width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid var(--ramka);border-radius:6px;background:transparent;color:inherit}
+#panel label{margin-right:10px;white-space:nowrap}
+#wyniki{max-height:180px;overflow:auto;margin-top:6px}
+#wyniki div{padding:2px 4px;cursor:pointer;border-radius:4px}
+#wyniki div:hover{background:var(--ramka)}
+#stan{font-size:12px;opacity:.75;margin-top:6px}
+#info{font-size:13px;margin-top:6px}
+#info:empty{display:none}
+#info code{font-size:12px}
+#wczytaj{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px}
+#wczytaj div{background:var(--panel);border:1px dashed var(--ramka);border-radius:12px;padding:24px;max-width:460px;text-align:center}
+.kropka{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle;margin-right:3px}
+#edytor,#przyp{font-size:13px;margin-top:6px}
+#edytor:empty,#przyp:empty{display:none}
+#edytor{border-top:1px solid var(--ramka);padding-top:6px}
+#edytor a{color:var(--stacja)}
+#edytor button.pole{margin:2px 2px 0 0;padding:1px 5px;border:1px solid var(--ramka);border-radius:5px;background:transparent;color:inherit;cursor:pointer;font:12px ui-monospace,Consolas,monospace}
+#edytor button.pole.cel{border-color:var(--stacja);box-shadow:0 0 0 1px var(--stacja)}
+#przyp button{margin:2px 2px 0 0;padding:2px 6px;border:1px solid var(--stacja);border-radius:5px;background:transparent;color:inherit;cursor:pointer;font:12px ui-monospace,Consolas,monospace}
+#przyp button:hover:not(:disabled){background:var(--stacja);color:var(--tlo)}
+#przyp button:disabled,#edytor button.przelicz:disabled{opacity:.45;cursor:default}
+#edytor button.przelicz{margin-left:4px;padding:1px 6px;border:1px solid var(--stacja);border-radius:5px;background:transparent;color:inherit;cursor:pointer;font:12px ui-monospace,Consolas,monospace}
+#edytor button.przelicz:hover:not(:disabled){background:var(--stacja);color:var(--tlo)}
+.szary{opacity:.7}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="panel">
+  <h1>Mapa torów SimRail</h1>
+  <input type="search" id="szukaj" placeholder="Szukaj semafora, stacji, izolacji, toru (np. WP_L, Włoszczowa, l1_gr_it3, t22454)">
+  <div style="margin-top:6px">
+    <label><input type="checkbox" id="pSem" checked> <span class="kropka" style="background:var(--sem)"></span>semafory</label>
+    <label><input type="checkbox" id="pBlk" checked> <span class="kropka" style="background:var(--blk);border-radius:2px"></span>blokady liniowe</label>
+    <label><input type="checkbox" id="pInne"> <span class="kropka" style="background:var(--inne)"></span>inne obiekty</label>
+    <label><input type="checkbox" id="pNazwy" checked> nazwy</label>
+    <label><input type="checkbox" id="pIz" checked> izolacje</label>
+  </div>
+  <div id="edytor"></div>
+  <div id="info"></div>
+  <div id="przyp"></div>
+  <div id="wyniki"></div>
+  <div id="stan"></div>
+</div>
+<div id="wczytaj"><div>
+  <p><b>Wczytaj plik mapa.json</b></p>
+  <p>Przeciągnij go tutaj albo wybierz:</p>
+  <input type="file" id="plik" accept=".json">
+  <p style="font-size:12px;opacity:.7">Plik tworzy <code>wyciagnij_mape.py</code> w tym samym folderze.</p>
+</div></div>
+<script>
+const TYPY={0:"BrakTypu",1:"D0",2:"D1",3:"D6",4:"W1",5:"W2",6:"W26a",7:"W26b",8:"W3",9:"W4",10:"W5",11:"W6",12:"W6a",13:"W6b",14:"W7",15:"W8",16:"W9",17:"W9_start",18:"W9_koniec",19:"W14",20:"W14_start",21:"W14_koniec",22:"W10a",23:"W10b",24:"W11a100",25:"W11a200",26:"W11a300",27:"W11a400",28:"W11b100",29:"W11b200",30:"W11b300",31:"W11b400",32:"W11p200",33:"W11p400",34:"W12",35:"W13",36:"W15",37:"W16",38:"W17",39:"W18",40:"W19",41:"W20",42:"W21",43:"W22",44:"W23",45:"W24",46:"W25",47:"W26",48:"W27a",49:"W28",50:"W29",51:"W30",52:"W31",53:"W32",54:"W33",55:"W34",56:"W35",57:"W36",58:"We1",59:"We2a",60:"We2b",61:"We2c",62:"We3a",63:"We3b",64:"We4a",65:"We4b",66:"We4c",67:"We8a",68:"We8b",69:"We8c",70:"We9a",71:"We9b",72:"ETCS1",73:"ETCS2",74:"ETCS3",75:"ETCS4",76:"ETCS5",77:"ETCS6",78:"ETCS7",79:"ETCS8",80:"ETCS9",81:"ETCS10",82:"Signal",83:"TriggerW4",84:"Trigger",85:"AntySignal",86:"ETCS_Exit",87:"Derailer",90:"balise",100:"bridge",101:"bufferstop",102:"levelCrossing",103:"partialSupervision",104:"station",105:"Switch",106:"tunnel",107:"pantographUp",108:"pantographDown",109:"JazdaBezpradowa",110:"KoniecJazdyBezpradowej",111:"ETCS_Horn",200:"trainsAxle",300:"ASDEK"};
+const SEMAFOR=82, BLK='SceneryLineBlock';
+const c=document.getElementById('c'), g=c.getContext('2d');
+let D=null, wid={x:0,y:0,s:0.05}, kolory={};
+function czytajKolory(){const s=getComputedStyle(document.documentElement);for(const k of['tor','rozjazd','sem','inne','blk','stacja','tekst','tlo'])kolory[k]=s.getPropertyValue('--'+k).trim();}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{czytajKolory();if(D&&D.izKolor)for(const n in D.izKolor)D.izKolor[n]=kolorIz(n);rysuj();});
+function nazwa(o){return (o.nazwa||'').split('@')[0];}
+function przygotuj(d){
+  D=d; let x0=1e18,x1=-1e18,y0=1e18,y1=-1e18;
+  for(const t of d.tory){t.bb=[1e18,1e18,-1e18,-1e18];for(const [x,y] of t.p){if(x<t.bb[0])t.bb[0]=x;if(y<t.bb[1])t.bb[1]=y;if(x>t.bb[2])t.bb[2]=x;if(y>t.bb[3])t.bb[3]=y;}
+    x0=Math.min(x0,t.bb[0]);y0=Math.min(y0,t.bb[1]);x1=Math.max(x1,t.bb[2]);y1=Math.max(y1,t.bb[3]);}
+  d.sem=d.obiekty.filter(o=>o.typ===SEMAFOR); d.blk=d.obiekty.filter(o=>o.typ===BLK);d.inne=d.obiekty.filter(o=>o.typ!==SEMAFOR&&o.typ!==90&&o.typ!==BLK);
+  przygotujIzolacje(d);
+  document.getElementById('wczytaj').style.display='none';
+  pokaz(x0,y0,x1,y1);
+  const ii=d.izolacje_info;
+  const mi=d.mapa_info;
+  document.getElementById('stan').textContent=(mi?`Tory: ${mi.zrodlo} (${mi.uklad}). `:'Tory z paczek gry (bez linii z łatek). ')+
+    `${d.tory.length} odcinków torów, ${d.sem.length} semaforów, ${d.blk.length} blokad liniowych, ${d.obiekty.length} obiektów przy torach`+
+    (ii?`, ${ii.izolacji} izolacji na ${ii.torow_z_izolacja} odcinkach (${(ii.zrodla||[]).join('; ')})`:', bez izolacji (uruchom dolacz_izolacje.py)');
+}
+// ── izolacje torowe: tor.iz = [[nazwa, od, do]] (ułamek długości; null = zakres nieznany) ──
+function dlug(p){let s=0;for(let i=1;i<p.length;i++)s+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return s;}
+function wycinek(p,a,b){ // fragment łamanej od a do b (ułamki długości)
+  const L=dlug(p);if(L<=0)return p.slice();const A=a*L,B=b*L,w=[];let s=0;
+  const pt=(i,d)=>{const l=Math.hypot(p[i+1][0]-p[i][0],p[i+1][1]-p[i][1])||1,k=(d-s)/l;return[p[i][0]+(p[i+1][0]-p[i][0])*k,p[i][1]+(p[i+1][1]-p[i][1])*k];};
+  for(let i=0;i<p.length-1;i++){const l=Math.hypot(p[i+1][0]-p[i][0],p[i+1][1]-p[i][1]);
+    if(s+l>=A&&s<=B){if(!w.length)w.push(A>s?pt(i,A):p[i]);w.push(B<s+l?pt(i,B):p[i+1]);}s+=l;}
+  return w.length>=2?w:null;
+}
+function kolorIz(n){ // FNV-1a + mieszanie, odcień złotym kątem — nazwy różniące się ostatnim znakiem (it1/it2) dostają odległe kolory
+  let h=2166136261;for(const ch of n){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);}
+  h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;h>>>=0;
+  const ciemny=getComputedStyle(document.documentElement).getPropertyValue('--tlo').trim().startsWith('#1');
+  return `hsl(${Math.round((h%1000)*137.508)%360} ${60+(h>>>10)%25}% ${ciemny?62:38}%)`;}
+function przygotujIzolacje(d){
+  d.kaw=[];d.izKotwy={};const najdl={};
+  for(const t of d.tory){if(!t.iz||!t.iz.length)continue;
+    const nieznane=t.iz.filter(x=>x[1]==null), m=nieznane.length;
+    t.iz.forEach(([n,a,b])=>{
+      let niepewny=false;
+      if(a==null){const j=nieznane.findIndex(x=>x[0]===n);a=j/m;b=(j+1)/m;niepewny=m>1;}
+      const p=wycinek(t.p,a,b);if(!p)return;
+      const k={p,n,t,niepewny,bb:[1e18,1e18,-1e18,-1e18]};
+      for(const [x,y] of p){if(x<k.bb[0])k.bb[0]=x;if(y<k.bb[1])k.bb[1]=y;if(x>k.bb[2])k.bb[2]=x;if(y>k.bb[3])k.bb[3]=y;}
+      d.kaw.push(k);
+      const L=dlug(p);if(!(n in najdl)||L>najdl[n]){najdl[n]=L;const s=wycinek(p,0.5,0.5001)||p;d.izKotwy[n]=s[0];}
+    });}
+  d.izKolor={};for(const n in d.izKotwy)d.izKolor[n]=kolorIz(n);
+}
+let wybranaIz=null;
+function pokaz(x0,y0,x1,y1){const w=innerWidth,h=innerHeight;wid.s=Math.min(w/Math.max(1,x1-x0),h/Math.max(1,y1-y0))*0.9;wid.x=(x0+x1)/2;wid.y=(y0+y1)/2;rysuj();}
+// oś Z gry rośnie na północ -> na ekranie w górę
+const ex=x=>(x-wid.x)*wid.s+innerWidth/2, ey=y=>-(y-wid.y)*wid.s+innerHeight/2;
+function rysuj(){
+  const dpr=devicePixelRatio||1;c.width=innerWidth*dpr;c.height=innerHeight*dpr;g.setTransform(dpr,0,0,dpr,0,0);
+  g.fillStyle=kolory.tlo;g.fillRect(0,0,innerWidth,innerHeight);if(!D)return;
+  const vx0=wid.x-innerWidth/2/wid.s, vx1=wid.x+innerWidth/2/wid.s, vy0=wid.y-innerHeight/2/wid.s, vy1=wid.y+innerHeight/2/wid.s;
+  g.lineCap='round';g.lineJoin='round';
+  for(const pass of[false,true]){
+    g.strokeStyle=pass?kolory.rozjazd:kolory.tor;g.lineWidth=pass?Math.max(1.5,Math.min(4,wid.s*1.4)):Math.max(1,Math.min(3,wid.s*1.2));
+    g.beginPath();
+    for(const t of D.tory){if(t.r!==pass)continue;const b=t.bb;if(b[2]<vx0||b[0]>vx1||b[3]<vy0||b[1]>vy1)continue;
+      t.p.forEach(([x,y],i)=>i?g.lineTo(ex(x),ey(y)):g.moveTo(ex(x),ey(y)));}
+    g.stroke();
+  }
+  // obiekty gry przypięte na obrazie w edytorze (tło zielone; zaznaczone w edytorze – mocniej)
+  if(przypSet.size){const szer=Math.max(7,Math.min(18,wid.s*5)),izOn=document.getElementById('pIz').checked&&D.kaw;
+    for(const [zbior,alfa] of [[przypSet,.3],[wybSet,.75]]){if(!zbior.size)continue;g.strokeStyle=kolory.stacja;g.globalAlpha=alfa;g.lineWidth=alfa>.5?szer*1.4:szer;g.beginPath();
+      const sc=p=>p.forEach(([x,y],i)=>i?g.lineTo(ex(x),ey(y)):g.moveTo(ex(x),ey(y)));
+      for(const t of D.tory){const b=t.bb;if(b[2]<vx0||b[0]>vx1||b[3]<vy0||b[1]>vy1)continue;if(zbior.has(t.n)||(t.z&&zbior.has(t.z))||(!izOn&&t.iz&&t.iz.some(x=>zbior.has(x[0]))))sc(t.p);}
+      if(izOn)for(const k of D.kaw){const b=k.bb;if(b[2]<vx0||b[0]>vx1||b[3]<vy0||b[1]>vy1)continue;if(zbior.has(k.n))sc(k.p);}
+      g.stroke();}
+    g.globalAlpha=1;}
+  const iz=document.getElementById('pIz').checked&&D.kaw&&D.kaw.length;
+  if(iz){
+    const sz=Math.max(1.5,Math.min(5,wid.s*1.6)), grupy={};
+    for(const k of D.kaw){const b=k.bb;if(b[2]<vx0||b[0]>vx1||b[3]<vy0||b[1]>vy1)continue;(grupy[k.n]||(grupy[k.n]=[])).push(k);}
+    for(const n in grupy){g.strokeStyle=D.izKolor[n];g.lineWidth=n===wybranaIz?sz*2.5:sz;g.beginPath();
+      for(const k of grupy[n])k.p.forEach(([x,y],i)=>i?g.lineTo(ex(x),ey(y)):g.moveTo(ex(x),ey(y)));g.stroke();}
+    // fragmenty z nieznanym podziałem (kilka izolacji na torze, bez zakresów) — kreskowane
+    g.setLineDash([4,4]);g.strokeStyle=kolory.tlo;g.lineWidth=Math.max(1,sz*0.4);g.beginPath();
+    for(const n in grupy)for(const k of grupy[n])if(k.niepewny)k.p.forEach(([x,y],i)=>i?g.lineTo(ex(x),ey(y)):g.moveTo(ex(x),ey(y)));
+    g.stroke();g.setLineDash([]);
+    if(document.getElementById('pNazwy').checked&&wid.s>0.8){
+      g.font='11px system-ui';g.textAlign='center';g.textBaseline='middle';const zajete=[];
+      const pokazane=Object.keys(grupy).sort((a,b)=>(b===wybranaIz)-(a===wybranaIz));
+      for(const n of pokazane){const q=D.izKotwy[n];if(!q)continue;const sx=ex(q[0]),sy=ey(q[1]);
+        if(sx<0||sy<0||sx>innerWidth||sy>innerHeight)continue;
+        const w=g.measureText(n).width+6,r=[sx-w/2,sy-8,sx+w/2,sy+8];
+        if(zajete.some(z=>r[0]<z[2]&&r[2]>z[0]&&r[1]<z[3]&&r[3]>z[1]))continue;zajete.push(r);
+        g.fillStyle=kolory.tlo;g.globalAlpha=.8;g.fillRect(r[0],r[1],w,16);g.globalAlpha=1;
+        g.fillStyle=D.izKolor[n];g.fillText(n,sx,sy);}
+      g.textAlign='start';g.textBaseline='alphabetic';}
+  }
+  const nazwy=document.getElementById('pNazwy').checked && wid.s>0.6;
+  const kropki=(lista,kol,r)=>{g.fillStyle=kol;for(const o of lista){const [x,y]=o.pozycja;if(x<vx0||x>vx1||y<vy0||y>vy1)continue;g.beginPath();g.arc(ex(x),ey(y),r,0,7);g.fill();}};
+  if(document.getElementById('pInne').checked) kropki(D.inne,kolory.inne,2.5);
+  if(document.getElementById('pBlk').checked){g.fillStyle=kolory.blk;const a=Math.max(2,Math.min(7,wid.s*2.8));
+    for(const o of D.blk){const [x,y]=o.pozycja;if(x<vx0||x>vx1||y<vy0||y>vy1)continue;g.fillRect(ex(x)-a,ey(y)-a,2*a,2*a);}}
+  if(document.getElementById('pSem').checked) kropki(D.sem,kolory.sem,Math.max(0.8,Math.min(5,wid.s*2)));
+  if(przypSet.size){g.strokeStyle=kolory.stacja;g.lineWidth=2.5;const r=Math.max(4,Math.min(9,wid.s*3));
+    for(const o of D.obiekty){const [x,y]=o.pozycja;if(x<vx0||x>vx1||y<vy0||y>vy1)continue;const n=nazwa(o);if(!n||!(przypSet.has(n)||przypSet.has(o.nazwa)))continue;
+      g.globalAlpha=wybSet.has(n)||wybSet.has(o.nazwa)?1:.6;g.beginPath();g.arc(ex(x),ey(y),r,0,7);g.stroke();}
+    g.globalAlpha=1;}
+  if(nazwy){g.font='12px system-ui';g.fillStyle=kolory.tekst;
+    const lista=(document.getElementById('pSem').checked?D.sem:[]).concat(document.getElementById('pInne').checked&&wid.s>2?D.inne:[]);
+    for(const o of lista){const [x,y]=o.pozycja;if(x<vx0||x>vx1||y<vy0||y>vy1)continue;const n=o.typ===SEMAFOR?nazwa(o):(TYPY[o.typ]||o.typ);if(n)g.fillText(n,ex(x)+6,ey(y)-6);}
+    // nazwy blokad – pod symbolem, żeby nie nachodziły na nazwę semafora obok
+    if(document.getElementById('pBlk').checked&&wid.s>1.2){g.fillStyle=kolory.blk;
+      for(const o of D.blk){const [x,y]=o.pozycja;if(x<vx0||x>vx1||y<vy0||y>vy1)continue;const n=nazwa(o);if(n)g.fillText(n,ex(x)+6,ey(y)+14);}}}
+  // podziałka
+  const m=[1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000].find(v=>v*wid.s>80)||50000;
+  g.fillStyle=kolory.tekst;g.fillRect(16,innerHeight-24,m*wid.s,3);g.font='12px system-ui';g.fillText(m>=1000?m/1000+' km':m+' m',16,innerHeight-30);
+}
+// przesuwanie i przybliżanie
+let ciag=null;
+c.addEventListener('pointerdown',e=>{ciag={x:e.clientX,y:e.clientY,wx:wid.x,wy:wid.y};c.classList.add('ciagnie');c.setPointerCapture(e.pointerId);});
+c.addEventListener('pointermove',e=>{if(!ciag)return;wid.x=ciag.wx-(e.clientX-ciag.x)/wid.s;wid.y=ciag.wy+(e.clientY-ciag.y)/wid.s;rysuj();});
+c.addEventListener('pointerup',e=>{const klik=ciag&&Math.hypot(e.clientX-ciag.x,e.clientY-ciag.y)<4;ciag=null;c.classList.remove('ciagnie');if(klik)kliknij(e.clientX,e.clientY);});
+// kliknięcie: najbliższy tor w promieniu 10 px → jego izolacje
+function odlOdc(px,py,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy;let k=l?((px-a[0])*dx+(py-a[1])*dy)/l:0;k=Math.max(0,Math.min(1,k));return Math.hypot(px-a[0]-k*dx,py-a[1]-k*dy);}
+function esc(s){return String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));}
+function kliknij(sx,sy){if(!D)return;const mx=wid.x+(sx-innerWidth/2)/wid.s,my=wid.y-(sy-innerHeight/2)/wid.s,R=10/wid.s;
+  const el0=document.getElementById('info');wynik='';
+  let ob=null,od=8;
+  const lob=(document.getElementById('pSem').checked?D.sem:[]).concat(document.getElementById('pBlk').checked?D.blk:[],document.getElementById('pInne').checked?D.inne:[]);
+  for(const o of lob){const d=Math.hypot(ex(o.pozycja[0])-sx,ey(o.pozycja[1])-sy);if(d<od){od=d;ob=o;}}
+  if(ob){el0.innerHTML=`Obiekt <code>${esc(nazwa(ob)||'(bez nazwy)')}</code> · ${esc(TYPY[ob.typ]||ob.typ)}${ob.stacja?' · '+esc(ob.stacja):''}`;
+    // kandydaci: kliknięty obiekt, potem blokady i semafory w promieniu 60 m (blokada gry stoi przy semaforze, np. LC_S1 – LC_S1bl)
+    const rodz=o=>o.typ===SEMAFOR?'syg':o.typ===BLK?'blk':'inne',[x0,y0]=ob.pozycja;
+    const blisko=D.sem.concat(D.blk).filter(o=>o!==ob&&nazwa(o)&&Math.hypot(o.pozycja[0]-x0,o.pozycja[1]-y0)<60)
+      .sort((a,b)=>Math.hypot(a.pozycja[0]-x0,a.pozycja[1]-y0)-Math.hypot(b.pozycja[0]-x0,b.pozycja[1]-y0)).slice(0,6);
+    kand=[ob,...blisko].filter(o=>nazwa(o)).map(o=>({n:nazwa(o),r:rodz(o)}));
+    wybranaIz=null;rysujPrzyciski();rysuj();return;}
+  let best=null,bd=R;
+  const szukaj=(lista,f)=>{for(const o of lista){const b=o.bb;if(mx<b[0]-R||mx>b[2]+R||my<b[1]-R||my>b[3]+R)continue;
+    for(let i=1;i<o.p.length;i++){const dd=odlOdc(mx,my,o.p[i-1],o.p[i]);if(dd<bd){bd=dd;best=f(o);}}}};
+  if(document.getElementById('pIz').checked&&D.kaw)szukaj(D.kaw,k=>({t:k.t,n:k.n,niepewny:k.niepewny}));
+  if(!best)szukaj(D.tory,t=>({t}));
+  const el=document.getElementById('info');
+  if(!best){el.innerHTML='';kand=[];wybranaIz=null;rysujPrzyciski();rysuj();return;}
+  const t=best.t, lista=(t.iz||[]).map(([n,a,b])=>`<code style="color:${D.izKolor?.[n]||'inherit'}">${esc(n)}</code>${a!=null?` (${Math.round(a*100)}–${Math.round(b*100)}%)`:''}`);
+  el.innerHTML=`Tor <code>${esc(t.n)}</code>${t.z?` · zwrotnica <code>${esc(t.z)}</code>`:''} · ${Math.round(dlug(t.p))} m<br>`+
+    (lista.length?`Izolacja: ${lista.join(', ')}${best.niepewny?' <span style="opacity:.7">(podział toru nieznany)</span>':''}`:'<span style="opacity:.7">brak danych o izolacji</span>');
+  wybranaIz=best.n||(t.iz&&t.iz.length===1?t.iz[0][0]:null);
+  // kandydaci do przypięcia: izolacja klikniętego miejsca, pozostałe izolacje toru, zwrotnica, tor
+  const kk=[[best.n,'iz'],...(t.iz||[]).map(x=>[x[0],'iz']),[t.z,'zwr'],[t.n,'tor']].filter(x=>x[0]);
+  kand=kk.filter((x,i)=>kk.findIndex(y=>y[0]===x[0])===i).map(([n,r])=>({n,r}));rysujPrzyciski();rysuj();}
+c.addEventListener('wheel',e=>{e.preventDefault();const k=Math.exp(-e.deltaY*0.0015);
+  const mx=wid.x+(e.clientX-innerWidth/2)/wid.s, my=wid.y-(e.clientY-innerHeight/2)/wid.s;
+  wid.s=Math.min(200,Math.max(0.0005,wid.s*k));wid.x=mx-(e.clientX-innerWidth/2)/wid.s;wid.y=my+(e.clientY-innerHeight/2)/wid.s;rysuj();},{passive:false});
+addEventListener('resize',rysuj);
+for(const id of['pSem','pBlk','pInne','pNazwy','pIz'])document.getElementById(id).addEventListener('change',rysuj);
+// szukanie
+document.getElementById('szukaj').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();const w=document.getElementById('wyniki');w.innerHTML='';if(!D||q.length<2)return;
+  // izolacje i tory (t12345, zwrotnice) — przed obiektami
+  for(const n of Object.keys(D.izKotwy||{}).filter(n=>n.toLowerCase().includes(q)).slice(0,30)){const el=document.createElement('div');
+    el.innerHTML=`<span class="kropka" style="background:${D.izKolor[n]}"></span>${esc(n)} · izolacja`;
+    el.onclick=()=>{const q_=D.izKotwy[n];wid.x=q_[0];wid.y=q_[1];wid.s=Math.max(wid.s,3);wybranaIz=n;rysuj();};w.appendChild(el);}
+  const widz=new Set();
+  for(const t of D.tory){if(widz.size>=20)break;const k=t.z||t.n;if(widz.has(k)||!(k.toLowerCase()===q||(q.length>=4&&k.toLowerCase().startsWith(q))))continue;widz.add(k);
+    const el=document.createElement('div');el.textContent=`${k} · ${t.z?'zwrotnica':'tor'}${t.iz&&t.iz.length?' · '+t.iz.map(x=>x[0]).join(', '):''}`;
+    el.onclick=()=>{const p=t.p[Math.floor(t.p.length/2)];wid.x=p[0];wid.y=p[1];wid.s=Math.max(wid.s,3);wybranaIz=t.iz&&t.iz.length===1?t.iz[0][0]:null;rysuj();};w.appendChild(el);}
+  const traf=D.obiekty.filter(o=>(nazwa(o)+' '+(o.stacja||'')).toLowerCase().includes(q)).slice(0,60);
+  for(const o of traf){const el=document.createElement('div');el.textContent=`${nazwa(o)||'(bez nazwy)'} · ${TYPY[o.typ]||o.typ}${o.stacja?' · '+o.stacja:''}`;
+    el.onclick=()=>{wid.x=o.pozycja[0];wid.y=o.pozycja[1];wid.s=Math.max(wid.s,2);rysuj();};w.appendChild(el);}});
+// ── połączenie z edytorem zobrazowania (strona podana przez edytor: http://localhost:…) ──
+const SUK=location.protocol.startsWith('http');
+let ST=null,stJson='',przypSet=new Set(),wybSet=new Set(),kand=[],wynik='',liczy=false;
+async function odswiezStan(){
+  try{const r=await fetch('/api/stan',{cache:'no-store'});if(!r.ok)throw 0;const t=await r.text();
+    if(t===stJson)return;stJson=t;ST=JSON.parse(t);}
+  catch(e){if(ST===false)return;ST=false;stJson='';}
+  przypSet=new Set(Object.keys((ST&&ST.przypiete)||{}));wybSet=new Set((ST&&ST.wybraneGra)||[]);pokazEdytor();rysuj();}
+function pokazEdytor(){const e=document.getElementById('edytor');
+  if(!SUK||ST===null)e.innerHTML='';
+  else if(ST===false)e.innerHTML='<span class="szary">Edytor zobrazowania niepołączony (zamknięty?) – przypinanie niedostępne</span>';
+  else if(!ST.mapaGry)e.innerHTML=`Edytor: ${esc(ST.plik||'(brak zobrazowania)')} – <span class="szary">bez mapy gry (.simrail.json), przypinanie niedostępne</span>`;
+  else e.innerHTML=`Edytor: <b>${esc(ST.plik)}</b>${ST.obraz?' · '+esc(ST.obraz):''} <span class="szary">(przypięte na obrazie – zielone tło)</span> <button class="przelicz" data-przelicz="1"${liczy?' disabled':''} title="Jak „Przelicz cały pulpit” w edytorze: całe zobrazowanie (wszystkie obrazy) – zapis, przypięcia obiektów gry, podział odcinków i pulpit SUK">${liczy?'Przeliczanie…':'Przelicz cały pulpit'}</button><br>`+
+    (ST.typ==='pola'&&ST.pola?'Pola odstępów: '+ST.pola.map((q,i)=>`<button data-pole="${i}" class="pole${i===ST.pole?' cel':''}" title="${esc(q.opis)} – klik: do tego pola przypina mapa">${i+1}: ${esc(q.gra||'—')}</button>`).join('')+'<br>':'')+
+    (ST.ile?`Zaznaczone: ${esc(ST.opis)} · `+(ST.wybraneGra.length?'przypięte: '+ST.wybraneGra.map(g=>`<a href="#" data-pokaz="${esc(g)}">${esc(g)}</a>`).join(', '):'<span class="szary">nieprzypięte</span>')
+      :'<span class="szary">Zaznacz w edytorze element (semafor, zwrotnicę…) albo odcinki toru, potem kliknij tu obiekt i „Przypnij”.</span>');
+  rysujPrzyciski();}
+// rodzaj obiektu gry pasujący do zaznaczenia w edytorze (ST.typ: blk – strzałka blokady, syg – semafor / powtórzenie stanu, zwr, tor)
+const PASUJE={blk:['blk'],syg:['syg'],zwr:['zwr'],tor:['iz','tor'],pola:['iz'],wyk:['inne']};
+const PODPOWIEDZ={blk:'Strzałka blokady – kliknij fioletowy kwadrat blokady liniowej (zwykle przy semaforze wyjazdowym, np. LC_S1bl).',
+  syg:'Semafor / powtórzenie stanu – kliknij semafor (np. wjazdowy stacji sąsiedniej).',
+  pola:'Odstępy SBL – wybierz pole (zwykle 1 – najbliżej stacji), kliknij tor szlaku w miejscu tego odstępu i jego izolację; potem samo przejdzie na następne pole.',zwr:'Zwrotnica – kliknij tor rozjazdu.',tor:'Tor – kliknij tor albo izolację.'};
+function rysujPrzyciski(){const e=document.getElementById('przyp');
+  const pod=ST&&ST.mapaGry&&ST.ile&&PODPOWIEDZ[ST.typ]?`<div class="szary">${PODPOWIEDZ[ST.typ]}</div>`:'';
+  if(!ST||!ST.mapaGry||!kand.length){e.innerHTML=pod+(wynik?`<div class="szary">${esc(wynik)}</div>`:'');return;}
+  const pas=PASUJE[ST.typ]||[],lista=kand.slice().sort((a,b)=>pas.includes(b.r)-pas.includes(a.r));
+  e.innerHTML=pod+(ST.ile?`Przypnij do zaznaczonego (${esc(ST.opis)}): `:'<span class="szary">Przypnij – najpierw zaznacz w edytorze: </span>')+
+    lista.map(k=>`<button data-gra="${esc(k.n)}" title="${{iz:'izolacja',tor:'tor',zwr:'zwrotnica',syg:'semafor',blk:'blokada liniowa',inne:'obiekt'}[k.r]}"${ST.ile?'':' disabled'}`+
+      (wybSet.has(k.n)?' style="background:var(--stacja);color:var(--tlo)"':pas.length&&!pas.includes(k.r)?' style="opacity:.55"':'')+`>${esc(k.n)}</button>`).join('')+
+    (wynik?`<div class="szary">${esc(wynik)}</div>`:'');}
+async function przelicz(){if(liczy)return;liczy=true;wynik='Przeliczanie całego zobrazowania w edytorze…';pokazEdytor();
+  try{const r=await fetch('/api/przelicz',{method:'POST',headers:{'Content-Type':'application/json','X-SUK':'1'},body:'{}'});
+    if(!r.ok)throw 0;const o=await r.json();wynik=(o.ok?'✔ ':'✖ ')+o.komunikat;}
+  catch(e){wynik='✖ brak połączenia z edytorem';}
+  liczy=false;stJson='';await odswiezStan();pokazEdytor();}
+async function przypnij(g){
+  try{const r=await fetch('/api/przypnij',{method:'POST',headers:{'Content-Type':'application/json','X-SUK':'1'},body:JSON.stringify({gra:g})});
+    if(!r.ok)throw 0;const o=await r.json();wynik=(o.ok?'✔ ':'✖ ')+o.komunikat;}
+  catch(e){wynik='✖ brak połączenia z edytorem';}
+  stJson='';await odswiezStan();rysujPrzyciski();}
+function znajdzGra(n){if(!D)return null;if(D.izKotwy&&D.izKotwy[n])return D.izKotwy[n];
+  const t=D.tory.find(t=>t.n===n||t.z===n);if(t)return t.p[Math.floor(t.p.length/2)];
+  const o=D.obiekty.find(o=>nazwa(o)===n||o.nazwa===n);return o?o.pozycja:null;}
+async function wybierzPole(i){try{await fetch('/api/pole',{method:'POST',headers:{'Content-Type':'application/json','X-SUK':'1'},body:JSON.stringify({pole:i})});}catch(e){}
+  stJson='';await odswiezStan();
+  const q=ST&&ST.pola&&ST.pola[i];if(q&&q.gra){const z=znajdzGra(q.gra);if(z){wid.x=z[0];wid.y=z[1];wid.s=Math.max(wid.s,3);rysuj();}}}
+document.getElementById('panel').addEventListener('click',e=>{const b=e.target.closest('[data-gra],[data-pokaz],[data-pole],[data-przelicz]');if(!b)return;e.preventDefault();
+  if(b.dataset.przelicz)przelicz();
+  else if(b.dataset.pole!=null)wybierzPole(+b.dataset.pole);
+  else if(b.dataset.gra)przypnij(b.dataset.gra);
+  else{const q=znajdzGra(b.dataset.pokaz);if(q){wid.x=q[0];wid.y=q[1];wid.s=Math.max(wid.s,3);if(D.izKotwy&&D.izKotwy[b.dataset.pokaz])wybranaIz=b.dataset.pokaz;rysuj();}
+    else{wynik=`${b.dataset.pokaz} – nie ma na mapie`;rysujPrzyciski();}}});
+if(SUK){odswiezStan();setInterval(odswiezStan,1000);}
+// wczytywanie
+function zPliku(f){f.text().then(t=>przygotuj(JSON.parse(t))).catch(e=>alert('Nie udało się wczytać: '+e));}
+document.getElementById('plik').addEventListener('change',e=>e.target.files[0]&&zPliku(e.target.files[0]));
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)zPliku(f);});
+czytajKolory();rysuj();
+fetch('mapa.json').then(r=>r.ok?r.json():Promise.reject()).then(przygotuj).catch(()=>{});
+</script>
+</body>
+</html>

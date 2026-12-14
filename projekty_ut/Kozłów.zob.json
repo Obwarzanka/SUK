@@ -1,0 +1,444 @@
+{
+ "version": 2,
+ "ut": "Kozłów.ut.json",
+ "siatka": 8,
+ "obrazy": [
+  {
+   "id": "ac2f142d",
+   "nazwa": "Kozłów",
+   "rodzaj": "szczegolowy",
+   "posterunki": [],
+   "szer": 1920,
+   "wys": 1080,
+   "opisyOdcinkow": "nazadanie",
+   "rzedy": [],
+   "strefy": [
+    {
+     "rodzaj": "polecenia",
+     "prost": [
+      1440,
+      0,
+      480,
+      160
+     ]
+    }
+   ],
+   "wezly": [
+    {
+     "id": "1c2616a2",
+     "p": [
+      712,
+      400
+     ]
+    },
+    {
+     "id": "bfd81996",
+     "p": [
+      712,
+      496
+     ]
+    },
+    {
+     "id": "d5af3765",
+     "p": [
+      1784,
+      496
+     ]
+    },
+    {
+     "id": "2eea5d28",
+     "p": [
+      1784,
+      400
+     ]
+    },
+    {
+     "id": "2dc3735a",
+     "p": [
+      1032,
+      400
+     ]
+    },
+    {
+     "id": "ffd5fdc8",
+     "p": [
+      1080,
+      400
+     ]
+    },
+    {
+     "id": "20913b31",
+     "p": [
+      1416,
+      400
+     ]
+    },
+    {
+     "id": "7934a451",
+     "p": [
+      1464,
+      400
+     ]
+    },
+    {
+     "id": "6dd701cf",
+     "p": [
+      1032,
+      496
+     ]
+    },
+    {
+     "id": "fdf6b51b",
+     "p": [
+      1080,
+      496
+     ]
+    },
+    {
+     "id": "a8d6de42",
+     "p": [
+      1416,
+      496
+     ]
+    },
+    {
+     "id": "b9a4ec59",
+     "p": [
+      1464,
+      496
+     ]
+    }
+   ],
+   "odcinki": [
+    {
+     "id": "899bfd5c",
+     "a": "1c2616a2",
+     "b": "2dc3735a",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "4289de57",
+     "a": "2dc3735a",
+     "b": "ffd5fdc8",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "732c299e",
+     "a": "ffd5fdc8",
+     "b": "20913b31",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "b7f1647b",
+     "a": "20913b31",
+     "b": "7934a451",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "3006b193",
+     "a": "7934a451",
+     "b": "2eea5d28",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "124befd2",
+     "a": "bfd81996",
+     "b": "6dd701cf",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "1b557fa2",
+     "a": "6dd701cf",
+     "b": "fdf6b51b",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "b937fc04",
+     "a": "fdf6b51b",
+     "b": "a8d6de42",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "6d6fe1dd",
+     "a": "a8d6de42",
+     "b": "b9a4ec59",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "ef0d6ec4",
+     "a": "b9a4ec59",
+     "b": "d5af3765",
+     "pkt": [],
+     "styl": "ciagly"
+    }
+   ],
+   "elementy": [
+    {
+     "id": "dcb49d88",
+     "typ": "powtarzacz",
+     "t": 1.0,
+     "kier": 1,
+     "opisy": [
+      {
+       "rola": "nazwa",
+       "tekst": "D",
+       "d": [
+        0,
+        17
+       ]
+      }
+     ],
+     "na": "124befd2",
+     "styl": "sp"
+    },
+    {
+     "id": "d1d2263c",
+     "typ": "powtarzacz",
+     "t": 0.0,
+     "kier": -1,
+     "opisy": [
+      {
+       "rola": "nazwa",
+       "tekst": "A",
+       "d": [
+        0,
+        -16
+       ]
+      }
+     ],
+     "na": "b937fc04",
+     "styl": "sp"
+    },
+    {
+     "id": "067ddea4",
+     "typ": "powtarzacz",
+     "t": 1.0,
+     "kier": 1,
+     "opisy": [
+      {
+       "rola": "nazwa",
+       "tekst": "C",
+       "d": [
+        0,
+        17
+       ]
+      }
+     ],
+     "na": "899bfd5c",
+     "styl": "sp"
+    },
+    {
+     "id": "c277951c",
+     "typ": "powtarzacz",
+     "t": 0.0,
+     "kier": -1,
+     "opisy": [
+      {
+       "rola": "nazwa",
+       "tekst": "B",
+       "d": [
+        0,
+        -16
+       ]
+      }
+     ],
+     "na": "732c299e",
+     "styl": "sp"
+    },
+    {
+     "id": "5bd353dc",
+     "typ": "powtarzacz",
+     "t": 1.0,
+     "kier": 1,
+     "opisy": [
+      {
+       "rola": "nazwa",
+       "tekst": "C",
+       "d": [
+        0,
+        17
+       ]
+      }
+     ],
+     "na": "732c299e",
+     "styl": "sp"
+    },
+    {
+     "id": "a103f630",
+     "typ": "powtarzacz",
+     "t": 0.0,
+     "kier": -1,
+     "opisy": [
+      {
+       "rola": "nazwa",
+       "tekst": "B",
+       "d": [
+        0,
+        -16
+       ]
+      }
+     ],
+     "na": "3006b193",
+     "styl": "sp"
+    },
+    {
+     "id": "3d9f7cba",
+     "typ": "powtarzacz",
+     "t": 1.0,
+     "kier": 1,
+     "opisy": [
+      {
+       "rola": "nazwa",
+       "tekst": "D",
+       "d": [
+        0,
+        17
+       ]
+      }
+     ],
+     "na": "b937fc04",
+     "styl": "sp"
+    },
+    {
+     "id": "b9450d4a",
+     "typ": "powtarzacz",
+     "t": 0.0,
+     "kier": -1,
+     "opisy": [
+      {
+       "rola": "nazwa",
+       "tekst": "A",
+       "d": [
+        0,
+        -16
+       ]
+      }
+     ],
+     "na": "ef0d6ec4",
+     "styl": "sp"
+    },
+    {
+     "id": "86ed95c5",
+     "typ": "polePip",
+     "t": 0,
+     "kier": 1,
+     "opisy": [],
+     "p": [
+      672,
+      320
+     ],
+     "rozm": [
+      80,
+      64
+     ]
+    },
+    {
+     "id": "431b4152",
+     "typ": "polePip",
+     "t": 0,
+     "kier": 1,
+     "opisy": [],
+     "p": [
+      672,
+      576
+     ],
+     "rozm": [
+      80,
+      64
+     ]
+    },
+    {
+     "id": "dcedbd84",
+     "typ": "napis",
+     "t": 0,
+     "kier": 1,
+     "opisy": [
+      {
+       "rola": "numer",
+       "tekst": "Sędziszów LK 8",
+       "d": [
+        0,
+        0
+       ]
+      }
+     ],
+     "p": [
+      1822,
+      464
+     ],
+     "styl": "sasiad"
+    },
+    {
+     "id": "1c9251ad",
+     "typ": "napis",
+     "t": 0,
+     "kier": 1,
+     "opisy": [
+      {
+       "rola": "numer",
+       "tekst": "Kozłów",
+       "d": [
+        0,
+        0
+       ]
+      }
+     ],
+     "p": [
+      630,
+      464
+     ]
+    },
+    {
+     "id": "796cd6f6",
+     "typ": "napis",
+     "t": 0,
+     "kier": 1,
+     "opisy": [
+      {
+       "rola": "numer",
+       "tekst": "Klimontów APO",
+       "d": [
+        0,
+        0
+       ]
+      }
+     ],
+     "p": [
+      1051,
+      560
+     ]
+    },
+    {
+     "id": "c2c93ede",
+     "typ": "napis",
+     "t": 0,
+     "kier": 1,
+     "opisy": [
+      {
+       "rola": "numer",
+       "tekst": "Gniewięcin APO",
+       "d": [
+        0,
+        0
+       ]
+      }
+     ],
+     "p": [
+      1454,
+      560
+     ]
+    }
+   ],
+   "przypiecia": []
+  }
+ ]
+}

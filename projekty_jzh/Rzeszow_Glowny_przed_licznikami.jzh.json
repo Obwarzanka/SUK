@@ -1,0 +1,4831 @@
+{
+  "Wersja": 1,
+  "Nazwa": "Rzeszów Główny",
+  "Kolumny": 60,
+  "Wiersze": 22,
+  "Kostki": [
+    {
+      "X": 1,
+      "Y": 1,
+      "Typ": "Napis",
+      "Tekst": "Rzeszów Główny – pulpit JZH-111"
+    },
+    {
+      "X": 31,
+      "Y": 1,
+      "Typ": "Przycisk",
+      "Rozkaz": "DN"
+    },
+    {
+      "X": 39,
+      "Y": 1,
+      "Typ": "Koziol",
+      "Nazwa": "t22",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "22",
+      "PrzyciskAdresowy": true
+    },
+    {
+      "X": 40,
+      "Y": 1,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "22"
+    },
+    {
+      "X": 41,
+      "Y": 1,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm69",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "22",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 42,
+      "Y": 1,
+      "Pary": [
+        "W-S"
+      ],
+      "Odcinek": "Z91"
+    },
+    {
+      "X": 48,
+      "Y": 1,
+      "Typ": "Napis",
+      "Tekst": "K"
+    },
+    {
+      "X": 49,
+      "Y": 1,
+      "Typ": "Napis",
+      "Tekst": "P"
+    },
+    {
+      "X": 50,
+      "Y": 1,
+      "Typ": "Napis",
+      "Tekst": "OgF"
+    },
+    {
+      "X": 51,
+      "Y": 1,
+      "Typ": "Napis",
+      "Tekst": "Og"
+    },
+    {
+      "X": 1,
+      "Y": 2,
+      "Typ": "Napis",
+      "Tekst": "wg planu z Beskidzkiej Strony Kolejowej"
+    },
+    {
+      "X": 40,
+      "Y": 2,
+      "Typ": "Koziol",
+      "Nazwa": "t20",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "20",
+      "PrzyciskAdresowy": true
+    },
+    {
+      "X": 41,
+      "Y": 2,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm70",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "20",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 42,
+      "Y": 2,
+      "Typ": "Zwrotnica",
+      "Nazwa": "91",
+      "Wsp": "S",
+      "Plus": "N",
+      "Minus": "W",
+      "Odcinek": "Z91",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 46,
+      "Y": 2,
+      "Typ": "Napis",
+      "Tekst": "Sz"
+    },
+    {
+      "X": 48,
+      "Y": 2,
+      "Typ": "Koziol",
+      "Nazwa": "t230",
+      "Pary": [
+        "S-N"
+      ],
+      "Kierunek": "N",
+      "Odcinek": "230",
+      "PrzyciskAdresowy": true
+    },
+    {
+      "X": 49,
+      "Y": 2,
+      "Typ": "Koziol",
+      "Nazwa": "t234",
+      "Pary": [
+        "S-N"
+      ],
+      "Kierunek": "N",
+      "Odcinek": "234",
+      "PrzyciskAdresowy": true
+    },
+    {
+      "X": 50,
+      "Y": 2,
+      "Typ": "Koziol",
+      "Nazwa": "t236",
+      "Pary": [
+        "S-N"
+      ],
+      "Kierunek": "N",
+      "Odcinek": "236",
+      "PrzyciskAdresowy": true
+    },
+    {
+      "X": 51,
+      "Y": 2,
+      "Typ": "Koziol",
+      "Nazwa": "t238",
+      "Pary": [
+        "S-N"
+      ],
+      "Kierunek": "N",
+      "Odcinek": "238",
+      "PrzyciskAdresowy": true
+    },
+    {
+      "X": 27,
+      "Y": 3,
+      "Typ": "Lampa",
+      "Rozkaz": "Uziemienie"
+    },
+    {
+      "X": 40,
+      "Y": 3,
+      "Typ": "Koziol",
+      "Nazwa": "t18",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "18",
+      "PrzyciskAdresowy": true
+    },
+    {
+      "X": 41,
+      "Y": 3,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm71",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "18",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 42,
+      "Y": 3,
+      "Typ": "Zwrotnica",
+      "Nazwa": "92",
+      "Wsp": "S",
+      "Plus": "N",
+      "Minus": "W",
+      "Odcinek": "Z92",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 46,
+      "Y": 3,
+      "Typ": "Koziol",
+      "Nazwa": "t200",
+      "Pary": [
+        "S-N"
+      ],
+      "Kierunek": "N",
+      "Odcinek": "200",
+      "PrzyciskAdresowy": true
+    },
+    {
+      "X": 47,
+      "Y": 3,
+      "Typ": "Koziol",
+      "Nazwa": "t204",
+      "Pary": [
+        "S-N"
+      ],
+      "Kierunek": "N",
+      "Odcinek": "204",
+      "PrzyciskAdresowy": true
+    },
+    {
+      "X": 48,
+      "Y": 3,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm79",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "N-S"
+      ],
+      "Kierunek": "S",
+      "Odcinek": "230",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 49,
+      "Y": 3,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm78",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "N-S"
+      ],
+      "Kierunek": "S",
+      "Odcinek": "234",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 50,
+      "Y": 3,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm81",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "N-S"
+      ],
+      "Kierunek": "S",
+      "Odcinek": "236",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 51,
+      "Y": 3,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm80",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "N-S"
+      ],
+      "Kierunek": "S",
+      "Odcinek": "238",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 7,
+      "Y": 4,
+      "Typ": "Licznik",
+      "Rozkaz": "Sz"
+    },
+    {
+      "X": 8,
+      "Y": 4,
+      "Typ": "Licznik",
+      "Rozkaz": "NSz"
+    },
+    {
+      "X": 9,
+      "Y": 4,
+      "Typ": "Licznik",
+      "Rozkaz": "Zcz"
+    },
+    {
+      "X": 40,
+      "Y": 4,
+      "Typ": "Koziol",
+      "Nazwa": "t16",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "16",
+      "PrzyciskAdresowy": true
+    },
+    {
+      "X": 41,
+      "Y": 4,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm72",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "16",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 42,
+      "Y": 4,
+      "Typ": "Zwrotnica",
+      "Nazwa": "93",
+      "Wsp": "S",
+      "Plus": "N",
+      "Minus": "W",
+      "Odcinek": "Z93",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 44,
+      "Y": 4,
+      "Typ": "Rejon",
+      "Nazwa": "Rm5",
+      "KolorPrzycisku": "#E8C21E",
+      "RejonZwrotnice": [
+        "91",
+        "92",
+        "93",
+        "94"
+      ],
+      "RejonOchrona": [
+        "95+"
+      ]
+    },
+    {
+      "X": 45,
+      "Y": 4,
+      "Typ": "Rejon",
+      "Nazwa": "Rm6",
+      "KolorPrzycisku": "#E8C21E",
+      "RejonZwrotnice": [
+        "97",
+        "99"
+      ],
+      "RejonOchrona": [
+        "98+",
+        "100+"
+      ]
+    },
+    {
+      "X": 46,
+      "Y": 4,
+      "Typ": "Zwrotnica",
+      "Nazwa": "r1",
+      "Wsp": "S",
+      "Plus": "N",
+      "Minus": "E",
+      "Odcinek": "200",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 47,
+      "Y": 4,
+      "Pary": [
+        "W-N"
+      ],
+      "Odcinek": "204"
+    },
+    {
+      "X": 48,
+      "Y": 4,
+      "Typ": "Zwrotnica",
+      "Nazwa": "97",
+      "Wsp": "S",
+      "Plus": "N",
+      "Minus": "E",
+      "Odcinek": "Z97",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 49,
+      "Y": 4,
+      "Pary": [
+        "W-N"
+      ],
+      "Odcinek": "Z97"
+    },
+    {
+      "X": 50,
+      "Y": 4,
+      "Typ": "Zwrotnica",
+      "Nazwa": "99",
+      "Wsp": "S",
+      "Plus": "N",
+      "Minus": "E",
+      "Odcinek": "Z99",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 51,
+      "Y": 4,
+      "Pary": [
+        "W-N"
+      ],
+      "Odcinek": "Z99"
+    },
+    {
+      "X": 29,
+      "Y": 5,
+      "Typ": "Przycisk",
+      "Rozkaz": "S"
+    },
+    {
+      "X": 30,
+      "Y": 5,
+      "Typ": "Przycisk",
+      "Rozkaz": "PZ"
+    },
+    {
+      "X": 37,
+      "Y": 5,
+      "Pary": [
+        "S-E"
+      ],
+      "Odcinek": "Z52"
+    },
+    {
+      "X": 38,
+      "Y": 5,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm38",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "14",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 39,
+      "Y": 5,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "14",
+      "Tekst": "14"
+    },
+    {
+      "X": 40,
+      "Y": 5,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "14"
+    },
+    {
+      "X": 41,
+      "Y": 5,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm73",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "14",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 42,
+      "Y": 5,
+      "Typ": "Zwrotnica",
+      "Nazwa": "94",
+      "Wsp": "S",
+      "Plus": "N",
+      "Minus": "W",
+      "Odcinek": "Z94",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 46,
+      "Y": 5,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm76",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "N-S"
+      ],
+      "Kierunek": "S",
+      "Odcinek": "200",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 48,
+      "Y": 5,
+      "Pary": [
+        "N-S"
+      ],
+      "Odcinek": "Z98"
+    },
+    {
+      "X": 50,
+      "Y": 5,
+      "Pary": [
+        "N-S"
+      ],
+      "Odcinek": "Z100"
+    },
+    {
+      "X": 53,
+      "Y": 5,
+      "Typ": "Koziol",
+      "Nazwa": "ż13",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "ZWk13"
+    },
+    {
+      "X": 54,
+      "Y": 5,
+      "Typ": "Zwrotnica",
+      "Nazwa": "Wk13",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "S",
+      "Odcinek": "ZWk13",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 55,
+      "Y": 5,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm85",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "28",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 56,
+      "Y": 5,
+      "Typ": "Koziol",
+      "Nazwa": "t28",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "28",
+      "PrzyciskAdresowy": true
+    },
+    {
+      "X": 27,
+      "Y": 6,
+      "Typ": "Przycisk",
+      "Rozkaz": "IZ",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 28,
+      "Y": 6,
+      "Typ": "Przycisk",
+      "Rozkaz": "RZ",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 29,
+      "Y": 6,
+      "Typ": "Przycisk",
+      "Rozkaz": "Zcz",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 30,
+      "Y": 6,
+      "Typ": "Przycisk",
+      "Rozkaz": "Ln",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 35,
+      "Y": 6,
+      "Typ": "Koziol",
+      "Nazwa": "ż10",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "ZWk10"
+    },
+    {
+      "X": 36,
+      "Y": 6,
+      "Typ": "Zwrotnica",
+      "Nazwa": "Wk10",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "S",
+      "Odcinek": "ZWk10",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 37,
+      "Y": 6,
+      "Typ": "Zwrotnica",
+      "Nazwa": "52",
+      "Wsp": "W",
+      "Plus": "N",
+      "Minus": "E",
+      "Odcinek": "Z52",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 38,
+      "Y": 6,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm39",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "12",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 39,
+      "Y": 6,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "12",
+      "Tekst": "12"
+    },
+    {
+      "X": 40,
+      "Y": 6,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "12"
+    },
+    {
+      "X": 41,
+      "Y": 6,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm74",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "12",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 42,
+      "Y": 6,
+      "Typ": "Zwrotnica",
+      "Nazwa": "95",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "N",
+      "Odcinek": "Z95",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 43,
+      "Y": 6,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm75",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "JT22",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 44,
+      "Y": 6,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT22",
+      "Tekst": "JT22"
+    },
+    {
+      "X": 45,
+      "Y": 6,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm77",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "JT22",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 46,
+      "Y": 6,
+      "Typ": "Zwrotnica",
+      "Nazwa": "96",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "N",
+      "Odcinek": "Z96",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 47,
+      "Y": 6,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z98"
+    },
+    {
+      "X": 48,
+      "Y": 6,
+      "Typ": "Zwrotnica",
+      "Nazwa": "98",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "N",
+      "Odcinek": "Z98",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 49,
+      "Y": 6,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z100"
+    },
+    {
+      "X": 50,
+      "Y": 6,
+      "Typ": "Zwrotnica",
+      "Nazwa": "100",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "N",
+      "Odcinek": "Z100",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 51,
+      "Y": 6,
+      "Typ": "Zwrotnica",
+      "Nazwa": "101",
+      "Wsp": "E",
+      "Plus": "SW",
+      "Minus": "W",
+      "Odcinek": "Z101",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 52,
+      "Y": 6,
+      "Typ": "Zwrotnica",
+      "Nazwa": "102",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "S",
+      "Odcinek": "Z102",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 53,
+      "Y": 6,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm83",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "Z103",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 54,
+      "Y": 6,
+      "Typ": "Zwrotnica",
+      "Nazwa": "103",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "N",
+      "Odcinek": "Z103",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 55,
+      "Y": 6,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm84",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "26",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 56,
+      "Y": 6,
+      "Typ": "Koziol",
+      "Nazwa": "t26",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "26",
+      "PrzyciskAdresowy": true
+    },
+    {
+      "X": 57,
+      "Y": 6,
+      "Typ": "Napis",
+      "Tekst": "lok"
+    },
+    {
+      "X": 27,
+      "Y": 7,
+      "Typ": "Przycisk",
+      "Rozkaz": "Sz",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 28,
+      "Y": 7,
+      "Typ": "Przycisk",
+      "Rozkaz": "NSz",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 29,
+      "Y": 7,
+      "Typ": "Przycisk",
+      "Rozkaz": "STOP",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 30,
+      "Y": 7,
+      "Typ": "Przycisk",
+      "Rozkaz": "Zw",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 34,
+      "Y": 7,
+      "Typ": "Rejon",
+      "Nazwa": "Rm4",
+      "KolorPrzycisku": "#E8C21E",
+      "RejonZwrotnice": [
+        "52"
+      ],
+      "RejonOchrona": [
+        "Wk10+"
+      ]
+    },
+    {
+      "X": 36,
+      "Y": 7,
+      "Typ": "Zwrotnica",
+      "Nazwa": "51",
+      "Wsp": "S",
+      "Plus": "E",
+      "Minus": "N",
+      "Odcinek": "Z51",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 37,
+      "Y": 7,
+      "Typ": "Sygnalizator",
+      "Nazwa": "K10",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "JT10a",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 38,
+      "Y": 7,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT10a",
+      "Tekst": "10"
+    },
+    {
+      "X": 39,
+      "Y": 7,
+      "Typ": "Sygnalizator",
+      "Nazwa": "L10",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "JT10a",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true
+    },
+    {
+      "X": 40,
+      "Y": 7,
+      "Typ": "Zwrotnica",
+      "Nazwa": "71",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "S",
+      "Odcinek": "Z71",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 41,
+      "Y": 7,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm41",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "JT10b",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 42,
+      "Y": 7,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT10b",
+      "Tekst": "JT10b"
+    },
+    {
+      "X": 43,
+      "Y": 7,
+      "Typ": "Sygnalizator",
+      "Nazwa": "N10",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "JT10b",
+      "KolorPrzycisku": "#C42A22",
+      "Manewrowy": true,
+      "W24": true
+    },
+    {
+      "X": 44,
+      "Y": 7,
+      "Pary": [
+        "W-S"
+      ],
+      "Odcinek": "Z87"
+    },
+    {
+      "X": 50,
+      "Y": 7,
+      "Pary": [
+        "NE-SW"
+      ],
+      "Odcinek": "Z101"
+    },
+    {
+      "X": 51,
+      "Y": 7,
+      "Pary": [
+        "E-S"
+      ],
+      "Odcinek": "JT102"
+    },
+    {
+      "X": 52,
+      "Y": 7,
+      "Pary": [
+        "N-W"
+      ],
+      "Odcinek": "Z102"
+    },
+    {
+      "X": 27,
+      "Y": 8,
+      "Typ": "Przycisk",
+      "Rozkaz": "+",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 28,
+      "Y": 8,
+      "Typ": "Przycisk",
+      "Rozkaz": "-",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 29,
+      "Y": 8,
+      "Typ": "Przycisk",
+      "Rozkaz": "P",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 30,
+      "Y": 8,
+      "Typ": "Przycisk",
+      "Rozkaz": "M",
+      "KolorPrzycisku": "#E8E6DC"
+    },
+    {
+      "X": 32,
+      "Y": 8,
+      "Typ": "Koziol",
+      "Nazwa": "t222",
+      "Pary": [
+        "S-N"
+      ],
+      "Kierunek": "N",
+      "Odcinek": "222",
+      "PrzyciskAdresowy": true
+    },
+    {
+      "X": 36,
+      "Y": 8,
+      "Pary": [
+        "N-S"
+      ],
+      "Odcinek": "Z51"
+    },
+    {
+      "X": 37,
+      "Y": 8,
+      "Typ": "Peron",
+      "Tekst": "Peron 3",
+      "Szerokosc": 2
+    },
+    {
+      "X": 39,
+      "Y": 8,
+      "Typ": "Koziol",
+      "Nazwa": "ż72",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "Z72"
+    },
+    {
+      "X": 40,
+      "Y": 8,
+      "Typ": "Zwrotnica",
+      "Nazwa": "72",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "N",
+      "Odcinek": "Z72",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 41,
+      "Y": 8,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm42",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "JT13",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 42,
+      "Y": 8,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT13",
+      "Tekst": "13"
+    },
+    {
+      "X": 43,
+      "Y": 8,
+      "Typ": "Koziol",
+      "Nazwa": "t13",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "JT13",
+      "PrzyciskAdresowy": true
+    },
+    {
+      "X": 44,
+      "Y": 8,
+      "Pary": [
+        "N-S"
+      ],
+      "Odcinek": "Z87"
+    },
+    {
+      "X": 49,
+      "Y": 8,
+      "Pary": [
+        "SW-NE"
+      ],
+      "Odcinek": "JT82"
+    },
+    {
+      "X": 51,
+      "Y": 8,
+      "Pary": [
+        "N-S"
+      ],
+      "Odcinek": "JT102"
+    },
+    {
+      "X": 16,
+      "Y": 9,
+      "Typ": "Koziol",
+      "Nazwa": "t46",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "46",
+      "PrzyciskAdresowy": true
+    },
+    {
+      "X": 17,
+      "Y": 9,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm9",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "46",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 18,
+      "Y": 9,
+      "Typ": "Zwrotnica",
+      "Nazwa": "20",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "S",
+      "Odcinek": "Z20",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 19,
+      "Y": 9,
+      "Typ": "Koziol",
+      "Nazwa": "t48",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "48",
+      "PrzyciskAdresowy": true
+    },
+    {
+      "X": 20,
+      "Y": 9,
+      "Typ": "Rejon",
+      "Nazwa": "Rm2",
+      "KolorPrzycisku": "#161616",
+      "RejonZwrotnice": [
+        "20"
+      ],
+      "RejonOchrona": [
+        "21+"
+      ]
+    },
+    {
+      "X": 21,
+      "Y": 9,
+      "Typ": "Koziol",
+      "Nazwa": "ż4",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "ZWk4"
+    },
+    {
+      "X": 22,
+      "Y": 9,
+      "Typ": "Zwrotnica",
+      "Nazwa": "Wk4",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "S",
+      "Odcinek": "ZWk4",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 23,
+      "Y": 9,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm17",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "38",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 24,
+      "Y": 9,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "38"
+    },
+    {
+      "X": 25,
+      "Y": 9,
+      "Typ": "Koziol",
+      "Nazwa": "t38",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "38",
+      "PrzyciskAdresowy": true
+    },
+    {
+      "X": 32,
+      "Y": 9,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm31",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "N-S"
+      ],
+      "Kierunek": "S",
+      "Odcinek": "222",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 34,
+      "Y": 9,
+      "Typ": "Zwrotnica",
+      "Nazwa": "47",
+      "Wsp": "SW",
+      "Plus": "E",
+      "Minus": "SE",
+      "Odcinek": "Z47",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 35,
+      "Y": 9,
+      "Typ": "Zwrotnica",
+      "Nazwa": "49cd",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "SW",
+      "Odcinek": "Z49",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 36,
+      "Y": 9,
+      "Typ": "Zwrotnica",
+      "Nazwa": "49ab",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "N",
+      "Odcinek": "Z49",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 37,
+      "Y": 9,
+      "Typ": "Sygnalizator",
+      "Nazwa": "K8",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "JT8",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true
+    },
+    {
+      "X": 38,
+      "Y": 9,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT8",
+      "Tekst": "8"
+    },
+    {
+      "X": 39,
+      "Y": 9,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT8"
+    },
+    {
+      "X": 40,
+      "Y": 9,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT8"
+    },
+    {
+      "X": 41,
+      "Y": 9,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT8"
+    },
+    {
+      "X": 42,
+      "Y": 9,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT8"
+    },
+    {
+      "X": 43,
+      "Y": 9,
+      "Typ": "Sygnalizator",
+      "Nazwa": "N8",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "JT8",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "W24": true
+    },
+    {
+      "X": 44,
+      "Y": 9,
+      "Typ": "Zwrotnica",
+      "Nazwa": "87cd",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "N",
+      "Odcinek": "Z87",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 45,
+      "Y": 9,
+      "Typ": "Zwrotnica",
+      "Nazwa": "87ab",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "SE",
+      "Odcinek": "Z87",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 46,
+      "Y": 9,
+      "Typ": "Zwrotnica",
+      "Nazwa": "89",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "SW",
+      "Odcinek": "Z89",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 47,
+      "Y": 9,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm82",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "JT82",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 48,
+      "Y": 9,
+      "Pary": [
+        "W-NE"
+      ],
+      "Odcinek": "JT82"
+    },
+    {
+      "X": 51,
+      "Y": 9,
+      "Pary": [
+        "N-S"
+      ],
+      "Odcinek": "JT102"
+    },
+    {
+      "X": 0,
+      "Y": 10,
+      "Typ": "Szlak",
+      "Nazwa": "1K",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "1K",
+      "Tekst": "Głogów",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 1,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "1K"
+    },
+    {
+      "X": 2,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT1Ka"
+    },
+    {
+      "X": 3,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT1Ka"
+    },
+    {
+      "X": 4,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT1Kb"
+    },
+    {
+      "X": 5,
+      "Y": 10,
+      "Typ": "Sygnalizator",
+      "Nazwa": "A",
+      "Rodzaj": "SemaforWjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "JT1Kb",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 6,
+      "Y": 10,
+      "Pary": [
+        "W-S"
+      ],
+      "Odcinek": "JTA"
+    },
+    {
+      "X": 18,
+      "Y": 10,
+      "Pary": [
+        "N-E"
+      ],
+      "Odcinek": "Z20"
+    },
+    {
+      "X": 19,
+      "Y": 10,
+      "Typ": "Zwrotnica",
+      "Nazwa": "21",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "S",
+      "Odcinek": "Z21",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 20,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z21"
+    },
+    {
+      "X": 21,
+      "Y": 10,
+      "Typ": "Zwrotnica",
+      "Nazwa": "24cd",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "S",
+      "Odcinek": "Z24",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 22,
+      "Y": 10,
+      "Typ": "Zwrotnica",
+      "Nazwa": "24ab",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "N",
+      "Odcinek": "Z24",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 23,
+      "Y": 10,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm16",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "36",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 24,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "36",
+      "Tekst": "36"
+    },
+    {
+      "X": 25,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "36"
+    },
+    {
+      "X": 26,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "36"
+    },
+    {
+      "X": 27,
+      "Y": 10,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm22",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "36",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 28,
+      "Y": 10,
+      "Typ": "Zwrotnica",
+      "Nazwa": "42",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "S",
+      "Odcinek": "Z42",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 29,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z42"
+    },
+    {
+      "X": 30,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z42"
+    },
+    {
+      "X": 31,
+      "Y": 10,
+      "Typ": "Zwrotnica",
+      "Nazwa": "46",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "S",
+      "Odcinek": "Z46",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 32,
+      "Y": 10,
+      "Pary": [
+        "N-W"
+      ],
+      "Odcinek": "Z46"
+    },
+    {
+      "X": 33,
+      "Y": 10,
+      "Pary": [
+        "SW-NE"
+      ],
+      "Odcinek": "Z47"
+    },
+    {
+      "X": 34,
+      "Y": 10,
+      "Typ": "Zwrotnica",
+      "Nazwa": "48",
+      "Wsp": "SW",
+      "Plus": "E",
+      "Minus": "NE",
+      "Odcinek": "Z48",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 35,
+      "Y": 10,
+      "Typ": "Zwrotnica",
+      "Nazwa": "50cd",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "NW",
+      "Odcinek": "Z50",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 36,
+      "Y": 10,
+      "Typ": "Zwrotnica",
+      "Nazwa": "50ab",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "S",
+      "Odcinek": "Z50",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 37,
+      "Y": 10,
+      "Typ": "Sygnalizator",
+      "Nazwa": "K6",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "JT6",
+      "KolorPrzycisku": "#C42A22",
+      "Manewrowy": true
+    },
+    {
+      "X": 38,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT6",
+      "Tekst": "6"
+    },
+    {
+      "X": 39,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT6"
+    },
+    {
+      "X": 40,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT6"
+    },
+    {
+      "X": 41,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT6"
+    },
+    {
+      "X": 42,
+      "Y": 10,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT6"
+    },
+    {
+      "X": 43,
+      "Y": 10,
+      "Typ": "Sygnalizator",
+      "Nazwa": "N6",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "JT6",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "W24": true
+    },
+    {
+      "X": 44,
+      "Y": 10,
+      "Typ": "Zwrotnica",
+      "Nazwa": "88cd",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "S",
+      "Odcinek": "Z88",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 45,
+      "Y": 10,
+      "Typ": "Zwrotnica",
+      "Nazwa": "88ab",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "NE",
+      "Odcinek": "Z88",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 46,
+      "Y": 10,
+      "Typ": "Zwrotnica",
+      "Nazwa": "90",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "NW",
+      "Odcinek": "Z90",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 47,
+      "Y": 10,
+      "Pary": [
+        "W-S"
+      ],
+      "Odcinek": "Z90"
+    },
+    {
+      "X": 51,
+      "Y": 10,
+      "Pary": [
+        "N-S"
+      ],
+      "Odcinek": "JT102"
+    },
+    {
+      "X": 6,
+      "Y": 11,
+      "Pary": [
+        "N-E"
+      ],
+      "Odcinek": "JTA"
+    },
+    {
+      "X": 7,
+      "Y": 11,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JTA",
+      "Tekst": "JTA"
+    },
+    {
+      "X": 8,
+      "Y": 11,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm2",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "JTA",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 9,
+      "Y": 11,
+      "Typ": "Zwrotnica",
+      "Nazwa": "3",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "S",
+      "Odcinek": "Z3",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 10,
+      "Y": 11,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z3"
+    },
+    {
+      "X": 11,
+      "Y": 11,
+      "Typ": "Zwrotnica",
+      "Nazwa": "6",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "S",
+      "Odcinek": "Z6",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 12,
+      "Y": 11,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JTE44",
+      "Tekst": "JTE44"
+    },
+    {
+      "X": 13,
+      "Y": 11,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JTE44"
+    },
+    {
+      "X": 14,
+      "Y": 11,
+      "Typ": "Sygnalizator",
+      "Nazwa": "E44",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "JT44",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "W24": true
+    },
+    {
+      "X": 15,
+      "Y": 11,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT44",
+      "Tekst": "44"
+    },
+    {
+      "X": 16,
+      "Y": 11,
+      "Typ": "Sygnalizator",
+      "Nazwa": "G44",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "JT44",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true
+    },
+    {
+      "X": 17,
+      "Y": 11,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JTG44",
+      "Tekst": "JTG44"
+    },
+    {
+      "X": 18,
+      "Y": 11,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm10",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "JTG44",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 19,
+      "Y": 11,
+      "Typ": "Zwrotnica",
+      "Nazwa": "22cd",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "N",
+      "Odcinek": "Z22",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 20,
+      "Y": 11,
+      "Typ": "Zwrotnica",
+      "Nazwa": "22ab",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "S",
+      "Odcinek": "Z22",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 21,
+      "Y": 11,
+      "Typ": "Zwrotnica",
+      "Nazwa": "23",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "N",
+      "Odcinek": "Z23",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 22,
+      "Y": 11,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z23"
+    },
+    {
+      "X": 23,
+      "Y": 11,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z23"
+    },
+    {
+      "X": 24,
+      "Y": 11,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z23"
+    },
+    {
+      "X": 25,
+      "Y": 11,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm15",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "JT34",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 26,
+      "Y": 11,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT34",
+      "Tekst": "34"
+    },
+    {
+      "X": 27,
+      "Y": 11,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm23",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "JT34",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 28,
+      "Y": 11,
+      "Typ": "Zwrotnica",
+      "Nazwa": "43",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "N",
+      "Odcinek": "Z43",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 29,
+      "Y": 11,
+      "Typ": "Zwrotnica",
+      "Nazwa": "44",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "S",
+      "Odcinek": "Z44",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 30,
+      "Y": 11,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z44"
+    },
+    {
+      "X": 31,
+      "Y": 11,
+      "Typ": "Zwrotnica",
+      "Nazwa": "45",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "N",
+      "Odcinek": "Z45",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 32,
+      "Y": 11,
+      "Pary": [
+        "W-NE"
+      ],
+      "Odcinek": "Z47"
+    },
+    {
+      "X": 33,
+      "Y": 11,
+      "Pary": [
+        "S-NE"
+      ],
+      "Odcinek": "Z48"
+    },
+    {
+      "X": 36,
+      "Y": 11,
+      "Pary": [
+        "N-E"
+      ],
+      "Odcinek": "Z50"
+    },
+    {
+      "X": 37,
+      "Y": 11,
+      "Typ": "Sygnalizator",
+      "Nazwa": "K4",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "JT4",
+      "KolorPrzycisku": "#C42A22",
+      "Manewrowy": true
+    },
+    {
+      "X": 38,
+      "Y": 11,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT4",
+      "Tekst": "4"
+    },
+    {
+      "X": 39,
+      "Y": 11,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT4"
+    },
+    {
+      "X": 40,
+      "Y": 11,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT4"
+    },
+    {
+      "X": 41,
+      "Y": 11,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT4"
+    },
+    {
+      "X": 42,
+      "Y": 11,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT4"
+    },
+    {
+      "X": 43,
+      "Y": 11,
+      "Typ": "Sygnalizator",
+      "Nazwa": "N4",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "JT4",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "W24": true
+    },
+    {
+      "X": 44,
+      "Y": 11,
+      "Pary": [
+        "W-N"
+      ],
+      "Odcinek": "Z88"
+    },
+    {
+      "X": 47,
+      "Y": 11,
+      "Pary": [
+        "N-S"
+      ],
+      "Odcinek": "Z90"
+    },
+    {
+      "X": 51,
+      "Y": 11,
+      "Pary": [
+        "N-S"
+      ],
+      "Odcinek": "JT102"
+    },
+    {
+      "X": 0,
+      "Y": 12,
+      "Typ": "Szlak",
+      "Nazwa": "2R",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "2R",
+      "Tekst": "Rudna Wielka",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 1,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "2R"
+    },
+    {
+      "X": 2,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "2R"
+    },
+    {
+      "X": 3,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "2R"
+    },
+    {
+      "X": 4,
+      "Y": 12,
+      "Typ": "Sygnalizator",
+      "Nazwa": "B",
+      "Rodzaj": "SemaforWjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "2R",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 5,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JTB",
+      "Tekst": "JTB"
+    },
+    {
+      "X": 6,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JTB"
+    },
+    {
+      "X": 7,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JTB"
+    },
+    {
+      "X": 8,
+      "Y": 12,
+      "Typ": "Zwrotnica",
+      "Nazwa": "2",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "S",
+      "Odcinek": "Z2",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 9,
+      "Y": 12,
+      "Typ": "Zwrotnica",
+      "Nazwa": "4",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "N",
+      "Odcinek": "Z4",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 10,
+      "Y": 12,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm3",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "Z4",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 11,
+      "Y": 12,
+      "Typ": "Zwrotnica",
+      "Nazwa": "5",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "N",
+      "Odcinek": "Z5",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 12,
+      "Y": 12,
+      "Typ": "Zwrotnica",
+      "Nazwa": "7",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "S",
+      "Odcinek": "Z7",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 13,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JTE42",
+      "Tekst": "JTE42"
+    },
+    {
+      "X": 14,
+      "Y": 12,
+      "Typ": "Sygnalizator",
+      "Nazwa": "E42",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "JT42",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "W24": true
+    },
+    {
+      "X": 15,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT42",
+      "Tekst": "42"
+    },
+    {
+      "X": 16,
+      "Y": 12,
+      "Typ": "Sygnalizator",
+      "Nazwa": "G42",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "JT42",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true
+    },
+    {
+      "X": 17,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JTG42",
+      "Tekst": "JTG42"
+    },
+    {
+      "X": 18,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JTG42"
+    },
+    {
+      "X": 19,
+      "Y": 12,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm11",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "JTG42",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 20,
+      "Y": 12,
+      "Typ": "Zwrotnica",
+      "Nazwa": "25",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "N",
+      "Odcinek": "Z25",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 21,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z25"
+    },
+    {
+      "X": 22,
+      "Y": 12,
+      "Typ": "Zwrotnica",
+      "Nazwa": "26",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "S",
+      "Odcinek": "Z26",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 23,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z26"
+    },
+    {
+      "X": 24,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z26"
+    },
+    {
+      "X": 25,
+      "Y": 12,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm14",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "JT32",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 26,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT32",
+      "Tekst": "32"
+    },
+    {
+      "X": 27,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT32"
+    },
+    {
+      "X": 28,
+      "Y": 12,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm24",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "JT32",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 29,
+      "Y": 12,
+      "Typ": "Zwrotnica",
+      "Nazwa": "56cd",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "N",
+      "Odcinek": "Z56",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 30,
+      "Y": 12,
+      "Typ": "Zwrotnica",
+      "Nazwa": "56ab",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "SE",
+      "Odcinek": "Z56",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 31,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z56"
+    },
+    {
+      "X": 32,
+      "Y": 12,
+      "Typ": "Zwrotnica",
+      "Nazwa": "58cd",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "SW",
+      "Odcinek": "Z58",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 33,
+      "Y": 12,
+      "Typ": "Zwrotnica",
+      "Nazwa": "58ab",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "N",
+      "Odcinek": "Z58",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 34,
+      "Y": 12,
+      "Typ": "Sygnalizator",
+      "Nazwa": "K2",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "JT2a",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true
+    },
+    {
+      "X": 35,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT2a",
+      "Tekst": "2"
+    },
+    {
+      "X": 36,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT2a"
+    },
+    {
+      "X": 37,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT2a"
+    },
+    {
+      "X": 38,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT2a"
+    },
+    {
+      "X": 39,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT2a"
+    },
+    {
+      "X": 40,
+      "Y": 12,
+      "Typ": "Sygnalizator",
+      "Nazwa": "L1",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "JT2a",
+      "KolorPrzycisku": "#C42A22",
+      "Manewrowy": true
+    },
+    {
+      "X": 41,
+      "Y": 12,
+      "Typ": "Zwrotnica",
+      "Nazwa": "73",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "S",
+      "Odcinek": "Z73",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 42,
+      "Y": 12,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm43",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "JT2b",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 43,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT2b",
+      "Tekst": "JT2b"
+    },
+    {
+      "X": 44,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT2b"
+    },
+    {
+      "X": 45,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT2b"
+    },
+    {
+      "X": 46,
+      "Y": 12,
+      "Typ": "Sygnalizator",
+      "Nazwa": "N2",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "JT2b",
+      "KolorPrzycisku": "#C42A22",
+      "Manewrowy": true,
+      "W24": true
+    },
+    {
+      "X": 47,
+      "Y": 12,
+      "Typ": "Zwrotnica",
+      "Nazwa": "83cd",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "N",
+      "Odcinek": "Z83",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 48,
+      "Y": 12,
+      "Typ": "Zwrotnica",
+      "Nazwa": "83ab",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "SE",
+      "Odcinek": "Z83",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 49,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z85"
+    },
+    {
+      "X": 50,
+      "Y": 12,
+      "Typ": "Zwrotnica",
+      "Nazwa": "85cd",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "SW",
+      "Odcinek": "Z85",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 51,
+      "Y": 12,
+      "Typ": "Zwrotnica",
+      "Nazwa": "85ab",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "N",
+      "Odcinek": "Z85",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 52,
+      "Y": 12,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm87",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "JTR",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 53,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JTR",
+      "Tekst": "JTR"
+    },
+    {
+      "X": 54,
+      "Y": 12,
+      "Typ": "Sygnalizator",
+      "Nazwa": "R",
+      "Rodzaj": "SemaforWjazdowy",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "2S",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 55,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "2S"
+    },
+    {
+      "X": 56,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "2S"
+    },
+    {
+      "X": 57,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "2S"
+    },
+    {
+      "X": 58,
+      "Y": 12,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "2S"
+    },
+    {
+      "X": 59,
+      "Y": 12,
+      "Typ": "Szlak",
+      "Nazwa": "2S",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "2S",
+      "Tekst": "Strażów",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 7,
+      "Y": 13,
+      "Pary": [
+        "S-E"
+      ],
+      "Odcinek": "Z1"
+    },
+    {
+      "X": 8,
+      "Y": 13,
+      "Pary": [
+        "W-N"
+      ],
+      "Odcinek": "Z2"
+    },
+    {
+      "X": 12,
+      "Y": 13,
+      "Pary": [
+        "N-E"
+      ],
+      "Odcinek": "Z7"
+    },
+    {
+      "X": 13,
+      "Y": 13,
+      "Pary": [
+        "W-S"
+      ],
+      "Odcinek": "Z8"
+    },
+    {
+      "X": 22,
+      "Y": 13,
+      "Pary": [
+        "N-E"
+      ],
+      "Odcinek": "Z26"
+    },
+    {
+      "X": 23,
+      "Y": 13,
+      "Pary": [
+        "W-S"
+      ],
+      "Odcinek": "Z30"
+    },
+    {
+      "X": 31,
+      "Y": 13,
+      "Pary": [
+        "NW-SE",
+        "SW-NE"
+      ],
+      "Odcinek": "SK1"
+    },
+    {
+      "X": 37,
+      "Y": 13,
+      "Typ": "Peron",
+      "Tekst": "Peron 2",
+      "Szerokosc": 3
+    },
+    {
+      "X": 40,
+      "Y": 13,
+      "Typ": "Koziol",
+      "Nazwa": "ż74",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "Z74"
+    },
+    {
+      "X": 41,
+      "Y": 13,
+      "Typ": "Zwrotnica",
+      "Nazwa": "74",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "N",
+      "Odcinek": "Z74",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 42,
+      "Y": 13,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm44",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "JT15",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 43,
+      "Y": 13,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT15",
+      "Tekst": "15"
+    },
+    {
+      "X": 44,
+      "Y": 13,
+      "Typ": "Koziol",
+      "Nazwa": "t15",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "JT15",
+      "PrzyciskAdresowy": true
+    },
+    {
+      "X": 49,
+      "Y": 13,
+      "Pary": [
+        "NW-SE",
+        "SW-NE"
+      ],
+      "Odcinek": "SK2"
+    },
+    {
+      "X": 0,
+      "Y": 14,
+      "Typ": "Szlak",
+      "Nazwa": "1R",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "1R",
+      "Tekst": "Rudna Wielka",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 1,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "1R"
+    },
+    {
+      "X": 2,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "1R"
+    },
+    {
+      "X": 3,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "1R"
+    },
+    {
+      "X": 4,
+      "Y": 14,
+      "Typ": "Sygnalizator",
+      "Nazwa": "C",
+      "Rodzaj": "SemaforWjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "1R",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 5,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JTC",
+      "Tekst": "JTC"
+    },
+    {
+      "X": 6,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JTC"
+    },
+    {
+      "X": 7,
+      "Y": 14,
+      "Typ": "Zwrotnica",
+      "Nazwa": "1",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "N",
+      "Odcinek": "Z1",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 8,
+      "Y": 14,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm1",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "JT51",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 9,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT51",
+      "Tekst": "JT51"
+    },
+    {
+      "X": 10,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT51"
+    },
+    {
+      "X": 11,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT51"
+    },
+    {
+      "X": 12,
+      "Y": 14,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm4",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "JT51",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 13,
+      "Y": 14,
+      "Typ": "Zwrotnica",
+      "Nazwa": "8",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "N",
+      "Odcinek": "Z8",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 14,
+      "Y": 14,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm5",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "Z8",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 15,
+      "Y": 14,
+      "Typ": "Zwrotnica",
+      "Nazwa": "9",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "S",
+      "Odcinek": "Z9",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 16,
+      "Y": 14,
+      "Typ": "Sygnalizator",
+      "Nazwa": "E41",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "JT41",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "W24": true
+    },
+    {
+      "X": 17,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT41",
+      "Tekst": "41"
+    },
+    {
+      "X": 18,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT41"
+    },
+    {
+      "X": 19,
+      "Y": 14,
+      "Typ": "Sygnalizator",
+      "Nazwa": "G41",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "JT41",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true
+    },
+    {
+      "X": 20,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z29",
+      "Tekst": "DO2"
+    },
+    {
+      "X": 21,
+      "Y": 14,
+      "Typ": "Zwrotnica",
+      "Nazwa": "29",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "S",
+      "Odcinek": "Z29",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 22,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z30"
+    },
+    {
+      "X": 23,
+      "Y": 14,
+      "Typ": "Zwrotnica",
+      "Nazwa": "30cd",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "N",
+      "Odcinek": "Z30",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 24,
+      "Y": 14,
+      "Typ": "Zwrotnica",
+      "Nazwa": "30ab",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "S",
+      "Odcinek": "Z30",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 25,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z30",
+      "Tekst": "DO3"
+    },
+    {
+      "X": 26,
+      "Y": 14,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm13",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "JT31",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 27,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT31",
+      "Tekst": "31"
+    },
+    {
+      "X": 28,
+      "Y": 14,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm25",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "JT31",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 29,
+      "Y": 14,
+      "Typ": "Zwrotnica",
+      "Nazwa": "57cd",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "S",
+      "Odcinek": "Z57",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 30,
+      "Y": 14,
+      "Typ": "Zwrotnica",
+      "Nazwa": "57ab",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "NE",
+      "Odcinek": "Z57",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 31,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z57"
+    },
+    {
+      "X": 32,
+      "Y": 14,
+      "Typ": "Zwrotnica",
+      "Nazwa": "59cd",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "NW",
+      "Odcinek": "Z59",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 33,
+      "Y": 14,
+      "Typ": "Zwrotnica",
+      "Nazwa": "59ab",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "S",
+      "Odcinek": "Z59",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 34,
+      "Y": 14,
+      "Typ": "Sygnalizator",
+      "Nazwa": "K1",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "JT1",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true
+    },
+    {
+      "X": 35,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT1",
+      "Tekst": "1"
+    },
+    {
+      "X": 36,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT1"
+    },
+    {
+      "X": 37,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT1"
+    },
+    {
+      "X": 38,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT1"
+    },
+    {
+      "X": 39,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT1"
+    },
+    {
+      "X": 40,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT1"
+    },
+    {
+      "X": 41,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT1"
+    },
+    {
+      "X": 42,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT1"
+    },
+    {
+      "X": 43,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT1"
+    },
+    {
+      "X": 44,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT1"
+    },
+    {
+      "X": 45,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT1"
+    },
+    {
+      "X": 46,
+      "Y": 14,
+      "Typ": "Sygnalizator",
+      "Nazwa": "N1",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "JT1",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "W24": true
+    },
+    {
+      "X": 47,
+      "Y": 14,
+      "Typ": "Zwrotnica",
+      "Nazwa": "84cd",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "S",
+      "Odcinek": "Z84",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 48,
+      "Y": 14,
+      "Typ": "Zwrotnica",
+      "Nazwa": "84ab",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "NE",
+      "Odcinek": "Z84",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 49,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z86"
+    },
+    {
+      "X": 50,
+      "Y": 14,
+      "Typ": "Zwrotnica",
+      "Nazwa": "86",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "NW",
+      "Odcinek": "Z86",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 51,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z86"
+    },
+    {
+      "X": 52,
+      "Y": 14,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm86",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "JTP",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 53,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JTP",
+      "Tekst": "JTP"
+    },
+    {
+      "X": 54,
+      "Y": 14,
+      "Typ": "Sygnalizator",
+      "Nazwa": "P",
+      "Rodzaj": "SemaforWjazdowy",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "1S",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 55,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "1S"
+    },
+    {
+      "X": 56,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "1S"
+    },
+    {
+      "X": 57,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "1S"
+    },
+    {
+      "X": 58,
+      "Y": 14,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "1S"
+    },
+    {
+      "X": 59,
+      "Y": 14,
+      "Typ": "Szlak",
+      "Nazwa": "1S",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "1S",
+      "Tekst": "Strażów",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 15,
+      "Y": 15,
+      "Typ": "Zwrotnica",
+      "Nazwa": "10",
+      "Wsp": "N",
+      "Plus": "S",
+      "Minus": "E",
+      "Odcinek": "Z10",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 16,
+      "Y": 15,
+      "Typ": "Sygnalizator",
+      "Nazwa": "E43",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "JT43",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "W24": true
+    },
+    {
+      "X": 17,
+      "Y": 15,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT43",
+      "Tekst": "43"
+    },
+    {
+      "X": 18,
+      "Y": 15,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT43"
+    },
+    {
+      "X": 19,
+      "Y": 15,
+      "Typ": "Sygnalizator",
+      "Nazwa": "G43",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "JT43",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true
+    },
+    {
+      "X": 20,
+      "Y": 15,
+      "Typ": "Zwrotnica",
+      "Nazwa": "28cd",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "S",
+      "Odcinek": "Z28",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 21,
+      "Y": 15,
+      "Typ": "Zwrotnica",
+      "Nazwa": "28ab",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "N",
+      "Odcinek": "Z28",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 22,
+      "Y": 15,
+      "Typ": "Zwrotnica",
+      "Nazwa": "31",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "S",
+      "Odcinek": "Z31",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 23,
+      "Y": 15,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z31"
+    },
+    {
+      "X": 24,
+      "Y": 15,
+      "Typ": "Zwrotnica",
+      "Nazwa": "32",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "N",
+      "Odcinek": "Z32",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 25,
+      "Y": 15,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z32",
+      "Tekst": "DO4"
+    },
+    {
+      "X": 26,
+      "Y": 15,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm12",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "JTH",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 27,
+      "Y": 15,
+      "Pary": [
+        "W-S"
+      ],
+      "Odcinek": "JTH"
+    },
+    {
+      "X": 28,
+      "Y": 15,
+      "Pary": [
+        "S-E"
+      ],
+      "Odcinek": "Z53"
+    },
+    {
+      "X": 29,
+      "Y": 15,
+      "Typ": "Zwrotnica",
+      "Nazwa": "53",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "N",
+      "Odcinek": "Z53",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 30,
+      "Y": 15,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z54"
+    },
+    {
+      "X": 31,
+      "Y": 15,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z54"
+    },
+    {
+      "X": 32,
+      "Y": 15,
+      "Typ": "Zwrotnica",
+      "Nazwa": "54",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "S",
+      "Odcinek": "Z54",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 33,
+      "Y": 15,
+      "Typ": "Zwrotnica",
+      "Nazwa": "60",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "N",
+      "Odcinek": "Z60",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 34,
+      "Y": 15,
+      "Typ": "Sygnalizator",
+      "Nazwa": "K3",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "JT3",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true
+    },
+    {
+      "X": 35,
+      "Y": 15,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT3",
+      "Tekst": "3"
+    },
+    {
+      "X": 36,
+      "Y": 15,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT3"
+    },
+    {
+      "X": 37,
+      "Y": 15,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT3"
+    },
+    {
+      "X": 38,
+      "Y": 15,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT3"
+    },
+    {
+      "X": 39,
+      "Y": 15,
+      "Typ": "Sygnalizator",
+      "Nazwa": "L3",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "JT3",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true
+    },
+    {
+      "X": 40,
+      "Y": 15,
+      "Typ": "Zwrotnica",
+      "Nazwa": "75",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "S",
+      "Odcinek": "Z75",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 41,
+      "Y": 15,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z75"
+    },
+    {
+      "X": 42,
+      "Y": 15,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm49",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "JT3b",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 43,
+      "Y": 15,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT3b",
+      "Tekst": "JT3b"
+    },
+    {
+      "X": 44,
+      "Y": 15,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT3b"
+    },
+    {
+      "X": 45,
+      "Y": 15,
+      "Typ": "Sygnalizator",
+      "Nazwa": "N3",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "JT3b",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "W24": true
+    },
+    {
+      "X": 46,
+      "Y": 15,
+      "Typ": "Zwrotnica",
+      "Nazwa": "82cd",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "S",
+      "Odcinek": "Z82",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 47,
+      "Y": 15,
+      "Typ": "Zwrotnica",
+      "Nazwa": "82ab",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "N",
+      "Odcinek": "Z82",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 48,
+      "Y": 15,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "Z82"
+    },
+    {
+      "X": 49,
+      "Y": 15,
+      "Typ": "Zwrotnica",
+      "Nazwa": "Wk12",
+      "Wsp": "E",
+      "Plus": "S",
+      "Minus": "W",
+      "Odcinek": "ZWk12",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 50,
+      "Y": 15,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm90",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "23",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 51,
+      "Y": 15,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "23"
+    },
+    {
+      "X": 52,
+      "Y": 15,
+      "Typ": "Koziol",
+      "Nazwa": "t23",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "23",
+      "PrzyciskAdresowy": true
+    },
+    {
+      "X": 8,
+      "Y": 16,
+      "Typ": "Licznik",
+      "Rozkaz": "Zcz"
+    },
+    {
+      "X": 15,
+      "Y": 16,
+      "Typ": "Zwrotnica",
+      "Nazwa": "11",
+      "Wsp": "N",
+      "Plus": "S",
+      "Minus": "E",
+      "Odcinek": "Z11",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 16,
+      "Y": 16,
+      "Typ": "Sygnalizator",
+      "Nazwa": "E45",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "JT45",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "W24": true
+    },
+    {
+      "X": 17,
+      "Y": 16,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT45",
+      "Tekst": "45"
+    },
+    {
+      "X": 18,
+      "Y": 16,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT45"
+    },
+    {
+      "X": 19,
+      "Y": 16,
+      "Typ": "Sygnalizator",
+      "Nazwa": "G45",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "JT45",
+      "KolorPrzycisku": "#C42A22",
+      "Manewrowy": true
+    },
+    {
+      "X": 20,
+      "Y": 16,
+      "Pary": [
+        "W-N"
+      ],
+      "Odcinek": "Z28"
+    },
+    {
+      "X": 21,
+      "Y": 16,
+      "Pary": [
+        "S-E"
+      ],
+      "Odcinek": "Z31"
+    },
+    {
+      "X": 22,
+      "Y": 16,
+      "Pary": [
+        "W-N"
+      ],
+      "Odcinek": "Z31"
+    },
+    {
+      "X": 23,
+      "Y": 16,
+      "Typ": "Rejon",
+      "Nazwa": "Rm1",
+      "KolorPrzycisku": "#E8C21E",
+      "RejonZwrotnice": [
+        "27",
+        "19",
+        "Wk3"
+      ],
+      "RejonOchrona": [
+        "31+"
+      ]
+    },
+    {
+      "X": 27,
+      "Y": 16,
+      "Pary": [
+        "N-S"
+      ],
+      "Odcinek": "JTH"
+    },
+    {
+      "X": 28,
+      "Y": 16,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm26",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "S-N"
+      ],
+      "Kierunek": "N",
+      "Odcinek": "JTJ",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 31,
+      "Y": 16,
+      "Typ": "Koziol",
+      "Nazwa": "ż9",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "ZWk9"
+    },
+    {
+      "X": 32,
+      "Y": 16,
+      "Typ": "Zwrotnica",
+      "Nazwa": "Wk9",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "N",
+      "Odcinek": "ZWk9",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 33,
+      "Y": 16,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm b.n.",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "3a",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 34,
+      "Y": 16,
+      "Typ": "Koziol",
+      "Nazwa": "t3a",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "3a",
+      "PrzyciskAdresowy": true
+    },
+    {
+      "X": 36,
+      "Y": 16,
+      "Typ": "Peron",
+      "Tekst": "Peron 1",
+      "Szerokosc": 3
+    },
+    {
+      "X": 39,
+      "Y": 16,
+      "Typ": "Koziol",
+      "Nazwa": "ż11",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "ZWk11"
+    },
+    {
+      "X": 40,
+      "Y": 16,
+      "Typ": "Zwrotnica",
+      "Nazwa": "Wk11",
+      "Wsp": "E",
+      "Plus": "W",
+      "Minus": "N",
+      "Odcinek": "ZWk11",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 41,
+      "Y": 16,
+      "Typ": "Zwrotnica",
+      "Nazwa": "76",
+      "Wsp": "W",
+      "Plus": "S",
+      "Minus": "E",
+      "Odcinek": "Z76",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 42,
+      "Y": 16,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm48",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "17",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 43,
+      "Y": 16,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "17",
+      "Tekst": "17"
+    },
+    {
+      "X": 44,
+      "Y": 16,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "17"
+    },
+    {
+      "X": 45,
+      "Y": 16,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm88",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "17",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 46,
+      "Y": 16,
+      "Typ": "Zwrotnica",
+      "Nazwa": "81",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "N",
+      "Odcinek": "Z81",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 47,
+      "Y": 16,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm89",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "25",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 48,
+      "Y": 16,
+      "Typ": "Koziol",
+      "Nazwa": "t25",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "25",
+      "PrzyciskAdresowy": true
+    },
+    {
+      "X": 49,
+      "Y": 16,
+      "Typ": "Koziol",
+      "Nazwa": "ż12",
+      "Pary": [
+        "N-S"
+      ],
+      "Kierunek": "S",
+      "Odcinek": "ZWk12"
+    },
+    {
+      "X": 6,
+      "Y": 17,
+      "Typ": "Przycisk",
+      "Rozkaz": "IZ",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 7,
+      "Y": 17,
+      "Typ": "Przycisk",
+      "Rozkaz": "RZ",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 8,
+      "Y": 17,
+      "Typ": "Przycisk",
+      "Rozkaz": "Zcz",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 9,
+      "Y": 17,
+      "Typ": "Przycisk",
+      "Rozkaz": "Ln",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 15,
+      "Y": 17,
+      "Typ": "Zwrotnica",
+      "Nazwa": "12",
+      "Wsp": "N",
+      "Plus": "E",
+      "Minus": "S",
+      "Odcinek": "Z12",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 16,
+      "Y": 17,
+      "Typ": "Sygnalizator",
+      "Nazwa": "E47",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "JT47",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "W24": true
+    },
+    {
+      "X": 17,
+      "Y": 17,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT47",
+      "Tekst": "47"
+    },
+    {
+      "X": 18,
+      "Y": 17,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT47"
+    },
+    {
+      "X": 19,
+      "Y": 17,
+      "Typ": "Sygnalizator",
+      "Nazwa": "G47",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "JT47",
+      "KolorPrzycisku": "#C42A22",
+      "Manewrowy": true
+    },
+    {
+      "X": 20,
+      "Y": 17,
+      "Typ": "Zwrotnica",
+      "Nazwa": "27",
+      "Wsp": "E",
+      "Plus": "S",
+      "Minus": "W",
+      "Odcinek": "Z27",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 21,
+      "Y": 17,
+      "Pary": [
+        "W-N"
+      ],
+      "Odcinek": "Z27"
+    },
+    {
+      "X": 27,
+      "Y": 17,
+      "Typ": "Sygnalizator",
+      "Nazwa": "H",
+      "Rodzaj": "SemaforWjazdowy",
+      "Pary": [
+        "S-N"
+      ],
+      "Kierunek": "N",
+      "Odcinek": "JT33",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 28,
+      "Y": 17,
+      "Typ": "Sygnalizator",
+      "Nazwa": "J",
+      "Rodzaj": "SemaforWjazdowy",
+      "Pary": [
+        "S-N"
+      ],
+      "Kierunek": "N",
+      "Odcinek": "JT35",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 40,
+      "Y": 17,
+      "Typ": "Rejon",
+      "Nazwa": "Rm3",
+      "KolorPrzycisku": "#C42A22",
+      "RejonZwrotnice": [
+        "76",
+        "77"
+      ],
+      "RejonOchrona": [
+        "Wk11+"
+      ]
+    },
+    {
+      "X": 41,
+      "Y": 17,
+      "Pary": [
+        "N-E"
+      ],
+      "Odcinek": "Z76"
+    },
+    {
+      "X": 42,
+      "Y": 17,
+      "Typ": "Zwrotnica",
+      "Nazwa": "77",
+      "Wsp": "W",
+      "Plus": "S",
+      "Minus": "E",
+      "Odcinek": "Z77",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 43,
+      "Y": 17,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm47",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "19",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 44,
+      "Y": 17,
+      "Typ": "Koziol",
+      "Nazwa": "t19",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "19",
+      "PrzyciskAdresowy": true
+    },
+    {
+      "X": 52,
+      "Y": 17,
+      "Typ": "Licznik",
+      "Rozkaz": "Zcz"
+    },
+    {
+      "X": 6,
+      "Y": 18,
+      "Typ": "Przycisk",
+      "Rozkaz": "Sz",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 7,
+      "Y": 18,
+      "Typ": "Przycisk",
+      "Rozkaz": "NSz",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 8,
+      "Y": 18,
+      "Typ": "Przycisk",
+      "Rozkaz": "STOP",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 9,
+      "Y": 18,
+      "Typ": "Przycisk",
+      "Rozkaz": "Zw",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 15,
+      "Y": 18,
+      "Pary": [
+        "N-E"
+      ],
+      "Odcinek": "Z12"
+    },
+    {
+      "X": 16,
+      "Y": 18,
+      "Typ": "Sygnalizator",
+      "Nazwa": "E49",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "JT49",
+      "KolorPrzycisku": "#2E8B3E",
+      "Manewrowy": true,
+      "W24": true
+    },
+    {
+      "X": 17,
+      "Y": 18,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT49",
+      "Tekst": "49"
+    },
+    {
+      "X": 18,
+      "Y": 18,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "JT49"
+    },
+    {
+      "X": 19,
+      "Y": 18,
+      "Typ": "Sygnalizator",
+      "Nazwa": "G49",
+      "Rodzaj": "SemaforWyjazdowy",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "JT49",
+      "KolorPrzycisku": "#C42A22",
+      "Manewrowy": true
+    },
+    {
+      "X": 20,
+      "Y": 18,
+      "Typ": "Zwrotnica",
+      "Nazwa": "19",
+      "Wsp": "N",
+      "Plus": "W",
+      "Minus": "S",
+      "Odcinek": "Z19",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 27,
+      "Y": 18,
+      "Pary": [
+        "N-S"
+      ],
+      "Odcinek": "JT33"
+    },
+    {
+      "X": 28,
+      "Y": 18,
+      "Pary": [
+        "N-S"
+      ],
+      "Odcinek": "JT35"
+    },
+    {
+      "X": 42,
+      "Y": 18,
+      "Pary": [
+        "N-E"
+      ],
+      "Odcinek": "Z77"
+    },
+    {
+      "X": 43,
+      "Y": 18,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm46",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "21",
+      "KolorPrzycisku": "#2E8B3E"
+    },
+    {
+      "X": 44,
+      "Y": 18,
+      "Pary": [
+        "W-E"
+      ],
+      "Odcinek": "21"
+    },
+    {
+      "X": 45,
+      "Y": 18,
+      "Typ": "Koziol",
+      "Nazwa": "t21-23",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "21",
+      "PrzyciskAdresowy": true
+    },
+    {
+      "X": 50,
+      "Y": 18,
+      "Typ": "Przycisk",
+      "Rozkaz": "IZ",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 51,
+      "Y": 18,
+      "Typ": "Przycisk",
+      "Rozkaz": "RZ",
+      "KolorPrzycisku": "#E8E6DC"
+    },
+    {
+      "X": 52,
+      "Y": 18,
+      "Typ": "Przycisk",
+      "Rozkaz": "Zcz",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 53,
+      "Y": 18,
+      "Typ": "Przycisk",
+      "Rozkaz": "Ln",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 6,
+      "Y": 19,
+      "Typ": "Przycisk",
+      "Rozkaz": "+",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 7,
+      "Y": 19,
+      "Typ": "Przycisk",
+      "Rozkaz": "-",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 8,
+      "Y": 19,
+      "Typ": "Przycisk",
+      "Rozkaz": "P",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 9,
+      "Y": 19,
+      "Typ": "Przycisk",
+      "Rozkaz": "M",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 18,
+      "Y": 19,
+      "Typ": "Koziol",
+      "Nazwa": "SPR",
+      "Pary": [
+        "E-W"
+      ],
+      "Kierunek": "W",
+      "Odcinek": "SPR",
+      "PrzyciskAdresowy": true
+    },
+    {
+      "X": 19,
+      "Y": 19,
+      "Typ": "Sygnalizator",
+      "Nazwa": "Tm8",
+      "Rodzaj": "TarczaManewrowa",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "SPR",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 20,
+      "Y": 19,
+      "Typ": "Zwrotnica",
+      "Nazwa": "Wk3",
+      "Wsp": "W",
+      "Plus": "E",
+      "Minus": "N",
+      "Odcinek": "ZWk3",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 21,
+      "Y": 19,
+      "Typ": "Koziol",
+      "Nazwa": "ż3",
+      "Pary": [
+        "W-E"
+      ],
+      "Kierunek": "E",
+      "Odcinek": "ZWk3"
+    },
+    {
+      "X": 27,
+      "Y": 19,
+      "Pary": [
+        "N-S"
+      ],
+      "Odcinek": "JT33"
+    },
+    {
+      "X": 28,
+      "Y": 19,
+      "Pary": [
+        "N-S"
+      ],
+      "Odcinek": "JT35"
+    },
+    {
+      "X": 50,
+      "Y": 19,
+      "Typ": "Przycisk",
+      "Rozkaz": "Sz",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 51,
+      "Y": 19,
+      "Typ": "Przycisk",
+      "Rozkaz": "NSz",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 52,
+      "Y": 19,
+      "Typ": "Przycisk",
+      "Rozkaz": "STOP",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 53,
+      "Y": 19,
+      "Typ": "Przycisk",
+      "Rozkaz": "Zw",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 27,
+      "Y": 20,
+      "Pary": [
+        "N-S"
+      ],
+      "Odcinek": "St33"
+    },
+    {
+      "X": 28,
+      "Y": 20,
+      "Pary": [
+        "N-S"
+      ],
+      "Odcinek": "St35"
+    },
+    {
+      "X": 50,
+      "Y": 20,
+      "Typ": "Przycisk",
+      "Rozkaz": "+",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 51,
+      "Y": 20,
+      "Typ": "Przycisk",
+      "Rozkaz": "-",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 52,
+      "Y": 20,
+      "Typ": "Przycisk",
+      "Rozkaz": "P",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 53,
+      "Y": 20,
+      "Typ": "Przycisk",
+      "Rozkaz": "M",
+      "KolorPrzycisku": "#E8E6DC"
+    },
+    {
+      "X": 27,
+      "Y": 21,
+      "Typ": "Szlak",
+      "Nazwa": "St33",
+      "Pary": [
+        "N-S"
+      ],
+      "Kierunek": "S",
+      "Odcinek": "St33",
+      "KolorPrzycisku": "#C42A22"
+    },
+    {
+      "X": 28,
+      "Y": 21,
+      "Typ": "Szlak",
+      "Nazwa": "St35",
+      "Pary": [
+        "N-S"
+      ],
+      "Kierunek": "S",
+      "Odcinek": "St35",
+      "KolorPrzycisku": "#161616"
+    },
+    {
+      "X": 29,
+      "Y": 21,
+      "Typ": "Napis",
+      "Tekst": "Staroniwa"
+    }
+  ]
+}

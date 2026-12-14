@@ -103,6 +103,7 @@ TYP_SUK = {("semafor", "wjazdowy"): "wjazdowy", ("semafor", "wjazdowyBezKonca"):
 wezly, krawedzie, switches, signals, derailers, bumpers = {}, [], {}, {}, {}, {}
 platforms, labels, crossings, pages, sekcje = [], [], [], [], {}
 track_labels = []                                 # numery torów w miejscu z edytora
+linie, chlebki = [], []                           # linie (ramki okręgów) i chlebki („300k”) z edytora – bez znaczenia ruchowego
 miejsce_bl = {}                                   # blokada gry → (x, y środka strzałki, przesunięcie opisu) z edytora
 strzalki_bl = []                                  # (prefiks obrazu, odcinek obrazu) strzałek blokady liniowej
 przerwy, okna_pip, bez_konca = set(), [], []    # węzły przerw z edytora, okna numeru pociągu (PIP), wjazdowe bez trójkąta końca
@@ -152,6 +153,33 @@ def na_odcinku(p, g, tol=2.5):
     if t < -0.01 or t > 1.01: return False
     return abs((p[0] - x1) * dy - (p[1] - y1) * dx) / l2 ** 0.5 <= tol
 nieprzypisane, przyp_numer, przyp_obwod = [], [], 0
+# odstępy SBL z edytora (element „odstepySbl”) z polami przypiętymi do izolacji gry (mapa: „pola”): tor pod rzędem pól wycięty,
+# w jego miejscu kreski pól (jak kompilacja z UT, ObrKompilacja.Odstepy); po zbudowaniu szlaków – izolacje pól do odstępów szlaku
+POLE_SBL, KROK_KOLUMNY = 40, 42                     # ObrSymbole.PoleSbl, KrokKolumny
+def dl_pola_sbl(e):
+    """Długość pola odstępów SBL [j.] (jak ObrSymbole.DlPolaSbl): rozm[2], bez wpisu – POLE_SBL."""
+    rz = e.get("rozm") or []
+    return rz[2] if len(rz) >= 3 and rz[2] > 0 else POLE_SBL
+wyciete_w = set()                                   # węzły toru wyciętego pod rzędem pól
+pola_sbl_szlak = []                                 # {"el", "obraz", "koniec" (węzeł końca toru po wycięciu), "secs" (po kolei od stacji)}
+def pola_sbl(e, Wp, przy_o):
+    """Pola odstępów SBL elementu (jak ObrSymbole.PolaSbl): [(ax, ay, bx, by, kolumna)] po kolei od stacji, w j. obrazu; kierunek (ux, uy)."""
+    w = e.get("na"); sas = przy_o.get(w, []) if w in Wp else []
+    if not sas: return [], (1, 0)
+    def kier(z):
+        a = Wp[w]; b = Wp[z["b"] if z["a"] == w else z["a"]]
+        return ((b[0] > a[0]) - (b[0] < a[0]), (b[1] > a[1]) - (b[1] < a[1]))
+    k = -1 if e.get("kier", 1) < 0 else 1
+    z = next((z for z in sas if (kier(z)[0] or kier(z)[1]) == k), sas[0]) if len(sas) == 2 else sas[0]
+    kx, ky = kier(z); l = (kx * kx + ky * ky) ** 0.5 or 1; ux, uy = kx / l, ky / l
+    x, y = Wp[w]
+    n = max(0, e.get("pola") or 0); rz = e.get("rozm") or [0, -1]; mk = max(0, rz[0]); cd = -1 if rz[1] < 0 else 1; D = dl_pola_sbl(e)
+    res = [(x + ux * (j * D + 3), y + uy * (j * D + 3), x + ux * ((j + 1) * D - 3), y + uy * ((j + 1) * D - 3), False)
+           for j in range(n - 1, -1, -1)]
+    px, py = (cd, 0) if abs(uy) > 0.5 else (0, cd)
+    res += [(x + ux * 3 + px * KROK_KOLUMNY * c, y + uy * 3 + py * KROK_KOLUMNY * c,
+             x + ux * (D - 3) + px * KROK_KOLUMNY * c, y + uy * (D - 3) + py * KROK_KOLUMNY * c, True) for c in range(1, mk + 1)]
+    return res, (ux, uy)
 przypiecia_gry, nieumieszczone, uzyte_gry = {}, set(), set()
 
 def katalogi_szukania():
@@ -257,6 +285,71 @@ def stacje_gry():
     if not st: raport.append("posterunki obiektów gry: brak zrzutu logiki (zrzut_*.json) ani obiektów serwera – posterunek z mapy, sąsiadów albo główny")
     return st
 STACJE_GRY = stacje_gry()
+
+# blokady liniowe gry (zrzut logiki moda: obiekty LogicalLineBlock, klucz → posterunek) – do przypinania strzałek blokady.
+# Gra nazywa je od semafora wjazdowego: <ID semafora w grze>bl (LC_S2bl, 2457_LW_Abl); bez semafora – od obwodu (t13544kbl,
+# te tylko ręcznie). Pamięć podręczna <zobrazowanie>.blokady_gry.json, od nowa przy nowszym zrzucie.
+_RE_BLK = re.compile(r'"klucz":\s*"((?:[^"\\]|\\.)*)",\s*"posterunek":\s*"((?:[^"\\]|\\.)*)",\s*"klasa":\s*"[^"]*LogicalLineBlock"')
+def blokady_logiki():
+    plik_c = (zob_plik[:-len(".zob.json")] if zob_plik.endswith(".zob.json") else zob_plik) + ".blokady_gry.json"
+    try: cache = json.load(open(plik_c, encoding="utf-8"))
+    except (OSError, ValueError): cache = {}
+    # zrzut_serwer_* (stan serwera) nie ma części logicznej – tylko zrzuty logiki
+    zrz = sorted({z for k in katalogi_szukania() for z in glob.glob(os.path.join(k, "zrzut_*.json"))
+                  if not os.path.basename(z).startswith("zrzut_serwer")}, key=os.path.getmtime, reverse=True)
+    if zrz and (cache.get("zrodlo") != os.path.basename(zrz[0]) or cache.get("czas", 0) < os.path.getmtime(zrz[0])):
+        for z in zrz[:3]:                     # najnowszy z logiką (zrzut bez „logiczne” – następny)
+            try: tekst = open(z, encoding="utf-8").read()
+            except (OSError, UnicodeError): continue
+            bl = {json.loads(f'"{m_.group(1)}"'): json.loads(f'"{m_.group(2)}"') for m_ in _RE_BLK.finditer(tekst)}
+            del tekst
+            if bl:
+                cache = {"opis": "Blokady liniowe gry → posterunek (zrzut logiki moda SimRailMost). Pamięć podręczna zob_do_suk.py – można usunąć.",
+                         "zrodlo": os.path.basename(z), "czas": os.path.getmtime(z), "blokady": dict(sorted(bl.items()))}
+                try: json.dump(cache, open(plik_c, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+                except OSError: pass
+                raport.append(f"blokady liniowe ze zrzutu logiki {os.path.basename(z)}: {len(bl)}")
+                break
+    bl = dict(cache.get("blokady") or {})
+    for k in mapa.get("blokady") or {}: bl.setdefault(k, "")
+    return bl
+BLOKADY_GRY = blokady_logiki()
+_bl_male = {k.lower(): k for k in BLOKADY_GRY}
+_naz_post = {_klucz(n) for n in NAZWY_GRY}
+BLOKADY_POST = sorted(k for k, st in BLOKADY_GRY.items() if _klucz(st) in _naz_post)   # blokady posterunków zobrazowania
+if not BLOKADY_GRY: raport.append("blokady liniowe: brak zrzutu logiki (zrzut_*.json) – strzałki blokady tylko z mapy (przypięte ręcznie)")
+# blokady już przypięte do strzałek (wszystkie obrazy) – druga strzałka nie dostaje tej samej
+_strz_ids = {e["id"] for o_ in zob.get("obrazy", []) for e in o_.get("elementy", []) if e["typ"] == "strzalkaBlokady"}
+uzyte_bl = {v.lower() for mo_ in mapa.get("obrazy", {}).values() for k, v in (mo_.get("elementy") or {}).items() if k in _strz_ids and v and v != BEZ}
+SYG_EL = ("semafor", "tarcza", "powtarzacz", "pk")
+def sygnaly_od_strzalki(o, e):
+    """Sygnalizatory na torze od strzałki blokady w obie strony (bez zwrotnic po drodze): [(odległość, element)].
+    W każdą stronę do pierwszego sygnalizatora innego niż powtarzacz (tarcza To, powtarzacz WY stoją przy strzałce)."""
+    od = {s["id"]: s for s in o["odcinki"]}
+    przy_o = collections.defaultdict(list)
+    for s in o["odcinki"]: przy_o[s["a"]].append(s); przy_o[s["b"]].append(s)
+    zwr = {x.get("na") for x in o["elementy"] if x["typ"] == "zwrotnica"}
+    syg = collections.defaultdict(list)
+    for x in o["elementy"]:
+        if x["typ"] in SYG_EL and x.get("na") in od: syg[x["na"]].append(x)
+    wynik = []
+    for kier0 in (-1, 1):                 # -1 – w stronę węzła a odcinka strzałki
+        s, kier, t0, krok, odw = od.get(e["na"]), kier0, e.get("t", 0.5), 0, set()
+        while s and s["id"] not in odw:
+            odw.add(s["id"])
+            lst = sorted((x for x in syg[s["id"]] if (x.get("t", 0.5) - t0) * kier >= 0), key=lambda x: (x.get("t", 0.5) - t0) * kier)
+            stop = False
+            for x in lst:
+                wynik.append(((krok, abs(x.get("t", 0.5) - t0)), x))
+                if x["typ"] != "powtarzacz": stop = True; break
+            if stop: break
+            w = s["b"] if kier > 0 else s["a"]
+            if w in zwr: break
+            dalej = [z for z in przy_o[w] if z["id"] != s["id"]]
+            if len(dalej) != 1: break
+            s = dalej[0]; kier = 1 if s["a"] == w else -1; t0 = 0.0 if kier > 0 else 1.0; krok += 1
+    return wynik
+przyp_blokady = []
 _pref_st = collections.defaultdict(collections.Counter)
 for _g, _s in STACJE_GRY.items():
     if (_m := _RE_PREF.match(_g)): _pref_st[_m.group(1)][_s] += 1
@@ -334,6 +427,35 @@ for oi, o in enumerate(zob.get("obrazy", [])):
             nieprzypisane.append(f"{on}: {e['typ']} „{nr or '(bez numeru)'}” (id {e['id']})" +
                                  (f" – numer niejednoznaczny: {sorted(kand)}" if kand else " – brak obiektu gry o tym numerze"))
             st_el[e["id"]] = {"gra": None, "stan": "niejednoznaczny" if kand else "brak", "kandydaci": sorted(kand)}
+    # strzałki blokady bez ID gry → blokada gry od semafora przy strzałce: <ID semafora w grze>bl (najbliższy sygnalizator
+    # inny niż powtarzacz, potem powtarzacze); blokada musi być w zrzucie logiki i nie może mieć już innej strzałki
+    for e in o["elementy"]:
+        if e["typ"] != "strzalkaBlokady" or m["elementy"].get(e["id"]) or e["id"] in bez_el: continue
+        kand_syg = sorted(sygnaly_od_strzalki(o, e) if e.get("na") else [], key=lambda x: (x[1]["typ"] == "powtarzacz", x[0]))
+        g = None
+        for _, x in kand_syg:
+            gs = m["elementy"].get(x["id"])
+            if gs and gs != BEZ and (k := _bl_male.get((gs + "bl").lower())) and k.lower() not in uzyte_bl: g = k; break
+        if not g:
+            # semafor jeszcze bez ID gry (zobrazowanie przed przypinaniem): po nazwie – jedyna blokada posterunku „…_<nazwa>bl”
+            for _, x in kand_syg:
+                gs = opis_el(x)
+                kk = [k for k in BLOKADY_POST if gs and k.lower().endswith("_" + gs.lower() + "bl") and k.lower() not in uzyte_bl]
+                if len(kk) == 1: g = kk[0]; break
+        nr = opis_el(e)
+        if g:
+            m["elementy"][e["id"]] = g; uzyte_bl.add(g.lower())
+            st_el[e["id"]] = {"gra": g, "stan": "semafor"}
+            przyp_blokady.append(f"{on}: strzałka blokady {nr or e['id']} → {g} (sygnalizator {opis_el(x) or x['id']})")
+        else:
+            wolne = [k for k in BLOKADY_POST if k.lower() not in uzyte_bl]
+            zajete = [k for _, x in kand_syg if (gs := m["elementy"].get(x["id"])) and gs != BEZ and (k := _bl_male.get((gs + "bl").lower()))]
+            nieprzypisane.append(f"{on}: strzałka blokady „{nr or '(bez nazwy)'}” (id {e['id']}) – " +
+                                 ((f"blokady od semaforów przy strzałce mają już inne strzałki: {', '.join(zajete)}" if zajete else
+                                   "brak blokady gry od semafora przy strzałce (semafor bez ID gry i bez nazwy?)")
+                                  + (f", wolne blokady posterunku: {', '.join(wolne)}" if wolne else "")
+                                  if BLOKADY_GRY else "brak zrzutu logiki z blokadami – przypnij ręcznie"))
+            st_el[e["id"]] = {"gra": None, "stan": "brak", "kandydaci": wolne}
     # odcinki bez obwodu → 1) leży na odcinku z gry (podział, przerysowanie w tym samym miejscu)
     Wp = {w["id"]: w["p"] for w in o["wezly"]}
     for s in o["odcinki"]:
@@ -529,6 +651,16 @@ for oi, o in enumerate(zob.get("obrazy", [])):
                   "anchor": "nastawnia" if e.get("styl") == "nastawnia" else "middle" if tekst.startswith("„") else "start"}
             if e.get("wys"): lb["size"] = e["wys"]          # wysokość liter / skala ikony nastawni z edytora (domyślnie 10)
             labels.append(lb)
+        elif t == "linia" and e.get("p") and e.get("pkt"):
+            pts = [list(P([e["p"][0] + q[0], e["p"][1] + q[1]])) for q in e["pkt"] if len(q) == 2]
+            if len(pts) >= 2: linie.append({"pts": pts, **({} if e.get("styl") == "ciagla" else {"dashed": True})})
+        elif t == "chlebek" and e.get("p"):
+            x, y = P(e["p"]); kr = -1 if e.get("kier", 1) < 0 else 1
+            ch = {"x": x, "y": y, "dir": kr}
+            if tekst:
+                dd = next((d.get("d") for d in e.get("opisy", []) if d.get("tekst")), None) or [0, -12 if kr < 0 else 12]
+                ch.update({"text": tekst, "tx": round(x + dd[0], 1), "ty": round(y + dd[1], 1)})
+            chlebki.append(ch)
         elif t == "powtorzenieStanu":
             g = m["elementy"].get(e["id"])
             if not g or g == "-": continue
@@ -564,6 +696,60 @@ for oi, o in enumerate(zob.get("obrazy", [])):
                     for k2 in krawedzie:
                         if k2["sec"] == k["sec"]: k2["track"] = tekst
                     break
+    # odstępy SBL z przypiętymi polami: tor pod rzędem pól (od końca toru do wnętrza) wycięty, kreski pól z izolacjami
+    for e in o["elementy"]:
+        if e["typ"] != "odstepySbl": continue
+        pl = [x or "" for x in (m0.get("pola") or {}).get(e["id"], [])]
+        if not any(g and g != BEZ for g in pl): continue
+        pola, (ux, uy) = pola_sbl(e, Wp, przy_o)
+        if len(przy_o.get(e.get("na"), [])) != 1:
+            raport.append(f"{on}: odstępy SBL {e['id']} w środku toru (szlak wewnętrzny) – pola pominięte, przypnij tor szlaku"); continue
+        nw0 = pref + e["na"]; n_rz = sum(1 for q in pola if not q[4])
+        E = (wezly[nw0]["x"], wezly[nw0]["y"]); I = P((Wp[e["na"]][0] + ux * n_rz * dl_pola_sbl(e), Wp[e["na"]][1] + uy * n_rz * dl_pola_sbl(e)))
+        dx, dy = I[0] - E[0], I[1] - E[1]; L = (dx * dx + dy * dy) ** 0.5 or 1
+        def wzdluz(n): return ((wezly[n]["x"] - E[0]) * dx + (wezly[n]["y"] - E[1]) * dy) / L
+        adj = collections.defaultdict(list)
+        for i, k in enumerate(krawedzie):
+            if not k.get("_usun") and k["a"].startswith(pref): adj[k["a"]].append(i); adj[k["b"]].append(i)
+        cur, koniec, usuniete = nw0, None, []
+        while koniec is None:
+            kr = [i for i in adj[cur] if not krawedzie[i].get("_usun")]
+            if len(kr) != 1: koniec = cur; break
+            k = krawedzie[kr[0]]; nxt = k["b"] if k["a"] == cur else k["a"]
+            if wzdluz(nxt) <= L + 0.5:
+                k["_usun"] = True; usuniete.append(k); cur = nxt
+                if wzdluz(nxt) >= L - 0.5: koniec = nxt
+                continue
+            # krawędź przez granicę rzędu – skrócona do niej (nowy węzeł)
+            nid = f"{pref}sbl{e['id']}"
+            wezly[nid] = {"x": round(I[0], 1), "y": round(I[1], 1), "kind": "", "ref": "", "post": wezly[nxt].get("post")}
+            wyciete_w.add(cur)
+            if k["a"] == cur: k["a"] = nid; k["pts"][0] = [wezly[nid]["x"], wezly[nid]["y"]]
+            else: k["b"] = nid; k["pts"][-1] = [wezly[nid]["x"], wezly[nid]["y"]]
+            q0, q1 = k["pts"][0], k["pts"][-1]
+            k["len"] = round(max(5.0, ((q1[0] - q0[0]) ** 2 + (q1[1] - q0[1]) ** 2) ** 0.5 / 2), 1)
+            koniec = nid
+        wyc = {k["a"] for k in usuniete} | {k["b"] for k in usuniete}
+        wyciete_w |= wyc - {koniec}
+        for nm_, sg in signals.items():
+            if sg["node"] in wyc and sg["node"] != koniec: raport.append(f"{on}: sygnalizator {nm_} pod polami odstępów SBL – przesuń go poza rząd pól")
+        segi = collections.Counter(k["_seg"] for k in usuniete)
+        for sid in segi:
+            if sum(1 for k in krawedzie if k["_seg"] == sid and not k.get("_usun")) == 0 and not m["odcinki"].get(sid):
+                st_odc[sid] = {"gra": None, "stan": "pola"}
+        secs = []
+        for i, (ax, ay, bx, by, kol) in enumerate(pola):
+            g = pl[i] if i < len(pl) else ""
+            if not g or g == BEZ: secs.append(None); continue
+            obw = obwod_gry(g); sec = sec_id(obw, PE(e["id"])); mapa_suk.setdefault(obw, sec); uzyte_gry.add(g)
+            a_, b_ = f"{pref}sbl{e['id']}_{i}a", f"{pref}sbl{e['id']}_{i}b"
+            for nid, q in ((a_, P((ax, ay))), (b_, P((bx, by)))): wezly[nid] = {"x": q[0], "y": q[1], "kind": "", "ref": "", "post": PE(e["id"])}
+            pa_, pb_ = [wezly[a_]["x"], wezly[a_]["y"]], [wezly[b_]["x"], wezly[b_]["y"]]
+            krawedzie.append({"a": a_, "b": b_, "pts": [pa_, pb_], "sec": sec, "len": round(max(5.0, ((pb_[0] - pa_[0]) ** 2 + (pb_[1] - pa_[1]) ** 2) ** 0.5 / 2), 1),
+                              "track": "", "line": "", "id": f"e{len(krawedzie)}", "_seg": None, "_pole": True, "_kier": (pb_[0] - pa_[0], pb_[1] - pa_[1])})
+            secs.append(sec)
+        pola_sbl_szlak.append({"el": e["id"], "obraz": on, "koniec": koniec, "secs": secs})
+        raport.append(f"{on}: odstępy SBL {e['id']} – {sum(1 for x in secs if x)} z {len(pola)} pól z izolacją gry, tor pod rzędem pól wycięty")
     szer = max([w["p"][0] for w in o["wezly"]] + [o.get("szer", 1920)]) * SKALA_X
     posty_strony = [k for k, _ in POSTY if k == POST_O or k in {PO(s["id"]) for s in o["odcinki"]} | {PE(x) for x in post_el}]
     # wycinki obrazu (jak w EbiScreen, edytor zobrazowania – zakładka Obraz): kilka zakładek pulpitu z jednego rysunku,
@@ -609,6 +795,14 @@ if TYLKO_PRZYP:
     sys.exit(0)
 
 # ------------------------------------------------ orientacja torów A→B (jak w pulpit_do_suk.py: strony węzła, naprawa iglic)
+if wyciete_w or any(k.get("_usun") for k in krawedzie):
+    _nowe = {}
+    krawedzie[:] = [k for k in krawedzie if not k.get("_usun")]
+    for i, k in enumerate(krawedzie): _nowe[k["id"]] = f"e{i}"; k["id"] = f"e{i}"
+    kraw_inne = {_nowe[x] for x in kraw_inne if x in _nowe}
+    _uzyte_w = {k["a"] for k in krawedzie} | {k["b"] for k in krawedzie}
+    _zajete = {x["node"] for x in list(signals.values()) + list(derailers.values())} | set(bumpers)
+    for n in wyciete_w - _uzyte_w - _zajete: wezly.pop(n, None)
 przy = collections.defaultdict(list)
 for i, e in enumerate(krawedzie): przy[e["a"]].append(i); przy[e["b"]].append(i)
 def stycz(i, n):
@@ -792,13 +986,22 @@ nazwa_bl = {bl.lower(): opis for _, _, bl, opis in strzalki_bl if bl and opis}  
 for pref_, seg, bl_gry, _ in strzalki_bl:
     ks = [i for i, e in enumerate(krawedzie) if e.get("_seg") == seg and e["a"].startswith(pref_)]
     if not ks: continue
+    kand_s = []                                   # (sygnalizator, krawędź od strony strzałki, odległość w krawędziach)
     for start in (krawedzie[ks[0]]["a"], krawedzie[ks[0]]["b"]):
         n, i, odw = start, ks[0], {ks[0]}
-        while n not in syg_wezla and wezly[n]["kind"] != "switch":
+        while wezly[n]["kind"] != "switch":
+            # tarcza ostrzegawcza / powtarzacz przy strzałce (Łazy Łc: WY przy S2, ToS7 przy S7) – idź dalej do semafora
+            if n in syg_wezla:
+                kand_s.append((syg_wezla[n], i, len(odw)))
+                if signals[syg_wezla[n]]["type"] not in ("to", "sp"): break
             dalej = [j for j in przy[n] if j != i and j not in odw]
-            if len(dalej) != 1: n = None; break
+            if len(dalej) != 1: break
             i = dalej[0]; odw.add(i); e = krawedzie[i]; n = e["b"] if e["a"] == n else e["a"]
-        if n in syg_wezla: z_strzalek.setdefault(syg_wezla[n], (bl_gry, i))   # i – krawędź od strony strzałki
+    # jedna strzałka – jeden szlak: najbliższy sygnalizator inny niż To / powtarzacz (semafor wjazdowy, PK blokady bez
+    # semafora – 224ŁA), bez niego – najbliższy w ogóle
+    if kand_s:
+        m, i, _ = min(kand_s, key=lambda x: (signals[x[0]]["type"] in ("to", "sp"), x[2]))
+        z_strzalek.setdefault(m, (bl_gry, i))
 def powtorka(nm):
     """Ten sam obiekt gry drugi raz na rysunku (inny obraz) – „~n” bez własnego ID gry. Inny obiekt o tej samej nazwie
     w posterunku (Gałkówek: A Andrzejowa = GA:A, A Gałkówka = GA:A~2) ma własne ID gry i nie jest powtórką."""
@@ -843,7 +1046,7 @@ for nm, s in signals.items():
             kx = 1 if wezly[n]["x"] >= wezly[n0]["x"] else -1
             kand = [(abs(w["x"] - wezly[n]["x"]), m) for m, w in wezly.items()
                     if m != n and len(przy.get(m, ())) == 1 and abs(w["y"] - wezly[n]["y"]) <= 1
-                    and 0 < (w["x"] - wezly[n]["x"]) * kx <= 120 and not krawedzie[przy[m][0]].get("szlak") and przy[m][0] not in odw]
+                    and 0 < (w["x"] - wezly[n]["x"]) * kx <= 120 and not krawedzie[przy[m][0]].get("szlak") and not krawedzie[przy[m][0]].get("_pole") and przy[m][0] not in odw]
             if not kand: break
             m = min(kand)[1]; dalsza = krawedzie[przy[m][0]]
             for j in lan:          # kikut bez obwodu gry przed przerwą należy do pierwszego odstępu za nią
@@ -923,7 +1126,7 @@ for nm, s in signals.items():
 # (zajętość szlaku, okno numeru pociągu PIP); najbliższa końcowi toru = pierwszy odstęp za nim
 kreski = collections.defaultdict(list)
 for e in krawedzie:
-    if len(przy[e["a"]]) != 1 or len(przy[e["b"]]) != 1 or e.get("szlak"): continue
+    if len(przy[e["a"]]) != 1 or len(przy[e["b"]]) != 1 or e.get("szlak") or e.get("_pole"): continue
     sx, sy = (e["pts"][0][0] + e["pts"][-1][0]) / 2, (e["pts"][0][1] + e["pts"][-1][1]) / 2
     odl = [((wezly[b["far"]]["x"] - sx) ** 2 + (wezly[b["far"]]["y"] - sy) ** 2, bid) for bid, b in blocks.items() if b["far"]]
     if odl and min(odl)[0] <= 200 ** 2: kreski[min(odl)[1]].append((min(odl)[0], e["sec"]))
@@ -932,6 +1135,18 @@ for bid, kk in kreski.items():
     b = blocks[bid]; w_lewo_b = wezly[b["far"]]["x"] < wezly[b["ends"][0]["boundary"]]["x"]    # geometria, nie defDir (jednokier. „wj”)
     b["secsWE"] = (dalej[::-1] + b["secsWE"]) if w_lewo_b else (b["secsWE"] + dalej)
     raport.append(f"szlak {bid}: dalsze odstępy z kresek pulpitu gry {dalej}")
+# pola odstępów SBL z edytora: szlak z końcem w miejscu wycięcia (albo najbliższym, do 200 j.), izolacje pól po kolei od stacji
+for ps in pola_sbl_szlak:
+    kn = ps["koniec"]
+    bid = next((b_ for b_, b in blocks.items() if b.get("far") == kn), None)
+    if not bid and kn in wezly:
+        odl = [((wezly[b["far"]]["x"] - wezly[kn]["x"]) ** 2 + (wezly[b["far"]]["y"] - wezly[kn]["y"]) ** 2, b_) for b_, b in blocks.items() if b.get("far")]
+        if odl and min(odl)[0] <= 200 ** 2: bid = min(odl)[1]
+    if not bid: raport.append(f"{ps['obraz']}: odstępy SBL {ps['el']} – nie ma szlaku przy końcu toru (strzałka blokady / semafor wjazdowy?), pola tylko narysowane"); continue
+    b = blocks[bid]; w_lewo_b = wezly[b["far"]]["x"] < wezly[b["ends"][0]["boundary"]]["x"]
+    dalej = [s_ for s_ in dict.fromkeys(x for x in ps["secs"] if x) if s_ not in b["secsWE"]]
+    b["secsWE"] = (dalej[::-1] + b["secsWE"]) if w_lewo_b else (b["secsWE"] + dalej)
+    raport.append(f"szlak {bid}: odstępy z pól SBL edytora {dalej}")
 
 # granice odstępów SBL na szlaku: przerwa w torze tam, gdzie zmienia się obwód (jak w EBI gry), także bez przerw z edytora.
 # Na stacji przerwy nadal tylko z edytora (uwaga właściciela 2026-11-21: odstępy szlaku do Rokicin i Gałkówka zlewały się w jeden).
@@ -1028,6 +1243,8 @@ wynik = {"name": f"{' + '.join(n for _, n in POSTY)} (zobrazowanie z SimRail –
          # jak na obrazie z edytora: przerwy w torze tylko w tych węzłach (i pod sygnalizatorami), okna PIP, wjazdowe bez trójkąta końca
          "gaps": sorted(przerwy & set(wezly)), "trainFields": train_fields, "noEndMark": bez_konca, "trackLabels": track_labels}
 if powtorzenia: wynik["repeaters"] = powtorzenia
+if linie: wynik["lines"] = linie
+if chlebki: wynik["domes"] = chlebki
 if bs_sekcja: wynik["blokadaStacyjna"] = bs_sekcja
 # tor bez obwodu w grze – linia przerywana tylko przy mapie z pulpitu gry (MAPA_Z_EDYTORA, wyżej); obraz dołączony – jego źródło
 for e in krawedzie:
@@ -1042,13 +1259,17 @@ elif POSTERUNKI_REJ: posterunki = POSTERUNKI_REJ      # rejestr posterunków ma 
 elif os.path.exists(plik_m):
     try: posterunki = json.load(open(plik_m, encoding="utf-8")).get("posterunki") or posterunki
     except (OSError, ValueError): pass
-json.dump({"opis": f"Mapa ID gry → SUK z zobrazowania {os.path.basename(zob_plik)}.", "posterunki": posterunki,
+# pulpit gry, na który pulpit SUK jest nakładką (edytor, zakładka Gra): „komputer” (EBI) albo „domino”
+PULPIT_GRY = "domino" if str(mapa.get("pulpitGry") or "").lower() == "domino" else "komputer"
+json.dump({"opis": f"Mapa ID gry → SUK z zobrazowania {os.path.basename(zob_plik)}.", "posterunki": posterunki, "pulpit": PULPIT_GRY,
            "mapa": dict(sorted(mapa_suk.items())), **({"dodatkowe": dict(sorted(mapa_dod.items()))} if mapa_dod else {})},
           open(plik_m, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
-print(f"{NAZWA}: obrazów {len(pages)}, węzłów {len(wezly)}, torów {len(krawedzie)}, zwrotnic {len(switches)}, sygnalizatorów {len(signals)}, "
+print(f"{NAZWA} (nakładka na pulpit {'Domino' if PULPIT_GRY == 'domino' else 'komputerowy'}): obrazów {len(pages)}, węzłów {len(wezly)}, torów {len(krawedzie)}, zwrotnic {len(switches)}, sygnalizatorów {len(signals)}, "
       f"szlaków {len(blocks)}, mapa {len(mapa_suk)} ID gry (+{sum(map(len, mapa_dod.values()))} dalszych wystąpień) → {plik_m}")
 raport.append(f"przypisane po numerze: {len(przyp_numer)}, obwód z położenia/sąsiadów: {przyp_obwod}, nieprzypisane: {len(nieprzypisane)}")
 for r in przyp_numer: raport.append("  po numerze: " + r)
+raport.append(f"strzałki blokady przypięte od semafora: {len(przyp_blokady)}")
+for r in przyp_blokady: raport.append("  " + r)
 plik_n = re.sub(r"\.json$", "", wyj) + ".nieprzypisane.txt"
 open(plik_n, "w", encoding="utf-8").write(
     "Elementy zobrazowania bez obiektu gry (nie będą sterowane/pokazywane z SimRail):\n" + "".join(f"{x}\n" for x in nieprzypisane))

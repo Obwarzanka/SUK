@@ -52,7 +52,7 @@ public static class ObrSzlak
         {
             var se = o.Elementy.FirstOrDefault(x => x.Typ == ObrSymbole.Semafor && o.Przypiecia.Any(p => p.El == x.Id && p.Ut == d.Id));
             if (se == null || pz is not var (x0, y0, ux, uy) || ObrSymbole.Pozycja(o, se) is not var (sx, sy, _, _)) return double.MaxValue;
-            return Dist(new XY(sx, sy), new XY(x0 + ux * np * ObrSymbole.PoleSbl, y0 + uy * np * ObrSymbole.PoleSbl));
+            return Dist(new XY(sx, sy), new XY(x0 + ux * np * ObrSymbole.DlPolaSbl(el), y0 + uy * np * ObrSymbole.DlPolaSbl(el)));
         }
         var wjk = konce.Where(x => x.D.Track == track || posty.Contains(ut.Tracks.FirstOrDefault(t => t.Id == x.D.Track)?.Post ?? ""))
             .OrderBy(x => Odl(x.D)).ThenBy(x => x.D.Track == track ? 0 : 1).ThenBy(x => posty.Contains(ut.Tracks.FirstOrDefault(t => t.Id == x.D.Track)?.Post ?? "") ? 0 : 1)

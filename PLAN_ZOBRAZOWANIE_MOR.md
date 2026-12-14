@@ -1,0 +1,158 @@
+# Nowe rodzaje zobrazowania – najpierw MOR (Kombud)
+
+Stan: **propozycja, 2026-12-14. Kod nieruszany.** Właściciel: „przygotuj plan dla SUK dla nowych rodzajów zobrazowań (`Zrodla/KOMPUTERY.pdf`), najpierw MOR 1, 2, 3”. **Decyzja właściciela 2026-12-14: MOR-1, MOR-2zs i MOR-3 to trzy osobne wyglądy.** Pytania – § 7.
+
+## 0. Propozycja w skrócie
+
+1. **Wyglądy MOR działają w tym samym pulpicie, nie w nowym programie.** Znaczenie barw na zrzutach zgadza się z Ie-104, a stany (utwierdzenie, ochrona boczna, zajętość, blokada) SUK już liczy. Inne są kształty, rozmieszczenie, pasek, okna i sposób wydawania poleceń. Osobna gałąź, jak przy JZH-111, powieliłaby 1600 wierszy `PanelView` i całą obsługę SimRail.
+2. **Trzy osobne wyglądy: MOR-1, MOR-2zs, MOR-3** (decyzja właściciela). Każdy ma własne symbole, obudowę ekranu, stację próbną i zatwierdzenie. Kod, który okaże się taki sam, jest wspólny, ale zmiana jednego wyglądu nie może zmienić pozostałych.
+3. **Wybór wyglądu zapisuje się w pliku zobrazowania** (`*.zob.json`), domyślnie dzisiejszy EbiScreen. Istniejące stacje nie zmieniają się o piksel.
+4. **Stacja wzorcowa: Będzin** – jest na dwóch zrzutach MOR i jest już w SUK (nakładka na Domino w SimRail; pliku Będzina nie ma w `projekty_ut`, leży przy stacjach gry – `ROZWOJ.md`, 2026-12-07). Obraz MOR rysuje właściciel w edytorze; program go nie generuje.
+5. Następne w kolejce: Thales L90 5 / Command 900 (§ 6). Po etapie M1 to kolejny zestaw symboli, nie kolejna przebudowa.
+
+## 1. Źródła i ich pewność
+
+| Źródło | Co daje | Pewność |
+|---|---|---|
+| `Zrodla/KOMPUTERY.pdf` str. 8, 9, 13 pliku (podręcznik str. 127, 128, 132) | Będzin × 2, Sosnowiec Główny – zrzuty 1920 px z symulatora MOR | obejrzane, zmierzone |
+| Ten sam podręcznik, str. 136–142 | role MOR-1 / 2zs / 3, funkcje MOR-2zs | przeczytane |
+| Zdjęcie Wieliczki, 2012 (fot. Paweł Okrzesik, od właściciela) | prawdziwy MOR: pasek, komunikaty, przycisk „Ośw” | obejrzane |
+| **SPE** – Symulator Pulpitów Elektronicznych do Train Driver 2 (Dawid Muszyński), wersja 0.3.8986; program u właściciela, zrzut `zrzuty/wzory/MOR_SPE_Blaszki.webp` | pulpit typu MOR-1 działający na żywo: symbole, menu, polecenia, komunikaty | zrzut obejrzany, budowa, barwy stanów i polecenia odczytane z programu → `Zrodla/SPE_notatki.md`; działania sam nie klikałem |
+| [Instrukcja SPE](https://wiki.td2.info.pl/index.php?title=Instrukcja_SPE) (wiki TD2) | obsługa krok po kroku, menu, blokady, licznik | przeczytana |
+| Ie-104 (2025), Ie-20 | znaczenie barw, polecenia, wskaźnik kontroli kolorów | w `Zrodla/` |
+| [Krzysztoszek, Nowakowski, „MOR-3 computer based interlocking system”](https://logistyka.net.pl/wp-content/uploads/2013/01/30161.pdf) | funkcje MOR-3: zwolnienia, rejestracja (ok. 2 tygodnie), diagnostyka, współpraca z pulpitem MOR-1 lub MOR-2zs | przeczytane |
+| [Inżynier Budownictwa, 2014](https://inzynierbudownictwa.pl/nowoczesne-systemy-sterowania-ruchem-kolejowym/) | MOR-3: 2 z 2, obsługa miejscowa lub zdalna | przeczytane |
+| [Kolejowy Portal, „Zobrazowania w systemach MOR do poprawy”](https://kolejowyportal.pl/zobrazowania-w-systemach-mor-do-poprawy-jest-decyzja-pkp-plk/) | PKP PLK zakwestionowały w MOR **zielone odstępy blokady** (wolny odstęp przy ustawionym kierunku) | **tylko ze streszczenia wyszukiwarki** – strona zwraca błąd 500 |
+
+SPE to program hobbystyczny, nie dokument Kombudu: jest wzorem wyglądu i obsługi, a o zależnościach decydują Ie-20, Ie-104 i właściciel. Bierzemy z niego wiedzę, jak pulpit wygląda i działa. **Nie kopiujemy jego kodu, grafik ani plików stacji.**
+
+Instrukcji Kombudu nie znaleziono. Nie otworzyły się m.in. artykuły Szczygielskiego (MOR-1) i Czubaka (MOR-3 a ZSB 2000) oraz karty MOR w katalogkolejowy.pl.
+
+## 2. Trzy wyglądy
+
+| Wygląd | W rzeczywistości | W SUK | Wzór obrazu |
+|---|---|---|---|
+| **MOR-1** | komputerowy pulpit; pod nim urządzenia przekaźnikowe albo MOR-3 | nakładka na Domino w SimRail albo komputer zależności SUK | **jest**: SPE, podręcznik, Wieliczka |
+| **MOR-2zs** | zdalne sterowanie odcinkiem, jeden obszar obsługi na stację | wiele stacji, przejmowanie obszarów, numery pociągów, podgląd planowanej drogi | **brak** |
+| **MOR-3** | komputerowe urządzenia zależnościowe | komputer zależności SUK | **brak osobnego** – patrz niżej |
+
+**Nowe ustalenie (SPE, 2026-12-14):** SPE pokazuje **jeden pulpit MOR-1 nad trzema systemami zależności**: MOR-3 (komputerowy), MOR-3E (komputerowy dla stacji mało obciążonych) i E (przekaźnikowy z nakładką). Zgadza się to z podręcznikiem i artykułem o MOR-3. Rysowanie obrazu jest wspólne. Różnią się: wskaźnik `StZal` (nie ma go w E), dostępne polecenia i przebiegi (MOR-3E nie ma manewrowych ani `SZ`; `NSZ` tylko w MOR-3) oraz odróżnianie rozprucia od braku kontroli. Tabela: `Zrodla/SPE_notatki.md` § 2.
+
+Wszystkie zrzuty „MOR” z podręcznika i Wieliczka mają ten sam wygląd co SPE i mają `StZal`, więc według SPE pod spodem jest MOR-3 albo MOR-3E (wniosek, nie podpis źródła).
+
+Decyzja o trzech osobnych wyglądach na razie obowiązuje, ale zapadła przed tym ustaleniem. Do potwierdzenia – § 7 pyt. 1.
+
+Zależności są wspólne. Logika typu E pod MOR-1 to osobny temat, poza tym planem.
+
+## 3. Wzór MOR – odczyt ze zrzutów
+
+Odczyt ze zrzutów podręcznika, zdjęcia Wieliczki i SPE – to wygląd MOR-1 (§ 2).
+
+Wymiary w pikselach zrzutu 1920 px (1 px = 1 j. obrazu SUK).
+
+### 3.1. Obraz
+
+| Element | MOR | SUK dziś (EbiScreen) |
+|---|---|---|
+| Siatka | znakowa, 8 × 16; rzędy torów co 48 lub 64 | siatka 8 – pasuje bez zmian |
+| Tor | ok. 3 px, szary 128/128/128 | 5,4 j. |
+| Skosy | 1 : 2 stromo (8 na 16), także 45°, równo ucięte | strome, fazki 45° i stopki |
+| Tor bez kontroli niezajętości | cienka biała linia przerywana | linia przerywana grubości toru |
+| Semafor z sygnałem manewrowym | grot i trójkąt złączone, ok. 14 × 15 | te same części, większe |
+| Semafor wjazdowy | sam trójkąt; jako koniec wyjazdu czerwony cały | trójkąt i osobny mały trójkąt końca |
+| Prostokąt zamiast trójkąta (K2, E4, H7, H13) | sygnalizator, na którym przebiegi się kończą; z grotem zaczyna też manewrowe, nie ma `SZ`. Działa jak **tarcza zaporowa** – § 7 pyt. 2 | brak |
+| Przejazd stacyjny (kat. A) | linia z „Y”, nad nią kilometr i `LX1`; **otwarty różowy**, w ruchu miga, zamknięty szary; klik w koniec – menu `Zamknij` | różowa linia z Y/T i kilometrem |
+| Przejazd SSP | szary symbol przerywany, `ssp126` i kilometr | wg Ie-104 |
+| Koniec przebiegu manewrowego | „chlebek” z nazwą `2k`, `9k`; czerwony, gdy jest końcem | PK – mały trójkąt; chlebek tylko jako rysunek |
+| Wykolejnica | pionowa kreska w przerwie toru, w ochronie żółta | prostokąt w poprzek toru |
+| Zwrotnica w ochronie bocznej | krótki żółty odcinek | jest |
+| Numery zwrotnic | jasnoszare, `12ab` / `cd`, bez „+” | z „+” |
+| Opisy odcinków | stale widoczne: `JT1`, `JTA2`, `it3037` | na żądanie |
+| Strzałka blokady | **nad torem**; żółta – kierunek, szara dwustronna – brak, czerwona przy zajętym szlaku (Wieliczka) | w osi toru |
+| Lampka nad strzałką | blokada samoczynna: zielona – szlak wolny i można zwolnić lub zmienić kierunek, czerwona – szlak niewolny; półsamoczynna: zielona – pociąg wjechał w całości | zielona kreska |
+| Czcionka | znakowa 8 × 16 z polskimi literami (SPE używa Fixedsys Excelsior; licencję trzeba sprawdzić przed dołączeniem do SUK) | Consolas |
+
+Barwy stanów są te same co w Ie-104: zielony – przebieg pociągowy, żółty – manewrowy i droga ochronna, czerwony – zajętość oraz początek / koniec przebiegu, ciemnoczerwony – sygnalizator w ochronie. Pełne tabele stanów, także migania: `Zrodla/SPE_notatki.md` § 3; przed M2 porównać je wiersz po wierszu z Ie-104. Odstępy SBL rysujemy **szare**, jak na zrzutach i w Ie-104; zielone (§ 1) tylko na życzenie właściciela.
+
+### 3.2. Ekran
+
+- **Pasek** szary 191/191/191, od lewej:
+  - `01` – znaczenie nieznane, potem `Menu`;
+  - `Sem`, `Tm`, `Zwr`, `Odc` – **pokazują i chowają opisy** semaforów, tarcz, zwrotnic i odcinków;
+  - `Komunikaty` / `Alarmy` – zmieniają zawartość dolnego okna;
+  - dalej przyciski obrazów (np. `Bs i Pr`);
+  - po prawej `Exit` oraz godzina z datą.
+- **Wskaźniki na obrazie**, osobne dla każdej stacji:
+  - obracająca się kreska przy nazwie – wskaźnik życia;
+  - niebieskie pole z żółtymi cyframi – **licznik poleceń specjalnych**;
+  - `A` / `V` – **napięcie nastawcze**: `V` zielone – załączone, `A` ciemnoczerwone – przestawia się zwrotnica, `A max` – osiągnięta granica zwrotnic naraz;
+  - `StZal` – wskaźnik komputera zależności, tylko MOR-3 i MOR-3E; w SPE stale szary, z menu `Stój` dla wszystkich sygnalizatorów stacji;
+  - wzorzec RGB i ikona nastawni; w Wieliczce także `Ośw`.
+- Na jednym obrazie może być kilka stacji (Blaszki i Prawylas).
+- **Komunikaty:** tło 190/191/209; czas bordowy, `INFO` zielone, `POL` turkusowe, obiekt fioletowy, treść czarna.
+- **Alarmy:** tło granatowe 0/0/101, alarm niepotwierdzony – wiersz czerwony z żółtym (podręcznik) albo białym (SPE) tekstem, po potwierdzeniu czerwony tekst na granacie; potwierdzenie dwukrotnym kliknięciem; w tytule „Liczba alarmów: 2 w tym niepotwierdzonych: 2”.
+
+### 3.3. Polecenia (wg SPE)
+
+**Przebieg** – dwa sposoby:
+1. Lewy przycisk na początku (sygnalizator, tor albo strzałka blokady): fioletowa ramka i małe menu. Zamiast wybierać z menu, klika się koniec – pojawia się menu przebiegu `Pociąg` / `Manewr` (i `oKOOP`).
+2. Prawym przyciskiem przeciąga się z początku na koniec; menu to samo.
+
+Planowaną drogę pokazują turkusowe linie przerywane wzdłuż torów.
+
+**Menu obiektu** – kolumna przycisków; niedostępne są wyszarzone, specjalne czerwone, wymagające potwierdzenia fioletowe:
+
+| Obiekt | Polecenia |
+|---|---|
+| Sygnalizator | `Stój`, `Stop`, `oStop`, `ZCZ`, `oZCZ`, `SZ`, `NSZ`, `ZD` |
+| Zwrotnica | `Plus`, `Minus`, `Stop`, `oStop`, `Zmk`, `oZmk`, `KSR`, `PlusBZ`, `MinBZ`, `ZeroLO` |
+| Tor | `Zmk`, `oZmk`, `ZeroLO` |
+| Blokada Eap94 | `Wbl`, `oWbl`, `Poz`, `Ko`, `dPo`, `dKo` |
+| Blokada Eac | `Wbl`, `oWbl`, `Pzk`, `Zwbl`, `Stop`, `AZK` |
+| Blokada typu C | `Po`, `Ko`, `Poz`, `dPo`, `dKo` |
+
+- Polecenie specjalne ma osobne okno potwierdzenia i zwiększa licznik.
+- W czasie wskazywania celu dla `SZ` tło obrazu zmienia się z czarnego na ciemnoszare.
+- Przy `SZ` program prosi o wskazanie **sygnalizatora docelowego** i wypisuje przeszkody na drodze (zajęty odcinek, brak kontroli zwrotnicy, brak ochrony bocznej). To „planowana droga na sygnał zastępczy” z podręcznika.
+- Komunikaty: „Wysłano polecenie”, „zostało przyjęte”, „Polecenie odrzucone – SS / StZal: negatywny wynik pre-testu polecenia”.
+
+Pełna lista z rodzajem każdego polecenia: `Zrodla/SPE_notatki.md` § 5. W kodzie SUK nie ma skrótów `oKOOP`, `KSUK`, `OsMan`, `oOsMan`, `AZP`, `AZN`, `Zero`, `ZerS`, `PZZ`, `dZK`, `AWbl`, `AZWbl`, `dPoz`; przed M2 sprawdzić je z Ie-104.
+
+## 4. Zmiany w programie
+
+1. **`StylPulpitu`** (nowy, obok `PulpitSymbole`): barwy opisów, grubość toru, czcionka, rysowanie symboli, miejsce strzałki blokady i opisów. Implementacje: `StylEbiScreen` (dzisiejszy kod przeniesiony bez zmian) oraz `StylMor1`, `StylMor2zs`, `StylMor3`; części takie same we wzorach – we wspólnej klasie bazowej. Znaczenie stanów zostaje w `PanelView` (`SecBrush`, `SigBrush`).
+2. **Plik:** pole `Wyglad` (`ebiscreen` / `mor1` / `mor2zs` / `mor3`) w `ObrProject`; przechodzi do sekcji `display` w `station.json`. Brak pola w pliku wersji 2 – EbiScreen; pliki MOR mają wersję 3, a nieznany wygląd jest błędem. Jeden plik = jeden styl (`PLAN_EDYTOR_MOR.md` § 2a). Nie mylić z polem `pulpit` mapy gry (`domino`), które mówi, na co nakładamy SUK.
+3. **Edytor zobrazowania 2** (osobny plan: `PLAN_EDYTOR_MOR.md`): wybór wyglądu w zakładce Obraz; te same symbole co na pulpicie. Nowe elementy: wskaźniki ekranu (licznik, RGB, `A` / `V`, `StZal`), tarcza zaporowa i koniec manewrowy jako chlebek **przypięty do PK** z UT.
+4. **Okno pulpitu:** dzisiejszy pasek, panel poleceń i dzienniki wydzielone jako „obudowa EbiScreen”, obok po jednej obudowie dla MOR-1, MOR-2zs i MOR-3. Wszystkie wołają te same polecenia (`Run(...)`) i czytają te same zdarzenia. W MOR-1 zamiast panelu „Polecenia / Historia” jest menu obiektu (§ 3.3).
+5. **Komunikaty MOR:** osobny słownik treści dla istniejących zdarzeń, bez zmian w rejestratorze.
+
+Bez zmian: zależności, UT, tablica przebiegów, łącze z SimRail.
+
+## 5. Etapy
+
+| Etap | Zakres | Gotowe, gdy |
+|---|---|---|
+| **M0** | Wzór MOR-1 **jest**. Zostaje: zrzuty SPE w kilku stanach (przebieg, menu, potwierdzenie SZ, rozprucie) dla sprawdzenia odczytanych barw, wzory z PDF do `zrzuty/wzory/` | każdy stan do narysowania ma obraz |
+| **M1** | Wydzielenie `StylPulpitu` bez zmiany wyglądu | zrzuty kilku stacji przed i po są **identyczne co do piksela**; selftest i test edytora bez zmian |
+| **M2** | **MOR-1**: symbole i wybór w edytorze, potem pasek, komunikaty, alarmy i wskaźniki, na końcu polecenia | zrzut zgodny ze wzorem MOR-1, zatwierdza właściciel |
+| **M3** | Próba MOR-1: Będzin narysowany przez właściciela, nakładka na Domino w SimRail | właściciel prowadzi ruch na pulpicie MOR-1 |
+| **M4** | **MOR-2zs**: własne symbole i obudowa, kilka stacji, numery pociągów, podgląd planowanej drogi | zgodny ze wzorem MOR-2zs; dwie stacje z jednego stanowiska |
+| **M5** | **MOR-3**: własne symbole i obudowa, na komputerze zależności SUK | zgodny ze wzorem MOR-3, zatwierdza właściciel |
+
+Każdy etap osobno do obejrzenia i zatwierdzenia. M1 nie zależy od odpowiedzi. M2 też można zrobić – wzór i opis obsługi są. M4 i M5 czekają na wzory, a M5 także na odpowiedź na § 7 pyt. 1.
+
+**Ryzyka**
+- M1 dotyka `PanelView` – pulpitu używanego na co dzień. Stąd porównanie zrzutów i osobny commit, dopiero po zapisaniu obecnych niezatwierdzonych zmian.
+- Istniejące obrazy mają pionowe łączniki. Samo przełączenie wyglądu nie da obrazu jak w MOR – stację trzeba narysować od nowa ze skosami.
+- Zrzuty są z symulatorów, a prawdziwe stacje mogą się różnić (Wieliczka: data w zegarze, `Ośw`).
+
+## 6. Co po MOR
+
+Thales **L90 5 / Command 900** (podręcznik str. 129 Poznań, str. 134 Skierniewice): ciemnoszare tło, pole wpisywania `WE` / `KOM` / `XX`, niebieskie przyciski obrazów, przejazdy z kilometrem. Wymaga kolejnego stylu i obudowy oraz własnego planu. Poznań i Skierniewice różnią się między sobą, więc najpierw trzeba wybrać wzór.
+
+## 7. Pytania do właściciela
+
+1. Czy po ustaleniu z § 2 MOR-3 ma mieć **osobny wygląd**? Propozycja: wygląd MOR-1 z wyborem systemu pod spodem (MOR-3 / MOR-3E / E), a MOR-2zs osobno, gdy będzie wzór. Jeśli MOR-3 ma wyglądać inaczej – potrzebne zdjęcie.
+2. Czy prostokąt zamiast trójkąta (K2, E4 w Będzinie, H7, H13 w Sosnowcu) rysować dla tarczy zaporowej? W SPE zachowuje się właśnie tak.
+3. Czy masz zdjęcie pulpitu MOR-2zs?
+4. Co oznacza `01` w rogu i jak w prawdziwym MOR wygląda `StZal` przy awarii? SPE tego nie pokazuje. (nie blokuje)

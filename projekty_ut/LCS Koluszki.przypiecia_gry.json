@@ -1,6 +1,6 @@
 {
  "opis": "Stan przypięć elementów i odcinków zobrazowania do obiektów SimRail (zob_do_suk.py). Stan: mapa – z mapy, numer – po numerze z opisu, polozenie – leży na odcinku z gry, topologia – droga w grze między zwrotnicami (podzial – propozycja podziału odcinka: punkty i obwody części, topologia – inny obwód niż w mapie), sasiedzi – obwód sąsiadów, bez – świadomie bez obiektu gry, brak / niejednoznaczny – do przypięcia. Plik tylko do odczytu – przypięcia zapisuje się w mapie.",
- "utworzono": "2026-12-09T21:34:49",
+ "utworzono": "2026-12-13T18:47:18",
  "kod": "GEN",
  "posterunek": "Słotwiny",
  "posterunki": [
@@ -46,7 +46,7 @@
   }
  ],
  "liczby": {
-  "brak": 48,
+  "brak": 51,
   "mapa": 3272,
   "niejednoznaczny": 5,
   "numer": 16,
@@ -2219,6 +2219,18 @@
       "2457_LW_ToA",
       "3928_Sl_ToA",
       "5377_ZP_ToA"
+     ],
+     "post": "LW",
+     "postZ": "tor"
+    },
+    "1c91a378": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "2439_LOC_Y1bl",
+      "2439_LOC_Y2bl",
+      "2628_Mi_Sbl",
+      "2628_Mi_Tbl"
      ],
      "post": "LW",
      "postZ": "tor"
@@ -4605,6 +4617,30 @@
      "gra": null,
      "stan": "brak",
      "kandydaci": [],
+     "post": "ŁOŁ2",
+     "postZ": "tor"
+    },
+    "dde28d23": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "2439_LOC_Y1bl",
+      "2439_LOC_Y2bl",
+      "2628_Mi_Sbl",
+      "2628_Mi_Tbl"
+     ],
+     "post": "ŁOŁ2",
+     "postZ": "tor"
+    },
+    "25904acd": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "2439_LOC_Y1bl",
+      "2439_LOC_Y2bl",
+      "2628_Mi_Sbl",
+      "2628_Mi_Tbl"
+     ],
      "post": "ŁOŁ2",
      "postZ": "tor"
     }
@@ -13433,6 +13469,53 @@
       "t39075",
       "t39363"
      ],
+     "podzial": {
+      "punkty": [
+       [
+        993,
+        880
+       ],
+       [
+        1080,
+        880
+       ],
+       [
+        1144,
+        880
+       ],
+       [
+        1224,
+        880
+       ],
+       [
+        1296,
+        880
+       ],
+       [
+        1360,
+        880
+       ],
+       [
+        1432,
+        880
+       ],
+       [
+        1496,
+        880
+       ]
+      ],
+      "obwody": [
+       "l17_g_iz3",
+       "l17_g_ita",
+       "l17_it180",
+       "l17_it166",
+       "l17_it152",
+       "l17_it138",
+       "l17_it124",
+       "l17_la_ith",
+       "l17_la_iz4"
+      ]
+     },
      "post": "GA",
      "postZ": "sasiedzi"
     },
@@ -13445,6 +13528,53 @@
       "t39363",
       "t39364"
      ],
+     "podzial": {
+      "punkty": [
+       [
+        1000,
+        784
+       ],
+       [
+        1080,
+        784
+       ],
+       [
+        1144,
+        784
+       ],
+       [
+        1224,
+        784
+       ],
+       [
+        1288,
+        784
+       ],
+       [
+        1360,
+        784
+       ],
+       [
+        1432,
+        784
+       ],
+       [
+        1488,
+        784
+       ]
+      ],
+      "obwody": [
+       "l17_g_iz4/6",
+       "l17_g_itb",
+       "l17_it167",
+       "l17_it151",
+       "l17_it137",
+       "l17_it121",
+       "l17_it107",
+       "l17_la_itg",
+       "l17_la_iz3/5"
+      ]
+     },
      "post": "GA",
      "postZ": "sasiedzi"
     }

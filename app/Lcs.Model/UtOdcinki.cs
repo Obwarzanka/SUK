@@ -15,6 +15,13 @@ public class UtSection
     public double S { get; set; }
     /// <summary>Rodzaj kontroli niezajętości: <c>lo</c> – liczniki osi, <c>ot</c> – obwód torowy.</summary>
     public string Kind { get; set; } = LicznikOsi;
+    /// <summary>Numer toru wyświetlany na pulpicie na tym odcinku (tor stacyjny bez okna numeru pociągu); domyślnie wyłączony.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool NumerToru { get; set; }
+    /// <summary>Zajętość odcinka wyświetlana na pulpicie (czerwony tor); domyślnie włączona. W pliku zapisywane tylko wyłączenie.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool BezZajetosci { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore] public bool PokazZajetosc { get => !BezZajetosci; set => BezZajetosci = !value; }
 
     public const string LicznikOsi = "lo", ObwodTorowy = "ot";
     public static readonly (string Key, string Name)[] Kinds = { (LicznikOsi, "liczniki osi"), (ObwodTorowy, "obwód torowy") };

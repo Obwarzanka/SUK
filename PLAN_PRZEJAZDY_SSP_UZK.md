@@ -113,3 +113,26 @@ Pierwotne pytania:
 2. Który posterunek SimRail ma przejazd z SSP i zdalną kontrolą? Potrzebny zrzut pulpitu z gry (mod robi go sam po wejściu na posterunek).
 3. Barwa przestawiania rogatek: zmienić żółtą na różową migającą (Ie-104)?
 4. Akt / deAkt / OtwAw – pokazywać jako niedostępne, czy odwzorować innymi poleceniami gry?
+
+## 6. Manipulator rogatek (przejazdy obsługiwane, kat. A) – zrobione 2026-12-14
+
+Osobny program `app/Lcs.Manipulator` (decyzja właściciela). Nie jest to `KartaPrzejazdu` z P6: program nie ma związku z przebiegami ani z komputerem zależności.
+
+**Źródła:**
+- Karta MONAT „Manipulator sterowania rogatkami typu MR (dla SPR, SPM)” – https://monat.pl/files/56/Manipulator_sterowania_rogatkami_typu_MR_dla_SPM_i_SPR.pdf: rozmieszczenie, oznaczenia MR-xxxx, opis lampek, przycisków i plomb.
+- Karta MONAT UP-1 – https://monat.pl/files/45/UP-1.pdf: wstępny czas ostrzegania 0–30 s (standardowo 13 s), miganie 60 / min, przy usterce sterowania drągi nie mogą się podnieść.
+- Czasy ruchu rogatek 8 s i 7 s – pomiar w grze (§ 2a).
+
+**Budowa:** `Skrzynka.cs` (logika, polecenia, ustawienia), `SkrzynkaView.cs` (płyta czołowa, widok rogatki), `MainWindow.cs`, `Test.cs`. `Odbiornik.cs` i `Model.cs` są wspólne z Powtarzaczem. Odpowiedź moda „odp” idzie na port pulpitu (47130), więc wykonanie polecenia poznaje się po stanie rogatek (8 s).
+
+**Pierwsza gra (Koluszki, 2026-12-14 16:32–16:34, wg dzienników moda):** Z i O działają na 103,742 i 24,396, gdy rogatki stoją. Polecenie w przeciwną stronę w czasie ruchu gra pomija (OTW 16:34:13, ZAMK 16:34:30–32). Manipulator wysyła je teraz po zatrzymaniu rogatek (`KrokGry`) – tej poprawki w grze jeszcze nie sprawdzono. Domysł 5 działa więc w całości tylko w symulacji. Pierwsze trzy ZAMK (16:32:28–33) odrzuciła sama gra (NullReferenceException w `SendRPCCall`), od 16:32:56 polecenia przechodziły – przyczyna nieustalona.
+
+**Domysły (do potwierdzenia przez właściciela, o ile nie zaznaczono inaczej):**
+1. Z i O działają po jednym naciśnięciu (karta: „przycisk niestabilny”, bez informacji o trzymaniu). **Potwierdzone przez właściciela 2026-12-14.**
+2. Przełącznik Az jest czarny wg opisu w karcie; na zdjęciu w tej samej karcie – czerwony.
+3. Nie ma przycisku zatrzymania – MR go nie ma, BSK wspomina o manipulatorach z zatrzymywaniem ruchu rogatek.
+4. Az opuszcza drągi od razu, bez ostrzegania wstępnego, i włącza światła. **Potwierdzone przez właściciela 2026-12-14.**
+5. Z w czasie otwierania opuszcza drągi od razu (światła jeszcze działają). **Potwierdzone przez właściciela 2026-12-14.**
+6. S1 / S3 i S2 / S4 migają na przemian. Przy dwóch grupach sygnalizatory są wspólne.
+7. Zanik sieci zmienia tylko lampkę KS (urządzenia pracują z akumulatorów; ich wyczerpania program nie liczy).
+8. Z grą lampki Az i KS świecą, gdy jest stan z gry – gra nie podaje zasilania ani obwodu awaryjnego.

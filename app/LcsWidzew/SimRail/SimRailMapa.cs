@@ -19,6 +19,9 @@ public sealed class SimRailMapa
     public string Opis { get; set; } = "Mapa obiektów SimRail (klucz) na odcinki / obiekty SUK (wartość). Wypełnia właściciel.";
     /// <summary>Posterunki SimRail (nazwy jak w grze), które obsługuje układ tej mapy.</summary>
     public List<string> Posterunki { get; set; } = new();
+    /// <summary>Pulpit gry, na który układ jest nakładką: „komputer” (EBI, domyślnie) albo „domino” – z edytora zobrazowania (zakładka Gra).</summary>
+    public string Pulpit { get; set; } = "komputer";
+    [System.Text.Json.Serialization.JsonIgnore] public bool Domino => string.Equals(Pulpit, "domino", StringComparison.OrdinalIgnoreCase);
     public SortedDictionary<string, string> Mapa { get; set; } = new(StringComparer.Ordinal);
     /// <summary>Dalsze obiekty SUK tego samego obiektu gry (narysowany na kilku obrazach / powtarzacz) – z konwertera zob_do_suk.py.</summary>
     public SortedDictionary<string, List<string>> Dodatkowe { get; set; } = new(StringComparer.Ordinal);

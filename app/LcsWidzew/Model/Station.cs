@@ -113,6 +113,8 @@ public class SignalDef
     public string Side = "P";
     /// <summary>Semafor wjazdowy bez trójkąta końca przebiegu wyjazdowego w stanie zasadniczym (zobrazowanie, nowy edytor – odmiana semafora).</summary>
     public bool NoEndMark;
+    /// <summary>Semafor wjazdowy bez symbolu na pulpicie – tylko trójkąt końca przebiegu wyjazdowego (blokada bez semafora wjazdowego).</summary>
+    public bool NoSignalMark;
     /// <summary>Przesunięcie nazwy od węzła [dx, dy] – z edytora zobrazowania (JSON "lbl"); null – położenie domyślne pulpitu.</summary>
     public double[] Lbl;
     public bool IsTrain => Type is "wjazdowy" or "wyjazdowy";
@@ -221,6 +223,10 @@ public class SectionDef
     public string Detection = "lo";
     /// <summary>Tor stacyjny z UT (JSON sections → "tor": true): okno numeru pociągu i numer toru jak dla odcinka „:JT” dawnych układów.</summary>
     public bool TorUt;
+    /// <summary>Numer toru rysowany na pulpicie (JSON sections → "numerToru": true, opcja odcinka w edytorze UT); domyślnie wyłączony.</summary>
+    public bool NumerToru;
+    /// <summary>Zajętość odcinka nie jest wyświetlana na pulpicie (JSON sections → "bezZajetosci": true, opcja odcinka w edytorze UT).</summary>
+    public bool BezZajetosci;
     public bool StationTrack => Id.Contains(":JT") || TorUt;
     public bool AxleCounter => Detection != "ot";
     public string DetectionName => AxleCounter ? "licznik osi" : "obwód torowy";
@@ -246,6 +252,10 @@ public class PlatformDef
 public class LabelDef { public double X, Y; public string Text, Anchor;
     /// <summary>Wysokość liter [j.] (edytor zobrazowania, „size”); nastawnia – ikona i skrót w skali Size / 10.</summary>
     public double Size = 10; }
+/// <summary>Linia bez znaczenia ruchowego z edytora zobrazowania (ramka okręgu itp.): łamana, przerywana albo ciągła.</summary>
+public class LineDef { public List<(double X, double Y)> Pts = new(); public bool Dashed; }
+/// <summary>Chlebek z edytora zobrazowania: półkole w punkcie (Dir +1 – nad, −1 – pod) i turkusowy opis.</summary>
+public class DomeDef { public double X, Y, Tx, Ty; public int Dir = 1; public string Text = ""; }
 /// <summary>Przejazd kolejowo-drogowy: Kind „Y” albo „T” – oznaczenie na końcach linii.</summary>
 public class CrossingDef
 {
@@ -310,6 +320,9 @@ public class Station
     /// </summary>
     public double SymbolScale = 1;
     public List<LabelDef> Labels = new();
+    /// <summary>Linie i chlebki z edytora zobrazowania (pola „lines”, „domes”).</summary>
+    public List<LineDef> Lines = new();
+    public List<DomeDef> Domes = new();
     public List<CrossingDef> Crossings = new();
     public Dictionary<string, GantryDef> Gantries = new();
     public List<DashedDef> Dashed = new();
@@ -468,6 +481,8 @@ public class Station
         if (root["gaps"] is System.Text.Json.Nodes.JsonArray ga) st.Gaps = new(ga.Select(x => x?.GetValue<string>()).Where(x => x != null));
         if (root["noEndMark"] is System.Text.Json.Nodes.JsonArray nem)
             foreach (var x in nem) if (x?.GetValue<string>() is string sn && st.Signals.TryGetValue(sn, out var sd)) sd.NoEndMark = true;
+        if (root["noSignalMark"] is System.Text.Json.Nodes.JsonArray nsm)
+            foreach (var x in nsm) if (x?.GetValue<string>() is string sn && st.Signals.TryGetValue(sn, out var sd)) sd.NoSignalMark = true;
         if (root["trainFields"] is System.Text.Json.Nodes.JsonArray tfa)
             foreach (var x in tfa.OfType<System.Text.Json.Nodes.JsonObject>())
                 if ((string)x["block"] is string tb && st.Blocks.ContainsKey(tb))
@@ -504,7 +519,7 @@ public class Station
         // geometria zobrazowania: węzły i tory z sekcji „display”, pozostałe – poza obrazami
         var dn = disp["nodes"] as System.Text.Json.Nodes.JsonObject; var de = disp["edges"] as System.Text.Json.Nodes.JsonObject;
         // napisy, perony i przejazdy pulpitu – własna kopia zobrazowania (brak – te same co na planie)
-        foreach (var k in new[] { "labels", "platforms", "crossings" }) if (disp[k] is System.Text.Json.Nodes.JsonArray da) root[k] = da.DeepClone();
+        foreach (var k in new[] { "labels", "platforms", "crossings", "lines", "domes" }) if (disp[k] is System.Text.Json.Nodes.JsonArray da) root[k] = da.DeepClone();
         foreach (var (id, n) in (System.Text.Json.Nodes.JsonObject)root["nodes"])
         {
             var p = dn?[id] as System.Text.Json.Nodes.JsonArray;
@@ -541,6 +556,8 @@ public class Station
             d.SzlakGaps = new(sga.Select(x => x?.GetValue<string>()).Where(x => x != null));
         if (disp["noEndMark"] is System.Text.Json.Nodes.JsonArray nem)
             foreach (var x in nem) if (x?.GetValue<string>() is string sn && d.Signals.TryGetValue(sn, out var sd)) sd.NoEndMark = true;
+        if (disp["noSignalMark"] is System.Text.Json.Nodes.JsonArray nsm)
+            foreach (var x in nsm) if (x?.GetValue<string>() is string sn && d.Signals.TryGetValue(sn, out var sd)) sd.NoSignalMark = true;
         if (disp["trainFields"] is System.Text.Json.Nodes.JsonArray tfa)
             foreach (var x in tfa.OfType<System.Text.Json.Nodes.JsonObject>())
                 if ((string)x["block"] is string tb && d.Blocks.ContainsKey(tb))
@@ -613,6 +630,8 @@ public class Station
                 {
                     if (p.Value.TryGetProperty("detection", out var dv) && dv.ValueKind == JsonValueKind.String) sd.Detection = dv.GetString();
                     if (p.Value.TryGetProperty("tor", out var tv) && tv.ValueKind == JsonValueKind.True) sd.TorUt = true;
+                    if (p.Value.TryGetProperty("numerToru", out var nv) && nv.ValueKind == JsonValueKind.True) sd.NumerToru = true;
+                    if (p.Value.TryGetProperty("bezZajetosci", out var bz) && bz.ValueKind == JsonValueKind.True) sd.BezZajetosci = true;
                 }
         foreach (var p in r.GetProperty("switches").EnumerateObject())
         {
@@ -690,6 +709,20 @@ public class Station
         foreach (var p in r.GetProperty("labels").EnumerateArray())
             st.Labels.Add(new LabelDef { X = p.GetProperty("x").GetDouble(), Y = p.GetProperty("y").GetDouble(), Text = S(p, "text"), Anchor = S(p, "anchor", "start"),
                 Size = p.TryGetProperty("size", out var lsz) && lsz.ValueKind == JsonValueKind.Number && lsz.GetDouble() > 0 ? lsz.GetDouble() : 10 });
+        if (r.TryGetProperty("lines", out var lns) && lns.ValueKind == JsonValueKind.Array)
+            foreach (var p in lns.EnumerateArray())
+            {
+                var ld = new LineDef { Dashed = p.TryGetProperty("dashed", out var lda) && lda.ValueKind == JsonValueKind.True };
+                if (p.TryGetProperty("pts", out var lpt)) foreach (var q in lpt.EnumerateArray()) ld.Pts.Add((q[0].GetDouble(), q[1].GetDouble()));
+                if (ld.Pts.Count >= 2) st.Lines.Add(ld);
+            }
+        if (r.TryGetProperty("domes", out var dms) && dms.ValueKind == JsonValueKind.Array)
+            foreach (var p in dms.EnumerateArray())
+            {
+                double dx = p.GetProperty("x").GetDouble(), dy = p.GetProperty("y").GetDouble();
+                st.Domes.Add(new DomeDef { X = dx, Y = dy, Dir = p.TryGetProperty("dir", out var ddir) && ddir.ValueKind == JsonValueKind.Number && ddir.GetDouble() < 0 ? -1 : 1, Text = S(p, "text", ""),
+                    Tx = p.TryGetProperty("tx", out var dtx) && dtx.ValueKind == JsonValueKind.Number ? dtx.GetDouble() : dx, Ty = p.TryGetProperty("ty", out var dty) && dty.ValueKind == JsonValueKind.Number ? dty.GetDouble() : dy + 12 });
+            }
         if (r.TryGetProperty("crossings", out var cr))
             foreach (var p in cr.EnumerateArray()) st.Crossings.Add(new CrossingDef { Name = S(p, "name"), Kind = S(p, "kind", "Y"), X = p.GetProperty("x").GetDouble(), Y0 = p.GetProperty("y0").GetDouble(), Y1 = p.GetProperty("y1").GetDouble(),
                 Cat = S(p, "cat", ""), Game = S(p, "game", null) });

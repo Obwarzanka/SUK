@@ -81,13 +81,23 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         posterunkiUkladu = mapa;
         // katalog przebiegów gry zapamiętany przy poprzednim połączeniu (<układ>.przebiegi_gry.json): przebiegi, których SUK sam nie wyliczy
         // (np. R1 → S3, U1 → P1 – koniec na semaforze przeciwnego kierunku), są od razu, także gdy gra jest w menu; świeży katalog z gry zastępuje go
-        if (odb.Srk == null && KatalogZapamietany() is string kz && File.Exists(kz))
+        // pulpit Domino: mod nie ma katalogu przebiegów (pulpit Domino nie pobiera tablicy przebiegów posterunku) – tablica z zapisanych
+        // danych stacji SRK posterunków układu, a bez nich – zapamiętany katalog; poza tablicą przebieg z samego początku i końca
+        if (odb.Srk == null && mapa.Domino && KatalogDominoZSrk()) { }
+        else if (odb.Srk == null && KatalogZapamietany() is string kz && File.Exists(kz))
             try { ScalKatalog(File.ReadAllText(kz), kz, zPamieci: true); } catch (Exception ex) { Zdarz("Zdarzenie", "", "Zapamiętany katalog przebiegów gry – błąd: " + ex.Message); }
-        if (!odb.Dziala) odb.Start(port);
+        if (!odb.Dziala)
+            try { odb.Start(port); }
+            catch (System.Net.Sockets.SocketException ex) when (ex.SocketErrorCode == System.Net.Sockets.SocketError.AddressAlreadyInUse) { throw new PortModaZajety(port, ex); }
         Aktywna = true;
         Zdarz("Zdarzenie", "", odb.Srk != null ? $"Pulpit zdalny SimRail: stany i polecenia bezpośrednio z serwera SRK gry ({odb.Srk.Adres}, zależności liczy gra)"
-                                               : "Pulpit zdalny SimRail: stany i polecenia przez mod SimRailMost (zależności liczy gra)");
+                                               : "Pulpit zdalny SimRail: stany i polecenia przez mod SimRailMost (zależności liczy gra)"
+                                                 + (posterunkiUkladu.Domino ? " – nakładka na pulpit Domino" : ""));
     }
+
+    /// <summary>Port stanów moda zajęty – działa już inny SUK (albo Powtarzacz…). Przez serwer SRK może działać kilka SUK naraz.</summary>
+    public sealed class PortModaZajety(int port, Exception ex) : Exception(
+        $"Port moda SimRailMost (UDP {port}) zajmuje już inny program, np. drugi SUK. Mod obsługuje tylko jeden pulpit; kilka SUK naraz działa przez serwer SRK gry (SimRailLAN).", ex);
 
     public void Dispose() { Aktywna = false; }
 
@@ -142,7 +152,7 @@ public sealed class SimRailSession : ILcsSession, IDisposable
             // serwer SRK: flagi BasicState / BlockingState / BreakableCode wprost (Ie-104 § 8 pkt 1, 8, 9)
             bool sb = srk && o.Bs >= 0;
             bool nieznany = sb && (o.Bs & 1) != 0;                                              // Unknown – brak aktualnych danych
-            bool usterka = sb && (o.Bs & (8 | 16)) != 0 || srk && o.Dev > 0 && (o.Dev & (1 | 64 | 256)) != 0;   // Broken, NoControl; NoControl, ConstantOccupancy, AxleCounterFail
+            bool usterka = sb && (o.Bs & (8 | 16)) != 0 || srk && o.Dev > 0 && (o.Dev & UsterkiSrk.OdcinekUszkodzony) != 0;   // Broken, NoControl; BreakableCode
             bool zerowanie = sb && (o.Bs & 128) != 0;                                            // CounterResetRequest
             bool pierwszy = sb && (o.Bs & 32) != 0;                                              // WaitingForFirstTrain
             bool lokalny = sb && (o.Bs & 4) != 0;                                                // Local
@@ -171,6 +181,7 @@ public sealed class SimRailSession : ILcsSession, IDisposable
                 s.Fault = Wyzsza(s.Fault, usterka ? "usterka" : zerowanie ? "reset" : pierwszy ? "await" : null);
                 s.Mark ??= znacz;
                 s.BezKontroli |= bezKontroliZaj;
+                if (srk) s.Usterka ??= UsterkiSrk.Opis(o.Dev);
                 s.TrainOcc |= o.Zajety;
                 if (pociagowy) { s.LockType = "train"; s.Lock = "simrail"; }
                 else if (manewrowy && s.LockType == null) { s.LockType = "shunt"; s.Lock = "simrail"; }
@@ -191,7 +202,8 @@ public sealed class SimRailSession : ILcsSession, IDisposable
                 // pulpit rysuje przekładanie (iglica odcięta od obu odgałęzień), początek z poprzedniego meldunku
                 // serwer SRK bezpośrednio (SrkKlient): położenie jako polecenie gry – „+” SUK = Plus gry (jak w WyslijPrzebieg)
                 else if (o.Zwrotnica is "Plus" or "Minus") { w.Pos = o.Zwrotnica == "Plus" ? "+" : "-"; zwrZPolozeniem.Add(o.Nazwa); }
-                else if (o.Zwrotnica is "NoDir" && zwrZPolozeniem.Contains(o.Nazwa))
+                // pulpit Domino: switchDirection zawsze „NoDir” (położenie z serwera – Plus / Minus), więc NoDir nie znaczy przekładania
+                else if (o.Zwrotnica is "NoDir" && !posterunkiUkladu.Domino && zwrZPolozeniem.Contains(o.Nazwa))
                     w.Moving = Last?.Sws.GetValueOrDefault(id)?.Moving ?? new MoveInd { Target = w.Pos == "+" ? "-" : "+", Started = I.T };
                 w.Rozpr = o.Zwrotnica is "Rozprucie" or "Broken";
                 if (srk) ZwrotnicaZSrk(I, id, w, o, nieznany, lokalny);
@@ -208,6 +220,8 @@ public sealed class SimRailSession : ILcsSession, IDisposable
                     if (srk)
                     {
                         zeStanem.Add(sw.Sec);
+                        ss.Usterka ??= UsterkiSrk.Opis(o.Dev & (UsterkiSrk.OdcinekUszkodzony | UsterkiSrk.BrakKontroliZaj));
+                        ss.BezKontroli |= bezKontroliZaj;
                         ss.Fault = Wyzsza(ss.Fault, usterka ? "usterka" : zerowanie ? "reset" : pierwszy ? "await" : null);
                     }
                     if (pociagowy) { ss.LockType = "train"; ss.Lock = "simrail"; }
@@ -234,12 +248,16 @@ public sealed class SimRailSession : ILcsSession, IDisposable
                     g.Local = lokalny;
                     // uszkodzona żarówka światła zabraniającego (BreakableCode BrokenProhibitingLight) – czerwony migający (Ie-104 § 8 pkt 3 lit. g)
                     if (o.Dev > 0 && (o.Dev & 16) != 0) { g.LampFault = true; g.FailAlarm = true; }
+                    // Ie-104 § 9: system sygnalizatora uszkodzony – ramka czerwona, ograniczone działanie (żarówka światła zezwalającego) – żółta
+                    g.Usterka = UsterkiSrk.Opis(o.Dev); g.Uszkodzony = o.Dev > 0 && (o.Dev & UsterkiSrk.SygnalizatorUszkodzony) != 0;
                 }
                 g.Setting = znacz != null;
-                // mod ≥ 0.12.3: barwa symbolu w grze – powtarzacz sąsiedniej stacji (WJ / WY) gra barwi na zielono bez bitu Signal
+                // mod ≥ 0.12.3: barwa symbolu w grze – powtarzacz sąsiedniej stacji (WJ / WY) gra barwi na zielono bez bitu Signal;
+                // tak samo semafor, który w grze jest sygnałem sąsiedniego posterunku (np. wjazdowy posterunku sterowanego z innej
+                // nastawni) – sygnał zezwalający tylko w barwie, bez bitu Signal
+                if (!sygnal && !zastepczy && Zielona(o.BarwaSygnalu)) g.Aspect = Aspect.Train;
                 if (L.Signals.TryGetValue(id, out var sd) && sd.Type is "to" or "sp" || id.StartsWith(RepeaterDef.Gra, StringComparison.Ordinal))
                 {
-                    if (!sygnal && !zastepczy && Zielona(o.BarwaSygnalu)) g.Aspect = Aspect.Train;
                     // pulpit rysuje powtarzacz w barwie z gry (szary / czerwony – przebieg do powtarzacza bez sygnału / zielony)
                     if (o.BarwaSygnalu is { Length: 6 }) g.BarwaGry = o.BarwaSygnalu;
                 }
@@ -247,7 +265,7 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         }
         BlokadyZGry(I, obiekty);
         PrzejazdyZGry(I, obiekty);
-        if (srk) BrakDanychSrk(I, zeStanem);
+        if (srk) { BrakDanychSrk(I, zeStanem); UsterkiZSrk(I, obiekty); }
         foreach (var k in odb.PobierzKomunikaty())
         {
             // komunikat o urządzeniu: oznaczenie obiektu z pulpitu (np. „it15”), a bez obiektu na pulpicie – nazwa z gry
@@ -265,10 +283,13 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         foreach (var k in I.Sws.Keys.Where(k => k.Contains('~') && !doSimRail.ContainsKey(k)).ToList()) if (I.Sws.TryGetValue(Baza(k), out var w0)) I.Sws[k] = w0;
         foreach (var k in I.Sigs.Keys.Where(k => k.Contains('~') && !doSimRail.ContainsKey(k)).ToList()) if (I.Sigs.TryGetValue(Baza(k), out var g0)) I.Sigs[k] = g0;
         foreach (var k in I.Ders.Keys.Where(k => k.Contains('~') && !doSimRail.ContainsKey(k)).ToList()) if (I.Ders.TryGetValue(Baza(k), out var d0)) I.Ders[k] = d0;
+        if (posterunkiUkladu.Domino) DominoPrzebiegiZSuk(I, wPrzebiegu);
         DrogaZGry(I, wPrzebiegu);
         PrzebiegiOdSemaforow(I, wPrzebiegu);
         if (pending != null && I.T > pending.Until) { Zdarz("Polecenie", Station.Lbl(pending.Arg), $"Upłynął czas na wykonanie polecenia specjalnego {pending.Line}"); pending = null; }
         I.Pending = pending;
+        DominoCzekaj(I);
+        if (posterunkiUkladu.Domino) DominoZaznaczanie(I, wPrzebiegu);
         foreach (var o in obiekty)
         {
             if (poprzZaj.TryGetValue(o.Nazwa, out var b) && b != o.Zajety && SukWszystkie(o.Nazwa).FirstOrDefault(L.Sections.ContainsKey) is string id)
@@ -540,7 +561,7 @@ public sealed class SimRailSession : ILcsSession, IDisposable
     string diagOstatni;
 
     /// <summary>
-    /// Zrzut do diag_droga.txt (obok programu) przy każdej zmianie: zwrotnice stykające się z drogą przebiegu z gry – położenie
+    /// Zrzut do diag_droga_&lt;układ&gt;.txt (obok programu) przy każdej zmianie: zwrotnice stykające się z drogą przebiegu z gry – położenie
     /// z gry (surowe) i w SUK, iglica / odgałęzienia z odcinkiem i rolą (U – utwierdzony z gry, M – most, m – most obcięty, · – nic)
     /// oraz część (korzeń), do której trafił tor. Do wyjaśnienia przerw w drodze (Koluszki 97 → 127).
     /// </summary>
@@ -571,7 +592,7 @@ public sealed class SimRailSession : ILcsSession, IDisposable
             var tekst = sb.ToString();
             if (tekst == diagOstatni) return;
             diagOstatni = tekst;
-            var plik = Path.Combine(AppContext.BaseDirectory, "diag_droga.txt");
+            var plik = Path.Combine(AppContext.BaseDirectory, $"diag_droga_{SrkPolaczenie.ZnakUkladu}.txt");
             if (File.Exists(plik) && new FileInfo(plik).Length > 4_000_000) File.Delete(plik);
             File.AppendAllText(plik, $"===== {DateTime.Now:HH:mm:ss} czas gry {I.Clock}\n{tekst}\n");
         }
@@ -646,7 +667,11 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         // w Żakowicach Południowych: cała droga Słotwin znikała)
         string PostCzesci(string korzen) => L.Nodes.TryGetValue(L.Edges[korzen].A, out var nd) ? nd.Post ?? "" : "";
         var postyZKotwica = zakotwiczone?.Select(PostCzesci).ToHashSet();
-        bool Droga(string korzen) => zakotwiczone != null && postyZKotwica.Contains(PostCzesci(korzen)) ? zakotwiczone.Contains(korzen)
+        // pulpit Domino: semafory nie podają bitów przebiegu, więc przebieg nastawiony w grze nie ma kotwicy – część z co najmniej
+        // dwoma odcinkami jest drogą także w posterunku z kotwicą (inaczej przebieg migał, gdy kotwica innego przebiegu
+        // pojawiała się i znikała; Łazy Łc Z → S6, 2026-12-11)
+        bool Droga(string korzen) => zakotwiczone != null && postyZKotwica.Contains(PostCzesci(korzen))
+                                     ? zakotwiczone.Contains(korzen) || posterunkiUkladu.Domino && odcinkiCzesci.TryGetValue(korzen, out var kd) && kd >= 2
                                      : odcinkiCzesci.TryGetValue(korzen, out var k) && k >= 2;
         var droga = tory.Where(t => Droga(Korzen(t))).ToList();
         if (bezDrogiTylkoGdyPusta) DiagDrogi(I, wybrane, mosty, most, Korzen);
@@ -709,6 +734,9 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         }
         else w.NoCtrl = true;
         if (w.Moving == null && o.Bln >= 0 && (o.Bln & 1) != 0) w.NoCtrl = true;
+        // usterka odbierająca kontrolę położenia – SRK zeruje położenie, a samo ostatnie znane (pole 10) wyglądałoby na zwykły stan
+        if (o.Dev > 0 && (o.Dev & UsterkiSrk.BezPolozenia) != 0) { w.NoCtrl = true; w.Moving = null; }
+        w.Usterka = UsterkiSrk.Opis(o.Dev); w.Uszkodzony = o.Dev > 0 && (o.Dev & (UsterkiSrk.BezPolozenia | UsterkiSrk.Naped)) != 0;
         w.Rozpr = o.Bln >= 0 && (o.Bln & 2) != 0;
         w.Local = lokalny;
     }
@@ -721,6 +749,8 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         if (o.Zwrotnica is "Plus" or "Minus") d.On = o.Zwrotnica == "Plus";
         else if (o.Cel is "Plus" or "Minus") d.MovingTo = o.Cel == "Plus";
         else d.NoCtrl = true;
+        if (o.Dev > 0 && (o.Dev & UsterkiSrk.BezPolozenia) != 0) { d.NoCtrl = true; d.MovingTo = null; }
+        d.Usterka = UsterkiSrk.Opis(o.Dev); d.Uszkodzony = o.Dev > 0 && (o.Dev & (UsterkiSrk.BezPolozenia | UsterkiSrk.Naped)) != 0;
         d.Rozpr = o.Bln >= 0 && (o.Bln & 2) != 0;
     }
 
@@ -739,6 +769,42 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         foreach (var c in L.Crossings) if (c.Name != null && !I.Crossings.ContainsKey(c.Name)) I.Crossings[c.Name] = new CrossInd { Stan = null, Info = "brak danych z SRK" };
         var srkK = odb.Srk;
         if (srkK != null && srkK.Stacje.Any(st => !srkK.MaDaneStacji(st))) I.PostyBezDanych = L.Posts.Keys.ToList();
+    }
+
+    /// <summary>Usterki urządzeń i posterunków z poprzedniego meldunku – wpis w Zdarzeniach tylko przy zmianie.</summary>
+    readonly Dictionary<string, int> usterkiUrz = new(StringComparer.OrdinalIgnoreCase), usterkiPost = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Stany awaryjne posterunków (kod 38) na pulpit i usterki do Zdarzeń: wystąpienie – Alarm, ustąpienie – Zdarzenie. Posterunek SRK ↔
+    /// posterunek układu po nazwie (<see cref="SimRailMapa.Klucz"/>); układ jednego posterunku – każdy posterunek SRK układu.
+    /// </summary>
+    void UsterkiZSrk(Indication I, List<SimRailOdbiornik.Obiekt> obiekty)
+    {
+        void Zmiana(Dictionary<string, int> znane, string klucz, int teraz, string ob, string co)
+        {
+            int bylo = znane.GetValueOrDefault(klucz);
+            if (bylo == teraz) return;
+            znane[klucz] = teraz;
+            if (UsterkiSrk.Opis(teraz & ~bylo) is string nowe) Zdarz("Alarm", ob, $"{co}: {nowe}");
+            if (UsterkiSrk.Opis(bylo & ~teraz) is string dawne) Zdarz("Zdarzenie", ob, $"{co} – ustąpiła: {dawne}");
+        }
+        foreach (var st in odb.Srk.Stacje)
+        {
+            if (odb.Srk.Posterunek(st) is not { Usterki: >= 0 } sp) continue;
+            Zmiana(usterkiPost, st, UsterkiSrk.Znane(sp.Usterki), st, "usterka posterunku");
+            var p = L.Posts.Count == 1 ? L.Posts.Keys.First() : L.Posts.FirstOrDefault(kv => SimRailMapa.Klucz(kv.Value) == SimRailMapa.Klucz(st)).Key;
+            if (p == null || UsterkiSrk.Posterunek(sp.Usterki) is not { } pi) continue;
+            if (I.Posty.TryGetValue(p, out var juz))
+            {
+                juz.BrakPolecen |= pi.BrakPolecen; juz.Napisy = juz.Napisy.Union(pi.Napisy).ToList(); juz.Opis = $"{juz.Opis}; {st}: {pi.Opis}";
+            }
+            else I.Posty[p] = pi;
+        }
+        foreach (var o in obiekty)
+        {
+            if (o.Dev < 0) continue;
+            Zmiana(usterkiUrz, o.Nazwa, UsterkiSrk.Znane(o.Dev & ~UsterkiSrk.ZPosterunku), SukJeden(o.Nazwa) is string id ? Station.Lbl(id) : o.Nazwa, "usterka urządzenia");
+        }
     }
 
     /// <summary>Polecenie specjalne zainicjowane z tego pulpitu (ZDP, SZI) – w meldunku jako Pending, wykonanie po 5 s (ZDPP / SZ / NSZ), OPS – odwołanie.</summary>
@@ -856,6 +922,7 @@ public sealed class SimRailSession : ILcsSession, IDisposable
             if ((lb & LbReleasing) != 0) bi.ReleaseUntil = I.T + 1;
             if (b.TypC) PolsamoczynnaZGry(b, bi, lb, outw, e);      // tylko typ C – Eap (pol) bez zmian, barwy jak w grze
             bi.Info = $"gra {ng}: {OpisBlokady(lb)}{(o.WidokBlokady.Length > 0 ? $", strzałka w grze {o.WidokBlokady}" : "")}";
+            if (odb.Srk != null) { bi.Usterka = UsterkiSrk.Opis(o.Dev); bi.BezStanu = o.Dev > 0 && (o.Dev & UsterkiSrk.BlokadaBezStanu) != 0; }
             if (stanBlokady.TryGetValue(b.Id, out var poprz) && poprz != lb) Zdarz("Zdarzenie", b.Label ?? b.Id, $"blokada liniowa (gra): {OpisBlokady(lb)}");
             stanBlokady[b.Id] = lb;
         }
@@ -1029,7 +1096,8 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         if (katalogTrwa) return;
         // SRK: tablica przebiegów z danych stacji – wczytywana ponownie przy każdej nowej wersji (np. po ponownym połączeniu)
         if (srk != null) { if (srk.WersjaKatalogu == wersjaScalona || (DateTime.Now - katalogProba).TotalSeconds < 3) return; }
-        else if (katalogGotowy || (DateTime.Now - katalogProba).TotalSeconds < 15) return;
+        // pulpit Domino: mod nie ma katalogu przebiegów (Domino go nie pobiera) – nie pytamy co 15 s, tablica z danych SRK (KatalogDominoZSrk)
+        else if (katalogGotowy || posterunkiUkladu.Domino || (DateTime.Now - katalogProba).TotalSeconds < 15) return;
         katalogProba = DateTime.Now; katalogTrwa = true;
         int wersja = srk?.WersjaKatalogu ?? 0;
         Task.Run(() =>
@@ -1048,6 +1116,81 @@ public sealed class SimRailSession : ILcsSession, IDisposable
             catch { }
             finally { katalogTrwa = false; }
         });
+    }
+
+    /// <summary>
+    /// Pulpit Domino: semafor nie podaje bitów przebiegu (RouteState) – przebieg nastawiony z SUK trzyma się, dopóki gra utwierdza
+    /// tor za semaforem (<see cref="Kotwice"/>). Bez tego po 30 s znikał wpis przebiegu (ZD, koniec), a droga traciła kotwicę
+    /// i migała na pulpicie (Łazy Łc Z → S6, 2026-12-11: iz612/613, iz650/651, iz652 utwierdzone, semafor Z bez przebiegu).
+    /// </summary>
+    void DominoPrzebiegiZSuk(Indication I, Dictionary<string, (string Typ, bool Czasowe)> wPrzebiegu)
+    {
+        foreach (var (sg, z) in nastawioneZSuk.ToList())
+        {
+            if (wPrzebiegu.ContainsKey(sg) || !L.Signals.TryGetValue(sg, out var sd)) continue;
+            if (Kotwice(I, sd).Any()) { wPrzebiegu[sg] = (z.Typ, false); nastawioneZSuk[sg] = z with { Od = I.T }; }
+        }
+    }
+
+    /// <summary>
+    /// Pulpit Domino: gra nie podaje bitów nastawiania przebiegu (RouteState), więc nie ma zaznaczania (Ie-104 § 8 pkt 1 ust. 2 lit. m).
+    /// Przebieg z tablicy wysłany z SUK – od polecenia (także w czasie układania zwrotnic) do utwierdzenia w grze, najdłużej 30 s
+    /// od wysłania – zaznaczana jest droga wysłanego wariantu: zielone linie wokół toru (pociągowy), żółte (manewrowy).
+    /// </summary>
+    void DominoZaznaczanie(Indication I, Dictionary<string, (string Typ, bool Czasowe)> wPrzebiegu)
+    {
+        var wpisy = new List<(string Sg, RouteDef Rd, string Typ)>();
+        if (dominoCzeka is { Rd: not null } cz) wpisy.Add((cz.Start.Name, cz.Rd, cz.Rodzaj));
+        foreach (var (sg, z) in nastawioneZSuk)
+            if (z.Rd != null && !wPrzebiegu.ContainsKey(sg) && I.T - z.Od < 30 && !wpisy.Any(w => w.Sg == sg)) wpisy.Add((sg, z.Rd, z.Typ));
+        if (wpisy.Count == 0) return;
+        var tory = I.Routes.TryGetValue(ZnaczenieKlucz, out var r0) ? r0.Edges.ToHashSet(StringComparer.Ordinal) : new HashSet<string>(StringComparer.Ordinal);
+        foreach (var (sg, rd, typ) in wpisy)
+        {
+            if (!drogiWariantow.TryGetValue(rd, out var dw)) continue;
+            if (I.Sigs.TryGetValue(sg, out var g)) g.Setting = true;
+            foreach (var e in dw.Droga.Edges)
+            {
+                if (L.Edges[e].Sec is not string sec || !I.Secs.TryGetValue(sec, out var s) || s.Lock != null) continue;
+                s.Mark ??= typ == "M" ? "M" : "P";
+                tory.Add(e);
+            }
+        }
+        if (tory.Count > 0) I.Routes[ZnaczenieKlucz] = new RouteInd { Start = "", End = "", Type = "P", State = "setting", Edges = tory.ToList() };
+    }
+
+    /// <summary>Układ jest nakładką na pulpit Domino gry (edytor zobrazowania, zakładka Gra – „pulpit gry: Domino”).</summary>
+    public bool Domino => posterunkiUkladu.Domino;
+
+    /// <summary>Sygnalizator SUK ma obiekt gry w mapie (Domino: początek / koniec przebiegu to przycisk tego semafora).</summary>
+    public bool SygnalWGrze(string id) => id != null && L.Signals.ContainsKey(id) && NazwaGry(id, "sygnalizator") != null;
+
+    /// <summary>
+    /// Pulpit Domino: tablica przebiegów z zapisanych danych stacji SRK posterunków układu
+    /// (<c>%LOCALAPPDATA%\SUK\LcsWidzew\srk_stacje\&lt;posterunek&gt;.yaml</c> – zapisuje je połączenie z serwerem SRK gry).
+    /// Mod na Domino nie poda katalogu przebiegów, więc to jedyne źródło wariantów gry. False – brak danych.
+    /// </summary>
+    bool KatalogDominoZSrk()
+    {
+        if (posterunkiUkladu.Posterunki.Count == 0) return false;
+        try
+        {
+            var w = WariantGryDane.WczytajSrk(posterunkiUkladu.Posterunki);
+            if (w.Count == 0) return false;
+            var przebiegi = w.Select(p => new Dictionary<string, object>
+            {
+                ["id"] = p.Id, ["typ"] = p.Typ, ["start"] = p.Start, ["koniec"] = p.Koniec, ["posterunek"] = p.Posterunek, ["domyslny"] = p.Domyslny,
+                ["zw"] = p.Zw, ["obwody"] = p.Obwody, ["elementy"] = p.Elementy, ["ochronna"] = p.Ochronna, ["boczna"] = p.Boczna,
+                ["dlugosc"] = Math.Round(p.Dlugosc, 1), ["predkosc"] = p.Predkosc,
+            }).ToList();
+            var json = System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, object> { ["v"] = 1, ["zrodlo"] = "dane stacji SRK (pulpit Domino)", ["przebiegi"] = przebiegi },
+                new System.Text.Json.JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+            ScalKatalog(json, KatalogZapamietany() ?? Path.Combine(WariantGryDane.KatalogSrk, "domino.przebiegi_gry.json"));
+            Zdarz("Zdarzenie", "", $"Pulpit Domino: tablica przebiegów z zapisanych danych stacji SRK ({string.Join(", ", posterunkiUkladu.Posterunki)}) – {w.Count} wariantów; " +
+                                   "poza tablicą przebieg z samego początku i końca (drogę wybiera gra)");
+            return true;
+        }
+        catch (Exception ex) { Zdarz("Zdarzenie", "", "Pulpit Domino: tablica przebiegów z danych SRK – błąd: " + ex.Message); return false; }
     }
 
     /// <summary>Plik zapamiętanego katalogu przebiegów gry obok układu: „koluszki_zob.json” → „koluszki_zob.przebiegi_gry.json”.</summary>
@@ -1402,6 +1545,9 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         if (kod is "WBL" or "OWBL" or "PZK" or "POZ" or "ZWBL" or "AZK" or "ZKB" or "OZKB" or "PZM" or "BKON" or "PO" or "DKO" or "DPO" || (kod is "STOP" or "OSTOP" && obiekty.Any(o => L.Blocks.ContainsKey(o))))
             return Blokada(obiekty, kod);
         if (kod is "SZ" or "SZI" or "NSZ" or "OSZ") return SygnalZastepczy(obiekty, kod, line);
+        // nakładka na pulpit Domino (edytor zobrazowania, zakładka Gra): Domino nie ma tych poleceń – odmowa od razu, bez wysyłania do moda
+        if (posterunkiUkladu.Domino && kod is "ZDP" or "ZDPP" or "ZCZ" or "OZCZ" or "OPS" or "ZRP")
+            return new CmdResult(false, $"Pulpit Domino nie ma polecenia {kod} (jest ZD, ZDM, przebiegi, zwrotnice, sygnał zastępczy)");
         if (kod is "ZD" or "ZDM" or "ZDP" or "ZDPP" or "ZCZ" or "OZCZ" or "OPS") return ZwolnieniePrzebiegu(obiekty, kod, line);
         string order, potem = null;
         if (SpecjalneNaGre.TryGetValue(kod, out var sp)) (order, potem) = sp;
@@ -1660,8 +1806,11 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         }
         var kand = para.Where(r => przez.All(p => r.Sw.Any(s => s.Num == p.Num && (p.Pos == null || s.Pos == p.Pos))))
             .OrderBy(r => r.Variant).ToList();
+        if (kand.Count == 0 && posterunkiUkladu.Domino) return PrzebiegDomino(start, obiekty, rodzaj);
         if (kand.Count == 0) return new CmdResult(false, $"Brak przebiegu {(rodzaj == "P" ? "pociągowego" : "manewrowego")} {obiekty[0]} → {obiekty[^1]} w tablicy przebiegów");
         var rd = kand[0];
+        // pulpit Domino: gra przy przycisku przebiegu nie przekłada zwrotnic – najpierw zwrotnice wariantu, przebieg po ich ułożeniu
+        if (posterunkiUkladu.Domino) return PrzebiegDominoZTablicy(start, rd, rodzaj, obiekty);
         if (WariantGry(rd, out var pg))
         {
             // przebieg z katalogu gry (brak go w tablicy odtworzonej z zobrazowania) – do gry dokładnie jej nazwy i zwrotnice
@@ -1686,6 +1835,126 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         if (ok) nastawioneZSuk[start.Name] = (rd.End, rodzaj, Teraz, rd);
         Zdarz("Polecenie", start.Label, $"{(rodzaj == "P" ? "POCIĄG" : "MANEWR")} {obiekty[0]} → {obiekty[^1]} → gra: {(ok ? "wysłano" : "odrzucono")} ({msg})");
         return new CmdResult(ok, msg);
+    }
+
+    /// <summary>Przebieg Domino czekający na ułożenie zwrotnic (przyciski początku i końca – dopiero gdy zwrotnice są w położeniu wariantu).</summary>
+    sealed class DominoCzeka
+    {
+        public SignalDef Start; public RouteDef Rd; public string Rodzaj, SStart, SKoniec, Opis;
+        public List<(string Num, string Pos)> Sw = new();
+        public DateTime Od, Ulozone, Do;
+    }
+    DominoCzeka dominoCzeka;
+
+    /// <summary>
+    /// Pulpit Domino, przebieg z tablicy: w grze przycisk przebiegu na Domino nie przekłada zwrotnic (uwaga właściciela 2026-12-11),
+    /// więc SUK najpierw przestawia zwrotnice wariantu, których położenie się nie zgadza (polecenie zwrotnicy jak z pulpitu),
+    /// a przyciski początku i końca wysyła dopiero po ich ułożeniu (<see cref="DominoCzekaj"/>, do 30 s).
+    /// </summary>
+    CmdResult PrzebiegDominoZTablicy(SignalDef start, RouteDef rd, string rodzaj, List<string> obiekty)
+    {
+        string sStart, sKoniec; var doGry = new List<(string Nazwa, string Order)>();
+        if (WariantGry(rd, out var pg))
+        {
+            sStart = pg.Start; sKoniec = pg.Koniec;
+            foreach (var z in pg.Zw) { var i = z.IndexOf('='); if (i > 0) doGry.Add((z[..i], z[(i + 1)..])); }
+        }
+        else
+        {
+            sStart = NazwaGry(start.Name, "sygnalizator");
+            if (sStart == null) return new CmdResult(false, $"{start.Label}: brak w mapie SimRail");
+            sKoniec = rd.End != null && L.Signals.ContainsKey(rd.End) ? NazwaGry(rd.End, "sygnalizator") ?? "" : KoniecNaSzlak(rd.End, start);
+            foreach (var (num, pos) in rd.Sw)
+            {
+                var sn = NazwaGry(num, "zwrotnica");
+                if (sn == null) return new CmdResult(false, $"zwrotnica {Station.Lbl(num)}: brak w mapie SimRail");
+                doGry.Add((sn, pos == "+" ? "Plus" : "Minus"));
+            }
+        }
+        if (string.IsNullOrEmpty(sKoniec)) return new CmdResult(false, $"Przebieg {obiekty[0]} → {obiekty[^1]}: koniec bez obiektu gry w mapie");
+        var opis = $"{(rodzaj == "P" ? "POCIĄG" : "MANEWR")} {obiekty[0]} → {obiekty[^1]}";
+        if (dominoCzeka != null) Zdarz("Polecenie", dominoCzeka.Start.Label, $"{dominoCzeka.Opis}: zastąpiony nowym poleceniem przebiegu – niewysłany");
+        // zwrotnice w złym położeniu (albo nieznanym) – polecenie Plus / Minus do gry
+        var zle = new List<string>();
+        var sukGry = rd.Sw.GroupBy(x => NazwaGry(x.Num, "zwrotnica") ?? x.Num, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+        foreach (var (nazwa, order) in doGry)
+        {
+            if (sukGry.TryGetValue(nazwa, out var q) && Last?.Sws.GetValueOrDefault(q.Num) is { } wi && wi.Pos == q.Pos && wi.Moving == null) continue;
+            var (okz, msgz) = odb.WyslijPolecenie(nazwa, order);
+            if (!okz)
+            {
+                Zdarz("Polecenie", start.Label, $"{opis} (Domino): zwrotnica {nazwa} {order} – odrzucono ({msgz}); przebieg niewysłany");
+                return new CmdResult(false, $"zwrotnica {nazwa} {order}: {msgz}");
+            }
+            zle.Add(sukGry.TryGetValue(nazwa, out var q2) ? Station.Lbl(q2.Num) + q2.Pos : $"{nazwa} {order}");
+        }
+        var cz = new DominoCzeka { Start = start, Rd = rd, Rodzaj = rodzaj, SStart = sStart, SKoniec = sKoniec, Opis = opis, Sw = rd.Sw.ToList(), Od = DateTime.Now, Do = DateTime.Now.AddSeconds(30) };
+        if (zle.Count == 0) return WyslijDomino(cz, "zwrotnice już w położeniu wariantu");
+        dominoCzeka = cz;
+        Zdarz("Polecenie", start.Label, $"{opis} (Domino): przestawiam zwrotnice {string.Join(", ", zle)} – przyciski przebiegu po ich ułożeniu");
+        return new CmdResult(true, $"Domino: przestawiam zwrotnice {string.Join(", ", zle)}; przebieg po ich ułożeniu (do 30 s)");
+    }
+
+    CmdResult WyslijDomino(DominoCzeka cz, string uwaga)
+    {
+        var (ok, msg) = odb.WyslijPrzebieg(cz.SStart, cz.SKoniec, cz.Rodzaj, new List<string>());
+        if (ok) nastawioneZSuk[cz.Start.Name] = (cz.Rd.End, cz.Rodzaj, Teraz, cz.Rd);
+        Zdarz("Polecenie", cz.Start.Label, $"{cz.Opis} (Domino, {uwaga}) → gra: {(ok ? "wysłano" : "odrzucono")} ({msg})");
+        return new CmdResult(ok, msg);
+    }
+
+    /// <summary>Co meldunek: przebieg Domino czekający na zwrotnice – wysłany, gdy wszystkie są w położeniu wariantu od 2 s
+    /// (i nie wcześniej niż 4 s po poleceniach – gra może podawać położenie zadane przed końcem przekładania); po 30 s – rezygnacja.</summary>
+    void DominoCzekaj(Indication I)
+    {
+        var cz = dominoCzeka; if (cz == null) return;
+        var teraz = DateTime.Now;
+        bool ulozone = cz.Sw.All(q => I.Sws.GetValueOrDefault(q.Num) is { } w && w.Pos == q.Pos && w.Moving == null && !w.Rozpr);
+        if (!ulozone) cz.Ulozone = default;
+        else if (cz.Ulozone == default) cz.Ulozone = teraz;
+        if (ulozone && (teraz - cz.Ulozone).TotalSeconds >= 2 && (teraz - cz.Od).TotalSeconds >= 4)
+        {
+            dominoCzeka = null;
+            var r = WyslijDomino(cz, "zwrotnice ułożone");
+            if (!r.Ok) Zdarz("Alarm", cz.Start.Label, $"{cz.Opis}: gra nie przyjęła przycisków przebiegu ({r.Msg})");
+            return;
+        }
+        if (teraz > cz.Do)
+        {
+            dominoCzeka = null;
+            var nie = cz.Sw.Where(q => I.Sws.GetValueOrDefault(q.Num)?.Pos != q.Pos).Select(q => Station.Lbl(q.Num) + q.Pos);
+            Zdarz("Alarm", cz.Start.Label, $"{cz.Opis} (Domino): zwrotnice nie ułożyły się w 30 s ({string.Join(", ", nie)}) – przebieg niewysłany");
+        }
+    }
+
+    /// <summary>
+    /// Pulpit Domino, przebieg spoza tablicy: jak na pulpicie gry – przycisk początku i przycisk końca (mod, <c>PoleceniaDomino.cs</c>);
+    /// zwrotnic SUK nie zna, więc ich nie przekłada – dyżurny układa je sam (gra na Domino nie przekłada ich przy przebiegu).
+    /// Koniec: semafor albo szlak (semafor wjazdowy toru szlaku + „kps” – mod naciska przycisk semafora wjazdowego). Punkty pośrednie pomijane.
+    /// </summary>
+    CmdResult PrzebiegDomino(SignalDef start, List<string> obiekty, string rodzaj)
+    {
+        string Fold(string s) => SystemNadrzedny.Fold(s ?? "");
+        var sStart = NazwaGry(start.Name, "sygnalizator");
+        if (sStart == null) return new CmdResult(false, $"{start.Label}: brak w mapie SimRail");
+        var ko = obiekty[^1]; var fk = Fold(ko);
+        string koniecSuk, koniecSr;
+        if (Sygnal(ko) is SignalDef ks && ks.Name != start.Name)
+        {
+            koniecSuk = ks.Name; koniecSr = NazwaGry(ks.Name, "sygnalizator");
+            if (koniecSr == null) return new CmdResult(false, $"{ks.Label}: brak w mapie SimRail");
+        }
+        else if (L.Blocks.Values.FirstOrDefault(b => Fold(b.Id) == fk || Fold(Station.Lbl(b.Id)) == fk || Fold(b.Label) == fk) is BlockDef bl)
+        {
+            koniecSuk = bl.Id; koniecSr = KoniecNaSzlak(bl.Id, start);
+            if (koniecSr == "") return new CmdResult(false, $"szlak {bl.Label ?? bl.Id}: brak semafora wjazdowego w mapie SimRail");
+        }
+        else return new CmdResult(false, $"Przebieg: {ko} – nie ma takiego semafora ani szlaku");
+        var (ok, msg) = odb.WyslijPrzebieg(sStart, koniecSr, rodzaj, new List<string>());
+        if (ok) nastawioneZSuk[start.Name] = (koniecSuk, rodzaj, Teraz, null);
+        var przez = obiekty.Count > 2 ? " (punkty pośrednie pominięte – na Domino drogę wybiera gra)" : "";
+        Zdarz("Polecenie", start.Label, $"{(rodzaj == "P" ? "POCIĄG" : "MANEWR")} {obiekty[0]} → {ko} (Domino, poza tablicą przebiegów){przez} → gra: {(ok ? "wysłano" : "odrzucono")} ({msg})");
+        return new CmdResult(ok, msg + przez);
     }
 
     /// <summary>Koniec przebiegu na szlak w grze: semafor wjazdowy końca szlaku po stronie posterunku semafora początkowego + „kps”.</summary>

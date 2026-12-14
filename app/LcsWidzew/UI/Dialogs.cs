@@ -43,11 +43,11 @@ public class DarkWindow : Window
 public class LoginWindow : DarkWindow
 {
     public string UserName, Role, Scenario; public bool Restart;
-    public LoginWindow(bool loggedBefore) : base("Logowanie – LCS Łódź Widzew", 520, 400)
+    public LoginWindow(bool loggedBefore, string obszar) : base($"Logowanie – {obszar}", 520, 400)
     {
         ResizeMode = ResizeMode.NoResize;
         var sp = new StackPanel { Margin = new Thickness(18) };
-        sp.Children.Add(T("Symulator komputerowych urządzeń srk – LCS Łódź Widzew", 15, Brushes.White, true));
+        sp.Children.Add(T($"Symulator komputerowych urządzeń srk – {obszar}", 15, Brushes.White, true));
         sp.Children.Add(T("Szkolenie wg Ie-20 (zobrazowanie wg Ie-104). Topologia stacji z OpenStreetMap, semafory i zależności – założenia do weryfikacji z regulaminem technicznym. Logowanie symboliczne (bez hasła).", 11, Brushes.Gray));
         sp.Children.Add(T("Użytkownik:"));
         var name = Box("Dyżurny ruchu"); sp.Children.Add(name);

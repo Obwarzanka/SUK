@@ -126,6 +126,46 @@ public static class PulpitSymbole
     /// <summary>Obrys ikony nastawni ze skrótem (zaznaczenie, trafienie) – <paramref name="szer"/> – szerokość skrótu [j.].</summary>
     public static Rect NastawniaObrys(double x, double y, double k, double szer) { double w = Math.Max(34 * k, szer + 6); return new Rect(x - w / 2, y - 26 * k, w, 41 * k); }
 
+    /// <summary>
+    /// Chlebek (edytor zobrazowania, wzór „300k”): półkole z podstawą tuż nad punktem toru (<paramref name="dir"/> −1 – pod torem);
+    /// opis (turkusowy, <see cref="TmName"/>) rysuje wywołujący.
+    /// </summary>
+    public static void Chlebek(DrawingContext dc, double x, double y, int dir, Brush c)
+    {
+        double r = 5, yb = y - dir * 3;
+        var pen = new Pen(c, 1.4) { StartLineCap = PenLineCap.Flat, EndLineCap = PenLineCap.Flat };
+        var g = new StreamGeometry();
+        using (var sg = g.Open())
+        {
+            sg.BeginFigure(new Point(x - r, yb), false, true);
+            sg.ArcTo(new Point(x + r, yb), new Size(r, r), 0, false, dir > 0 ? SweepDirection.Clockwise : SweepDirection.Counterclockwise, true, false);
+        }
+        g.Freeze();
+        dc.DrawGeometry(null, pen, g);
+    }
+
+    /// <summary>Pióro linii bez znaczenia ruchowego (ramka okręgu): przerywana albo ciągła, jasnoszara.</summary>
+    public static Pen PioroLinii(bool przerywana, Brush c = null)
+    {
+        var p = new Pen(c ?? Label, 1.6) { StartLineCap = PenLineCap.Flat, EndLineCap = PenLineCap.Flat, LineJoin = PenLineJoin.Miter };
+        if (przerywana) p.DashStyle = new DashStyle(new double[] { 4, 3 }, 0);
+        return p;
+    }
+
+    /// <summary>Łamana linii [j.].</summary>
+    public static void Linia(DrawingContext dc, IReadOnlyList<Point> pts, Pen pen)
+    {
+        if (pts.Count < 2) return;
+        var g = new StreamGeometry();
+        using (var sg = g.Open())
+        {
+            sg.BeginFigure(pts[0], false, false);
+            for (int i = 1; i < pts.Count; i++) sg.LineTo(pts[i], true, false);
+        }
+        g.Freeze();
+        dc.DrawGeometry(null, pen, g);
+    }
+
     /// <summary>Peron: prostokąt z podwójną ramką (napis rysuje wywołujący).</summary>
     public static void Peron(DrawingContext dc, Rect r)
     {

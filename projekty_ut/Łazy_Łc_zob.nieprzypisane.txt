@@ -1,0 +1,3 @@
+Elementy zobrazowania bez obiektu gry (nie będą sterowane/pokazywane z SimRail):
+Łazy Łc: powtarzacz „WY” (id 2ca22a8f) – numer niejednoznaczny: ['LB_H1', 'LB_H2']
+Łazy Łc: odcinek toru e707037d [1032, 696]–[936, 696] – bez obwodu gry (bez zajętości)

@@ -50,6 +50,24 @@ public static partial class Test
         w.UstawPolaSbl(odP.Id, 4, 2, 1);
         var polaP = ObrSymbole.PolaSbl(w.Obraz, odP);
         Ok(polaP.Count == 6 && polaP[^1].Kolumna && polaP[^1].Ay > 448 && odP.Opisy.Count == 6, "odstępy przy końcu x 1824: 4 + 2 pola, kolumna w dół");
+        {
+            double Dlug(List<(double Ax, double Ay, double Bx, double By, bool Kolumna)> pl) => Math.Round(Math.Sqrt(Math.Pow(pl[0].Bx - pl[0].Ax, 2) + Math.Pow(pl[0].By - pl[0].Ay, 2)), 3);
+            w.UstawPolaSbl(odP.Id, null, null, null, 60);
+            var p60 = ObrSymbole.PolaSbl(w.Obraz, w.Obraz.Elementy.First(e => e.Id == odP.Id));
+            if (shot != null)
+            {
+                // zrzut: odstępy z polami 60 j. zaznaczone, Właściwości z długością pola
+                w.View.Select(Array.Empty<string>(), Array.Empty<string>(), new[] { odP.Id }); w.Side.SelectedItem = w.TabWlasciwosci;
+                var z0 = w.View.Zoom; var o0 = w.View.Off; w.View.SetView(1.5, new System.Windows.Point(0, 0)); w.View.CenterOn(1700, 450);
+                await Settle(w); Save(w, Path.ChangeExtension(shot, null) + "_dlugosc_pola_sbl.png"); w.View.SetView(z0, o0);
+            }
+            w.SkalujRozmiar(odP.Id, 1 / 1.1);
+            int d54 = ObrSymbole.DlPolaSbl(w.Obraz.Elementy.First(e => e.Id == odP.Id));
+            w.UstawPolaSbl(odP.Id, null, null, null, ObrSymbole.PoleSbl);
+            var od40 = w.Obraz.Elementy.First(e => e.Id == odP.Id);
+            Ok(Dlug(p60) == 54 && d54 == 54 && od40.Rozm.Length == 2 && Dlug(ObrSymbole.PolaSbl(w.Obraz, od40)) == 34,
+                $"długość pola odstępów SBL: 60 j., Ctrl − → 54 j., powrót do domyślnej 40 j. (pole {Dlug(p60)} j., po Ctrl − {d54}, rozm {string.Join(",", od40.Rozm)}, pole {Dlug(ObrSymbole.PolaSbl(w.Obraz, od40))} j.)");
+        }
 
         // --- klocek „koniec szlaku” na obu końcach: strzałka za odstępami, semafor wjazdowy, nazwa sąsiada
         Click(w.SymBtns[ObrSymbole.KoniecSzlaku]); w.View.SimClick(S(w, 100, 450));

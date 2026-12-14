@@ -122,6 +122,7 @@ public static class ObrSkala
             foreach (var e in o.Elementy.Concat(o.Szkic?.Elementy ?? new()))
             {
                 Pkt(e.P);
+                foreach (var lp in ObrSymbole.PunktyLinii(e)) Pkt(lp);
                 if (e.Typ == ObrSymbole.Peron && e.P is { Length: 2 } && e.Rozm is { Length: 2 }) xs.Add(e.P[0] + e.Rozm[0]);
             }
             ys.AddRange(o.Rzedy);
@@ -170,7 +171,9 @@ public static class ObrSkala
         foreach (var e in el)
         {
             int[] p0 = e.P;
+            var lin = ObrSymbole.PunktyLinii(e);
             if (e.P is { Length: 2 }) e.P = new[] { fx[e.P[0]], fy[e.P[1]] };
+            if (lin.Count > 0) ObrSymbole.UstawPunktyLinii(e, lin.Select(q => new[] { fx[q[0]], fy[q[1]] }).ToList());
             if (e.Rozm is not { Length: 2 }) continue;
             // peron: długość wzdłuż toru (grubość zostaje); przejazd: zasięg linii w górę i w dół – do sąsiednich torów
             if (e.Typ == ObrSymbole.Peron && p0 is { Length: 2 }) e.Rozm = new[] { Math.Max(Math.Max(1, siatka), fx[p0[0] + e.Rozm[0]] - e.P[0]), e.Rozm[1] };

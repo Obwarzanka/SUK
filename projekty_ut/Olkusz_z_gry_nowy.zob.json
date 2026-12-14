@@ -1,0 +1,1770 @@
+{
+ "version": 2,
+ "ut": "Olkusz.ut.json",
+ "siatka": 8,
+ "obrazy": [
+  {
+   "id": "08f98363",
+   "nazwa": "Olkusz",
+   "rodzaj": "szczegolowy",
+   "posterunki": [],
+   "szer": 1920,
+   "wys": 1080,
+   "opisyOdcinkow": "nazadanie",
+   "rzedy": [],
+   "strefy": [
+    {
+     "rodzaj": "polecenia",
+     "prost": [
+      1440,
+      0,
+      480,
+      160
+     ]
+    }
+   ],
+   "wezly": [
+    {
+     "id": "cd4a0fb7",
+     "p": [
+      696,
+      272
+     ]
+    },
+    {
+     "id": "3d02219e",
+     "p": [
+      640,
+      368
+     ]
+    },
+    {
+     "id": "9dadc327",
+     "p": [
+      560,
+      464
+     ]
+    },
+    {
+     "id": "88e3912a",
+     "p": [
+      416,
+      464
+     ]
+    },
+    {
+     "id": "0d741c96",
+     "p": [
+      336,
+      464
+     ]
+    },
+    {
+     "id": "c3c18ba4",
+     "p": [
+      352,
+      560
+     ]
+    },
+    {
+     "id": "349d32f7",
+     "p": [
+      400,
+      560
+     ]
+    },
+    {
+     "id": "6d833b6b",
+     "p": [
+      896,
+      560
+     ]
+    },
+    {
+     "id": "f439aaf5",
+     "p": [
+      1376,
+      560
+     ]
+    },
+    {
+     "id": "c2a4aaf6",
+     "p": [
+      1184,
+      560
+     ]
+    },
+    {
+     "id": "9c8b127f",
+     "p": [
+      1248,
+      464
+     ]
+    },
+    {
+     "id": "2100c804",
+     "p": [
+      1168,
+      368
+     ]
+    },
+    {
+     "id": "3aaf1fdf",
+     "p": [
+      1096,
+      272
+     ]
+    },
+    {
+     "id": "76521a55",
+     "p": [
+      1360,
+      464
+     ]
+    },
+    {
+     "id": "e8470cd9",
+     "p": [
+      40,
+      464
+     ]
+    },
+    {
+     "id": "baf0348b",
+     "p": [
+      1592,
+      560
+     ]
+    },
+    {
+     "id": "b9c4ec1a",
+     "p": [
+      40,
+      560
+     ]
+    },
+    {
+     "id": "26829396",
+     "p": [
+      1592,
+      464
+     ]
+    },
+    {
+     "id": "32778ace",
+     "p": [
+      688,
+      272
+     ]
+    },
+    {
+     "id": "9d89db94",
+     "p": [
+      656,
+      272
+     ]
+    },
+    {
+     "id": "71ee10f6",
+     "p": [
+      648,
+      280
+     ]
+    },
+    {
+     "id": "d22c2148",
+     "p": [
+      608,
+      368
+     ]
+    },
+    {
+     "id": "e9fef0c6",
+     "p": [
+      576,
+      368
+     ]
+    },
+    {
+     "id": "00123788",
+     "p": [
+      568,
+      376
+     ]
+    },
+    {
+     "id": "a98e2b2e",
+     "p": [
+      688,
+      368
+     ]
+    },
+    {
+     "id": "bccc7945",
+     "p": [
+      704,
+      368
+     ]
+    },
+    {
+     "id": "a43ddb7f",
+     "p": [
+      1136,
+      368
+     ]
+    },
+    {
+     "id": "5f662958",
+     "p": [
+      528,
+      464
+     ]
+    },
+    {
+     "id": "d85b065f",
+     "p": [
+      464,
+      464
+     ]
+    },
+    {
+     "id": "e0311cb9",
+     "p": [
+      608,
+      464
+     ]
+    },
+    {
+     "id": "c929b4e9",
+     "p": [
+      624,
+      464
+     ]
+    },
+    {
+     "id": "df695a0a",
+     "p": [
+      1104,
+      464
+     ]
+    },
+    {
+     "id": "657545c2",
+     "p": [
+      408,
+      472
+     ]
+    },
+    {
+     "id": "945ff13b",
+     "p": [
+      288,
+      464
+     ]
+    },
+    {
+     "id": "4a7135c0",
+     "p": [
+      176,
+      464
+     ]
+    },
+    {
+     "id": "fe747585",
+     "p": [
+      136,
+      464
+     ]
+    },
+    {
+     "id": "f0c1453b",
+     "p": [
+      344,
+      472
+     ]
+    },
+    {
+     "id": "f5c1f9a5",
+     "p": [
+      344,
+      552
+     ]
+    },
+    {
+     "id": "29465c69",
+     "p": [
+      336,
+      560
+     ]
+    },
+    {
+     "id": "c16a255c",
+     "p": [
+      288,
+      560
+     ]
+    },
+    {
+     "id": "2e7e3dfe",
+     "p": [
+      272,
+      560
+     ]
+    },
+    {
+     "id": "938ab44f",
+     "p": [
+      176,
+      560
+     ]
+    },
+    {
+     "id": "c447536a",
+     "p": [
+      136,
+      560
+     ]
+    },
+    {
+     "id": "03d58771",
+     "p": [
+      464,
+      560
+     ]
+    },
+    {
+     "id": "755b16e8",
+     "p": [
+      560,
+      560
+     ]
+    },
+    {
+     "id": "c7fbf31b",
+     "p": [
+      576,
+      560
+     ]
+    },
+    {
+     "id": "36b255e5",
+     "p": [
+      848,
+      560
+     ]
+    },
+    {
+     "id": "855c557f",
+     "p": [
+      944,
+      560
+     ]
+    },
+    {
+     "id": "4bdd16d5",
+     "p": [
+      1096,
+      560
+     ]
+    },
+    {
+     "id": "c636323a",
+     "p": [
+      1120,
+      560
+     ]
+    },
+    {
+     "id": "b0c3885e",
+     "p": [
+      928,
+      656
+     ]
+    },
+    {
+     "id": "f3dc95cb",
+     "p": [
+      904,
+      568
+     ]
+    },
+    {
+     "id": "d281f142",
+     "p": [
+      904,
+      648
+     ]
+    },
+    {
+     "id": "c7070763",
+     "p": [
+      912,
+      656
+     ]
+    },
+    {
+     "id": "b8e03e07",
+     "p": [
+      944,
+      656
+     ]
+    },
+    {
+     "id": "67142fa7",
+     "p": [
+      1096,
+      656
+     ]
+    },
+    {
+     "id": "72e4a88c",
+     "p": [
+      1168,
+      656
+     ]
+    },
+    {
+     "id": "5b3ea02e",
+     "p": [
+      1176,
+      648
+     ]
+    },
+    {
+     "id": "8cd0b71b",
+     "p": [
+      1176,
+      568
+     ]
+    },
+    {
+     "id": "bb9aaf30",
+     "p": [
+      1248,
+      560
+     ]
+    },
+    {
+     "id": "a51bd244",
+     "p": [
+      1424,
+      560
+     ]
+    },
+    {
+     "id": "22fb8fa9",
+     "p": [
+      1456,
+      560
+     ]
+    },
+    {
+     "id": "15b252b7",
+     "p": [
+      1496,
+      560
+     ]
+    },
+    {
+     "id": "f2bd8487",
+     "p": [
+      1368,
+      552
+     ]
+    },
+    {
+     "id": "6c3c44dd",
+     "p": [
+      1368,
+      472
+     ]
+    },
+    {
+     "id": "3245aa9c",
+     "p": [
+      1296,
+      464
+     ]
+    },
+    {
+     "id": "90d4dd00",
+     "p": [
+      1312,
+      464
+     ]
+    },
+    {
+     "id": "6d442d7d",
+     "p": [
+      1200,
+      368
+     ]
+    },
+    {
+     "id": "3db7e7b8",
+     "p": [
+      1240,
+      456
+     ]
+    },
+    {
+     "id": "b435581b",
+     "p": [
+      1240,
+      376
+     ]
+    },
+    {
+     "id": "2602dfaa",
+     "p": [
+      1232,
+      368
+     ]
+    },
+    {
+     "id": "eb5693c9",
+     "p": [
+      1160,
+      360
+     ]
+    },
+    {
+     "id": "972e518b",
+     "p": [
+      1160,
+      280
+     ]
+    },
+    {
+     "id": "9648ca21",
+     "p": [
+      1152,
+      272
+     ]
+    },
+    {
+     "id": "c7adbd29",
+     "p": [
+      1408,
+      464
+     ]
+    },
+    {
+     "id": "8457adb2",
+     "p": [
+      1456,
+      464
+     ]
+    },
+    {
+     "id": "ee0c7cc8",
+     "p": [
+      1496,
+      464
+     ]
+    },
+    {
+     "id": "4009f171",
+     "p": [
+      408,
+      552
+     ]
+    },
+    {
+     "id": "143c2e3d",
+     "p": [
+      568,
+      456
+     ]
+    },
+    {
+     "id": "42149c5a",
+     "p": [
+      648,
+      360
+     ]
+    }
+   ],
+   "odcinki": [
+    {
+     "id": "331ea296",
+     "a": "cd4a0fb7",
+     "b": "32778ace",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "3329abd4",
+     "a": "32778ace",
+     "b": "9d89db94",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "ec5fdac9",
+     "a": "9d89db94",
+     "b": "71ee10f6",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "f9dba9d1",
+     "a": "71ee10f6",
+     "b": "42149c5a",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "d362754e",
+     "a": "3d02219e",
+     "b": "d22c2148",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "737072f8",
+     "a": "d22c2148",
+     "b": "e9fef0c6",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "95a4b0ad",
+     "a": "e9fef0c6",
+     "b": "00123788",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "461ce38b",
+     "a": "00123788",
+     "b": "143c2e3d",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "11b9db3b",
+     "a": "3d02219e",
+     "b": "a98e2b2e",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "d3016cc7",
+     "a": "a98e2b2e",
+     "b": "bccc7945",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "4eeb69fa",
+     "a": "bccc7945",
+     "b": "a43ddb7f",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "1cdedbd1",
+     "a": "a43ddb7f",
+     "b": "2100c804",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "c35fd62d",
+     "a": "9dadc327",
+     "b": "5f662958",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "9cf6e2ee",
+     "a": "5f662958",
+     "b": "d85b065f",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "c71f4598",
+     "a": "d85b065f",
+     "b": "88e3912a",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "611821d5",
+     "a": "9dadc327",
+     "b": "e0311cb9",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "6454ef5e",
+     "a": "e0311cb9",
+     "b": "c929b4e9",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "8ed814fc",
+     "a": "c929b4e9",
+     "b": "df695a0a",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "356a5988",
+     "a": "df695a0a",
+     "b": "9c8b127f",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "68169f9b",
+     "a": "88e3912a",
+     "b": "0d741c96",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "39706437",
+     "a": "88e3912a",
+     "b": "657545c2",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "c647f704",
+     "a": "657545c2",
+     "b": "4009f171",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "246d26e5",
+     "a": "0d741c96",
+     "b": "945ff13b",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "c0908f2e",
+     "a": "945ff13b",
+     "b": "4a7135c0",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "0c493675",
+     "a": "4a7135c0",
+     "b": "fe747585",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "b91e2da1",
+     "a": "fe747585",
+     "b": "e8470cd9",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "d86e67b0",
+     "a": "0d741c96",
+     "b": "f0c1453b",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "4bb19238",
+     "a": "f0c1453b",
+     "b": "f5c1f9a5",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "52118913",
+     "a": "f5c1f9a5",
+     "b": "c3c18ba4",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "79793962",
+     "a": "c3c18ba4",
+     "b": "29465c69",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "42df3195",
+     "a": "29465c69",
+     "b": "c16a255c",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "970562d2",
+     "a": "c16a255c",
+     "b": "2e7e3dfe",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "105c6cac",
+     "a": "2e7e3dfe",
+     "b": "938ab44f",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "6f4de51e",
+     "a": "938ab44f",
+     "b": "c447536a",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "8a6e068e",
+     "a": "c447536a",
+     "b": "b9c4ec1a",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "1b96293b",
+     "a": "c3c18ba4",
+     "b": "349d32f7",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "490e7242",
+     "a": "349d32f7",
+     "b": "03d58771",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "4474a822",
+     "a": "03d58771",
+     "b": "755b16e8",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "57a7e05e",
+     "a": "755b16e8",
+     "b": "c7fbf31b",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "ce4366eb",
+     "a": "c7fbf31b",
+     "b": "36b255e5",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "16b2e9d5",
+     "a": "36b255e5",
+     "b": "6d833b6b",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "22675a61",
+     "a": "6d833b6b",
+     "b": "855c557f",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "d3cba731",
+     "a": "855c557f",
+     "b": "4bdd16d5",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "c1a266ea",
+     "a": "4bdd16d5",
+     "b": "c636323a",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "7b5f355e",
+     "a": "c636323a",
+     "b": "c2a4aaf6",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "c48783d8",
+     "a": "6d833b6b",
+     "b": "f3dc95cb",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "0512438a",
+     "a": "f3dc95cb",
+     "b": "d281f142",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "9bd7b772",
+     "a": "d281f142",
+     "b": "c7070763",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "6adaf72b",
+     "a": "c7070763",
+     "b": "b0c3885e",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "074b3a09",
+     "a": "b0c3885e",
+     "b": "b8e03e07",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "592d104f",
+     "a": "b8e03e07",
+     "b": "67142fa7",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "fc3aef23",
+     "a": "67142fa7",
+     "b": "72e4a88c",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "2ad14963",
+     "a": "72e4a88c",
+     "b": "5b3ea02e",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "8fc8c94f",
+     "a": "5b3ea02e",
+     "b": "8cd0b71b",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "362ec92b",
+     "a": "8cd0b71b",
+     "b": "c2a4aaf6",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "417c621f",
+     "a": "f439aaf5",
+     "b": "bb9aaf30",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "c3a137c5",
+     "a": "bb9aaf30",
+     "b": "c2a4aaf6",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "6d254681",
+     "a": "f439aaf5",
+     "b": "a51bd244",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "d670320c",
+     "a": "a51bd244",
+     "b": "22fb8fa9",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "b7c8cc2f",
+     "a": "22fb8fa9",
+     "b": "15b252b7",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "95c4ce69",
+     "a": "15b252b7",
+     "b": "baf0348b",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "a93c39d7",
+     "a": "f439aaf5",
+     "b": "f2bd8487",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "b47f5db9",
+     "a": "f2bd8487",
+     "b": "6c3c44dd",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "9fe8fed8",
+     "a": "6c3c44dd",
+     "b": "76521a55",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "4acab34d",
+     "a": "9c8b127f",
+     "b": "3245aa9c",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "2b393ccc",
+     "a": "3245aa9c",
+     "b": "90d4dd00",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "84fc9cc7",
+     "a": "90d4dd00",
+     "b": "76521a55",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "7754c49e",
+     "a": "9c8b127f",
+     "b": "3db7e7b8",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "a20a38a4",
+     "a": "3db7e7b8",
+     "b": "b435581b",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "31908fc9",
+     "a": "b435581b",
+     "b": "2602dfaa",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "784825ef",
+     "a": "2602dfaa",
+     "b": "6d442d7d",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "189928e9",
+     "a": "6d442d7d",
+     "b": "2100c804",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "fc89d32d",
+     "a": "2100c804",
+     "b": "eb5693c9",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "e6590e8c",
+     "a": "eb5693c9",
+     "b": "972e518b",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "9cab55ad",
+     "a": "972e518b",
+     "b": "9648ca21",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "2cc10429",
+     "a": "9648ca21",
+     "b": "3aaf1fdf",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "a1dc6773",
+     "a": "76521a55",
+     "b": "c7adbd29",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "fc35528f",
+     "a": "c7adbd29",
+     "b": "8457adb2",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "a5ab250d",
+     "a": "8457adb2",
+     "b": "ee0c7cc8",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "7bc814e1",
+     "a": "ee0c7cc8",
+     "b": "26829396",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "efd0d639",
+     "a": "349d32f7",
+     "b": "4009f171",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "19f1ab57",
+     "a": "9dadc327",
+     "b": "143c2e3d",
+     "pkt": [],
+     "styl": "ciagly"
+    },
+    {
+     "id": "1afc4ee7",
+     "a": "3d02219e",
+     "b": "42149c5a",
+     "pkt": [],
+     "styl": "ciagly"
+    }
+   ],
+   "elementy": [
+    {
+     "id": "ca1bbaa8",
+     "typ": "zwrotnica",
+     "t": 0,
+     "kier": 1,
+     "opisy": [
+      {
+       "rola": "numer",
+       "tekst": "1",
+       "d": [
+        -8,
+        -13
+       ]
+      }
+     ],
+     "na": "0d741c96"
+    },
+    {
+     "id": "7c4f978e",
+     "typ": "zwrotnica",
+     "t": 0,
+     "kier": 1,
+     "opisy": [
+      {
+       "rola": "numer",
+       "tekst": "4",
+       "d": [
+        -8,
+        13
+       ]
+      }
+     ],
+     "na": "c3c18ba4"
+    },
+    {
+     "id": "4a2a2f21",
+     "typ": "zwrotnica",
+     "t": 0,
+     "kier": 1,
+     "opisy": [
+      {
+       "rola": "numer",
+       "tekst": "2",
+       "d": [
+        -8,
+        13
+       ]
+      }
+     ],
+     "na": "349d32f7"
+    },
+    {
+     "id": "f5337a28",
+     "typ": "zwrotnica",
+     "t": 0,
+     "kier": 1,
+     "opisy": [
+      {
+       "rola": "numer",
+       "tekst": "3",
+       "d": [
+        -8,
+        -13
+       ]
+      }
+     ],
+     "na": "88e3912a"
+    },
+    {
+     "id": "eb988b06",
+     "typ": "zwrotnica",
+     "t": 0,
+     "kier": 1,
+     "opisy": [
+      {
+       "rola": "numer",
+       "tekst": "5",
+       "d": [
+        -8,
+        13
+       ]
+      }
+     ],
+     "na": "9dadc327"
+    },
+    {
+     "id": "baf0ceb3",
+     "typ": "zwrotnica",
+     "t": 0,
+     "kier": 1,
+     "opisy": [
+      {
+       "rola": "numer",
+       "tekst": "8",
+       "d": [
+        -8,
+        13
+       ]
+      }
+     ],
+     "na": "3d02219e"
+    },
+    {
+     "id": "8fe5a87c",
+     "typ": "zwrotnica",
+     "t": 0,
+     "kier": 1,
+     "opisy": [
+      {
+       "rola": "numer",
+       "tekst": "16",
+       "d": [
+        -8,
+        -13
+       ]
+      }
+     ],
+     "na": "6d833b6b"
+    },
+    {
+     "id": "e59914e2",
+     "typ": "zwrotnica",
+     "t": 0,
+     "kier": 1,
+     "opisy": [
+      {
+       "rola": "numer",
+       "tekst": "23",
+       "d": [
+        -8,
+        13
+       ]
+      }
+     ],
+     "na": "2100c804"
+    },
+    {
+     "id": "4ca6dbdd",
+     "typ": "zwrotnica",
+     "t": 0,
+     "kier": 1,
+     "opisy": [
+      {
+       "rola": "numer",
+       "tekst": "25",
+       "d": [
+        -8,
+        -13
+       ]
+      }
+     ],
+     "na": "c2a4aaf6"
+    },
+    {
+     "id": "217b555c",
+     "typ": "zwrotnica",
+     "t": 0,
+     "kier": 1,
+     "opisy": [
+      {
+       "rola": "numer",
+       "tekst": "24",
+       "d": [
+        -8,
+        13
+       ]
+      }
+     ],
+     "na": "9c8b127f"
+    },
+    {
+     "id": "fb970401",
+     "typ": "zwrotnica",
+     "t": 0,
+     "kier": 1,
+     "opisy": [
+      {
+       "rola": "numer",
+       "tekst": "28",
+       "d": [
+        -8,
+        -13
+       ]
+      }
+     ],
+     "na": "76521a55"
+    },
+    {
+     "id": "58b5e0a6",
+     "typ": "zwrotnica",
+     "t": 0,
+     "kier": 1,
+     "opisy": [
+      {
+       "rola": "numer",
+       "tekst": "29",
+       "d": [
+        -8,
+        13
+       ]
+      }
+     ],
+     "na": "f439aaf5"
+    },
+    {
+     "id": "0b69bf42",
+     "typ": "semafor",
+     "t": 1.0,
+     "kier": -1,
+     "opisy": [
+      {
+       "rola": "nazwa",
+       "tekst": "SzN1",
+       "d": [
+        0,
+        -16
+       ]
+      }
+     ],
+     "na": "b7c8cc2f",
+     "styl": "wjazdowy"
+    },
+    {
+     "id": "0f8e9138",
+     "typ": "semafor",
+     "t": 1.0,
+     "kier": -1,
+     "opisy": [
+      {
+       "rola": "nazwa",
+       "tekst": "H",
+       "d": [
+        0,
+        -16
+       ]
+      }
+     ],
+     "na": "a5ab250d",
+     "styl": "wjazdowy"
+    },
+    {
+     "id": "59e75358",
+     "typ": "semafor",
+     "t": 1.0,
+     "kier": -1,
+     "opisy": [
+      {
+       "rola": "nazwa",
+       "tekst": "A",
+       "d": [
+        0,
+        17
+       ]
+      }
+     ],
+     "na": "6f4de51e",
+     "styl": "wjazdowy"
+    },
+    {
+     "id": "42f0f8b1",
+     "typ": "semafor",
+     "t": 1.0,
+     "kier": -1,
+     "opisy": [
+      {
+       "rola": "nazwa",
+       "tekst": "SzN2",
+       "d": [
+        0,
+        17
+       ]
+      }
+     ],
+     "na": "0c493675",
+     "styl": "wjazdowy"
+    },
+    {
+     "id": "9bcfb1eb",
+     "typ": "semafor",
+     "t": 0.1296,
+     "kier": -1,
+     "opisy": [
+      {
+       "rola": "nazwa",
+       "tekst": "D",
+       "d": [
+        0,
+        -16
+       ]
+      }
+     ],
+     "na": "4eeb69fa",
+     "styl": "manewrowy"
+    },
+    {
+     "id": "bf13be7d",
+     "typ": "semafor",
+     "t": 0.9074,
+     "kier": 1,
+     "opisy": [
+      {
+       "rola": "nazwa",
+       "tekst": "E",
+       "d": [
+        0,
+        17
+       ]
+      }
+     ],
+     "na": "4eeb69fa",
+     "styl": "manewrowy"
+    },
+    {
+     "id": "9a223567",
+     "typ": "semafor",
+     "t": 0.4412,
+     "kier": -1,
+     "opisy": [
+      {
+       "rola": "nazwa",
+       "tekst": "B",
+       "d": [
+        0,
+        -16
+       ]
+      }
+     ],
+     "na": "ce4366eb",
+     "styl": "manewrowy"
+    },
+    {
+     "id": "9d8fee23",
+     "typ": "semafor",
+     "t": 0.0,
+     "kier": 1,
+     "opisy": [
+      {
+       "rola": "nazwa",
+       "tekst": "F",
+       "d": [
+        0,
+        17
+       ]
+      }
+     ],
+     "na": "c1a266ea",
+     "styl": "manewrowy"
+    },
+    {
+     "id": "2dbe5ec3",
+     "typ": "semafor",
+     "t": 0.3685,
+     "kier": -1,
+     "opisy": [
+      {
+       "rola": "nazwa",
+       "tekst": "B3",
+       "d": [
+        0,
+        -16
+       ]
+      }
+     ],
+     "na": "592d104f",
+     "styl": "manewrowy"
+    },
+    {
+     "id": "db4d3bcf",
+     "typ": "semafor",
+     "t": 1.0,
+     "kier": 1,
+     "opisy": [
+      {
+       "rola": "nazwa",
+       "tekst": "G",
+       "d": [
+        0,
+        17
+       ]
+      }
+     ],
+     "na": "592d104f",
+     "styl": "manewrowy"
+    },
+    {
+     "id": "2d9aa619",
+     "typ": "semafor",
+     "t": 0.2833,
+     "kier": -1,
+     "opisy": [
+      {
+       "rola": "nazwa",
+       "tekst": "C",
+       "d": [
+        0,
+        -16
+       ]
+      }
+     ],
+     "na": "8ed814fc",
+     "styl": "manewrowy"
+    },
+    {
+     "id": "540b1fdd",
+     "typ": "polePip",
+     "t": 0,
+     "kier": 1,
+     "opisy": [],
+     "p": [
+      64,
+      384
+     ],
+     "rozm": [
+      80,
+      64
+     ]
+    },
+    {
+     "id": "95f92395",
+     "typ": "polePip",
+     "t": 0,
+     "kier": 1,
+     "opisy": [],
+     "p": [
+      1488,
+      640
+     ],
+     "rozm": [
+      80,
+      64
+     ]
+    },
+    {
+     "id": "dc968e7f",
+     "typ": "polePip",
+     "t": 0,
+     "kier": 1,
+     "opisy": [],
+     "p": [
+      64,
+      640
+     ],
+     "rozm": [
+      80,
+      64
+     ]
+    },
+    {
+     "id": "10c0032a",
+     "typ": "polePip",
+     "t": 0,
+     "kier": 1,
+     "opisy": [],
+     "p": [
+      1488,
+      384
+     ],
+     "rozm": [
+      80,
+      64
+     ]
+    },
+    {
+     "id": "9ee6d7d7",
+     "typ": "przejazd",
+     "t": 0,
+     "kier": 1,
+     "opisy": [
+      {
+       "rola": "numer",
+       "tekst": "44.649",
+       "d": [
+        0,
+        -16
+       ]
+      }
+     ],
+     "p": [
+      504,
+      432
+     ],
+     "rozm": [
+      0,
+      192
+     ]
+    },
+    {
+     "id": "24174aeb",
+     "typ": "napis",
+     "t": 0,
+     "kier": 1,
+     "opisy": [
+      {
+       "rola": "numer",
+       "tekst": "Jaroszowiec Olkuski",
+       "d": [
+        0,
+        0
+       ]
+      }
+     ],
+     "p": [
+      93,
+      496
+     ]
+    },
+    {
+     "id": "311695a7",
+     "typ": "napis",
+     "t": 0,
+     "kier": 1,
+     "opisy": [
+      {
+       "rola": "numer",
+       "tekst": "Bukowno",
+       "d": [
+        0,
+        0
+       ]
+      }
+     ],
+     "p": [
+      1577,
+      496
+     ]
+    },
+    {
+     "id": "fe639a2c",
+     "typ": "strzalkaBlokady",
+     "t": 0.5,
+     "kier": 1,
+     "opisy": [
+      {
+       "rola": "nazwa",
+       "tekst": "2J",
+       "d": [
+        0,
+        -20
+       ]
+      }
+     ],
+     "na": "b91e2da1"
+    },
+    {
+     "id": "930951a8",
+     "typ": "strzalkaBlokady",
+     "t": 0.4166,
+     "kier": 1,
+     "opisy": [
+      {
+       "rola": "nazwa",
+       "tekst": "1B",
+       "d": [
+        0,
+        -20
+       ]
+      }
+     ],
+     "na": "95c4ce69"
+    },
+    {
+     "id": "c718d14a",
+     "typ": "strzalkaBlokady",
+     "t": 0.5,
+     "kier": 1,
+     "opisy": [
+      {
+       "rola": "nazwa",
+       "tekst": "1J",
+       "d": [
+        0,
+        -20
+       ]
+      }
+     ],
+     "na": "8a6e068e"
+    },
+    {
+     "id": "9f3e06e7",
+     "typ": "strzalkaBlokady",
+     "t": 0.4166,
+     "kier": 1,
+     "opisy": [
+      {
+       "rola": "nazwa",
+       "tekst": "2B",
+       "d": [
+        0,
+        -20
+       ]
+      }
+     ],
+     "na": "7bc814e1"
+    }
+   ],
+   "przypiecia": []
+  }
+ ]
+}

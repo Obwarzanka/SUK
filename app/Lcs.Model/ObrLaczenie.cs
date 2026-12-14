@@ -5,13 +5,17 @@ namespace Lcs.Model;
 /// <summary>
 /// Łączenie zobrazowań (prośba właściciela 2026-12-07): do otwartego zobrazowania dochodzą obrazy innego pliku <c>*.zob.json</c> –
 /// każdy jako kolejny obraz (zakładka pulpitu), z rysunkiem, symbolami, ramkami blokady stacyjnej i – przy tym samym UT – przypięciami
-/// do UT, przebiegami i blokami. Mapę obiektów gry (SimRail) łączy <see cref="ObrMapaGry.Dolacz"/>. Plik dołączany zostaje bez zmian.
+/// do UT, przebiegami, blokami i sprzężeniami zwrotnic. Mapę obiektów gry (SimRail) łączy <see cref="ObrMapaGry.Dolacz"/>. Plik dołączany zostaje bez zmian.
 /// </summary>
 public static class ObrLaczenie
 {
     /// <summary>Wynik: obrazy do dodania (kopie), stare id obrazu → id w zobrazowaniu, przebiegi i bloki do dodania, uwagi dla człowieka.</summary>
     public sealed record Wynik(List<ObrObraz> Obrazy, Dictionary<string, string> NoweId, List<ObrPrzebieg> Przebiegi,
-                               List<ObrBlokStacyjny> Bloki, List<string> Uwagi);
+                               List<ObrBlokStacyjny> Bloki, List<string> Uwagi)
+    {
+        /// <summary>Sprzężenia zwrotnic do dodania (ten sam UT; zwrotnice jeszcze bez pary w zobrazowaniu).</summary>
+        public List<ObrSprzezenie> Sprzezenia { get; init; } = new();
+    }
 
     /// <summary>
     /// Obrazy zobrazowania <paramref name="zrodlo"/> przygotowane do dołączenia do <paramref name="cel"/> (projekt UT <paramref name="celUt"/>):
@@ -67,7 +71,24 @@ public static class ObrLaczenie
                 else uwagi.Add($"blok stacyjny {b.Label} (id {b.Id}) już jest w zobrazowaniu – pominięty");
             if (!ten && bloki.Count > 0) uwagi.Add($"inny projekt UT – {bloki.Count} bloków stacyjnych dołączono; sprawdź ich semafory i zwrotnice (zakładka Blokada stacyjna)");
         }
-        return new Wynik(obrazy, noweId, przebiegi, bloki, uwagi);
+        // zwrotnice sprzężone: przy tym samym UT – pary, których zwrotnice nie mają jeszcze pary (inna para tej samej zwrotnicy – uwaga)
+        var sprz = new List<ObrSprzezenie>();
+        if (zrodlo.P.Sprzezenia is { Count: > 0 } sz)
+        {
+            if (!ten) uwagi.Add($"inny projekt UT – {sz.Count} sprzężeń zwrotnic pominięto; sprzęż zwrotnice jeszcze raz (PPM rozjazdu → „Sprzęż ze zwrotnicą”)");
+            else
+            {
+                var zajete = (cel.Sprzezenia ?? new()).SelectMany(s => new[] { s.A, s.B }).ToHashSet();
+                foreach (var s in sz)
+                {
+                    if (cel.Sprzezenia?.Any(c => (c.A == s.A && c.B == s.B || c.A == s.B && c.B == s.A) && c.Odwrotne == s.Odwrotne) == true) continue;   // ta sama para już jest
+                    if (zajete.Contains(s.A) || zajete.Contains(s.B)) { uwagi.Add($"sprzężenie zwrotnic (UT {s.A} i {s.B}): zwrotnica ma już inną parę w zobrazowaniu – pominięte"); continue; }
+                    zajete.Add(s.A); zajete.Add(s.B);
+                    sprz.Add(new ObrSprzezenie { A = s.A, B = s.B, Odwrotne = s.Odwrotne });
+                }
+            }
+        }
+        return new Wynik(obrazy, noweId, przebiegi, bloki, uwagi) { Sprzezenia = sprz };
     }
 
     /// <summary>Dołączenie przygotowanych obrazów, przebiegów i bloków do projektu (w <see cref="ObrDocument.Change"/> – z cofaniem).</summary>
@@ -76,5 +97,6 @@ public static class ObrLaczenie
         p.Obrazy.AddRange(w.Obrazy);
         if (w.Przebiegi.Count > 0) (p.Przebiegi ??= new()).AddRange(w.Przebiegi);
         if (w.Bloki.Count > 0) (p.BlokiStacyjne ??= new()).AddRange(w.Bloki);
+        if (w.Sprzezenia.Count > 0) (p.Sprzezenia ??= new()).AddRange(w.Sprzezenia);
     }
 }

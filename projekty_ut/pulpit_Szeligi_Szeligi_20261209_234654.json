@@ -1,0 +1,10329 @@
+{
+ "format": "simrail-most-pulpit v1",
+ "uwaga": "Rysunek pulpitu SimRail z pliku .ebis (ebis_do_pulpitu.py) – tylko do własnego użytku, nie rozpowszechniać.",
+ "czasPc": "2026-12-09 23:46:54",
+ "zrodlo": "LCSPOLSKA.ebis",
+ "posterunek": "Szeligi",
+ "ekran": "Szeligi",
+ "ekranPola": {
+  "screenType": "EBIScreen300",
+  "display": 0,
+  "borderType": "MenuOnly",
+  "screenName": "Szeligi",
+  "Width": 120,
+  "Height": 32
+ },
+ "elementy": [
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16866+l4_se_iz32",
+    "X": "33",
+    "Y": "12",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": false,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": true,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16866+l4_se_iz32",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     33,
+     12
+    ],
+    "cells": [
+     [
+      33,
+      12
+     ],
+     [
+      33,
+      13
+     ]
+    ],
+    "Start": [
+     33,
+     12
+    ],
+    "End": [
+     33,
+     13
+    ],
+    "Length": 2
+   }
+  },
+  {
+   "klasa": "EBI300HorizontalJunction",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "32",
+    "labelWithoutMargins": false,
+    "railNetworkName": "z_Se_32",
+    "X": "32",
+    "Y": "12",
+    "visibleCircuitName": "JZ32",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isLeft": false,
+    "isUp": false,
+    "defaultInMinus": false,
+    "affected": true,
+    "trimRailNetworkName": "z_Se_32",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     32,
+     12
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16853",
+    "X": "30",
+    "Y": "12",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": true,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16853",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     30,
+     12
+    ],
+    "cells": [
+     [
+      30,
+      12
+     ],
+     [
+      31,
+      12
+     ],
+     [
+      32,
+      12
+     ]
+    ],
+    "Start": [
+     30,
+     12
+    ],
+    "End": [
+     32,
+     12
+    ],
+    "Length": 3
+   }
+  },
+  {
+   "klasa": "EBI300HorizontalJunction",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "31",
+    "labelWithoutMargins": false,
+    "railNetworkName": "z1009",
+    "X": "34",
+    "Y": "15",
+    "visibleCircuitName": "JZ30 / 31",
+    "circuitPositionHorizontal": 50,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isLeft": false,
+    "isUp": true,
+    "defaultInMinus": false,
+    "affected": true,
+    "trimRailNetworkName": "z1009",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     34,
+     15
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t25838+l4_se_iz30/31",
+    "X": "31",
+    "Y": "15",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": true,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t25838+l4_se_iz30/31",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     31,
+     15
+    ],
+    "cells": [
+     [
+      31,
+      15
+     ],
+     [
+      32,
+      15
+     ],
+     [
+      33,
+      15
+     ]
+    ],
+    "Start": [
+     31,
+     15
+    ],
+    "End": [
+     33,
+     15
+    ],
+    "Length": 3
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16870+l4_se_iz27/29",
+    "X": "37",
+    "Y": "12",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": false,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": true,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16870+l4_se_iz27/29",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     37,
+     12
+    ],
+    "cells": [
+     [
+      37,
+      12
+     ],
+     [
+      37,
+      13
+     ]
+    ],
+    "Start": [
+     37,
+     12
+    ],
+    "End": [
+     37,
+     13
+    ],
+    "Length": 2
+   }
+  },
+  {
+   "klasa": "EBI300HorizontalJunction",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "30",
+    "labelWithoutMargins": false,
+    "railNetworkName": "z_Se_30",
+    "X": "37",
+    "Y": "15",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isLeft": true,
+    "isUp": true,
+    "defaultInMinus": false,
+    "affected": true,
+    "trimRailNetworkName": "z_Se_30",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     37,
+     15
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300HorizontalJunction",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "29",
+    "labelWithoutMargins": false,
+    "railNetworkName": "z_Se_29",
+    "X": "38",
+    "Y": "12",
+    "visibleCircuitName": "",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isLeft": true,
+    "isUp": false,
+    "defaultInMinus": false,
+    "affected": true,
+    "trimRailNetworkName": "z_Se_29",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     38,
+     12
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "op",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16885+l4_se_iz28",
+    "X": "41",
+    "Y": "15",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": false,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": true,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16885+l4_se_iz28",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     41,
+     15
+    ],
+    "cells": [
+     [
+      41,
+      15
+     ],
+     [
+      41,
+      16
+     ],
+     [
+      41,
+      17
+     ]
+    ],
+    "Start": [
+     41,
+     15
+    ],
+    "End": [
+     41,
+     17
+    ],
+    "Length": 3
+   }
+  },
+  {
+   "klasa": "EBI300HorizontalJunction",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "28",
+    "labelWithoutMargins": false,
+    "railNetworkName": "z_Se_28",
+    "X": "40",
+    "Y": "15",
+    "visibleCircuitName": "JZ28",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isLeft": false,
+    "isUp": false,
+    "defaultInMinus": false,
+    "affected": true,
+    "trimRailNetworkName": "z_Se_28",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     40,
+     15
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300HorizontalJunction",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "25",
+    "labelWithoutMargins": false,
+    "railNetworkName": "z_Se_25",
+    "X": "42",
+    "Y": "20",
+    "visibleCircuitName": "JZ25",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isLeft": false,
+    "isUp": true,
+    "defaultInMinus": false,
+    "affected": true,
+    "trimRailNetworkName": "z_Se_25",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     42,
+     20
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16881+l4_se_iz27/29",
+    "X": "41",
+    "Y": "11",
+    "visibleCircuitName": "",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": false,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": true,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16881+l4_se_iz27/29",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     41,
+     11
+    ],
+    "cells": [
+     [
+      41,
+      11
+     ],
+     [
+      41,
+      12
+     ]
+    ],
+    "Start": [
+     41,
+     11
+    ],
+    "End": [
+     41,
+     12
+    ],
+    "Length": 2
+   }
+  },
+  {
+   "klasa": "EBI300HorizontalJunction",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "27",
+    "labelWithoutMargins": false,
+    "railNetworkName": "z_Se_27",
+    "X": "41",
+    "Y": "12",
+    "visibleCircuitName": "JZ27 / 29",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isLeft": true,
+    "isUp": true,
+    "defaultInMinus": false,
+    "affected": true,
+    "trimRailNetworkName": "z_Se_27",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     41,
+     12
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300HorizontalJunction",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "26",
+    "labelWithoutMargins": false,
+    "railNetworkName": "z_Se_26",
+    "X": "42",
+    "Y": "9",
+    "visibleCircuitName": "JZ26",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isLeft": true,
+    "isUp": false,
+    "defaultInMinus": false,
+    "affected": true,
+    "trimRailNetworkName": "z_Se_26",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     42,
+     9
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16866+l4_se_iz30/31",
+    "X": "33",
+    "Y": "14",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": false,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": true,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16866+l4_se_iz30/31",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     33,
+     14
+    ],
+    "cells": [
+     [
+      33,
+      14
+     ],
+     [
+      33,
+      15
+     ]
+    ],
+    "Start": [
+     33,
+     14
+    ],
+    "End": [
+     33,
+     15
+    ],
+    "Length": 2
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16847+l4_se_iz32",
+    "X": "33",
+    "Y": "12",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": true,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": true,
+    "E50": false,
+    "trimRailNetworkName": "t16847+l4_se_iz32",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     33,
+     12
+    ],
+    "cells": [
+     [
+      33,
+      12
+     ],
+     [
+      34,
+      12
+     ],
+     [
+      35,
+      12
+     ]
+    ],
+    "Start": [
+     33,
+     12
+    ],
+    "End": [
+     35,
+     12
+    ],
+    "Length": 3
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16856",
+    "X": "34",
+    "Y": "15",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": true,
+    "E68": false,
+    "E40": true,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16856",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     34,
+     15
+    ],
+    "cells": [
+     [
+      34,
+      15
+     ],
+     [
+      35,
+      15
+     ],
+     [
+      36,
+      15
+     ]
+    ],
+    "Start": [
+     34,
+     15
+    ],
+    "End": [
+     36,
+     15
+    ],
+    "Length": 3
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "",
+    "labelWithoutMargins": false,
+    "railNetworkName": "l4_se_itz",
+    "X": "24",
+    "Y": "15",
+    "visibleCircuitName": "JTZ",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "description": "",
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 20,
+    "descriptionPositionVertical": 25,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": true,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "l4_se_itz",
+    "virtualTab": 0,
+    "position": [
+     24,
+     15
+    ],
+    "cells": [
+     [
+      24,
+      15
+     ],
+     [
+      25,
+      15
+     ],
+     [
+      26,
+      15
+     ],
+     [
+      27,
+      15
+     ],
+     [
+      28,
+      15
+     ],
+     [
+      29,
+      15
+     ]
+    ],
+    "Start": [
+     24,
+     15
+    ],
+    "End": [
+     29,
+     15
+    ],
+    "Length": 6
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "l4_se_itw",
+    "X": "24",
+    "Y": "12",
+    "visibleCircuitName": "JTW",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "description": "",
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 20,
+    "descriptionPositionVertical": 25,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": true,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "l4_se_itw",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     24,
+     12
+    ],
+    "cells": [
+     [
+      24,
+      12
+     ],
+     [
+      25,
+      12
+     ],
+     [
+      26,
+      12
+     ],
+     [
+      27,
+      12
+     ],
+     [
+      28,
+      12
+     ],
+     [
+      29,
+      12
+     ]
+    ],
+    "Start": [
+     24,
+     12
+    ],
+    "End": [
+     29,
+     12
+    ],
+    "Length": 6
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16847+l4_se_iz27/29",
+    "X": "35",
+    "Y": "12",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": true,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": true,
+    "E50": false,
+    "trimRailNetworkName": "t16847+l4_se_iz27/29",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     35,
+     12
+    ],
+    "cells": [
+     [
+      35,
+      12
+     ],
+     [
+      36,
+      12
+     ],
+     [
+      37,
+      12
+     ]
+    ],
+    "Start": [
+     35,
+     12
+    ],
+    "End": [
+     37,
+     12
+    ],
+    "Length": 3
+   }
+  },
+  {
+   "klasa": "EBI300ScreenStatus",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "Szeligi",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Szeligi",
+    "X": "0",
+    "Y": "3",
+    "trimRailNetworkName": "Szeligi",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     0,
+     3
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16870+l4_se_iz30/31",
+    "X": "37",
+    "Y": "14",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": false,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": true,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16870+l4_se_iz30/31",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     37,
+     14
+    ],
+    "cells": [
+     [
+      37,
+      14
+     ],
+     [
+      37,
+      15
+     ]
+    ],
+    "Start": [
+     37,
+     14
+    ],
+    "End": [
+     37,
+     15
+    ],
+    "Length": 2
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16867+l4_se_iz30/31",
+    "X": "37",
+    "Y": "15",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": true,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16867+l4_se_iz30/31",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     37,
+     15
+    ],
+    "cells": [
+     [
+      37,
+      15
+     ],
+     [
+      38,
+      15
+     ]
+    ],
+    "Start": [
+     37,
+     15
+    ],
+    "End": [
+     38,
+     15
+    ],
+    "Length": 2
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16885+l4_se_iz25",
+    "X": "41",
+    "Y": "18",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": false,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": true,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16885+l4_se_iz25",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     41,
+     18
+    ],
+    "cells": [
+     [
+      41,
+      18
+     ],
+     [
+      41,
+      19
+     ],
+     [
+      41,
+      20
+     ]
+    ],
+    "Start": [
+     41,
+     18
+    ],
+    "End": [
+     41,
+     20
+    ],
+    "Length": 3
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16886",
+    "X": "39",
+    "Y": "20",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": true,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16886",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     39,
+     20
+    ],
+    "cells": [
+     [
+      39,
+      20
+     ],
+     [
+      40,
+      20
+     ],
+     [
+      41,
+      20
+     ]
+    ],
+    "Start": [
+     39,
+     20
+    ],
+    "End": [
+     41,
+     20
+    ],
+    "Length": 3
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16857+l4_se_iz28",
+    "X": "41",
+    "Y": "15",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": true,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16857+l4_se_iz28",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     41,
+     15
+    ],
+    "cells": [
+     [
+      41,
+      15
+     ],
+     [
+      42,
+      15
+     ],
+     [
+      43,
+      15
+     ],
+     [
+      44,
+      15
+     ]
+    ],
+    "Start": [
+     41,
+     15
+    ],
+    "End": [
+     44,
+     15
+    ],
+    "Length": 4
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16840",
+    "X": "38",
+    "Y": "12",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": true,
+    "E68": false,
+    "E40": true,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16840",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     38,
+     12
+    ],
+    "cells": [
+     [
+      38,
+      12
+     ],
+     [
+      39,
+      12
+     ],
+     [
+      40,
+      12
+     ]
+    ],
+    "Start": [
+     38,
+     12
+    ],
+    "End": [
+     40,
+     12
+    ],
+    "Length": 3
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16881+l4_se_iz26",
+    "X": "41",
+    "Y": "9",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": false,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": true,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16881+l4_se_iz26",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     41,
+     9
+    ],
+    "cells": [
+     [
+      41,
+      9
+     ],
+     [
+      41,
+      10
+     ]
+    ],
+    "Start": [
+     41,
+     9
+    ],
+    "End": [
+     41,
+     10
+    ],
+    "Length": 2
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16882",
+    "X": "39",
+    "Y": "9",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": true,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16882",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     39,
+     9
+    ],
+    "cells": [
+     [
+      39,
+      9
+     ],
+     [
+      40,
+      9
+     ],
+     [
+      41,
+      9
+     ]
+    ],
+    "Start": [
+     39,
+     9
+    ],
+    "End": [
+     41,
+     9
+    ],
+    "Length": 3
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16879",
+    "X": "42",
+    "Y": "9",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": true,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16879",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     42,
+     9
+    ],
+    "cells": [
+     [
+      42,
+      9
+     ],
+     [
+      43,
+      9
+     ],
+     [
+      44,
+      9
+     ]
+    ],
+    "Start": [
+     42,
+     9
+    ],
+    "End": [
+     44,
+     9
+    ],
+    "Length": 3
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16846+l4_se_iz27/29",
+    "X": "41",
+    "Y": "12",
+    "visibleCircuitName": "",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": true,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16846+l4_se_iz27/29",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     41,
+     12
+    ],
+    "cells": [
+     [
+      41,
+      12
+     ],
+     [
+      42,
+      12
+     ],
+     [
+      43,
+      12
+     ],
+     [
+      44,
+      12
+     ]
+    ],
+    "Start": [
+     41,
+     12
+    ],
+    "End": [
+     44,
+     12
+    ],
+    "Length": 4
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "4",
+    "labelWithoutMargins": false,
+    "railNetworkName": "l4_se_it4",
+    "X": "48",
+    "Y": "20",
+    "visibleCircuitName": "JT4",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "description": "",
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 25,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": true,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "l4_se_it4",
+    "virtualTab": 0,
+    "position": [
+     48,
+     20
+    ],
+    "cells": [
+     [
+      48,
+      20
+     ],
+     [
+      49,
+      20
+     ],
+     [
+      50,
+      20
+     ],
+     [
+      51,
+      20
+     ],
+     [
+      52,
+      20
+     ],
+     [
+      53,
+      20
+     ],
+     [
+      54,
+      20
+     ],
+     [
+      55,
+      20
+     ],
+     [
+      56,
+      20
+     ],
+     [
+      57,
+      20
+     ],
+     [
+      58,
+      20
+     ],
+     [
+      59,
+      20
+     ],
+     [
+      60,
+      20
+     ],
+     [
+      61,
+      20
+     ],
+     [
+      62,
+      20
+     ],
+     [
+      63,
+      20
+     ],
+     [
+      64,
+      20
+     ],
+     [
+      65,
+      20
+     ],
+     [
+      66,
+      20
+     ],
+     [
+      67,
+      20
+     ],
+     [
+      68,
+      20
+     ],
+     [
+      69,
+      20
+     ]
+    ],
+    "Start": [
+     48,
+     20
+    ],
+    "End": [
+     69,
+     20
+    ],
+    "Length": 22
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "2",
+    "labelWithoutMargins": false,
+    "railNetworkName": "l4_se_it2",
+    "X": "45",
+    "Y": "15",
+    "visibleCircuitName": "JT2",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "description": "",
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 25,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": true,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "l4_se_it2",
+    "virtualTab": 0,
+    "position": [
+     45,
+     15
+    ],
+    "cells": [
+     [
+      45,
+      15
+     ],
+     [
+      46,
+      15
+     ],
+     [
+      47,
+      15
+     ],
+     [
+      48,
+      15
+     ],
+     [
+      49,
+      15
+     ],
+     [
+      50,
+      15
+     ],
+     [
+      51,
+      15
+     ],
+     [
+      52,
+      15
+     ],
+     [
+      53,
+      15
+     ],
+     [
+      54,
+      15
+     ],
+     [
+      55,
+      15
+     ],
+     [
+      56,
+      15
+     ],
+     [
+      57,
+      15
+     ],
+     [
+      58,
+      15
+     ],
+     [
+      59,
+      15
+     ],
+     [
+      60,
+      15
+     ],
+     [
+      61,
+      15
+     ],
+     [
+      62,
+      15
+     ],
+     [
+      63,
+      15
+     ],
+     [
+      64,
+      15
+     ],
+     [
+      65,
+      15
+     ],
+     [
+      66,
+      15
+     ],
+     [
+      67,
+      15
+     ],
+     [
+      68,
+      15
+     ],
+     [
+      69,
+      15
+     ],
+     [
+      70,
+      15
+     ],
+     [
+      71,
+      15
+     ],
+     [
+      72,
+      15
+     ]
+    ],
+    "Start": [
+     45,
+     15
+    ],
+    "End": [
+     72,
+     15
+    ],
+    "Length": 28
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "1",
+    "labelWithoutMargins": false,
+    "railNetworkName": "l4_se_it1",
+    "X": "45",
+    "Y": "12",
+    "visibleCircuitName": "JT1",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "description": "",
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 25,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": true,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "l4_se_it1",
+    "virtualTab": 0,
+    "position": [
+     45,
+     12
+    ],
+    "cells": [
+     [
+      45,
+      12
+     ],
+     [
+      46,
+      12
+     ],
+     [
+      47,
+      12
+     ],
+     [
+      48,
+      12
+     ],
+     [
+      49,
+      12
+     ],
+     [
+      50,
+      12
+     ],
+     [
+      51,
+      12
+     ],
+     [
+      52,
+      12
+     ],
+     [
+      53,
+      12
+     ],
+     [
+      54,
+      12
+     ],
+     [
+      55,
+      12
+     ],
+     [
+      56,
+      12
+     ],
+     [
+      57,
+      12
+     ],
+     [
+      58,
+      12
+     ],
+     [
+      59,
+      12
+     ],
+     [
+      60,
+      12
+     ],
+     [
+      61,
+      12
+     ],
+     [
+      62,
+      12
+     ],
+     [
+      63,
+      12
+     ],
+     [
+      64,
+      12
+     ],
+     [
+      65,
+      12
+     ],
+     [
+      66,
+      12
+     ],
+     [
+      67,
+      12
+     ],
+     [
+      68,
+      12
+     ],
+     [
+      69,
+      12
+     ],
+     [
+      70,
+      12
+     ],
+     [
+      71,
+      12
+     ],
+     [
+      72,
+      12
+     ]
+    ],
+    "Start": [
+     45,
+     12
+    ],
+    "End": [
+     72,
+     12
+    ],
+    "Length": 28
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "3",
+    "labelWithoutMargins": false,
+    "railNetworkName": "l4_se_it3",
+    "X": "45",
+    "Y": "9",
+    "visibleCircuitName": "JT3",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "description": "",
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 25,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": true,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "l4_se_it3",
+    "virtualTab": 0,
+    "position": [
+     45,
+     9
+    ],
+    "cells": [
+     [
+      45,
+      9
+     ],
+     [
+      46,
+      9
+     ],
+     [
+      47,
+      9
+     ],
+     [
+      48,
+      9
+     ],
+     [
+      49,
+      9
+     ],
+     [
+      50,
+      9
+     ],
+     [
+      51,
+      9
+     ],
+     [
+      52,
+      9
+     ],
+     [
+      53,
+      9
+     ],
+     [
+      54,
+      9
+     ],
+     [
+      55,
+      9
+     ],
+     [
+      56,
+      9
+     ],
+     [
+      57,
+      9
+     ],
+     [
+      58,
+      9
+     ],
+     [
+      59,
+      9
+     ],
+     [
+      60,
+      9
+     ],
+     [
+      61,
+      9
+     ],
+     [
+      62,
+      9
+     ],
+     [
+      63,
+      9
+     ],
+     [
+      64,
+      9
+     ],
+     [
+      65,
+      9
+     ],
+     [
+      66,
+      9
+     ],
+     [
+      67,
+      9
+     ],
+     [
+      68,
+      9
+     ],
+     [
+      69,
+      9
+     ],
+     [
+      70,
+      9
+     ],
+     [
+      71,
+      9
+     ],
+     [
+      72,
+      9
+     ]
+    ],
+    "Start": [
+     45,
+     9
+    ],
+    "End": [
+     72,
+     9
+    ],
+    "Length": 28
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16936+l4_se_iz7",
+    "X": "76",
+    "Y": "15",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": false,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": true,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16936+l4_se_iz7",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     76,
+     15
+    ],
+    "cells": [
+     [
+      76,
+      15
+     ],
+     [
+      76,
+      16
+     ],
+     [
+      76,
+      17
+     ]
+    ],
+    "Start": [
+     76,
+     15
+    ],
+    "End": [
+     76,
+     17
+    ],
+    "Length": 3
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "",
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16944+l4_se_iz10",
+    "X": "76",
+    "Y": "9",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": false,
+    "invisible": false,
+    "namePosition": 50,
+    "description": "",
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": true,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16944+l4_se_iz10",
+    "virtualTab": 0,
+    "position": [
+     76,
+     9
+    ],
+    "cells": [
+     [
+      76,
+      9
+     ],
+     [
+      76,
+      10
+     ]
+    ],
+    "Start": [
+     76,
+     9
+    ],
+    "End": [
+     76,
+     10
+    ],
+    "Length": 2
+   }
+  },
+  {
+   "klasa": "EBI300HorizontalJunction",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "10",
+    "labelWithoutMargins": false,
+    "railNetworkName": "z_Se_10",
+    "X": "75",
+    "Y": "9",
+    "visibleCircuitName": "JZ10",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isLeft": false,
+    "isUp": false,
+    "defaultInMinus": false,
+    "affected": true,
+    "trimRailNetworkName": "z_Se_10",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     75,
+     9
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16941",
+    "X": "73",
+    "Y": "9",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": true,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16941",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     73,
+     9
+    ],
+    "cells": [
+     [
+      73,
+      9
+     ],
+     [
+      74,
+      9
+     ],
+     [
+      75,
+      9
+     ]
+    ],
+    "Start": [
+     73,
+     9
+    ],
+    "End": [
+     75,
+     9
+    ],
+    "Length": 3
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16942",
+    "X": "76",
+    "Y": "9",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": true,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16942",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     76,
+     9
+    ],
+    "cells": [
+     [
+      76,
+      9
+     ],
+     [
+      77,
+      9
+     ],
+     [
+      78,
+      9
+     ]
+    ],
+    "Start": [
+     76,
+     9
+    ],
+    "End": [
+     78,
+     9
+    ],
+    "Length": 3
+   }
+  },
+  {
+   "klasa": "EBI300HorizontalJunction",
+   "pola": {
+    "prefix": "op",
+    "alwaysOffline": false,
+    "visibleName": "8",
+    "labelWithoutMargins": false,
+    "railNetworkName": "z_Se_8",
+    "X": "77",
+    "Y": "12",
+    "visibleCircuitName": "JZ8",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isLeft": false,
+    "isUp": true,
+    "defaultInMinus": false,
+    "affected": true,
+    "trimRailNetworkName": "z_Se_8",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     77,
+     12
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t25862+l4_se_iz8",
+    "X": "73",
+    "Y": "12",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": true,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t25862+l4_se_iz8",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     73,
+     12
+    ],
+    "cells": [
+     [
+      73,
+      12
+     ],
+     [
+      74,
+      12
+     ],
+     [
+      75,
+      12
+     ],
+     [
+      76,
+      12
+     ]
+    ],
+    "Start": [
+     73,
+     12
+    ],
+    "End": [
+     76,
+     12
+    ],
+    "Length": 4
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16850+l4_se_iz2",
+    "X": "82",
+    "Y": "12",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": true,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": true,
+    "E50": false,
+    "trimRailNetworkName": "t16850+l4_se_iz2",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     82,
+     12
+    ],
+    "cells": [
+     [
+      82,
+      12
+     ],
+     [
+      83,
+      12
+     ],
+     [
+      84,
+      12
+     ]
+    ],
+    "Start": [
+     82,
+     12
+    ],
+    "End": [
+     84,
+     12
+    ],
+    "Length": 3
+   }
+  },
+  {
+   "klasa": "EBI300HorizontalJunction",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "7",
+    "labelWithoutMargins": false,
+    "railNetworkName": "z_Se_7",
+    "X": "77",
+    "Y": "15",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isLeft": true,
+    "isUp": false,
+    "defaultInMinus": false,
+    "affected": true,
+    "trimRailNetworkName": "z_Se_7",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     77,
+     15
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t25866+l4_se_iz7",
+    "X": "73",
+    "Y": "15",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": true,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t25866+l4_se_iz7",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     73,
+     15
+    ],
+    "cells": [
+     [
+      73,
+      15
+     ],
+     [
+      74,
+      15
+     ],
+     [
+      75,
+      15
+     ],
+     [
+      76,
+      15
+     ]
+    ],
+    "Start": [
+     73,
+     15
+    ],
+    "End": [
+     76,
+     15
+    ],
+    "Length": 4
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16955",
+    "X": "89",
+    "Y": "20",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": true,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16955",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     89,
+     20
+    ],
+    "cells": [
+     [
+      89,
+      20
+     ],
+     [
+      90,
+      20
+     ]
+    ],
+    "Start": [
+     89,
+     20
+    ],
+    "End": [
+     90,
+     20
+    ],
+    "Length": 2
+   }
+  },
+  {
+   "klasa": "EBI300HorizontalJunction",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "9",
+    "labelWithoutMargins": false,
+    "railNetworkName": "z_Se_9",
+    "X": "76",
+    "Y": "20",
+    "visibleCircuitName": "JZ9 / 12",
+    "circuitPositionHorizontal": -30,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isLeft": true,
+    "isUp": true,
+    "defaultInMinus": false,
+    "affected": true,
+    "trimRailNetworkName": "z_Se_9",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     76,
+     20
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t25829+l4_se_iz9/12",
+    "X": "76",
+    "Y": "20",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": true,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t25829+l4_se_iz9/12",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     76,
+     20
+    ],
+    "cells": [
+     [
+      76,
+      20
+     ],
+     [
+      77,
+      20
+     ]
+    ],
+    "Start": [
+     76,
+     20
+    ],
+    "End": [
+     77,
+     20
+    ],
+    "Length": 2
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16944+l4_se_iz8",
+    "X": "76",
+    "Y": "11",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": false,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": true,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16944+l4_se_iz8",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     76,
+     11
+    ],
+    "cells": [
+     [
+      76,
+      11
+     ],
+     [
+      76,
+      12
+     ]
+    ],
+    "Start": [
+     76,
+     11
+    ],
+    "End": [
+     76,
+     12
+    ],
+    "Length": 2
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16936+l4_se_iz9/12",
+    "X": "76",
+    "Y": "18",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": false,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": true,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16936+l4_se_iz9/12",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     76,
+     18
+    ],
+    "cells": [
+     [
+      76,
+      18
+     ],
+     [
+      76,
+      19
+     ],
+     [
+      76,
+      20
+     ]
+    ],
+    "Start": [
+     76,
+     18
+    ],
+    "End": [
+     76,
+     20
+    ],
+    "Length": 3
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16953+l4_se_iz4/5",
+    "X": "84",
+    "Y": "14",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": false,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": true,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16953+l4_se_iz4/5",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     84,
+     14
+    ],
+    "cells": [
+     [
+      84,
+      14
+     ],
+     [
+      84,
+      15
+     ]
+    ],
+    "Start": [
+     84,
+     14
+    ],
+    "End": [
+     84,
+     15
+    ],
+    "Length": 2
+   }
+  },
+  {
+   "klasa": "EBI300HorizontalJunction",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "4",
+    "labelWithoutMargins": false,
+    "railNetworkName": "z_Se_4",
+    "X": "84",
+    "Y": "15",
+    "visibleCircuitName": "",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isLeft": true,
+    "isUp": true,
+    "defaultInMinus": false,
+    "affected": true,
+    "trimRailNetworkName": "z_Se_4",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     84,
+     15
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300HorizontalJunction",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "2",
+    "labelWithoutMargins": false,
+    "railNetworkName": "z_Se_2",
+    "X": "85",
+    "Y": "12",
+    "visibleCircuitName": "JZ2",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isLeft": true,
+    "isUp": false,
+    "defaultInMinus": false,
+    "affected": true,
+    "trimRailNetworkName": "z_Se_2",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     85,
+     12
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16952",
+    "X": "85",
+    "Y": "12",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": true,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16952",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     85,
+     12
+    ],
+    "cells": [
+     [
+      85,
+      12
+     ],
+     [
+      86,
+      12
+     ],
+     [
+      87,
+      12
+     ],
+     [
+      88,
+      12
+     ],
+     [
+      89,
+      12
+     ],
+     [
+      90,
+      12
+     ]
+    ],
+    "Start": [
+     85,
+     12
+    ],
+    "End": [
+     90,
+     12
+    ],
+    "Length": 6
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16953+l4_se_iz2",
+    "X": "84",
+    "Y": "12",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": false,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": true,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16953+l4_se_iz2",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     84,
+     12
+    ],
+    "cells": [
+     [
+      84,
+      12
+     ],
+     [
+      84,
+      13
+     ]
+    ],
+    "Start": [
+     84,
+     12
+    ],
+    "End": [
+     84,
+     13
+    ],
+    "Length": 2
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16948+l4_se_iz4/5",
+    "X": "80",
+    "Y": "14",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": false,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": true,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16948+l4_se_iz4/5",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     80,
+     14
+    ],
+    "cells": [
+     [
+      80,
+      14
+     ],
+     [
+      80,
+      15
+     ]
+    ],
+    "Start": [
+     80,
+     14
+    ],
+    "End": [
+     80,
+     15
+    ],
+    "Length": 2
+   }
+  },
+  {
+   "klasa": "EBI300HorizontalJunction",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "5",
+    "labelWithoutMargins": false,
+    "railNetworkName": "z_Se_5",
+    "X": "81",
+    "Y": "15",
+    "visibleCircuitName": "JZ4 / 5",
+    "circuitPositionHorizontal": 20,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isLeft": false,
+    "isUp": true,
+    "defaultInMinus": false,
+    "affected": true,
+    "trimRailNetworkName": "z_Se_5",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     81,
+     15
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t25828",
+    "X": "77",
+    "Y": "15",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": true,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t25828",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     77,
+     15
+    ],
+    "cells": [
+     [
+      77,
+      15
+     ],
+     [
+      78,
+      15
+     ]
+    ],
+    "Start": [
+     77,
+     15
+    ],
+    "End": [
+     78,
+     15
+    ],
+    "Length": 2
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16946",
+    "X": "81",
+    "Y": "15",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": true,
+    "E68": false,
+    "E40": true,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16946",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     81,
+     15
+    ],
+    "cells": [
+     [
+      81,
+      15
+     ],
+     [
+      82,
+      15
+     ],
+     [
+      83,
+      15
+     ]
+    ],
+    "Start": [
+     81,
+     15
+    ],
+    "End": [
+     83,
+     15
+    ],
+    "Length": 3
+   }
+  },
+  {
+   "klasa": "EBI300HorizontalJunction",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "6",
+    "labelWithoutMargins": false,
+    "railNetworkName": "z_Se_6",
+    "X": "79",
+    "Y": "12",
+    "visibleCircuitName": "JZ6",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isLeft": false,
+    "isUp": false,
+    "defaultInMinus": false,
+    "affected": true,
+    "trimRailNetworkName": "z_Se_6",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     79,
+     12
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16845",
+    "X": "77",
+    "Y": "12",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": true,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": true,
+    "trimRailNetworkName": "t16845",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     77,
+     12
+    ],
+    "cells": [
+     [
+      77,
+      12
+     ],
+     [
+      78,
+      12
+     ]
+    ],
+    "Start": [
+     77,
+     12
+    ],
+    "End": [
+     78,
+     12
+    ],
+    "Length": 2
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16850+l4_se_iz6",
+    "X": "80",
+    "Y": "12",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": true,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": true,
+    "trimRailNetworkName": "t16850+l4_se_iz6",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     80,
+     12
+    ],
+    "cells": [
+     [
+      80,
+      12
+     ],
+     [
+      81,
+      12
+     ],
+     [
+      82,
+      12
+     ]
+    ],
+    "Start": [
+     80,
+     12
+    ],
+    "End": [
+     82,
+     12
+    ],
+    "Length": 3
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16948+l4_se_iz6",
+    "X": "80",
+    "Y": "12",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": false,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": true,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16948+l4_se_iz6",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     80,
+     12
+    ],
+    "cells": [
+     [
+      80,
+      12
+     ],
+     [
+      80,
+      13
+     ]
+    ],
+    "Start": [
+     80,
+     12
+    ],
+    "End": [
+     80,
+     13
+    ],
+    "Length": 2
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "l4_se_itc",
+    "X": "91",
+    "Y": "12",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "description": "",
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 25,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": true,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "l4_se_itc",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     91,
+     12
+    ],
+    "cells": [
+     [
+      91,
+      12
+     ],
+     [
+      92,
+      12
+     ],
+     [
+      93,
+      12
+     ],
+     [
+      94,
+      12
+     ],
+     [
+      95,
+      12
+     ]
+    ],
+    "Start": [
+     91,
+     12
+    ],
+    "End": [
+     95,
+     12
+    ],
+    "Length": 5
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "",
+    "labelWithoutMargins": false,
+    "railNetworkName": "l4_se_itb",
+    "X": "91",
+    "Y": "15",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "description": "",
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 25,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": true,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "l4_se_itb",
+    "virtualTab": 0,
+    "position": [
+     91,
+     15
+    ],
+    "cells": [
+     [
+      91,
+      15
+     ],
+     [
+      92,
+      15
+     ],
+     [
+      93,
+      15
+     ],
+     [
+      94,
+      15
+     ],
+     [
+      95,
+      15
+     ]
+    ],
+    "Start": [
+     91,
+     15
+    ],
+    "End": [
+     95,
+     15
+    ],
+    "Length": 5
+   }
+  },
+  {
+   "klasa": "EBI300StopGuard",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "X": "39",
+    "Y": "20",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "direction": "Left",
+    "railNetworkName": "",
+    "trimRailNetworkName": "",
+    "visibleName": "",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     39,
+     20
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300StopGuard",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "X": "78",
+    "Y": "9",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "direction": "Right",
+    "railNetworkName": "",
+    "trimRailNetworkName": "",
+    "visibleName": "",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     78,
+     9
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "",
+    "labelWithoutMargins": false,
+    "railNetworkName": "l4_it262",
+    "X": "16",
+    "Y": "15",
+    "visibleCircuitName": "",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "description": "262",
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 30,
+    "showMargins": true,
+    "stackSide": "Down",
+    "selectable": true,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "l4_it262",
+    "virtualTab": 0,
+    "position": [
+     16,
+     15
+    ],
+    "cells": [
+     [
+      16,
+      15
+     ],
+     [
+      17,
+      15
+     ],
+     [
+      18,
+      15
+     ]
+    ],
+    "Start": [
+     16,
+     15
+    ],
+    "End": [
+     18,
+     15
+    ],
+    "Length": 3
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "l4_it243",
+    "X": "16",
+    "Y": "12",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "description": "243",
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 30,
+    "showMargins": true,
+    "stackSide": "Down",
+    "selectable": true,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "l4_it243",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     16,
+     12
+    ],
+    "cells": [
+     [
+      16,
+      12
+     ],
+     [
+      17,
+      12
+     ],
+     [
+      18,
+      12
+     ]
+    ],
+    "Start": [
+     16,
+     12
+    ],
+    "End": [
+     18,
+     12
+    ],
+    "Length": 3
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "l4_it261",
+    "X": "13",
+    "Y": "12",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "description": "261",
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 30,
+    "showMargins": true,
+    "stackSide": "Down",
+    "selectable": true,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "l4_it261",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     13,
+     12
+    ],
+    "cells": [
+     [
+      13,
+      12
+     ],
+     [
+      14,
+      12
+     ],
+     [
+      15,
+      12
+     ]
+    ],
+    "Start": [
+     13,
+     12
+    ],
+    "End": [
+     15,
+     12
+    ],
+    "Length": 3
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "l4_it277",
+    "X": "10",
+    "Y": "12",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "description": "277",
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 30,
+    "showMargins": true,
+    "stackSide": "Down",
+    "selectable": true,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "l4_it277",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     10,
+     12
+    ],
+    "cells": [
+     [
+      10,
+      12
+     ],
+     [
+      11,
+      12
+     ],
+     [
+      12,
+      12
+     ]
+    ],
+    "Start": [
+     10,
+     12
+    ],
+    "End": [
+     12,
+     12
+    ],
+    "Length": 3
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "l4_it291",
+    "X": "7",
+    "Y": "12",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "description": "291",
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 30,
+    "showMargins": true,
+    "stackSide": "Down",
+    "selectable": true,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "l4_it291",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     7,
+     12
+    ],
+    "cells": [
+     [
+      7,
+      12
+     ],
+     [
+      8,
+      12
+     ],
+     [
+      9,
+      12
+     ]
+    ],
+    "Start": [
+     7,
+     12
+    ],
+    "End": [
+     9,
+     12
+    ],
+    "Length": 3
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "l4_it307",
+    "X": "4",
+    "Y": "12",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "description": "307",
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 30,
+    "showMargins": true,
+    "stackSide": "Down",
+    "selectable": true,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "l4_it307",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     4,
+     12
+    ],
+    "cells": [
+     [
+      4,
+      12
+     ],
+     [
+      5,
+      12
+     ],
+     [
+      6,
+      12
+     ]
+    ],
+    "Start": [
+     4,
+     12
+    ],
+    "End": [
+     6,
+     12
+    ],
+    "Length": 3
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "l4_it331",
+    "X": "1",
+    "Y": "12",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "description": "331",
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 30,
+    "showMargins": true,
+    "stackSide": "Down",
+    "selectable": true,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "l4_it331",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     1,
+     12
+    ],
+    "cells": [
+     [
+      1,
+      12
+     ],
+     [
+      2,
+      12
+     ],
+     [
+      3,
+      12
+     ]
+    ],
+    "Start": [
+     1,
+     12
+    ],
+    "End": [
+     3,
+     12
+    ],
+    "Length": 3
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "SE",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "l4_it345",
+    "X": "1",
+    "Y": "11",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "description": "345",
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 30,
+    "showMargins": true,
+    "stackSide": "Down",
+    "selectable": true,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "l4_it345",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     1,
+     11
+    ],
+    "cells": [
+     [
+      1,
+      11
+     ],
+     [
+      2,
+      11
+     ],
+     [
+      3,
+      11
+     ]
+    ],
+    "Start": [
+     1,
+     11
+    ],
+    "End": [
+     3,
+     11
+    ],
+    "Length": 3
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "l4_it276",
+    "X": "13",
+    "Y": "15",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "description": "276",
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 30,
+    "showMargins": true,
+    "stackSide": "Down",
+    "selectable": true,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "l4_it276",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     13,
+     15
+    ],
+    "cells": [
+     [
+      13,
+      15
+     ],
+     [
+      14,
+      15
+     ],
+     [
+      15,
+      15
+     ]
+    ],
+    "Start": [
+     13,
+     15
+    ],
+    "End": [
+     15,
+     15
+    ],
+    "Length": 3
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "l4_it292",
+    "X": "10",
+    "Y": "15",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "description": "292",
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 30,
+    "showMargins": true,
+    "stackSide": "Down",
+    "selectable": true,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "l4_it292",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     10,
+     15
+    ],
+    "cells": [
+     [
+      10,
+      15
+     ],
+     [
+      11,
+      15
+     ],
+     [
+      12,
+      15
+     ]
+    ],
+    "Start": [
+     10,
+     15
+    ],
+    "End": [
+     12,
+     15
+    ],
+    "Length": 3
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "l4_it308",
+    "X": "7",
+    "Y": "15",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "description": "308",
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 30,
+    "showMargins": true,
+    "stackSide": "Down",
+    "selectable": true,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "l4_it308",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     7,
+     15
+    ],
+    "cells": [
+     [
+      7,
+      15
+     ],
+     [
+      8,
+      15
+     ],
+     [
+      9,
+      15
+     ]
+    ],
+    "Start": [
+     7,
+     15
+    ],
+    "End": [
+     9,
+     15
+    ],
+    "Length": 3
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "l4_it332",
+    "X": "4",
+    "Y": "15",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "description": "332",
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 30,
+    "showMargins": true,
+    "stackSide": "Down",
+    "selectable": true,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "l4_it332",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     4,
+     15
+    ],
+    "cells": [
+     [
+      4,
+      15
+     ],
+     [
+      5,
+      15
+     ],
+     [
+      6,
+      15
+     ]
+    ],
+    "Start": [
+     4,
+     15
+    ],
+    "End": [
+     6,
+     15
+    ],
+    "Length": 3
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "l4_it346",
+    "X": "1",
+    "Y": "15",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "description": "346",
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 30,
+    "showMargins": true,
+    "stackSide": "Down",
+    "selectable": true,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "l4_it346",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     1,
+     15
+    ],
+    "cells": [
+     [
+      1,
+      15
+     ],
+     [
+      2,
+      15
+     ],
+     [
+      3,
+      15
+     ]
+    ],
+    "Start": [
+     1,
+     15
+    ],
+    "End": [
+     3,
+     15
+    ],
+    "Length": 3
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "l4_it360",
+    "X": "1",
+    "Y": "16",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "description": "360",
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 30,
+    "showMargins": true,
+    "stackSide": "Down",
+    "selectable": true,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "l4_it360",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     1,
+     16
+    ],
+    "cells": [
+     [
+      1,
+      16
+     ],
+     [
+      2,
+      16
+     ],
+     [
+      3,
+      16
+     ]
+    ],
+    "Start": [
+     1,
+     16
+    ],
+    "End": [
+     3,
+     16
+    ],
+    "Length": 3
+   }
+  },
+  {
+   "klasa": "EBI300Clock",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "Szeligi",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Szeligi",
+    "X": "2",
+    "Y": "25",
+    "trimRailNetworkName": "Szeligi",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     2,
+     25
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300LiveIndicator",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "\"Se\"",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Szeligi",
+    "X": "111",
+    "Y": "23",
+    "trimRailNetworkName": "Szeligi",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     111,
+     23
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "l4_it214",
+    "X": "101",
+    "Y": "15",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "description": "214",
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 30,
+    "showMargins": true,
+    "stackSide": "Down",
+    "selectable": true,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "l4_it214",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     101,
+     15
+    ],
+    "cells": [
+     [
+      101,
+      15
+     ],
+     [
+      102,
+      15
+     ],
+     [
+      103,
+      15
+     ],
+     [
+      104,
+      15
+     ]
+    ],
+    "Start": [
+     101,
+     15
+    ],
+    "End": [
+     104,
+     15
+    ],
+    "Length": 4
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "l4_it198",
+    "X": "105",
+    "Y": "15",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "description": "198",
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 30,
+    "showMargins": true,
+    "stackSide": "Down",
+    "selectable": true,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "l4_it198",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     105,
+     15
+    ],
+    "cells": [
+     [
+      105,
+      15
+     ],
+     [
+      106,
+      15
+     ],
+     [
+      107,
+      15
+     ],
+     [
+      108,
+      15
+     ]
+    ],
+    "Start": [
+     105,
+     15
+    ],
+    "End": [
+     108,
+     15
+    ],
+    "Length": 4
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "l4_it184",
+    "X": "109",
+    "Y": "15",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "description": "184",
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 30,
+    "showMargins": true,
+    "stackSide": "Down",
+    "selectable": true,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "l4_it184",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     109,
+     15
+    ],
+    "cells": [
+     [
+      109,
+      15
+     ],
+     [
+      110,
+      15
+     ],
+     [
+      111,
+      15
+     ],
+     [
+      112,
+      15
+     ]
+    ],
+    "Start": [
+     109,
+     15
+    ],
+    "End": [
+     112,
+     15
+    ],
+    "Length": 4
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "l4_it168",
+    "X": "113",
+    "Y": "15",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "description": "168",
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 30,
+    "showMargins": true,
+    "stackSide": "Down",
+    "selectable": true,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "l4_it168",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     113,
+     15
+    ],
+    "cells": [
+     [
+      113,
+      15
+     ],
+     [
+      114,
+      15
+     ],
+     [
+      115,
+      15
+     ],
+     [
+      116,
+      15
+     ]
+    ],
+    "Start": [
+     113,
+     15
+    ],
+    "End": [
+     116,
+     15
+    ],
+    "Length": 4
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "l4_it197",
+    "X": "101",
+    "Y": "12",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "description": "197",
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 30,
+    "showMargins": true,
+    "stackSide": "Down",
+    "selectable": true,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "l4_it197",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     101,
+     12
+    ],
+    "cells": [
+     [
+      101,
+      12
+     ],
+     [
+      102,
+      12
+     ],
+     [
+      103,
+      12
+     ],
+     [
+      104,
+      12
+     ]
+    ],
+    "Start": [
+     101,
+     12
+    ],
+    "End": [
+     104,
+     12
+    ],
+    "Length": 4
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "l4_it185",
+    "X": "105",
+    "Y": "12",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "description": "185",
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 30,
+    "showMargins": true,
+    "stackSide": "Down",
+    "selectable": true,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "l4_it185",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     105,
+     12
+    ],
+    "cells": [
+     [
+      105,
+      12
+     ],
+     [
+      106,
+      12
+     ],
+     [
+      107,
+      12
+     ],
+     [
+      108,
+      12
+     ]
+    ],
+    "Start": [
+     105,
+     12
+    ],
+    "End": [
+     108,
+     12
+    ],
+    "Length": 4
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "",
+    "labelWithoutMargins": false,
+    "railNetworkName": "l4_it167",
+    "X": "109",
+    "Y": "12",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "description": "167",
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 30,
+    "showMargins": true,
+    "stackSide": "Down",
+    "selectable": true,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "l4_it167",
+    "virtualTab": 0,
+    "position": [
+     109,
+     12
+    ],
+    "cells": [
+     [
+      109,
+      12
+     ],
+     [
+      110,
+      12
+     ],
+     [
+      111,
+      12
+     ],
+     [
+      112,
+      12
+     ]
+    ],
+    "Start": [
+     109,
+     12
+    ],
+    "End": [
+     112,
+     12
+    ],
+    "Length": 4
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "l4_it155",
+    "X": "113",
+    "Y": "12",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "description": "155",
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 30,
+    "showMargins": true,
+    "stackSide": "Down",
+    "selectable": true,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "l4_it155",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     113,
+     12
+    ],
+    "cells": [
+     [
+      113,
+      12
+     ],
+     [
+      114,
+      12
+     ],
+     [
+      115,
+      12
+     ],
+     [
+      116,
+      12
+     ]
+    ],
+    "Start": [
+     113,
+     12
+    ],
+    "End": [
+     116,
+     12
+    ],
+    "Length": 4
+   }
+  },
+  {
+   "klasa": "EBI300RichText",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "Biała Rawska LK4",
+    "labelWithoutMargins": false,
+    "X": "1",
+    "Y": "13",
+    "color": "Gray",
+    "size": 100,
+    "bold": true,
+    "italic": false,
+    "underline": false,
+    "strikeout": false,
+    "leftMargin": 0,
+    "topMargin": 70,
+    "railNetworkName": "",
+    "trimRailNetworkName": "",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     1,
+     13
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300RichText",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "Korytów LK4",
+    "labelWithoutMargins": false,
+    "X": "115",
+    "Y": "13",
+    "color": "Gray",
+    "size": 100,
+    "bold": true,
+    "italic": false,
+    "underline": false,
+    "strikeout": false,
+    "leftMargin": -20,
+    "topMargin": 70,
+    "railNetworkName": "",
+    "trimRailNetworkName": "",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     115,
+     13
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "",
+    "labelWithoutMargins": false,
+    "railNetworkName": "l4_se_it4a",
+    "X": "78",
+    "Y": "20",
+    "visibleCircuitName": "",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 0,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "l4_se_it4a",
+    "virtualTab": 0,
+    "position": [
+     78,
+     20
+    ],
+    "cells": [
+     [
+      78,
+      20
+     ],
+     [
+      79,
+      20
+     ],
+     [
+      80,
+      20
+     ],
+     [
+      81,
+      20
+     ],
+     [
+      82,
+      20
+     ],
+     [
+      83,
+      20
+     ],
+     [
+      84,
+      20
+     ],
+     [
+      85,
+      20
+     ],
+     [
+      86,
+      20
+     ]
+    ],
+    "Start": [
+     78,
+     20
+    ],
+    "End": [
+     86,
+     20
+    ],
+    "Length": 9
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16872",
+    "X": "39",
+    "Y": "15",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": true,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16872",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     39,
+     15
+    ],
+    "cells": [
+     [
+      39,
+      15
+     ],
+     [
+      40,
+      15
+     ]
+    ],
+    "Start": [
+     39,
+     15
+    ],
+    "End": [
+     40,
+     15
+    ],
+    "Length": 2
+   }
+  },
+  {
+   "klasa": "EBI300StopGuard",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "X": "39",
+    "Y": "9",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "direction": "Left",
+    "railNetworkName": "",
+    "trimRailNetworkName": "",
+    "visibleName": "",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     39,
+     9
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300ComputerStatus",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "Szeligi",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Szeligi",
+    "X": "2",
+    "Y": "27",
+    "isDouble": false,
+    "trimRailNetworkName": "Szeligi",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     2,
+     27
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "X": "66",
+    "Y": "13",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": true,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "railNetworkName": "",
+    "trimRailNetworkName": "",
+    "visibleName": "",
+    "prefix": "",
+    "virtualTab": 0,
+    "position": [
+     66,
+     13
+    ],
+    "cells": [
+     [
+      66,
+      13
+     ]
+    ],
+    "Start": [
+     66,
+     13
+    ],
+    "End": [
+     66,
+     13
+    ],
+    "Length": 1
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "X": "66",
+    "Y": "14",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": true,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "railNetworkName": "",
+    "trimRailNetworkName": "",
+    "visibleName": "",
+    "prefix": "",
+    "virtualTab": 0,
+    "position": [
+     66,
+     14
+    ],
+    "cells": [
+     [
+      66,
+      14
+     ]
+    ],
+    "Start": [
+     66,
+     14
+    ],
+    "End": [
+     66,
+     14
+    ],
+    "Length": 1
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "X": "66",
+    "Y": "18",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": true,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "railNetworkName": "",
+    "trimRailNetworkName": "",
+    "visibleName": "",
+    "prefix": "",
+    "virtualTab": 0,
+    "position": [
+     66,
+     18
+    ],
+    "cells": [
+     [
+      66,
+      18
+     ]
+    ],
+    "Start": [
+     66,
+     18
+    ],
+    "End": [
+     66,
+     18
+    ],
+    "Length": 1
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "X": "66",
+    "Y": "19",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": true,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "railNetworkName": "",
+    "trimRailNetworkName": "",
+    "visibleName": "",
+    "prefix": "",
+    "virtualTab": 0,
+    "position": [
+     66,
+     19
+    ],
+    "cells": [
+     [
+      66,
+      19
+     ]
+    ],
+    "Start": [
+     66,
+     19
+    ],
+    "End": [
+     66,
+     19
+    ],
+    "Length": 1
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16956+l4_se_iz1",
+    "X": "88",
+    "Y": "18",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": false,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": true,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16956+l4_se_iz1",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     88,
+     18
+    ],
+    "cells": [
+     [
+      88,
+      18
+     ],
+     [
+      88,
+      19
+     ],
+     [
+      88,
+      20
+     ]
+    ],
+    "Start": [
+     88,
+     18
+    ],
+    "End": [
+     88,
+     20
+    ],
+    "Length": 3
+   }
+  },
+  {
+   "klasa": "EBI300HorizontalJunction",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "1",
+    "labelWithoutMargins": false,
+    "railNetworkName": "z_Se_",
+    "X": "89",
+    "Y": "20",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isLeft": false,
+    "isUp": true,
+    "defaultInMinus": false,
+    "affected": true,
+    "trimRailNetworkName": "z_Se_",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     89,
+     20
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16932+l4_se_iz1",
+    "X": "87",
+    "Y": "20",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": true,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16932+l4_se_iz1",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     87,
+     20
+    ],
+    "cells": [
+     [
+      87,
+      20
+     ],
+     [
+      88,
+      20
+     ]
+    ],
+    "Start": [
+     87,
+     20
+    ],
+    "End": [
+     88,
+     20
+    ],
+    "Length": 2
+   }
+  },
+  {
+   "klasa": "EBI300HorizontalJunction",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "3",
+    "labelWithoutMargins": false,
+    "railNetworkName": "z_Se_3",
+    "X": "87",
+    "Y": "15",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isLeft": false,
+    "isUp": false,
+    "defaultInMinus": false,
+    "affected": true,
+    "trimRailNetworkName": "z_Se_3",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     87,
+     15
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16862",
+    "X": "84",
+    "Y": "15",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": true,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16862",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     84,
+     15
+    ],
+    "cells": [
+     [
+      84,
+      15
+     ],
+     [
+      85,
+      15
+     ]
+    ],
+    "Start": [
+     84,
+     15
+    ],
+    "End": [
+     85,
+     15
+    ],
+    "Length": 2
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16950+l4_se_iz3",
+    "X": "88",
+    "Y": "15",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": true,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16950+l4_se_iz3",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     88,
+     15
+    ],
+    "cells": [
+     [
+      88,
+      15
+     ],
+     [
+      89,
+      15
+     ],
+     [
+      90,
+      15
+     ]
+    ],
+    "Start": [
+     88,
+     15
+    ],
+    "End": [
+     90,
+     15
+    ],
+    "Length": 3
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16956+l4_se_iz3",
+    "X": "88",
+    "Y": "15",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": false,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": true,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16956+l4_se_iz3",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     88,
+     15
+    ],
+    "cells": [
+     [
+      88,
+      15
+     ],
+     [
+      88,
+      16
+     ],
+     [
+      88,
+      17
+     ]
+    ],
+    "Start": [
+     88,
+     15
+    ],
+    "End": [
+     88,
+     17
+    ],
+    "Length": 3
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16951+l4_se_iz3",
+    "X": "86",
+    "Y": "15",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": true,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16951+l4_se_iz3",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     86,
+     15
+    ],
+    "cells": [
+     [
+      86,
+      15
+     ],
+     [
+      87,
+      15
+     ]
+    ],
+    "Start": [
+     86,
+     15
+    ],
+    "End": [
+     87,
+     15
+    ],
+    "Length": 2
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "",
+    "labelWithoutMargins": false,
+    "railNetworkName": "l4_se_ita",
+    "X": "91",
+    "Y": "20",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "description": "",
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "l4_se_ita",
+    "virtualTab": 0,
+    "position": [
+     91,
+     20
+    ],
+    "cells": [
+     [
+      91,
+      20
+     ],
+     [
+      92,
+      20
+     ],
+     [
+      93,
+      20
+     ],
+     [
+      94,
+      20
+     ],
+     [
+      95,
+      20
+     ]
+    ],
+    "Start": [
+     91,
+     20
+    ],
+    "End": [
+     95,
+     20
+    ],
+    "Length": 5
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "l575_it01",
+    "X": "101",
+    "Y": "20",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "description": "01",
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 30,
+    "showMargins": true,
+    "stackSide": "Down",
+    "selectable": true,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "l575_it01",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     101,
+     20
+    ],
+    "cells": [
+     [
+      101,
+      20
+     ],
+     [
+      102,
+      20
+     ],
+     [
+      103,
+      20
+     ],
+     [
+      104,
+      20
+     ],
+     [
+      105,
+      20
+     ]
+    ],
+    "Start": [
+     101,
+     20
+    ],
+    "End": [
+     105,
+     20
+    ],
+    "Length": 5
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "l575_it15",
+    "X": "106",
+    "Y": "20",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "description": "15",
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 30,
+    "showMargins": true,
+    "stackSide": "Down",
+    "selectable": true,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "l575_it15",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     106,
+     20
+    ],
+    "cells": [
+     [
+      106,
+      20
+     ],
+     [
+      107,
+      20
+     ],
+     [
+      108,
+      20
+     ],
+     [
+      109,
+      20
+     ],
+     [
+      110,
+      20
+     ]
+    ],
+    "Start": [
+     106,
+     20
+    ],
+    "End": [
+     110,
+     20
+    ],
+    "Length": 5
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16945",
+    "X": "78",
+    "Y": "12",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": true,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": true,
+    "E50": false,
+    "trimRailNetworkName": "t16945",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     78,
+     12
+    ],
+    "cells": [
+     [
+      78,
+      12
+     ],
+     [
+      79,
+      12
+     ]
+    ],
+    "Start": [
+     78,
+     12
+    ],
+    "End": [
+     79,
+     12
+    ],
+    "Length": 2
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t25826",
+    "X": "79",
+    "Y": "15",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": true,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t25826",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     79,
+     15
+    ],
+    "cells": [
+     [
+      79,
+      15
+     ],
+     [
+      80,
+      15
+     ]
+    ],
+    "Start": [
+     79,
+     15
+    ],
+    "End": [
+     80,
+     15
+    ],
+    "Length": 2
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t25869+l4_se_iz9/12",
+    "X": "72",
+    "Y": "20",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": false,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": true,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t25869+l4_se_iz9/12",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     72,
+     20
+    ],
+    "cells": [
+     [
+      72,
+      20
+     ],
+     [
+      72,
+      21
+     ],
+     [
+      72,
+      22
+     ]
+    ],
+    "Start": [
+     72,
+     20
+    ],
+    "End": [
+     72,
+     22
+    ],
+    "Length": 3
+   }
+  },
+  {
+   "klasa": "EBI300HorizontalJunction",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "12",
+    "labelWithoutMargins": false,
+    "railNetworkName": "z_Se_12",
+    "X": "73",
+    "Y": "20",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isLeft": true,
+    "isUp": false,
+    "defaultInMinus": false,
+    "affected": true,
+    "trimRailNetworkName": "z_Se_12",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     73,
+     20
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16926",
+    "X": "73",
+    "Y": "20",
+    "visibleCircuitName": "",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": true,
+    "E68": false,
+    "E40": true,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16926",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     73,
+     20
+    ],
+    "cells": [
+     [
+      73,
+      20
+     ],
+     [
+      74,
+      20
+     ],
+     [
+      75,
+      20
+     ]
+    ],
+    "Start": [
+     73,
+     20
+    ],
+    "End": [
+     75,
+     20
+    ],
+    "Length": 3
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16930",
+    "X": "70",
+    "Y": "23",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": false,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": true,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16930",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     70,
+     23
+    ],
+    "cells": [
+     [
+      70,
+      23
+     ],
+     [
+      70,
+      24
+     ],
+     [
+      70,
+      25
+     ]
+    ],
+    "Start": [
+     70,
+     23
+    ],
+    "End": [
+     70,
+     25
+    ],
+    "Length": 3
+   }
+  },
+  {
+   "klasa": "EBI300HorizontalJunction",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "13",
+    "labelWithoutMargins": false,
+    "railNetworkName": "z_Se_13",
+    "X": "71",
+    "Y": "23",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isLeft": true,
+    "isUp": false,
+    "defaultInMinus": false,
+    "affected": true,
+    "trimRailNetworkName": "z_Se_13",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     71,
+     23
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16929",
+    "X": "71",
+    "Y": "23",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": true,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16929",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     71,
+     23
+    ],
+    "cells": [
+     [
+      71,
+      23
+     ]
+    ],
+    "Start": [
+     71,
+     23
+    ],
+    "End": [
+     71,
+     23
+    ],
+    "Length": 1
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "8",
+    "labelWithoutMargins": false,
+    "railNetworkName": "l4_se_it8",
+    "X": "53",
+    "Y": "26",
+    "visibleCircuitName": "JT8",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 42,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "l4_se_it8",
+    "virtualTab": 0,
+    "position": [
+     53,
+     26
+    ],
+    "cells": [
+     [
+      53,
+      26
+     ],
+     [
+      54,
+      26
+     ],
+     [
+      55,
+      26
+     ],
+     [
+      56,
+      26
+     ],
+     [
+      57,
+      26
+     ],
+     [
+      58,
+      26
+     ],
+     [
+      59,
+      26
+     ],
+     [
+      60,
+      26
+     ],
+     [
+      61,
+      26
+     ],
+     [
+      62,
+      26
+     ],
+     [
+      63,
+      26
+     ],
+     [
+      64,
+      26
+     ],
+     [
+      65,
+      26
+     ],
+     [
+      66,
+      26
+     ]
+    ],
+    "Start": [
+     53,
+     26
+    ],
+    "End": [
+     66,
+     26
+    ],
+    "Length": 14
+   }
+  },
+  {
+   "klasa": "EBI300CornerTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16930",
+    "X": "70",
+    "Y": "26",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "rotation": 2,
+    "trimRailNetworkName": "t16930",
+    "visibleName": "",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     70,
+     26
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300CornerTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16929",
+    "X": "72",
+    "Y": "23",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "rotation": 2,
+    "trimRailNetworkName": "t16929",
+    "visibleName": "",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     72,
+     23
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t25868",
+    "X": "70",
+    "Y": "20",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": true,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t25868",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     70,
+     20
+    ],
+    "cells": [
+     [
+      70,
+      20
+     ],
+     [
+      71,
+      20
+     ],
+     [
+      72,
+      20
+     ]
+    ],
+    "Start": [
+     70,
+     20
+    ],
+    "End": [
+     72,
+     20
+    ],
+    "Length": 3
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16895",
+    "X": "45",
+    "Y": "20",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": false,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": true,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16895",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     45,
+     20
+    ],
+    "cells": [
+     [
+      45,
+      20
+     ],
+     [
+      45,
+      21
+     ],
+     [
+      45,
+      22
+     ]
+    ],
+    "Start": [
+     45,
+     20
+    ],
+    "End": [
+     45,
+     22
+    ],
+    "Length": 3
+   }
+  },
+  {
+   "klasa": "EBI300HorizontalJunction",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "23",
+    "labelWithoutMargins": false,
+    "railNetworkName": "z_Se_23",
+    "X": "44",
+    "Y": "20",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isLeft": false,
+    "isUp": false,
+    "defaultInMinus": false,
+    "affected": true,
+    "trimRailNetworkName": "z_Se_23",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     44,
+     20
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16884",
+    "X": "42",
+    "Y": "20",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": true,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": true,
+    "trimRailNetworkName": "t16884",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     42,
+     20
+    ],
+    "cells": [
+     [
+      42,
+      20
+     ],
+     [
+      43,
+      20
+     ]
+    ],
+    "Start": [
+     42,
+     20
+    ],
+    "End": [
+     43,
+     20
+    ],
+    "Length": 2
+   }
+  },
+  {
+   "klasa": "EBI300CornerTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16895",
+    "X": "45",
+    "Y": "23",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "rotation": 3,
+    "trimRailNetworkName": "t16895",
+    "visibleName": "",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     45,
+     23
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16897",
+    "X": "47",
+    "Y": "23",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": false,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": true,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16897",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     47,
+     23
+    ],
+    "cells": [
+     [
+      47,
+      23
+     ],
+     [
+      47,
+      24
+     ],
+     [
+      47,
+      25
+     ]
+    ],
+    "Start": [
+     47,
+     23
+    ],
+    "End": [
+     47,
+     25
+    ],
+    "Length": 3
+   }
+  },
+  {
+   "klasa": "EBI300HorizontalJunction",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "22",
+    "labelWithoutMargins": false,
+    "railNetworkName": "z_Se_22",
+    "X": "46",
+    "Y": "23",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isLeft": false,
+    "isUp": false,
+    "defaultInMinus": false,
+    "affected": true,
+    "trimRailNetworkName": "z_Se_22",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     46,
+     23
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16889+l4_se_iz21/22/23",
+    "X": "47",
+    "Y": "23",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": true,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16889+l4_se_iz21/22/23",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     47,
+     23
+    ],
+    "cells": [
+     [
+      47,
+      23
+     ],
+     [
+      48,
+      23
+     ]
+    ],
+    "Start": [
+     47,
+     23
+    ],
+    "End": [
+     48,
+     23
+    ],
+    "Length": 2
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16895",
+    "X": "46",
+    "Y": "23",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": true,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16895",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     46,
+     23
+    ],
+    "cells": [
+     [
+      46,
+      23
+     ]
+    ],
+    "Start": [
+     46,
+     23
+    ],
+    "End": [
+     46,
+     23
+    ],
+    "Length": 1
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16974+l4_se_iz13",
+    "X": "69",
+    "Y": "23",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": true,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16974+l4_se_iz13",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     69,
+     23
+    ],
+    "cells": [
+     [
+      69,
+      23
+     ],
+     [
+      70,
+      23
+     ]
+    ],
+    "Start": [
+     69,
+     23
+    ],
+    "End": [
+     70,
+     23
+    ],
+    "Length": 2
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "6",
+    "labelWithoutMargins": false,
+    "railNetworkName": "l4_se_it6",
+    "X": "49",
+    "Y": "23",
+    "visibleCircuitName": "JT6",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "description": "",
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 30,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "l4_se_it6",
+    "virtualTab": 0,
+    "position": [
+     49,
+     23
+    ],
+    "cells": [
+     [
+      49,
+      23
+     ],
+     [
+      50,
+      23
+     ],
+     [
+      51,
+      23
+     ],
+     [
+      52,
+      23
+     ],
+     [
+      53,
+      23
+     ],
+     [
+      54,
+      23
+     ],
+     [
+      55,
+      23
+     ],
+     [
+      56,
+      23
+     ],
+     [
+      57,
+      23
+     ],
+     [
+      58,
+      23
+     ],
+     [
+      59,
+      23
+     ],
+     [
+      60,
+      23
+     ],
+     [
+      61,
+      23
+     ],
+     [
+      62,
+      23
+     ],
+     [
+      63,
+      23
+     ],
+     [
+      64,
+      23
+     ],
+     [
+      65,
+      23
+     ],
+     [
+      66,
+      23
+     ],
+     [
+      67,
+      23
+     ],
+     [
+      68,
+      23
+     ]
+    ],
+    "Start": [
+     49,
+     23
+    ],
+    "End": [
+     68,
+     23
+    ],
+    "Length": 20
+   }
+  },
+  {
+   "klasa": "EBI300CornerTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16897",
+    "X": "47",
+    "Y": "26",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "rotation": 3,
+    "trimRailNetworkName": "t16897",
+    "visibleName": "",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     47,
+     26
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16899",
+    "X": "49",
+    "Y": "26",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": false,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": true,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16899",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     49,
+     26
+    ],
+    "cells": [
+     [
+      49,
+      26
+     ],
+     [
+      49,
+      27
+     ]
+    ],
+    "Start": [
+     49,
+     26
+    ],
+    "End": [
+     49,
+     27
+    ],
+    "Length": 2
+   }
+  },
+  {
+   "klasa": "EBI300HorizontalJunction",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "21",
+    "labelWithoutMargins": false,
+    "railNetworkName": "z_Se_21",
+    "X": "48",
+    "Y": "26",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isLeft": false,
+    "isUp": false,
+    "defaultInMinus": false,
+    "affected": true,
+    "trimRailNetworkName": "z_Se_21",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     48,
+     26
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16897",
+    "X": "48",
+    "Y": "26",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": true,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16897",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     48,
+     26
+    ],
+    "cells": [
+     [
+      48,
+      26
+     ]
+    ],
+    "Start": [
+     48,
+     26
+    ],
+    "End": [
+     48,
+     26
+    ],
+    "Length": 1
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16890+l4_se_iz21/22/23",
+    "X": "49",
+    "Y": "26",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": true,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16890+l4_se_iz21/22/23",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     49,
+     26
+    ],
+    "cells": [
+     [
+      49,
+      26
+     ],
+     [
+      50,
+      26
+     ],
+     [
+      51,
+      26
+     ],
+     [
+      52,
+      26
+     ]
+    ],
+    "Start": [
+     49,
+     26
+    ],
+    "End": [
+     52,
+     26
+    ],
+    "Length": 4
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16930",
+    "X": "67",
+    "Y": "26",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16930",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     67,
+     26
+    ],
+    "cells": [
+     [
+      67,
+      26
+     ],
+     [
+      68,
+      26
+     ],
+     [
+      69,
+      26
+     ]
+    ],
+    "Start": [
+     67,
+     26
+    ],
+    "End": [
+     69,
+     26
+    ],
+    "Length": 3
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16888+l4_se_iz21/22/23",
+    "X": "45",
+    "Y": "20",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": true,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16888+l4_se_iz21/22/23",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     45,
+     20
+    ],
+    "cells": [
+     [
+      45,
+      20
+     ],
+     [
+      46,
+      20
+     ],
+     [
+      47,
+      20
+     ]
+    ],
+    "Start": [
+     45,
+     20
+    ],
+    "End": [
+     47,
+     20
+    ],
+    "Length": 3
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16899",
+    "X": "50",
+    "Y": "28",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "t16899",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     50,
+     28
+    ],
+    "cells": [
+     [
+      50,
+      28
+     ],
+     [
+      51,
+      28
+     ],
+     [
+      52,
+      28
+     ]
+    ],
+    "Start": [
+     50,
+     28
+    ],
+    "End": [
+     52,
+     28
+    ],
+    "Length": 3
+   }
+  },
+  {
+   "klasa": "EBI300CornerTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16899",
+    "X": "49",
+    "Y": "28",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "rotation": 3,
+    "trimRailNetworkName": "t16899",
+    "visibleName": "",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     49,
+     28
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300RichText",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "Marków LK 575",
+    "labelWithoutMargins": false,
+    "X": "114",
+    "Y": "20",
+    "color": "Gray",
+    "size": 100,
+    "bold": true,
+    "italic": false,
+    "underline": false,
+    "strikeout": false,
+    "leftMargin": 0,
+    "topMargin": 30,
+    "railNetworkName": "",
+    "trimRailNetworkName": "",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     114,
+     20
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": true,
+    "visibleName": "tory 10-18",
+    "labelWithoutMargins": false,
+    "X": "53",
+    "Y": "28",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 30,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": true,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "railNetworkName": "",
+    "trimRailNetworkName": "",
+    "virtualTab": 0,
+    "position": [
+     53,
+     28
+    ],
+    "cells": [
+     [
+      53,
+      28
+     ],
+     [
+      54,
+      28
+     ],
+     [
+      55,
+      28
+     ],
+     [
+      56,
+      28
+     ],
+     [
+      57,
+      28
+     ],
+     [
+      58,
+      28
+     ],
+     [
+      59,
+      28
+     ],
+     [
+      60,
+      28
+     ],
+     [
+      61,
+      28
+     ],
+     [
+      62,
+      28
+     ]
+    ],
+    "Start": [
+     53,
+     28
+    ],
+    "End": [
+     62,
+     28
+    ],
+    "Length": 10
+   }
+  },
+  {
+   "klasa": "EBI300ControlHouse",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "\"Se\"",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Szeligi",
+    "X": "39",
+    "Y": "23",
+    "flipSymbol": false,
+    "leftMargin": -20,
+    "topMargin": 120,
+    "trimRailNetworkName": "Szeligi",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     39,
+     23
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "t25836",
+    "X": "43",
+    "Y": "20",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": true,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": true,
+    "E50": false,
+    "trimRailNetworkName": "t25836",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     43,
+     20
+    ],
+    "cells": [
+     [
+      43,
+      20
+     ],
+     [
+      44,
+      20
+     ]
+    ],
+    "Start": [
+     43,
+     20
+    ],
+    "End": [
+     44,
+     20
+    ],
+    "Length": 2
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "l4_it384",
+    "X": "1",
+    "Y": "17",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "description": "384",
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 30,
+    "showMargins": true,
+    "stackSide": "Down",
+    "selectable": true,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "l4_it384",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     1,
+     17
+    ],
+    "cells": [
+     [
+      1,
+      17
+     ],
+     [
+      2,
+      17
+     ],
+     [
+      3,
+      17
+     ]
+    ],
+    "Start": [
+     1,
+     17
+    ],
+    "End": [
+     3,
+     17
+    ],
+    "Length": 3
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "l4_it361",
+    "X": "1",
+    "Y": "10",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "description": "361",
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 30,
+    "showMargins": true,
+    "stackSide": "Down",
+    "selectable": true,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "l4_it361",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     1,
+     10
+    ],
+    "cells": [
+     [
+      1,
+      10
+     ],
+     [
+      2,
+      10
+     ],
+     [
+      3,
+      10
+     ]
+    ],
+    "Start": [
+     1,
+     10
+    ],
+    "End": [
+     3,
+     10
+    ],
+    "Length": 3
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "l4_it398",
+    "X": "1",
+    "Y": "18",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "description": "398",
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 30,
+    "showMargins": true,
+    "stackSide": "Down",
+    "selectable": true,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "l4_it398",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     1,
+     18
+    ],
+    "cells": [
+     [
+      1,
+      18
+     ],
+     [
+      2,
+      18
+     ],
+     [
+      3,
+      18
+     ]
+    ],
+    "Start": [
+     1,
+     18
+    ],
+    "End": [
+     3,
+     18
+    ],
+    "Length": 3
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "l4_it383",
+    "X": "1",
+    "Y": "9",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": false,
+    "namePosition": 50,
+    "description": "383",
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 30,
+    "showMargins": true,
+    "stackSide": "Down",
+    "selectable": true,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "trimRailNetworkName": "l4_it383",
+    "visibleName": "",
+    "virtualTab": 0,
+    "position": [
+     1,
+     9
+    ],
+    "cells": [
+     [
+      1,
+      9
+     ],
+     [
+      2,
+      9
+     ],
+     [
+      3,
+      9
+     ]
+    ],
+    "Start": [
+     1,
+     9
+    ],
+    "End": [
+     3,
+     9
+    ],
+    "Length": 3
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "X": "62",
+    "Y": "26",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": true,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "railNetworkName": "",
+    "trimRailNetworkName": "",
+    "visibleName": "",
+    "prefix": "",
+    "virtualTab": 0,
+    "position": [
+     62,
+     26
+    ],
+    "cells": [
+     [
+      62,
+      26
+     ]
+    ],
+    "Start": [
+     62,
+     26
+    ],
+    "End": [
+     62,
+     26
+    ],
+    "Length": 1
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "X": "66",
+    "Y": "10",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": true,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "railNetworkName": "",
+    "trimRailNetworkName": "",
+    "visibleName": "",
+    "prefix": "",
+    "virtualTab": 0,
+    "position": [
+     66,
+     10
+    ],
+    "cells": [
+     [
+      66,
+      10
+     ]
+    ],
+    "Start": [
+     66,
+     10
+    ],
+    "End": [
+     66,
+     10
+    ],
+    "Length": 1
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "X": "66",
+    "Y": "11",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": true,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "railNetworkName": "",
+    "trimRailNetworkName": "",
+    "visibleName": "",
+    "prefix": "",
+    "virtualTab": 0,
+    "position": [
+     66,
+     11
+    ],
+    "cells": [
+     [
+      66,
+      11
+     ]
+    ],
+    "Start": [
+     66,
+     11
+    ],
+    "End": [
+     66,
+     11
+    ],
+    "Length": 1
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "X": "65",
+    "Y": "21",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": true,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "railNetworkName": "",
+    "trimRailNetworkName": "",
+    "visibleName": "",
+    "prefix": "",
+    "virtualTab": 0,
+    "position": [
+     65,
+     21
+    ],
+    "cells": [
+     [
+      65,
+      21
+     ]
+    ],
+    "Start": [
+     65,
+     21
+    ],
+    "End": [
+     65,
+     21
+    ],
+    "Length": 1
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "X": "65",
+    "Y": "22",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": true,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "railNetworkName": "",
+    "trimRailNetworkName": "",
+    "visibleName": "",
+    "prefix": "",
+    "virtualTab": 0,
+    "position": [
+     65,
+     22
+    ],
+    "cells": [
+     [
+      65,
+      22
+     ]
+    ],
+    "Start": [
+     65,
+     22
+    ],
+    "End": [
+     65,
+     22
+    ],
+    "Length": 1
+   }
+  },
+  {
+   "klasa": "SRPIP",
+   "pola": {
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "Se_Wbl",
+    "X": "18",
+    "Y": "9",
+    "trimRailNetworkName": "Se_Wbl",
+    "visibleName": "",
+    "prefix": "",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     18,
+     9
+    ]
+   }
+  },
+  {
+   "klasa": "SRPIP",
+   "pola": {
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "Se_Zbl",
+    "X": "18",
+    "Y": "17",
+    "trimRailNetworkName": "Se_Zbl",
+    "visibleName": "",
+    "prefix": "",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     18,
+     17
+    ]
+   }
+  },
+  {
+   "klasa": "SRPIP",
+   "pola": {
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "Se_Bbl",
+    "X": "97",
+    "Y": "17",
+    "trimRailNetworkName": "Se_Bbl",
+    "visibleName": "",
+    "prefix": "",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     97,
+     17
+    ]
+   }
+  },
+  {
+   "klasa": "SRPIP",
+   "pola": {
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "Se_Cbl",
+    "X": "97",
+    "Y": "9",
+    "trimRailNetworkName": "Se_Cbl",
+    "visibleName": "",
+    "prefix": "",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     97,
+     9
+    ]
+   }
+  },
+  {
+   "klasa": "SRPIP",
+   "pola": {
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "railNetworkName": "Se_Abl",
+    "X": "97",
+    "Y": "22",
+    "trimRailNetworkName": "Se_Abl",
+    "visibleName": "",
+    "prefix": "",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     97,
+     22
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "X": "66",
+    "Y": "17",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": true,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "railNetworkName": "",
+    "trimRailNetworkName": "",
+    "visibleName": "",
+    "prefix": "",
+    "virtualTab": 0,
+    "position": [
+     66,
+     17
+    ],
+    "cells": [
+     [
+      66,
+      17
+     ]
+    ],
+    "Start": [
+     66,
+     17
+    ],
+    "End": [
+     66,
+     17
+    ],
+    "Length": 1
+   }
+  },
+  {
+   "klasa": "EBI300StraightTrack",
+   "pola": {
+    "alwaysOffline": false,
+    "labelWithoutMargins": false,
+    "X": "66",
+    "Y": "16",
+    "circuitPositionHorizontal": 0,
+    "circuitPositionVertical": 0,
+    "hideCircuitName": false,
+    "isHorizontal": true,
+    "invisible": true,
+    "namePosition": 50,
+    "descriptionSide": "Up",
+    "descriptionPositionHorizontal": 25,
+    "descriptionPositionVertical": 0,
+    "showMargins": false,
+    "stackSide": "Down",
+    "selectable": false,
+    "S66": false,
+    "S36": false,
+    "E68": false,
+    "E40": false,
+    "CTL": false,
+    "CTR": false,
+    "CBL": false,
+    "CBR": false,
+    "S50": false,
+    "E50": false,
+    "railNetworkName": "",
+    "trimRailNetworkName": "",
+    "visibleName": "",
+    "prefix": "",
+    "virtualTab": 0,
+    "position": [
+     66,
+     16
+    ],
+    "cells": [
+     [
+      66,
+      16
+     ]
+    ],
+    "Start": [
+     66,
+     16
+    ],
+    "End": [
+     66,
+     16
+    ],
+    "Length": 1
+   }
+  },
+  {
+   "klasa": "EBI300Signal",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "23",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Se_Tm23",
+    "X": "30",
+    "Y": "15",
+    "signalType": "ShuntingSignal",
+    "direction": "Right",
+    "flipLabel": false,
+    "leftMargin": 0,
+    "topMargin": 0,
+    "sz": false,
+    "nsz": false,
+    "portal": false,
+    "trimRailNetworkName": "Se_Tm23",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     30,
+     15
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300Signal",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "24",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Se_Tm24",
+    "X": "30",
+    "Y": "12",
+    "signalType": "ShuntingSignal",
+    "direction": "Right",
+    "flipLabel": false,
+    "leftMargin": 0,
+    "topMargin": 0,
+    "sz": false,
+    "nsz": false,
+    "portal": false,
+    "trimRailNetworkName": "Se_Tm24",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     30,
+     12
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300Signal",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "21",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Se_Tm21",
+    "X": "53",
+    "Y": "26",
+    "signalType": "ShuntingSignal",
+    "direction": "Left",
+    "flipLabel": false,
+    "leftMargin": 0,
+    "topMargin": 0,
+    "sz": false,
+    "nsz": false,
+    "portal": false,
+    "trimRailNetworkName": "Se_Tm21",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     53,
+     26
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300Signal",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "22",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Se_Tm22",
+    "X": "53",
+    "Y": "28",
+    "signalType": "ShuntingSignal",
+    "direction": "Left",
+    "flipLabel": false,
+    "leftMargin": 0,
+    "topMargin": 0,
+    "sz": false,
+    "nsz": false,
+    "portal": false,
+    "trimRailNetworkName": "Se_Tm22",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     53,
+     28
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300Signal",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "O",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Se_O",
+    "X": "48",
+    "Y": "20",
+    "signalType": "DefaultWithShuntingSignal",
+    "direction": "Left",
+    "flipLabel": false,
+    "leftMargin": 0,
+    "topMargin": 0,
+    "sz": true,
+    "nsz": true,
+    "portal": false,
+    "trimRailNetworkName": "Se_O",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     48,
+     20
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300Signal",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "P",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Se_P",
+    "X": "45",
+    "Y": "15",
+    "signalType": "DefaultWithShuntingSignal",
+    "direction": "Left",
+    "flipLabel": false,
+    "leftMargin": 0,
+    "topMargin": 0,
+    "sz": true,
+    "nsz": true,
+    "portal": false,
+    "trimRailNetworkName": "Se_P",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     45,
+     15
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300Signal",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "R",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Se_R",
+    "X": "45",
+    "Y": "12",
+    "signalType": "DefaultWithShuntingSignal",
+    "direction": "Left",
+    "flipLabel": false,
+    "leftMargin": 0,
+    "topMargin": 0,
+    "selfActiveTrackName": "",
+    "sz": true,
+    "nsz": true,
+    "portal": false,
+    "trimRailNetworkName": "Se_R",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     45,
+     12
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300Signal",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "S",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Se_S",
+    "X": "45",
+    "Y": "9",
+    "signalType": "DefaultWithShuntingSignal",
+    "direction": "Left",
+    "flipLabel": false,
+    "leftMargin": 0,
+    "topMargin": 0,
+    "sz": true,
+    "nsz": true,
+    "portal": false,
+    "trimRailNetworkName": "Se_S",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     45,
+     9
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300Signal",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "W",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Se_W",
+    "X": "22",
+    "Y": "12",
+    "signalType": "MainSignal",
+    "direction": "Right",
+    "flipLabel": false,
+    "leftMargin": 0,
+    "topMargin": 0,
+    "sz": true,
+    "nsz": false,
+    "portal": false,
+    "trimRailNetworkName": "Se_W",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     22,
+     12
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300Signal",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "Z",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Se_Z",
+    "X": "22",
+    "Y": "15",
+    "signalType": "MainSignal",
+    "direction": "Right",
+    "flipLabel": false,
+    "leftMargin": 0,
+    "topMargin": 0,
+    "selfActiveTrackName": "",
+    "sz": true,
+    "nsz": false,
+    "portal": false,
+    "trimRailNetworkName": "Se_Z",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     22,
+     15
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300Signal",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "1B",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Se_Wbl",
+    "X": "23",
+    "Y": "12",
+    "signalType": "RouteEndPoint",
+    "direction": "Left",
+    "flipLabel": false,
+    "leftMargin": 0,
+    "topMargin": 0,
+    "routeEndpoint": "Se_Wkps",
+    "sz": false,
+    "nsz": false,
+    "portal": false,
+    "trimRailNetworkName": "Se_Wbl",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     23,
+     12
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300Signal",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "2B",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Se_Zbl",
+    "X": "23",
+    "Y": "15",
+    "signalType": "RouteEndPoint",
+    "direction": "Left",
+    "flipLabel": false,
+    "leftMargin": 0,
+    "topMargin": 0,
+    "routeEndpoint": "Se_Zkps",
+    "sz": false,
+    "nsz": false,
+    "portal": false,
+    "trimRailNetworkName": "Se_Zbl",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     23,
+     15
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300Signal",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "J",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Se_J",
+    "X": "68",
+    "Y": "20",
+    "signalType": "DefaultWithShuntingSignal",
+    "direction": "Right",
+    "flipLabel": false,
+    "leftMargin": 0,
+    "topMargin": 0,
+    "sz": true,
+    "nsz": true,
+    "portal": false,
+    "trimRailNetworkName": "Se_J",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     68,
+     20
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300Signal",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "H",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Se_H",
+    "X": "71",
+    "Y": "15",
+    "signalType": "DefaultWithShuntingSignal",
+    "direction": "Right",
+    "flipLabel": false,
+    "leftMargin": 0,
+    "topMargin": 0,
+    "selfActiveTrackName": "",
+    "sz": true,
+    "nsz": true,
+    "portal": false,
+    "trimRailNetworkName": "Se_H",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     71,
+     15
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300Signal",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": true,
+    "visibleName": "G",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Se_G",
+    "X": "71",
+    "Y": "12",
+    "signalType": "DefaultWithShuntingSignal",
+    "direction": "Right",
+    "flipLabel": false,
+    "leftMargin": 0,
+    "topMargin": 0,
+    "sz": true,
+    "nsz": true,
+    "portal": false,
+    "trimRailNetworkName": "Se_G",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     71,
+     12
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300Signal",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "F",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Se_F",
+    "X": "71",
+    "Y": "9",
+    "signalType": "DefaultWithShuntingSignal",
+    "direction": "Right",
+    "flipLabel": false,
+    "leftMargin": 0,
+    "topMargin": 0,
+    "sz": true,
+    "nsz": true,
+    "portal": false,
+    "trimRailNetworkName": "Se_F",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     71,
+     9
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300Signal",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "2",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Se_Tm2",
+    "X": "91",
+    "Y": "15",
+    "signalType": "ShuntingSignal",
+    "direction": "Left",
+    "flipLabel": false,
+    "leftMargin": 0,
+    "topMargin": 0,
+    "sz": false,
+    "nsz": false,
+    "portal": false,
+    "trimRailNetworkName": "Se_Tm2",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     91,
+     15
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300Signal",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "3",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Se_Tm3",
+    "X": "91",
+    "Y": "12",
+    "signalType": "ShuntingSignal",
+    "direction": "Left",
+    "flipLabel": false,
+    "leftMargin": 0,
+    "topMargin": 0,
+    "sz": false,
+    "nsz": false,
+    "portal": false,
+    "trimRailNetworkName": "Se_Tm3",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     91,
+     12
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300Signal",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "1K",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Se_Cbl",
+    "X": "96",
+    "Y": "12",
+    "signalType": "RouteEndPoint",
+    "direction": "Right",
+    "flipLabel": false,
+    "leftMargin": 0,
+    "topMargin": 0,
+    "routeEndpoint": "Se_Ckps",
+    "sz": false,
+    "nsz": false,
+    "portal": false,
+    "trimRailNetworkName": "Se_Cbl",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     96,
+     12
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300Signal",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "C",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Se_C",
+    "X": "97",
+    "Y": "12",
+    "signalType": "MainSignal",
+    "direction": "Left",
+    "flipLabel": false,
+    "leftMargin": 0,
+    "topMargin": 0,
+    "selfActiveTrackName": "",
+    "sz": true,
+    "nsz": false,
+    "portal": false,
+    "trimRailNetworkName": "Se_C",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     97,
+     12
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300Signal",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "2K",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Se_Bbl",
+    "X": "96",
+    "Y": "15",
+    "signalType": "RouteEndPoint",
+    "direction": "Right",
+    "flipLabel": false,
+    "leftMargin": 0,
+    "topMargin": 0,
+    "routeEndpoint": "Se_Bkps",
+    "sz": false,
+    "nsz": false,
+    "portal": false,
+    "trimRailNetworkName": "Se_Bbl",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     96,
+     15
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300Signal",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "B",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Se_B",
+    "X": "97",
+    "Y": "15",
+    "signalType": "MainSignal",
+    "direction": "Left",
+    "flipLabel": false,
+    "leftMargin": 0,
+    "topMargin": 0,
+    "sz": true,
+    "nsz": false,
+    "portal": false,
+    "trimRailNetworkName": "Se_B",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     97,
+     15
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300Signal",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "5",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Se_Tm5",
+    "X": "78",
+    "Y": "20",
+    "signalType": "ShuntingSignal",
+    "direction": "Left",
+    "flipLabel": false,
+    "leftMargin": 0,
+    "topMargin": 0,
+    "sz": false,
+    "nsz": false,
+    "portal": false,
+    "trimRailNetworkName": "Se_Tm5",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     78,
+     20
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300Signal",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "22k",
+    "labelWithoutMargins": false,
+    "railNetworkName": "t16891k",
+    "X": "55",
+    "Y": "28",
+    "signalType": "ShuntingEndPoint",
+    "direction": "Left",
+    "flipLabel": true,
+    "leftMargin": 0,
+    "topMargin": 0,
+    "sz": false,
+    "nsz": false,
+    "portal": false,
+    "trimRailNetworkName": "t16891k",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     55,
+     28
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300Signal",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "6",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Se_Tm6",
+    "X": "66",
+    "Y": "26",
+    "signalType": "ShuntingSignal",
+    "direction": "Right",
+    "flipLabel": false,
+    "leftMargin": 0,
+    "topMargin": 0,
+    "sz": false,
+    "nsz": false,
+    "portal": false,
+    "trimRailNetworkName": "Se_Tm6",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     66,
+     26
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300Signal",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "4",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Se_Tm4",
+    "X": "86",
+    "Y": "20",
+    "signalType": "ShuntingSignal",
+    "direction": "Right",
+    "flipLabel": false,
+    "leftMargin": 0,
+    "topMargin": 0,
+    "sz": false,
+    "nsz": false,
+    "portal": false,
+    "trimRailNetworkName": "Se_Tm4",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     86,
+     20
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300Signal",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "A",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Se_A",
+    "X": "97",
+    "Y": "20",
+    "signalType": "MainSignal",
+    "direction": "Left",
+    "flipLabel": false,
+    "leftMargin": 0,
+    "topMargin": 0,
+    "sz": true,
+    "nsz": false,
+    "portal": false,
+    "trimRailNetworkName": "Se_A",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     97,
+     20
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300Signal",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "1M",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Se_Abl",
+    "X": "96",
+    "Y": "20",
+    "signalType": "RouteEndPoint",
+    "direction": "Right",
+    "flipLabel": false,
+    "leftMargin": 0,
+    "topMargin": 0,
+    "routeEndpoint": "Se_Akps",
+    "sz": false,
+    "nsz": false,
+    "portal": false,
+    "trimRailNetworkName": "Se_Abl",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     96,
+     20
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300Signal",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "WJ",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Mr_C",
+    "X": "111",
+    "Y": "20",
+    "signalType": "NeighborhoodSignalRepeater",
+    "direction": "Right",
+    "flipLabel": false,
+    "leftMargin": 0,
+    "topMargin": 0,
+    "sz": false,
+    "nsz": false,
+    "portal": false,
+    "trimRailNetworkName": "Mr_C",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     111,
+     20
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300Signal",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "WY",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Mr_Cbl",
+    "X": "112",
+    "Y": "20",
+    "signalType": "NeighborhoodSignalRepeater",
+    "direction": "Left",
+    "flipLabel": true,
+    "leftMargin": 0,
+    "topMargin": 0,
+    "sz": false,
+    "nsz": false,
+    "portal": false,
+    "trimRailNetworkName": "Mr_Cbl",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     112,
+     20
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300Signal",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "K",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Se_K",
+    "X": "67",
+    "Y": "23",
+    "signalType": "DefaultWithShuntingSignal",
+    "direction": "Right",
+    "flipLabel": false,
+    "leftMargin": 0,
+    "topMargin": 0,
+    "sz": true,
+    "nsz": true,
+    "portal": false,
+    "trimRailNetworkName": "Se_K",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     67,
+     23
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300Signal",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "N",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Se_N",
+    "X": "49",
+    "Y": "23",
+    "signalType": "DefaultWithShuntingSignal",
+    "direction": "Left",
+    "flipLabel": false,
+    "leftMargin": 0,
+    "topMargin": 0,
+    "sz": true,
+    "nsz": true,
+    "portal": false,
+    "trimRailNetworkName": "Se_N",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     49,
+     23
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300Signal",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "1",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Se_Tm1",
+    "X": "91",
+    "Y": "20",
+    "signalType": "ShuntingSignal",
+    "direction": "Left",
+    "flipLabel": false,
+    "leftMargin": 0,
+    "topMargin": 0,
+    "sz": false,
+    "nsz": false,
+    "portal": false,
+    "trimRailNetworkName": "Se_Tm1",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     91,
+     20
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300Signal",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "WY",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Kr_Wbl",
+    "X": "118",
+    "Y": "12",
+    "signalType": "NeighborhoodSignalRepeater",
+    "direction": "Left",
+    "flipLabel": false,
+    "leftMargin": 0,
+    "topMargin": 0,
+    "sz": false,
+    "nsz": false,
+    "portal": false,
+    "trimRailNetworkName": "Kr_Wbl",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     118,
+     12
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300Signal",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "WJ",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Kr_W",
+    "X": "117",
+    "Y": "12",
+    "signalType": "NeighborhoodSignalRepeater",
+    "direction": "Right",
+    "flipLabel": true,
+    "leftMargin": 0,
+    "topMargin": 0,
+    "sz": false,
+    "nsz": false,
+    "portal": false,
+    "trimRailNetworkName": "Kr_W",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     117,
+     12
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300Signal",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "WY",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Kr_Zbl",
+    "X": "118",
+    "Y": "15",
+    "signalType": "NeighborhoodSignalRepeater",
+    "direction": "Left",
+    "flipLabel": true,
+    "leftMargin": 0,
+    "topMargin": 0,
+    "sz": false,
+    "nsz": false,
+    "portal": false,
+    "trimRailNetworkName": "Kr_Zbl",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     118,
+     15
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300Signal",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "WJ",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Kr_Z",
+    "X": "117",
+    "Y": "15",
+    "signalType": "NeighborhoodSignalRepeater",
+    "direction": "Right",
+    "flipLabel": false,
+    "leftMargin": 0,
+    "topMargin": 0,
+    "sz": false,
+    "nsz": false,
+    "portal": false,
+    "trimRailNetworkName": "Kr_Z",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     117,
+     15
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300LineBlock",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "1B",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Se_Wbl",
+    "X": "19",
+    "Y": "12",
+    "lineBlockType": "SHL",
+    "rightArrival": false,
+    "improperTrackDeparture": false,
+    "improperTrackArrival": false,
+    "ignoreConfirmation": false,
+    "leftMargin": 0,
+    "topMargin": -85,
+    "integratedLineTrackInformation": false,
+    "integratedPositionBottom": false,
+    "integratedLeftMargin": 0,
+    "integratedTopMargin": 0,
+    "integratedNameLeftMargin": 25,
+    "integratedNameTopMargin": 30,
+    "trimRailNetworkName": "Se_Wbl",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     19,
+     12
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300LineBlock",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "2B",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Se_Zbl",
+    "X": "19",
+    "Y": "15",
+    "lineBlockType": "SHL",
+    "rightArrival": false,
+    "improperTrackDeparture": false,
+    "improperTrackArrival": false,
+    "ignoreConfirmation": false,
+    "leftMargin": 0,
+    "topMargin": -85,
+    "integratedLineTrackInformation": false,
+    "integratedPositionBottom": true,
+    "integratedLeftMargin": 0,
+    "integratedTopMargin": 0,
+    "integratedNameLeftMargin": 25,
+    "integratedNameTopMargin": 30,
+    "trimRailNetworkName": "Se_Zbl",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     19,
+     15
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300LineBlock",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "2K",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Se_Bbl",
+    "X": "98",
+    "Y": "15",
+    "lineBlockType": "SHL",
+    "rightArrival": true,
+    "improperTrackDeparture": false,
+    "improperTrackArrival": false,
+    "ignoreConfirmation": false,
+    "leftMargin": 0,
+    "topMargin": -85,
+    "integratedLineTrackInformation": false,
+    "integratedPositionBottom": true,
+    "integratedLeftMargin": 3,
+    "integratedTopMargin": 1,
+    "integratedNameLeftMargin": 25,
+    "integratedNameTopMargin": 30,
+    "trimRailNetworkName": "Se_Bbl",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     98,
+     15
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300LineBlock",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "1K",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Se_Cbl",
+    "X": "98",
+    "Y": "12",
+    "lineBlockType": "SHL",
+    "rightArrival": true,
+    "improperTrackDeparture": false,
+    "improperTrackArrival": false,
+    "ignoreConfirmation": false,
+    "leftMargin": 0,
+    "topMargin": -85,
+    "integratedLineTrackInformation": false,
+    "integratedPositionBottom": false,
+    "integratedLeftMargin": 3,
+    "integratedTopMargin": -1,
+    "integratedNameLeftMargin": 25,
+    "integratedNameTopMargin": 30,
+    "trimRailNetworkName": "Se_Cbl",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     98,
+     12
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300LineBlock",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "1M",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Se_Abl",
+    "X": "98",
+    "Y": "20",
+    "lineBlockType": "SHL",
+    "rightArrival": true,
+    "improperTrackDeparture": false,
+    "improperTrackArrival": false,
+    "ignoreConfirmation": false,
+    "leftMargin": 0,
+    "topMargin": -85,
+    "integratedLineTrackInformation": false,
+    "integratedPositionBottom": true,
+    "integratedLeftMargin": 3,
+    "integratedTopMargin": 1,
+    "integratedNameLeftMargin": 25,
+    "integratedNameTopMargin": 30,
+    "trimRailNetworkName": "Se_Abl",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     98,
+     20
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300Derailer",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "Wk13",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Se_Wk13",
+    "X": "68",
+    "Y": "26",
+    "leftMargin": 0,
+    "topMargin": -70,
+    "trimRailNetworkName": "Se_Wk13",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     68,
+     26
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300Derailer",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "Wk20",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Se_Wk20",
+    "X": "51",
+    "Y": "26",
+    "leftMargin": 0,
+    "topMargin": -70,
+    "trimRailNetworkName": "Se_Wk20",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     51,
+     26
+    ]
+   }
+  },
+  {
+   "klasa": "EBI300Derailer",
+   "pola": {
+    "prefix": "se",
+    "alwaysOffline": false,
+    "visibleName": "Wk21",
+    "labelWithoutMargins": false,
+    "railNetworkName": "Se_Wk21",
+    "X": "51",
+    "Y": "28",
+    "leftMargin": 0,
+    "topMargin": -70,
+    "trimRailNetworkName": "Se_Wk21",
+    "invisible": false,
+    "virtualTab": 0,
+    "position": [
+     51,
+     28
+    ]
+   }
+  }
+ ],
+ "liczbaWgKlasy": {
+  "EBI300StraightTrack": 119,
+  "EBI300HorizontalJunction": 23,
+  "EBI300ScreenStatus": 1,
+  "EBI300StopGuard": 3,
+  "EBI300Clock": 1,
+  "EBI300LiveIndicator": 1,
+  "EBI300RichText": 3,
+  "EBI300ComputerStatus": 1,
+  "EBI300CornerTrack": 5,
+  "EBI300ControlHouse": 1,
+  "SRPIP": 5,
+  "EBI300Signal": 37,
+  "EBI300LineBlock": 5,
+  "EBI300Derailer": 3
+ }
+}

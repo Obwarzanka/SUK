@@ -6,9 +6,12 @@ Mikołajów: odcinek toru 918735fa [136, 688]–[0, 688] – bez obwodu gry (bez
 Łódź Widzew: powtarzacz „ToC” (id aba91c92) – numer niejednoznaczny: ['2427_LD_ToC', '3928_Sl_ToC', '5377_ZP_ToC', '924_G_ToC']
 Łódź Widzew: semafor „B” (id 3c58bb7a) – numer niejednoznaczny: ['1803_ko_b', '2422_LA_B', '2427_LD_B', '2628_Mi_B', '3928_Sl_B', '5377_ZP_B', '924_G_B']
 Łódź Widzew: powtarzacz „ToA” (id 94f108b4) – numer niejednoznaczny: ['2427_LD_ToA', '2437_LM_ToA', '2457_LW_ToA', '3928_Sl_ToA', '5377_ZP_ToA']
+Łódź Widzew: strzałka blokady „2W” (id 1c91a378) – blokady od semaforów przy strzałce mają już inne strzałki: 2427_LD_Cbl, 2457_LW_Hbl, wolne blokady posterunku: 2439_LOC_Y1bl, 2439_LOC_Y2bl, 2628_Mi_Sbl, 2628_Mi_Tbl
 Łódź Widzew: odcinek toru 215381e6 [1896, 1040]–[1880, 1040] – bez obwodu gry (bez zajętości)
 Łódź Olechów Łoc: semafor „(bez numeru)” (id 91fb1fd8) – brak obiektu gry o tym numerze
 Łódź Olechów Łoc: semafor „(bez numeru)” (id 01b4726f) – brak obiektu gry o tym numerze
+Łódź Olechów Łoc: strzałka blokady „(bez nazwy)” (id dde28d23) – brak blokady gry od semafora przy strzałce (semafor bez ID gry i bez nazwy?), wolne blokady posterunku: 2439_LOC_Y1bl, 2439_LOC_Y2bl, 2628_Mi_Sbl, 2628_Mi_Tbl
+Łódź Olechów Łoc: strzałka blokady „(bez nazwy)” (id 25904acd) – brak blokady gry od semafora przy strzałce (semafor bez ID gry i bez nazwy?), wolne blokady posterunku: 2439_LOC_Y1bl, 2439_LOC_Y2bl, 2628_Mi_Sbl, 2628_Mi_Tbl
 Łódź Olechów Łoc: odcinek toru 807ac87f [512, 560]–[600, 560] – bez obwodu gry (bez zajętości)
 Łódź Olechów Łoc: odcinek toru d269717e [1064, 656]–[1024, 656] – bez obwodu gry (bez zajętości)
 Łódź Olechów Łoc: odcinek toru 0c23af0b [1024, 656]–[1016, 664] – bez obwodu gry (bez zajętości)

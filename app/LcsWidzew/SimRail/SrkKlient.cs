@@ -31,7 +31,7 @@ namespace LcsWidzew.SimRail;
 /// posterunku (StationOrder SetInterlockType), tablica przebiegów z wariantami wyłącznie z danych stacji SRK (VD_Data.routes),
 /// wariant niezasadniczy w ramce 7 RouteOrder, statusy poleceń 2 → 1/0, komunikaty 35 i stan posterunku 38, przejazdy z pola 19,
 /// położenie docelowe przekładanej zwrotnicy z pola 9. Nietestowane w grze: ramka 7, układ ramek 35, typ EBL950 przyjęty przez serwer.</para>
-/// <para>Dziennik: %LocalAppData%\SUK\LcsWidzew\srk_klient.log.</para>
+/// <para>Dziennik: %LocalAppData%\SUK\LcsWidzew\srk_klient_&lt;układ&gt;.log (osobny dla każdego układu – kilka SUK naraz).</para>
 /// </summary>
 public sealed class SrkKlient : IDisposable
 {
@@ -45,6 +45,34 @@ public sealed class SrkKlient : IDisposable
     /// serwer: <c>Enum.TryParse&lt;InterlockType&gt;</c> → „{stacja} - nowy typ nastawnicy”.
     /// </summary>
     public static string TypNastawnicy = "EBL950";
+
+    /// <summary>
+    /// Typ nastawnicy posterunku: z plików moda SimRailMost w katalogu gry (<c>UserData\SimRailMost</c>) – <c>typy_nastawnic.txt</c>
+    /// (wpisuje użytkownik, wiersze „posterunek = typ”), potem <c>typy_z_ebis.txt</c> (MOR z pliku .ebis, zapisuje mod);
+    /// bez wpisu – <see cref="TypNastawnicy"/>. Dzięki temu SUK nie kasuje typu ustawionego przez pulpit gry.
+    /// </summary>
+    static string TypDla(string posterunek)
+    {
+        try
+        {
+            var gra = SimRailStacje.KatalogGry();
+            if (gra != null)
+                foreach (var nazwaPliku in new[] { "typy_nastawnic.txt", "typy_z_ebis.txt" })
+                {
+                    var plik = Path.Combine(gra, "UserData", "SimRailMost", nazwaPliku);
+                    if (!File.Exists(plik)) continue;
+                    foreach (var w in File.ReadAllLines(plik))
+                    {
+                        int i = w.IndexOf('=');
+                        if (i <= 0 || w.TrimStart().StartsWith('#')) continue;
+                        var typ = w[(i + 1)..].Trim();
+                        if (typ.Length > 0 && w[..i].Trim().Equals(posterunek, StringComparison.OrdinalIgnoreCase)) return typ;
+                    }
+                }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        return TypNastawnicy;
+    }
 
     readonly SimRailOdbiornik odb;
     readonly string adres, nazwaKlienta;
@@ -128,7 +156,7 @@ public sealed class SrkKlient : IDisposable
     // ------------------------------------------------------------------ dziennik
 
     static readonly object logBlokada = new();
-    static string PlikLogu => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SUK", "LcsWidzew", "srk_klient.log");
+    static string PlikLogu => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SUK", "LcsWidzew", $"srk_klient_{SrkPolaczenie.ZnakUkladu}.log");
 
     static void Log(string s)
     {
@@ -143,6 +171,14 @@ public sealed class SrkKlient : IDisposable
             }
         }
         catch { }
+    }
+
+    /// <summary>Zapis przez plik tymczasowy – drugi SUK czytający ten sam plik nie trafi na zapisaną połowę.</summary>
+    static void ZapiszCaly(string plik, string tekst)
+    {
+        var tmp = $"{plik}.{Environment.ProcessId}.tmp";
+        try { File.WriteAllText(tmp, tekst, Encoding.UTF8); File.Move(tmp, plik, true); }
+        catch { try { File.Delete(tmp); } catch { } throw; }
     }
 
     // ------------------------------------------------------------------ pętla gniazda (NetMQ – tylko w tym wątku)
@@ -335,13 +371,14 @@ public sealed class SrkKlient : IDisposable
         {
             stanTypu[st] = "wysłano";
             var id = Interlocked.Increment(ref nrPolecenia);
-            poleceniaTypu[id] = st;
-            Log($"polecenie nr {id}: SetInterlockType {TypNastawnicy} dla „{st}”");
-            doWyslania.Enqueue(Wiad(B(3), B(2), B(0x12), Tekst(st), B(1), Int64(id), Tekst(TypNastawnicy)));
+            var typ = TypDla(st);
+            poleceniaTypu[id] = (st, typ);
+            Log($"polecenie nr {id}: SetInterlockType {typ} dla „{st}”");
+            doWyslania.Enqueue(Wiad(B(3), B(2), B(0x12), Tekst(st), B(1), Int64(id), Tekst(typ)));
         }
     }
     volatile bool typWyslany;
-    readonly ConcurrentDictionary<long, string> poleceniaTypu = new();
+    readonly ConcurrentDictionary<long, (string Posterunek, string Typ)> poleceniaTypu = new();
     readonly ConcurrentDictionary<string, string> stanTypu = new(StringComparer.OrdinalIgnoreCase);
     /// <summary>Wynik ustawienia typu nastawnicy dla posterunku: „wysłano”, „przyjęte”, „wykonane”, „odrzucone”; brak – nie wysłano.</summary>
     public string StanTypu(string posterunek) => stanTypu.TryGetValue(posterunek ?? "", out var s) ? s : null;
@@ -428,8 +465,8 @@ public sealed class SrkKlient : IDisposable
                     Log($"status polecenia nr {id}: {st} ({opis})");
                     if (poleceniaTypu.TryGetValue(id, out var stTypu))
                     {
-                        stanTypu[stTypu] = opis;
-                        if (st != 2) { poleceniaTypu.TryRemove(id, out _); Log($"typ nastawnicy {TypNastawnicy} dla „{stTypu}”: {opis}"); }
+                        stanTypu[stTypu.Posterunek] = opis;
+                        if (st != 2) { poleceniaTypu.TryRemove(id, out _); Log($"typ nastawnicy {stTypu.Typ} dla „{stTypu.Posterunek}”: {opis}"); }
                     }
                     if (st == 2) { if (statusy.ContainsKey(id)) przyjete[id] = 0; }
                     else if (statusy.TryRemove(id, out var tcs)) tcs.TrySetResult(st);
@@ -476,7 +513,7 @@ public sealed class SrkKlient : IDisposable
             var kat = Path.Combine(Path.GetDirectoryName(PlikLogu), "srk_stacje");
             Directory.CreateDirectory(kat);
             var plik = Path.Combine(kat, string.Concat((st.Length > 0 ? st : "bez_nazwy").Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c)) + ".yaml");
-            File.WriteAllText(plik, yaml, Encoding.UTF8);
+            ZapiszCaly(plik, yaml);
         }
         catch { }
         try
@@ -1005,9 +1042,9 @@ public sealed class SrkKlient : IDisposable
                 ["obwody"] = p.Obwody ?? new List<string>(), ["elementy"] = p.Elementy ?? new List<string>(), ["ochronna"] = p.Ochronna ?? new List<string>(),
                 ["boczna"] = p.Boczna ?? new List<string>(), ["dlugosc"] = Math.Round(p.Dlugosc, 1), ["predkosc"] = p.Predkosc,
             }).ToList();
-        var plik = Path.Combine(Path.GetDirectoryName(PlikLogu), "srk_stacje", "tablica_przebiegow_srk.json");
+        var plik = Path.Combine(Path.GetDirectoryName(PlikLogu), "srk_stacje", $"tablica_przebiegow_srk_{SrkPolaczenie.ZnakUkladu}.json");
         Directory.CreateDirectory(Path.GetDirectoryName(plik));
-        File.WriteAllText(plik, System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, object> { ["zrodlo"] = "SRK " + adres, ["wersja"] = wersjaKatalogu, ["przebiegi"] = przebiegi },
+        ZapiszCaly(plik, System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, object> { ["zrodlo"] = "SRK " + adres, ["wersja"] = wersjaKatalogu, ["przebiegi"] = przebiegi },
                                                                           new System.Text.Json.JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
         return (true, plik);
     }

@@ -82,6 +82,21 @@ public static class ObrKompilacja
                             Rodzaj = el.Styl ?? ZobNapis.Dowolny, Wys = el.Wys });
                     continue;
                 }
+                if (el.Typ == ObrSymbole.Linia)
+                {
+                    // linia bez znaczenia ruchowego (ramka okręgu itp.) – łamana bezwzględnie
+                    var lp = ObrSymbole.PunktyLinii(el);
+                    if (lp.Count >= 2) zo.Linie.Add(new ZobLinia { Pkt = lp, Przerywana = el.Styl != ObrSymbole.LiniaCiagla });
+                    continue;
+                }
+                if (el.Typ == ObrSymbole.Chlebek)
+                {
+                    if (el.P == null) continue;
+                    var cd = el.Opisy.FirstOrDefault();
+                    zo.Chlebki.Add(new ZobChlebek { P = el.P.ToArray(), Kier = el.Kier < 0 ? -1 : 1, Tekst = cd?.Tekst ?? "",
+                        Op = new[] { el.P[0] + (cd?.D?.ElementAtOrDefault(0) ?? 0), el.P[1] + (cd?.D?.ElementAtOrDefault(1) ?? 12) } });
+                    continue;
+                }
                 if (q?.Ut == null) { pominiete++; continue; }
                 if (el.Typ == ObrSymbole.Peron)
                 {
@@ -94,7 +109,7 @@ public static class ObrKompilacja
                 switch (el.Typ)
                 {
                     case ObrSymbole.Semafor: case ObrSymbole.Tarcza: case ObrSymbole.Powtarzacz: case ObrSymbole.Pk:
-                        zo.Sygnalizatory.Add(new ZobSymbol { Ut = q.Ut, P = pt, Opis = Opis(pt, el), BezKonca = el.Styl == ObrSymbole.SemWjazdowyBez ? true : null }); break;
+                        zo.Sygnalizatory.Add(new ZobSymbol { Ut = q.Ut, P = pt, Opis = Opis(pt, el), BezKonca = el.Styl == ObrSymbole.SemWjazdowyBez ? true : null, BezSymbolu = el.Styl == ObrSymbole.SemWjazdowyUkryty ? true : null }); break;
                     case ObrSymbole.Wykolejnica: zo.Wykolejnice.Add(new ZobSymbol { Ut = q.Ut, P = pt, Opis = Opis(pt, el) }); break;
                     case ObrSymbole.Koziol: zo.Kozly.Add(new ZobSymbol { Ut = q.Ut, P = pt }); break;
                     case ObrSymbole.Przerwa: zo.Przerwy.Add(new ZobSymbol { Ut = q.Ut, P = pt }); break;
@@ -141,7 +156,7 @@ public static class ObrKompilacja
                 zo.RamkiBs = o.RamkiBs.Select(r => new ObrRamkaBs { Id = r.Id, P = r.P.ToArray(), Kier = r.Kier, H = r.H, Post = r.Post, Wiersze = r.Wiersze.Select(w => w.ToList()).ToList() }).ToList();
             // „bez przypięcia” wybrane przez człowieka – świadomie poza symulatorem, bez uwagi
             var brak = o.Przypiecia.Where(x => x.Stan == ObrPrzypiecie.Brak).Select(x => x.El).ToHashSet();
-            int bezEl = o.Elementy.Count(el => el.Typ is not (ObrSymbole.Zwrotnica or ObrSymbole.Napis or ObrSymbole.PowtorzenieStanu or ObrGraf.Skrzyzowanie or ObrGraf.RozjazdKrzyzowy) && pr.GetValueOrDefault(el.Id)?.Ut == null && !brak.Contains(el.Id));
+            int bezEl = o.Elementy.Count(el => el.Typ is not (ObrSymbole.Zwrotnica or ObrSymbole.Napis or ObrSymbole.Linia or ObrSymbole.Chlebek or ObrSymbole.PowtorzenieStanu or ObrGraf.Skrzyzowanie or ObrGraf.RozjazdKrzyzowy) && pr.GetValueOrDefault(el.Id)?.Ut == null && !brak.Contains(el.Id));
             if (bezEl > 0) uw.Add($"{o.Nazwa}: {bezEl} symboli bez przypięcia – na pulpicie ich nie ma (F8, lista „do wyjaśnienia”)");
         }
         if (p.BlokiStacyjne is { Count: > 0 })

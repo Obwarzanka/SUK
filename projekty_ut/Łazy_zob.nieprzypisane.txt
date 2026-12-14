@@ -1,1 +1,2 @@
 Elementy zobrazowania bez obiektu gry (nie będą sterowane/pokazywane z SimRail):
+Łazy: semafor „(bez numeru)” (id 119b7288) – brak obiektu gry o tym numerze

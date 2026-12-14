@@ -185,6 +185,7 @@ public static class DoSymulatora
         var edges = new JsonArray();
         var edgeInfo = new List<(string Id, string Track, double S0, double S1, string A, string B)>();
         var secKind = new Dictionary<string, string>();
+        var secNumer = new HashSet<string>(); var secBezZaj = new HashSet<string>();
         var blockSecs = new Dictionary<string, List<(string Sec, double X)>>();
         int ne = 0;
         foreach (var t in tracks)
@@ -230,6 +231,8 @@ public static class DoSymulatora
                 }
                 var us = ut.Sections.FirstOrDefault(x => odc.CompOf.TryGetValue(x.Id, out var c) && c == odc.At(t.Id, mid));
                 if (us != null) secKind[sec] = us.Kind;
+                if (us?.NumerToru == true) secNumer.Add(sec);
+                if (us?.BezZajetosci == true) secBezZaj.Add(sec);
                 edges.Add(e);
                 edgeInfo.Add((id, t.Id, s0, s1, l[i - 1].N, l[i].N));
             }
@@ -613,6 +616,21 @@ public static class DoSymulatora
                     if (n.Wys is double nw && nw > 0) lb["size"] = nw;      // wysokość liter / skala ikony nastawni (domyślnie 10)
                     pg["labels"].AsArray().Add(lb);
                 }
+                // linie i chlebki bez znaczenia ruchowego (klucze tylko, gdy są – istniejące układy bez zmian)
+                foreach (var ln in ob.Linie.Where(l => l.Pkt.Count >= 2))
+                {
+                    pg["lines"] ??= new JsonArray();
+                    var lj = new JsonObject { ["pts"] = new JsonArray(ln.Pkt.Select(q => (JsonNode)new JsonArray(q[0] + x0, q[1])).ToArray()) };
+                    if (ln.Przerywana) lj["dashed"] = true;
+                    pg["lines"].AsArray().Add(lj);
+                }
+                foreach (var ch in ob.Chlebki.Where(c => c.P != null))
+                {
+                    pg["domes"] ??= new JsonArray();
+                    var cj = new JsonObject { ["x"] = ch.P[0] + x0, ["y"] = ch.P[1], ["dir"] = ch.Kier };
+                    if (ch.Tekst.Length > 0 && ch.Op != null) { cj["text"] = ch.Tekst; cj["tx"] = ch.Op[0] + x0; cj["ty"] = ch.Op[1]; }
+                    pg["domes"].AsArray().Add(cj);
+                }
                 foreach (var pr in ob.Perony.Where(p => p.Prost is { Length: 4 }))
                 {
                     var pl = ut.Platforms.FirstOrDefault(x => x.Id == pr.Ut); if (pl == null) continue;
@@ -647,6 +665,11 @@ public static class DoSymulatora
                     (pg["noEndMark"] as JsonArray ?? (JsonArray)(pg["noEndMark"] = new JsonArray())).Add(sigKey[s.Ut]);
                 if (pg["noEndMark"] is JsonArray nea)
                     foreach (var v in nea) (main["noEndMark"] as JsonArray ?? (JsonArray)(main["noEndMark"] = new JsonArray())).Add(v.DeepClone());
+                // semafory wjazdowe bez symbolu – na pulpicie tylko trójkąt końca przebiegu (blokada bez semafora wjazdowego)
+                foreach (var s in ob.Sygnalizatory.Where(s => s.BezSymbolu == true && s.Ut != null && sigKey.ContainsKey(s.Ut)))
+                    (pg["noSignalMark"] as JsonArray ?? (JsonArray)(pg["noSignalMark"] = new JsonArray())).Add(sigKey[s.Ut]);
+                if (pg["noSignalMark"] is JsonArray nsa)
+                    foreach (var v in nsa) (main["noSignalMark"] as JsonArray ?? (JsonArray)(main["noSignalMark"] = new JsonArray())).Add(v.DeepClone());
                 // okna numeru pociągu dla szlaku (nowy edytor, E6) – klucz tylko, gdy są
                 foreach (var s in ob.PolaPip?.Where(s => s.P != null) ?? Enumerable.Empty<ZobSymbol>())
                 {
@@ -670,6 +693,8 @@ public static class DoSymulatora
                         (pg["blokadaStacyjnaRamki"] as JsonArray ?? (JsonArray)(pg["blokadaStacyjnaRamki"] = new JsonArray())).Add(rj);
                         (main["blokadaStacyjnaRamki"] as JsonArray ?? (JsonArray)(main["blokadaStacyjnaRamki"] = new JsonArray())).Add(rj.DeepClone());
                     }
+                foreach (var key in new[] { "lines", "domes" })
+                    if (pg[key] is JsonArray la) foreach (var v in la) (main[key] as JsonArray ?? (JsonArray)(main[key] = new JsonArray())).Add(v.DeepClone());
                 if (pg["trainFields"] is JsonArray tfa)
                     foreach (var v in tfa) (main["trainFields"] as JsonArray ?? (JsonArray)(main["trainFields"] = new JsonArray())).Add(v.DeepClone());
                 // do geometrii głównej: tory i węzły jeszcze niezajęte, elementy Z4 strony
@@ -700,6 +725,10 @@ public static class DoSymulatora
         foreach (var g in edges.OfType<JsonObject>().GroupBy(e => (string)e["sec"]))
             if (g.All(e => e["szlak"] == null && ((string)e["track"]).Length > 0 && !new[] { (string)e["a"], (string)e["b"] }.Any(n => nodeKind.TryGetValue(n, out var nk) && nk.Kind is "switch" or "crossing")))
                 (sections[g.Key] ??= new JsonObject())["tor"] = true;
+        // numer toru na pulpicie – tylko na odcinkach z włączoną opcją (domyślnie wyłączona)
+        foreach (var k in secNumer) (sections[k] ??= new JsonObject())["numerToru"] = true;
+        // zajętość na pulpicie wyłączona (domyślnie włączona)
+        foreach (var k in secBezZaj) (sections[k] ??= new JsonObject())["bezZajetosci"] = true;
         var code = ut.Posts.FirstOrDefault()?.Kod ?? "UT";
         var root = new JsonObject
         {

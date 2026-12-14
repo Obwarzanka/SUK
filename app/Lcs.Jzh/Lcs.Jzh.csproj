@@ -12,6 +12,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- serwer zależności SRK własnego serwera gry (TypSrk.cs) -->
+    <PackageReference Include="NetMQ" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- stacja testowa (propozycja do testów, nie układ rzeczywisty) -->
     <None Update="Testy\**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

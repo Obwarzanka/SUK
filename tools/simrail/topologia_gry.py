@@ -106,7 +106,9 @@ class Topologia:
         return odc, poz
 
 def _zrzuty(katalogi):
-    return sorted({z for k in katalogi for z in glob.glob(os.path.join(k, "zrzut_*.json"))}, key=os.path.getmtime, reverse=True)
+    # zrzut_serwer_* (stan serwera) nie ma topologii – tylko zrzuty logiki
+    return sorted({z for k in katalogi for z in glob.glob(os.path.join(k, "zrzut_*.json"))
+                   if not os.path.basename(z).startswith("zrzut_serwer_")}, key=os.path.getmtime, reverse=True)
 
 
 def wczytaj(zob_plik, katalogi, ids_gry, nazwy_gry, raport):

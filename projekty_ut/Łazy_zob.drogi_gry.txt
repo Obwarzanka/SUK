@@ -1,0 +1,219 @@
+Drogi przebiegów gry – Łazy_zob.json, 2026-12-10 05:57
+Wariantów od semaforów pulpitu: 347
+  bez obwodów: 209
+  pominięty: 138
+
+=== niezgodny ===
+
+=== niekładalny ===
+
+=== bez obwodów ===
+P LB_G1 → LB_H1 [z_LB_1033=Plus z_LB_1053=Plus z_LB_1058=Plus z_LB_1080=Plus] id 735308900: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_G1 → LB_H1 [z_LB_1033=Plus z_LB_1053=Plus z_LB_1058=Plus z_LB_1080=Plus] id -1365330519: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_G1 → LB_H3 [z_LB_1033=Plus z_LB_1053=Plus z_LB_1058=Plus z_LB_1080=Minus z_LB_1082=Minus z_LB_1083=Plus] id -1774073773: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_G1 → LB_H3 [z_LB_1029ab=Plus z_LB_1029cd=Minus z_LB_1033=Plus z_LB_1034ab=Minus z_LB_1034cd=Minus z_LB_1053=Minus z_LB_1081=Plus z_LB_1082=Plus z_LB_1083=Plus z_LB_1086=Minus z_LB_1087=Minus] id -805487121: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_G1 → LB_H3 [z_LB_1033=Plus z_LB_1034ab=Plus z_LB_1034cd=Minus z_LB_1053=Minus z_LB_1081=Plus z_LB_1082=Plus z_LB_1083=Plus z_LB_1087=Plus] id 2080121983: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_G1 → LB_H3 [z_LB_1033=Plus z_LB_1053=Plus z_LB_1058=Plus z_LB_1080=Minus z_LB_1082=Minus z_LB_1083=Plus] id 1278497848: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_G1 → LB_H3 [z_LB_1029ab=Plus z_LB_1029cd=Minus z_LB_1033=Plus z_LB_1034ab=Minus z_LB_1034cd=Minus z_LB_1053=Minus z_LB_1081=Plus z_LB_1082=Plus z_LB_1083=Plus z_LB_1086=Minus z_LB_1087=Minus] id -987549724: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_G1 → LB_H3 [z_LB_1033=Plus z_LB_1034ab=Plus z_LB_1034cd=Minus z_LB_1053=Minus z_LB_1081=Plus z_LB_1082=Plus z_LB_1083=Plus z_LB_1087=Plus] id 641074948: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_G1 → LB_J123 [z_LB_1029ab=Plus z_LB_1029cd=Minus z_LB_1033=Plus z_LB_1034ab=Minus z_LB_1034cd=Minus z_LB_1053=Minus z_LB_1081=Minus z_LB_1086=Minus z_LB_1087=Minus] id 1857428564: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_G1 → LB_J123 [z_LB_1033=Plus z_LB_1034ab=Plus z_LB_1034cd=Minus z_LB_1053=Minus z_LB_1081=Minus z_LB_1087=Plus] id 786280340: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_G1 → LB_J123 [z_LB_1029ab=Plus z_LB_1029cd=Minus z_LB_1033=Plus z_LB_1034ab=Minus z_LB_1034cd=Minus z_LB_1053=Minus z_LB_1081=Minus z_LB_1086=Minus z_LB_1087=Minus] id 115780009: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_G1 → LB_J123 [z_LB_1033=Plus z_LB_1034ab=Plus z_LB_1034cd=Minus z_LB_1053=Minus z_LB_1081=Minus z_LB_1087=Plus] id -456115335: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_G1 → LB_J125 [z_LB_1029ab=Plus z_LB_1029cd=Minus z_LB_1033=Plus z_LB_1034ab=Minus z_LB_1034cd=Minus z_LB_1053=Minus z_LB_1086=Plus] id 561937060: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_G1 → LB_J125 [z_LB_1029ab=Plus z_LB_1029cd=Minus z_LB_1033=Plus z_LB_1034ab=Minus z_LB_1034cd=Minus z_LB_1053=Minus z_LB_1086=Plus] id -1696663719: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_G2 → LB_H1 [z_LB_1056=Plus z_LB_1057=Minus z_LB_1058=Minus z_LB_1080=Plus] id -1997227694: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_G2 → LB_H1 [z_LB_1056=Plus z_LB_1057=Minus z_LB_1058=Minus z_LB_1080=Plus] id 197100183: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_G2 → LB_H2 [z_LB_1056=Plus z_LB_1057=Plus z_LB_1063=Plus] id -1639599746: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_G2 → LB_H2 [z_LB_1056=Plus z_LB_1057=Plus z_LB_1063=Plus] id 1723599091: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_G2 → LB_H3 [z_LB_1056=Plus z_LB_1057=Minus z_LB_1058=Minus z_LB_1080=Minus z_LB_1082=Minus z_LB_1083=Plus] id -1290834175: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_G2 → LB_H3 [z_LB_1056=Plus z_LB_1057=Minus z_LB_1058=Minus z_LB_1080=Minus z_LB_1082=Minus z_LB_1083=Plus] id 1761737446: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_G2 → LB_M4kps [z_LB_1056=Plus z_LB_1057=Plus z_LB_1063=Minus z_LB_1064=Minus z_LB_1072ab=Plus z_LB_1072cd=Plus z_LB_1074=Plus] id 717101806: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_G2 → LB_M4kps [z_LB_1056=Plus z_LB_1057=Plus z_LB_1063=Minus z_LB_1064=Minus z_LB_1072ab=Plus z_LB_1072cd=Plus z_LB_1074=Plus] id -1541498973: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_G2 → LB_M6kps [z_LB_1056=Plus z_LB_1057=Plus z_LB_1063=Minus z_LB_1064=Minus z_LB_1072ab=Minus z_LB_1072cd=Plus z_LB_1073ab=Plus z_LB_1073cd=Minus] id 540798363: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_G2 → LB_M6kps [z_LB_1056=Plus z_LB_1057=Plus z_LB_1063=Minus z_LB_1064=Minus z_LB_1072ab=Minus z_LB_1072cd=Plus z_LB_1073ab=Plus z_LB_1073cd=Minus] id -898248672: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_H1 → LB_P1kps [z_LB_385=Plus z_LB_386=Plus] id -331057981: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_H1 → LB_P1kps [z_LB_385=Plus z_LB_386=Plus] id 1610387304: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_H1 → LB_P2kps [z_LB_385=Plus z_LB_386=Minus z_LB_387=Minus] id 212786984: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_H1 → LB_P2kps [z_LB_385=Plus z_LB_386=Minus z_LB_387=Minus] id -718981475: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_H2 → LB_P2kps [z_LB_387=Plus] id -452751443: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_H2 → LB_P2kps [z_LB_387=Plus] id 1993003650: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_H3 → LB_P1kps [z_LB_383=Plus z_LB_384=Minus z_LB_385=Minus z_LB_386=Plus] id 2141491227: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_H3 → LB_P1kps [z_LB_383=Plus z_LB_384=Minus z_LB_385=Minus z_LB_386=Plus] id 40851808: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_H3 → LB_P2kps [z_LB_383=Plus z_LB_384=Minus z_LB_385=Minus z_LB_386=Minus z_LB_387=Minus] id -851394688: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_H3 → LB_P2kps [z_LB_383=Plus z_LB_384=Minus z_LB_385=Minus z_LB_386=Minus z_LB_387=Minus] id -2018246763: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_H3 → LB_P3kps [z_LB_383=Plus z_LB_384=Plus] id 759685683: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_H3 → LB_P3kps [z_LB_383=Plus z_LB_384=Plus] id 1147974740: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_H3 → LB_P3kps [z_LB_383=Plus z_LB_384=Plus] id -1593836328: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_J123 → LB_P1kps [z_LB_361ab=Plus z_LB_361cd=Plus z_LB_371=Plus z_LB_381=Minus z_LB_382=Minus z_LB_383=Minus z_LB_384=Minus z_LB_385=Minus z_LB_386=Plus] id -8028899: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_J123 → LB_P1kps [z_LB_361ab=Plus z_LB_361cd=Plus z_LB_371=Plus z_LB_381=Minus z_LB_382=Minus z_LB_383=Minus z_LB_384=Minus z_LB_385=Minus z_LB_386=Plus] id -1749677454: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_J123 → LB_P2kps [z_LB_361ab=Plus z_LB_361cd=Plus z_LB_371=Plus z_LB_381=Minus z_LB_382=Minus z_LB_383=Minus z_LB_384=Minus z_LB_385=Minus z_LB_386=Minus z_LB_387=Minus] id 882745442: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_J123 → LB_P2kps [z_LB_361ab=Plus z_LB_361cd=Plus z_LB_371=Plus z_LB_381=Minus z_LB_382=Minus z_LB_383=Minus z_LB_384=Minus z_LB_385=Minus z_LB_386=Minus z_LB_387=Minus] id 1872293255: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_J123 → LB_P3kps [z_LB_361ab=Plus z_LB_361cd=Plus z_LB_371=Plus z_LB_381=Minus z_LB_382=Minus z_LB_383=Minus z_LB_384=Plus] id 961993829: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_J123 → LB_P3kps [z_LB_361ab=Plus z_LB_361cd=Plus z_LB_371=Plus z_LB_381=Minus z_LB_382=Minus z_LB_383=Minus z_LB_384=Plus] id -348719786: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_J123 → LB_P3kps [z_LB_361ab=Plus z_LB_361cd=Plus z_LB_371=Plus z_LB_381=Minus z_LB_382=Minus z_LB_383=Minus z_LB_384=Plus] id -1296606950: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_J123 → LB_P7kps [z_LB_361ab=Minus z_LB_361cd=Plus z_LB_362ab=Plus z_LB_362cd=Minus z_LB_363=Plus z_LB_372ab=Plus z_LB_372cd=Plus z_LB_373=Plus z_LB_374=Plus] id 883081508: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_J123 → LB_P7kps [z_LB_361ab=Plus z_LB_361cd=Plus z_LB_371=Minus z_LB_372ab=Plus z_LB_372cd=Minus z_LB_373=Plus z_LB_374=Plus] id 1073470278: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_J123 → LB_P7kps [z_LB_361ab=Minus z_LB_361cd=Plus z_LB_362ab=Plus z_LB_362cd=Minus z_LB_363=Plus z_LB_372ab=Plus z_LB_372cd=Plus z_LB_373=Plus z_LB_374=Plus] id -858567047: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_J123 → LB_P7kps [z_LB_361ab=Plus z_LB_361cd=Plus z_LB_371=Minus z_LB_372ab=Plus z_LB_372cd=Minus z_LB_373=Plus z_LB_374=Plus] id -1185130501: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_J125 → LB_P7kps [z_LB_362ab=Plus z_LB_362cd=Plus z_LB_363=Plus z_LB_372ab=Plus z_LB_372cd=Plus z_LB_373=Plus z_LB_374=Plus] id -137483384: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_J125 → LB_P7kps [z_LB_362ab=Plus z_LB_362cd=Plus z_LB_363=Plus z_LB_372ab=Plus z_LB_372cd=Plus z_LB_373=Plus z_LB_374=Plus] id 1898883133: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_M4 → LB_O [] id 1422127685: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_M4 → LB_O [] id 1422127690: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_M6 → LB_N [] id -733161800: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_M6 → LB_N [] id -733161795: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_N → LB_G2kps [z_LB_1056=Plus z_LB_1057=Plus z_LB_1063=Minus z_LB_1064=Minus z_LB_1072ab=Minus z_LB_1072cd=Plus z_LB_1073ab=Plus z_LB_1073cd=Minus] id 39754009: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_N → LB_G2kps [z_LB_1056=Plus z_LB_1057=Plus z_LB_1063=Minus z_LB_1064=Minus z_LB_1072ab=Minus z_LB_1072cd=Plus z_LB_1073ab=Plus z_LB_1073cd=Minus] id -1399293026: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_N → t13544kkps [z777=Plus z_LB_1065=Plus z_LB_1067=Plus z_LB_1071ab=Plus z_LB_1071cd=Plus z_LB_1073ab=Plus z_LB_1073cd=Plus] id 1413942929: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_N → t13544kkps [z777=Plus z_LB_1065=Plus z_LB_1067=Plus z_LB_1071ab=Plus z_LB_1071cd=Plus z_LB_1073ab=Plus z_LB_1073cd=Plus] id -844657850: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_O → LB_G2kps [z_LB_1056=Plus z_LB_1057=Plus z_LB_1063=Minus z_LB_1064=Minus z_LB_1072ab=Plus z_LB_1072cd=Plus z_LB_1074=Plus] id -1326138411: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_O → LB_G2kps [z_LB_1056=Plus z_LB_1057=Plus z_LB_1063=Minus z_LB_1064=Minus z_LB_1072ab=Plus z_LB_1072cd=Plus z_LB_1074=Plus] id 710228106: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_O → t13544kkps [z777=Plus z_LB_1065=Plus z_LB_1067=Plus z_LB_1071ab=Minus z_LB_1071cd=Plus z_LB_1074=Minus] id -816378671: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_O → t13544kkps [z777=Plus z_LB_1065=Plus z_LB_1067=Plus z_LB_1071ab=Minus z_LB_1071cd=Plus z_LB_1074=Minus] id -2058774346: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_P1 → LB_R1 [z_LB_385=Plus z_LB_386=Plus] id 1362549038: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_P1 → LB_R1 [z_LB_385=Plus z_LB_386=Plus] id -990972973: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_P1 → LB_R3 [z_LB_383=Plus z_LB_384=Minus z_LB_385=Minus z_LB_386=Plus] id 2145342652: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_P1 → LB_R3 [z_LB_383=Plus z_LB_384=Minus z_LB_385=Minus z_LB_386=Plus] id 44703233: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_P2 → LB_R1 [z_LB_385=Plus z_LB_386=Minus z_LB_387=Minus] id 1374244623: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_P2 → LB_R1 [z_LB_385=Plus z_LB_386=Minus z_LB_387=Minus] id 442476164: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_P2 → LB_R2 [z_LB_387=Plus] id 1798186672: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_P2 → LB_R2 [z_LB_387=Plus] id -51025531: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_P2 → LB_R3 [z_LB_383=Plus z_LB_384=Minus z_LB_385=Minus z_LB_386=Minus z_LB_387=Minus] id 523382333: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_P2 → LB_R3 [z_LB_383=Plus z_LB_384=Minus z_LB_385=Minus z_LB_386=Minus z_LB_387=Minus] id -643469742: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_Q123 → LB_H1 [z_LB_1032=Minus z_LB_1033=Minus z_LB_1053=Plus z_LB_1058=Plus z_LB_1080=Plus] id 401363702: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Q123 → LB_H1 [z_LB_1032=Minus z_LB_1033=Minus z_LB_1053=Plus z_LB_1058=Plus z_LB_1080=Plus] id 167993287: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_Q123 → LB_H1 [z_LB_1032=Minus z_LB_1033=Minus z_LB_1053=Plus z_LB_1058=Plus z_LB_1080=Plus] id -765488373: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_Q123 → LB_H3 [z_LB_1032=Plus z_LB_1034ab=Plus z_LB_1034cd=Plus z_LB_1051=Plus z_LB_1081=Plus z_LB_1082=Plus z_LB_1083=Plus z_LB_1087=Plus] id 1139918510: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Q123 → LB_H3 [z_LB_1029ab=Plus z_LB_1029cd=Minus z_LB_1032=Plus z_LB_1034ab=Minus z_LB_1034cd=Plus z_LB_1051=Plus z_LB_1081=Plus z_LB_1082=Plus z_LB_1083=Plus z_LB_1086=Minus z_LB_1087=Minus] id 2027149727: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_Q123 → LB_H3 [z_LB_1032=Plus z_LB_1034ab=Plus z_LB_1034cd=Plus z_LB_1051=Plus z_LB_1081=Plus z_LB_1082=Plus z_LB_1083=Plus z_LB_1087=Plus] id -299128525: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_Q123 → LB_J123 [z_LB_1032=Plus z_LB_1034ab=Plus z_LB_1034cd=Plus z_LB_1051=Plus z_LB_1081=Minus z_LB_1087=Plus] id -456050205: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Q123 → LB_J123 [z_LB_1029ab=Plus z_LB_1029cd=Minus z_LB_1032=Plus z_LB_1034ab=Minus z_LB_1034cd=Plus z_LB_1051=Plus z_LB_1081=Minus z_LB_1086=Minus z_LB_1087=Minus] id 129081860: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_Q123 → LB_J123 [z_LB_1032=Plus z_LB_1034ab=Plus z_LB_1034cd=Plus z_LB_1051=Plus z_LB_1081=Minus z_LB_1087=Plus] id -1698445880: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_Q123 → LB_J125 [z_LB_1029ab=Plus z_LB_1029cd=Plus z_LB_1032=Plus z_LB_1051=Minus z_LB_1052=Minus z_LB_1086=Plus] id -1571612356: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Q123 → LB_J125 [z_LB_1029ab=Plus z_LB_1029cd=Minus z_LB_1032=Plus z_LB_1034ab=Minus z_LB_1034cd=Plus z_LB_1051=Plus z_LB_1086=Plus] id -373970348: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_Q123 → LB_J125 [z_LB_1029ab=Plus z_LB_1029cd=Plus z_LB_1032=Plus z_LB_1051=Minus z_LB_1052=Minus z_LB_1086=Plus] id 1480959265: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Q123 → LB_Tm321 [z_LB_1032=Plus z_LB_1034ab=Plus z_LB_1034cd=Plus z_LB_1051=Plus] id -371830467: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Q123 → LB_Tm351 [z_LB_1029ab=Plus z_LB_1029cd=Minus z_LB_1032=Plus z_LB_1034ab=Minus z_LB_1034cd=Plus z_LB_1051=Plus z_LB_1081=Plus z_LB_1082=Plus z_LB_1083=Minus z_LB_1086=Minus z_LB_1087=Minus] id -1794751882: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_Q125 → LB_H3 [z_LB_1029ab=Plus z_LB_1029cd=Plus z_LB_1052=Plus z_LB_1081=Plus z_LB_1082=Plus z_LB_1083=Plus z_LB_1086=Minus z_LB_1087=Minus] id 1092262701: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_Q125 → LB_H3 [z_LB_1029ab=Plus z_LB_1029cd=Plus z_LB_1052=Plus z_LB_1081=Plus z_LB_1082=Plus z_LB_1083=Plus z_LB_1086=Minus z_LB_1087=Minus] id -346784334: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_Q125 → LB_J123 [z_LB_1029ab=Plus z_LB_1029cd=Plus z_LB_1052=Plus z_LB_1081=Minus z_LB_1086=Minus z_LB_1087=Minus] id -489337726: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_Q125 → LB_J123 [z_LB_1029ab=Plus z_LB_1029cd=Plus z_LB_1052=Plus z_LB_1081=Minus z_LB_1086=Minus z_LB_1087=Minus] id -1731733401: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_Q125 → LB_J125 [z_LB_1029ab=Plus z_LB_1029cd=Plus z_LB_1052=Plus z_LB_1086=Plus] id -2103494110: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_Q125 → LB_J125 [z_LB_1029ab=Plus z_LB_1029cd=Plus z_LB_1052=Plus z_LB_1086=Plus] id 90833767: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Q125 → LB_Tm322 [] id -632710649: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_R1 → LB_G1kps [z_LB_1033=Plus z_LB_1053=Plus z_LB_1058=Plus z_LB_1080=Plus] id 334532844: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_R1 → LB_G1kps [z_LB_1033=Plus z_LB_1053=Plus z_LB_1058=Plus z_LB_1080=Plus] id -1766106575: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_R1 → LB_G2kps [z_LB_1056=Plus z_LB_1057=Minus z_LB_1058=Minus z_LB_1080=Plus] id 1512772970: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_R1 → LB_G2kps [z_LB_1056=Plus z_LB_1057=Minus z_LB_1058=Minus z_LB_1080=Plus] id -587866449: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_R1 → LB_Q123kps [z_LB_1032=Minus z_LB_1033=Minus z_LB_1053=Plus z_LB_1058=Plus z_LB_1080=Plus] id 455021171: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_R2 → LB_G2kps [z_LB_1056=Plus z_LB_1057=Plus z_LB_1063=Plus] id -96646894: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_R2 → LB_G2kps [z_LB_1056=Plus z_LB_1057=Plus z_LB_1063=Plus] id -1028415353: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_R3 → LB_G1kps [z_LB_1033=Plus z_LB_1053=Plus z_LB_1058=Plus z_LB_1080=Minus z_LB_1082=Minus z_LB_1083=Plus] id -745254287: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_R3 → LB_G1kps [z_LB_1033=Plus z_LB_1034ab=Plus z_LB_1034cd=Minus z_LB_1053=Minus z_LB_1081=Plus z_LB_1082=Plus z_LB_1083=Plus z_LB_1087=Plus] id 850004861: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_R3 → LB_G1kps [z_LB_1029ab=Plus z_LB_1029cd=Minus z_LB_1033=Plus z_LB_1034ab=Minus z_LB_1034cd=Minus z_LB_1053=Minus z_LB_1081=Plus z_LB_1082=Plus z_LB_1083=Plus z_LB_1086=Minus z_LB_1087=Minus] id -2104840915: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_R3 → LB_G1kps [z_LB_1033=Plus z_LB_1053=Plus z_LB_1058=Plus z_LB_1080=Minus z_LB_1082=Minus z_LB_1083=Plus] id -1987649962: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_R3 → LB_G1kps [z_LB_1033=Plus z_LB_1034ab=Plus z_LB_1034cd=Minus z_LB_1053=Minus z_LB_1081=Plus z_LB_1082=Plus z_LB_1083=Plus z_LB_1087=Plus] id -589042174: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_R3 → LB_G1kps [z_LB_1029ab=Plus z_LB_1029cd=Minus z_LB_1033=Plus z_LB_1034ab=Minus z_LB_1034cd=Minus z_LB_1053=Minus z_LB_1081=Plus z_LB_1082=Plus z_LB_1083=Plus z_LB_1086=Minus z_LB_1087=Minus] id 2008063778: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_R3 → LB_G2kps [z_LB_1056=Plus z_LB_1057=Minus z_LB_1058=Minus z_LB_1080=Minus z_LB_1082=Minus z_LB_1083=Plus] id 2038818831: katalog bez drogi wariantu – położony bez kontroli obwodów
+P LB_R3 → LB_G2kps [z_LB_1056=Plus z_LB_1057=Minus z_LB_1058=Minus z_LB_1080=Minus z_LB_1082=Minus z_LB_1083=Plus] id 796423156: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_R3 → LB_Q123kps [z_LB_1032=Minus z_LB_1033=Minus z_LB_1053=Plus z_LB_1058=Plus z_LB_1080=Minus z_LB_1082=Minus z_LB_1083=Plus] id -1668310808: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_R3 → LB_Q123kps [z_LB_1029ab=Plus z_LB_1029cd=Minus z_LB_1032=Minus z_LB_1033=Minus z_LB_1034ab=Minus z_LB_1034cd=Minus z_LB_1053=Minus z_LB_1081=Plus z_LB_1082=Plus z_LB_1083=Plus z_LB_1086=Minus z_LB_1087=Minus] id -1749352396: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_R3 → LB_Q123kps [z_LB_1029ab=Plus z_LB_1029cd=Minus z_LB_1032=Plus z_LB_1034ab=Minus z_LB_1034cd=Plus z_LB_1051=Plus z_LB_1081=Plus z_LB_1082=Plus z_LB_1083=Plus z_LB_1086=Minus z_LB_1087=Minus] id -560816367: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_R3 → LB_Q123kps [z_LB_1029ab=Plus z_LB_1029cd=Plus z_LB_1032=Plus z_LB_1051=Minus z_LB_1052=Minus z_LB_1081=Plus z_LB_1082=Plus z_LB_1083=Plus z_LB_1086=Minus z_LB_1087=Minus] id 2072338458: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_R3 → LB_Q125kps [z_LB_1029ab=Plus z_LB_1029cd=Plus z_LB_1052=Plus z_LB_1081=Plus z_LB_1082=Plus z_LB_1083=Plus z_LB_1086=Minus z_LB_1087=Minus] id -1538391457: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_R3 → LB_Tm333 [z_LB_1081=Plus z_LB_1082=Plus z_LB_1083=Plus z_LB_1087=Plus] id -1318491882: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm302 → LB_M4kps [z777=Plus z_LB_1065=Plus z_LB_1067=Plus z_LB_1071ab=Minus z_LB_1071cd=Plus z_LB_1074=Minus] id 1166414345: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm302 → LB_M6kps [z777=Plus z_LB_1065=Plus z_LB_1067=Plus z_LB_1071ab=Plus z_LB_1071cd=Plus z_LB_1073ab=Plus z_LB_1073cd=Plus] id -1402066174: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm302 → t12910k [Lazy_Wk8=Minus z323=Plus z777=Plus z_LB_1065=Plus z_LB_1067=Plus z_LB_1071ab=Plus z_LB_1071cd=Plus z_LB_1073ab=Minus z_LB_1073cd=Plus z_LB_1075=Minus] id -202578784: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm303 → LB_M4kps [z_LB_1065=Minus z_LB_1067=Plus z_LB_1071ab=Minus z_LB_1071cd=Plus z_LB_1074=Minus] id 1952637868: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm303 → LB_M6kps [z_LB_1065=Minus z_LB_1067=Plus z_LB_1071ab=Plus z_LB_1071cd=Plus z_LB_1073ab=Plus z_LB_1073cd=Plus] id -495030171: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm303 → t12910k [Lazy_Wk8=Minus z323=Plus z_LB_1065=Minus z_LB_1067=Plus z_LB_1071ab=Plus z_LB_1071cd=Plus z_LB_1073ab=Minus z_LB_1073cd=Plus z_LB_1075=Minus] id 297331011: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm304 → LB_M4kps [z_LB_1066=Minus z_LB_1067=Minus z_LB_1071ab=Minus z_LB_1071cd=Plus z_LB_1074=Minus] id 1850679567: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm304 → LB_M6kps [z_LB_1066=Minus z_LB_1067=Minus z_LB_1071ab=Plus z_LB_1071cd=Plus z_LB_1073ab=Plus z_LB_1073cd=Plus] id 915404152: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm304 → t12910k [Lazy_Wk8=Minus z323=Plus z_LB_1066=Minus z_LB_1067=Minus z_LB_1071ab=Plus z_LB_1071cd=Plus z_LB_1073ab=Minus z_LB_1073cd=Plus z_LB_1075=Minus] id 777123686: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm305 → LB_M4kps [z_LB_1066=Plus z_LB_1067=Minus z_LB_1071ab=Minus z_LB_1071cd=Plus z_LB_1074=Minus] id -2037612083: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm305 → LB_M6kps [z_LB_1066=Plus z_LB_1067=Minus z_LB_1071ab=Plus z_LB_1071cd=Plus z_LB_1073ab=Plus z_LB_1073cd=Plus] id 753352982: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm305 → t12910k [Lazy_Wk8=Minus z323=Plus z_LB_1066=Plus z_LB_1067=Minus z_LB_1071ab=Plus z_LB_1071cd=Plus z_LB_1073ab=Minus z_LB_1073cd=Plus z_LB_1075=Minus] id 385955748: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm306 → LB_M4kps [z_LB_1059=Plus z_LB_1071ab=Minus z_LB_1071cd=Minus z_LB_1074=Minus] id -8748128: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm306 → LB_M4kps [z_LB_1059=Minus z_LB_1060=Minus z_LB_1068=Minus z_LB_1072ab=Plus z_LB_1072cd=Minus z_LB_1074=Plus] id -1113763181: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm306 → LB_M6kps [z_LB_1059=Plus z_LB_1071ab=Plus z_LB_1071cd=Minus z_LB_1073ab=Plus z_LB_1073cd=Plus] id -1779476311: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm306 → LB_M6kps [z_LB_1059=Minus z_LB_1060=Minus z_LB_1068=Minus z_LB_1072ab=Minus z_LB_1072cd=Minus z_LB_1073ab=Plus z_LB_1073cd=Minus] id -214367456: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm306 → t12910k [Lazy_Wk8=Minus z323=Plus z_LB_1059=Plus z_LB_1071ab=Plus z_LB_1071cd=Minus z_LB_1073ab=Minus z_LB_1073cd=Plus z_LB_1075=Minus] id 1407579255: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm306 → t12910k [Lazy_Wk8=Minus z323=Plus z_LB_1059=Minus z_LB_1060=Minus z_LB_1068=Minus z_LB_1072ab=Minus z_LB_1072cd=Minus z_LB_1073ab=Minus z_LB_1073cd=Minus z_LB_1075=Minus] id -766359202: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm307 → LB_M4kps [z_LB_1060=Plus z_LB_1068=Minus z_LB_1072ab=Plus z_LB_1072cd=Minus z_LB_1074=Plus] id -1104031326: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm307 → LB_M6kps [z_LB_1060=Plus z_LB_1068=Minus z_LB_1072ab=Minus z_LB_1072cd=Minus z_LB_1073ab=Plus z_LB_1073cd=Minus] id 1402307247: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm307 → t12910k [Lazy_Wk8=Minus z323=Plus z_LB_1060=Plus z_LB_1068=Minus z_LB_1072ab=Minus z_LB_1072cd=Minus z_LB_1073ab=Minus z_LB_1073cd=Minus z_LB_1075=Minus] id -760072595: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm308 → LB_M4kps [z_LB_1068=Plus z_LB_1072ab=Plus z_LB_1072cd=Minus z_LB_1074=Plus] id -797331392: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm308 → LB_M6kps [z_LB_1068=Plus z_LB_1072ab=Minus z_LB_1072cd=Minus z_LB_1073ab=Plus z_LB_1073cd=Minus] id 1766877501: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm308 → t12910k [Lazy_Wk8=Minus z323=Plus z_LB_1068=Plus z_LB_1072ab=Minus z_LB_1072cd=Minus z_LB_1073ab=Minus z_LB_1073cd=Minus z_LB_1075=Minus] id 1287502539: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm309 → LB_M4kps [z_LB_1062=Minus z_LB_1064=Plus z_LB_1072ab=Plus z_LB_1072cd=Plus z_LB_1074=Plus] id -2141751223: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm309 → LB_M6kps [z_LB_1062=Minus z_LB_1064=Plus z_LB_1072ab=Minus z_LB_1072cd=Plus z_LB_1073ab=Plus z_LB_1073cd=Minus] id -1707825338: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm309 → t12910k [Lazy_Wk8=Minus z323=Plus z_LB_1062=Minus z_LB_1064=Plus z_LB_1072ab=Minus z_LB_1072cd=Plus z_LB_1073ab=Minus z_LB_1073cd=Minus z_LB_1075=Minus] id 265920212: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm310 → LB_H1 [z_LB_1054=Minus z_LB_1055ab=Minus z_LB_1055cd=Minus z_LB_1056=Minus z_LB_1057=Minus z_LB_1058=Minus z_LB_1080=Plus] id -703941978: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm310 → LB_H2 [z_LB_1054=Minus z_LB_1055ab=Minus z_LB_1055cd=Minus z_LB_1056=Minus z_LB_1057=Plus z_LB_1063=Plus] id -227220846: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm310 → LB_H3 [z_LB_1054=Minus z_LB_1055ab=Minus z_LB_1055cd=Minus z_LB_1056=Minus z_LB_1057=Minus z_LB_1058=Minus z_LB_1080=Minus z_LB_1082=Minus z_LB_1083=Plus] id -1118784203: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm310 → LB_M4kps [z_LB_1054=Plus z_LB_1061=Minus z_LB_1062=Plus z_LB_1064=Plus z_LB_1072ab=Plus z_LB_1072cd=Plus z_LB_1074=Plus] id -1513846481: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm310 → LB_M4kps [z_LB_1054=Minus z_LB_1055ab=Minus z_LB_1055cd=Minus z_LB_1056=Minus z_LB_1057=Plus z_LB_1063=Minus z_LB_1064=Minus z_LB_1072ab=Plus z_LB_1072cd=Plus z_LB_1074=Plus] id -2117376766: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm310 → LB_M4kps [z_LB_1054=Minus z_LB_1055ab=Plus z_LB_1055cd=Minus z_LB_1061=Plus z_LB_1062=Plus z_LB_1064=Plus z_LB_1072ab=Plus z_LB_1072cd=Plus z_LB_1074=Plus] id 992371225: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm310 → LB_M6kps [z_LB_1054=Plus z_LB_1061=Minus z_LB_1062=Plus z_LB_1064=Plus z_LB_1072ab=Minus z_LB_1072cd=Plus z_LB_1073ab=Plus z_LB_1073cd=Minus] id -713121684: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm310 → LB_M6kps [z_LB_1054=Minus z_LB_1055ab=Minus z_LB_1055cd=Minus z_LB_1056=Minus z_LB_1057=Plus z_LB_1063=Minus z_LB_1064=Minus z_LB_1072ab=Minus z_LB_1072cd=Plus z_LB_1073ab=Plus z_LB_1073cd=Minus] id 1635195327: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm310 → LB_M6kps [z_LB_1054=Minus z_LB_1055ab=Plus z_LB_1055cd=Minus z_LB_1061=Plus z_LB_1062=Plus z_LB_1064=Plus z_LB_1072ab=Minus z_LB_1072cd=Plus z_LB_1073ab=Plus z_LB_1073cd=Minus] id -800620586: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm310 → LB_Tm351 [z_LB_1054=Minus z_LB_1055ab=Minus z_LB_1055cd=Minus z_LB_1056=Minus z_LB_1057=Minus z_LB_1058=Minus z_LB_1080=Minus z_LB_1082=Minus z_LB_1083=Minus] id 2061619020: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm310 → t12910k [Lazy_Wk8=Minus z323=Plus z_LB_1054=Plus z_LB_1061=Minus z_LB_1062=Plus z_LB_1064=Plus z_LB_1072ab=Minus z_LB_1072cd=Plus z_LB_1073ab=Minus z_LB_1073cd=Minus z_LB_1075=Minus] id 94761146: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm310 → t12910k [Lazy_Wk8=Minus z323=Plus z_LB_1054=Minus z_LB_1055ab=Minus z_LB_1055cd=Minus z_LB_1056=Minus z_LB_1057=Plus z_LB_1063=Minus z_LB_1064=Minus z_LB_1072ab=Minus z_LB_1072cd=Plus z_LB_1073ab=Minus z_LB_1073cd=Minus z_LB_1075=Minus] id 886431373: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm310 → t12910k [Lazy_Wk8=Minus z323=Plus z_LB_1054=Minus z_LB_1055ab=Plus z_LB_1055cd=Minus z_LB_1061=Plus z_LB_1062=Plus z_LB_1064=Plus z_LB_1072ab=Minus z_LB_1072cd=Plus z_LB_1073ab=Minus z_LB_1073cd=Minus z_LB_1075=Minus] id 1938529188: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm311 → LB_H1 [z_LB_1055ab=Minus z_LB_1055cd=Plus z_LB_1056=Minus z_LB_1057=Minus z_LB_1058=Minus z_LB_1080=Plus] id -1389486188: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm311 → LB_H2 [z_LB_1055ab=Minus z_LB_1055cd=Plus z_LB_1056=Minus z_LB_1057=Plus z_LB_1063=Plus] id 191497888: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm311 → LB_H3 [z_LB_1055ab=Minus z_LB_1055cd=Plus z_LB_1056=Minus z_LB_1057=Minus z_LB_1058=Minus z_LB_1080=Minus z_LB_1082=Minus z_LB_1083=Plus] id 1387113411: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm311 → LB_M4kps [z_LB_1055ab=Minus z_LB_1055cd=Plus z_LB_1056=Minus z_LB_1057=Plus z_LB_1063=Minus z_LB_1064=Minus z_LB_1072ab=Plus z_LB_1072cd=Plus z_LB_1074=Plus] id 342868112: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm311 → LB_M4kps [z_LB_1055ab=Plus z_LB_1055cd=Plus z_LB_1061=Plus z_LB_1062=Plus z_LB_1064=Plus z_LB_1072ab=Plus z_LB_1072cd=Plus z_LB_1074=Plus] id 1334823879: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm311 → LB_M6kps [z_LB_1055ab=Minus z_LB_1055cd=Plus z_LB_1056=Minus z_LB_1057=Plus z_LB_1063=Minus z_LB_1064=Minus z_LB_1072ab=Minus z_LB_1072cd=Plus z_LB_1073ab=Plus z_LB_1073cd=Minus] id -2055880387: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm311 → LB_M6kps [z_LB_1055ab=Plus z_LB_1055cd=Plus z_LB_1061=Plus z_LB_1062=Plus z_LB_1064=Plus z_LB_1072ab=Minus z_LB_1072cd=Plus z_LB_1073ab=Plus z_LB_1073cd=Minus] id 1974759028: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm311 → LB_Tm351 [z_LB_1055ab=Minus z_LB_1055cd=Plus z_LB_1056=Minus z_LB_1057=Minus z_LB_1058=Minus z_LB_1080=Minus z_LB_1082=Minus z_LB_1083=Minus] id 977481594: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm311 → t12910k [Lazy_Wk8=Minus z323=Plus z_LB_1055ab=Minus z_LB_1055cd=Plus z_LB_1056=Minus z_LB_1057=Plus z_LB_1063=Minus z_LB_1064=Minus z_LB_1072ab=Minus z_LB_1072cd=Plus z_LB_1073ab=Minus z_LB_1073cd=Minus z_LB_1075=Minus] id -518180901: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm311 → t12910k [Lazy_Wk8=Minus z323=Plus z_LB_1055ab=Plus z_LB_1055cd=Plus z_LB_1061=Plus z_LB_1062=Plus z_LB_1064=Plus z_LB_1072ab=Minus z_LB_1072cd=Plus z_LB_1073ab=Minus z_LB_1073cd=Minus z_LB_1075=Minus] id -897351918: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm312 → LB_H1 [z_LB_1056=Plus z_LB_1057=Minus z_LB_1058=Minus z_LB_1080=Plus] id -1426414061: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm312 → LB_H2 [z_LB_1056=Plus z_LB_1057=Plus z_LB_1063=Plus] id -257903953: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm312 → LB_H3 [z_LB_1056=Plus z_LB_1057=Minus z_LB_1058=Minus z_LB_1080=Minus z_LB_1082=Minus z_LB_1083=Plus] id -1808972318: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm312 → LB_M4kps [z_LB_1056=Plus z_LB_1057=Plus z_LB_1063=Minus z_LB_1064=Minus z_LB_1072ab=Plus z_LB_1072cd=Plus z_LB_1074=Plus] id 1982533727: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm312 → LB_M6kps [z_LB_1056=Plus z_LB_1057=Plus z_LB_1063=Minus z_LB_1064=Minus z_LB_1072ab=Minus z_LB_1072cd=Plus z_LB_1073ab=Plus z_LB_1073cd=Minus] id 234697372: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm312 → LB_Tm351 [z_LB_1056=Plus z_LB_1057=Minus z_LB_1058=Minus z_LB_1080=Minus z_LB_1082=Minus z_LB_1083=Minus] id -1818370343: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm312 → t12910k [Lazy_Wk8=Minus z323=Plus z_LB_1056=Plus z_LB_1057=Plus z_LB_1063=Minus z_LB_1064=Minus z_LB_1072ab=Minus z_LB_1072cd=Plus z_LB_1073ab=Minus z_LB_1073cd=Minus z_LB_1075=Minus] id -147995670: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm321 → LB_H3 [z_LB_1081=Plus z_LB_1082=Plus z_LB_1083=Plus z_LB_1087=Plus] id 1516550052: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm321 → LB_J123 [z_LB_1081=Minus z_LB_1087=Plus] id 122644569: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm321 → LB_Tm351 [z_LB_1081=Plus z_LB_1082=Plus z_LB_1083=Minus z_LB_1087=Plus] id 1781808603: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm322 → LB_H3 [z_LB_1029ab=Plus z_LB_1029cd=Plus z_LB_1052=Plus z_LB_1081=Plus z_LB_1082=Plus z_LB_1083=Plus z_LB_1086=Minus z_LB_1087=Minus] id 413242265: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm322 → LB_J123 [z_LB_1029ab=Plus z_LB_1029cd=Plus z_LB_1052=Plus z_LB_1081=Minus z_LB_1086=Minus z_LB_1087=Minus] id 782651246: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm322 → LB_J125 [z_LB_1029ab=Plus z_LB_1029cd=Plus z_LB_1052=Plus z_LB_1086=Plus] id 587593614: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm322 → LB_Tm341 [z_LB_1029ab=Minus z_LB_1029cd=Plus z_LB_1030=Minus z_LB_1052=Plus] id -1292101698: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm322 → LB_Tm351 [z_LB_1029ab=Plus z_LB_1029cd=Plus z_LB_1052=Plus z_LB_1081=Plus z_LB_1082=Plus z_LB_1083=Minus z_LB_1086=Minus z_LB_1087=Minus] id 3610448: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm323 → LB_Tm341 [z_LB_1030=Plus] id 2023748351: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm331 → LB_Q123kps [z_LB_1029ab=Minus z_LB_1029cd=Minus z_LB_1030=Minus z_LB_1032=Minus z_LB_1033=Minus z_LB_1034ab=Minus z_LB_1034cd=Minus z_LB_1053=Minus] id -971643271: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm331 → LB_Q123kps [z_LB_1029ab=Minus z_LB_1029cd=Minus z_LB_1030=Minus z_LB_1032=Plus z_LB_1034ab=Minus z_LB_1034cd=Plus z_LB_1051=Plus] id 958776198: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm331 → LB_Q123kps [z_LB_1029ab=Minus z_LB_1029cd=Plus z_LB_1030=Minus z_LB_1032=Plus z_LB_1051=Minus z_LB_1052=Minus] id -1921779777: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm331 → LB_Q125kps [z_LB_1029ab=Minus z_LB_1029cd=Plus z_LB_1030=Minus z_LB_1052=Plus] id -628458076: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm332 → LB_Q123kps [z_LB_1029ab=Plus z_LB_1029cd=Minus z_LB_1032=Minus z_LB_1033=Minus z_LB_1034ab=Minus z_LB_1034cd=Minus z_LB_1053=Minus z_LB_1086=Plus] id -350688380: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm332 → LB_Q123kps [z_LB_1029ab=Plus z_LB_1029cd=Minus z_LB_1032=Plus z_LB_1034ab=Minus z_LB_1034cd=Plus z_LB_1051=Plus z_LB_1086=Plus] id -2134934175: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm332 → LB_Q123kps [z_LB_1029ab=Plus z_LB_1029cd=Plus z_LB_1032=Plus z_LB_1051=Minus z_LB_1052=Minus z_LB_1086=Plus] id 1737195882: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm332 → LB_Q125kps [z_LB_1029ab=Plus z_LB_1029cd=Plus z_LB_1052=Plus z_LB_1086=Plus] id -1678952465: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm333 → LB_Q123kps [z_LB_1032=Minus z_LB_1033=Minus z_LB_1034ab=Plus z_LB_1034cd=Minus z_LB_1053=Minus] id 887365844: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm333 → LB_Q123kps [z_LB_1032=Plus z_LB_1034ab=Plus z_LB_1034cd=Plus z_LB_1051=Plus] id -265681487: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm341 → LB_Tm401 [z_LB_1089=Plus] id -612042370: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm342 → LB_Tm401 [z_LB_1089=Minus] id -511269422: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm345 → LB_Q123kps [z_LB_1029ab=Plus z_LB_1029cd=Minus z_LB_1032=Minus z_LB_1033=Minus z_LB_1034ab=Minus z_LB_1034cd=Minus z_LB_1053=Minus z_LB_1081=Minus z_LB_1086=Minus z_LB_1087=Minus] id 37328335: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm345 → LB_Q123kps [z_LB_1029ab=Plus z_LB_1029cd=Minus z_LB_1032=Plus z_LB_1034ab=Minus z_LB_1034cd=Plus z_LB_1051=Plus z_LB_1081=Minus z_LB_1086=Minus z_LB_1087=Minus] id 307177596: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm345 → LB_Q123kps [z_LB_1029ab=Plus z_LB_1029cd=Plus z_LB_1032=Plus z_LB_1051=Minus z_LB_1052=Minus z_LB_1081=Minus z_LB_1086=Minus z_LB_1087=Minus] id 336758869: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm345 → LB_Q125kps [z_LB_1029ab=Plus z_LB_1029cd=Plus z_LB_1052=Plus z_LB_1081=Minus z_LB_1086=Minus z_LB_1087=Minus] id 379611738: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm345 → LB_Tm333 [z_LB_1081=Minus z_LB_1087=Plus] id 1342067409: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm346 → LB_Q123kps [z_LB_1032=Minus z_LB_1033=Minus z_LB_1053=Plus z_LB_1058=Plus z_LB_1080=Minus z_LB_1082=Minus z_LB_1083=Minus] id 2019020894: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm346 → LB_Q123kps [z_LB_1029ab=Plus z_LB_1029cd=Minus z_LB_1032=Minus z_LB_1033=Minus z_LB_1034ab=Minus z_LB_1034cd=Minus z_LB_1053=Minus z_LB_1081=Plus z_LB_1082=Plus z_LB_1083=Minus z_LB_1086=Minus z_LB_1087=Minus] id -261894262: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm346 → LB_Q123kps [z_LB_1029ab=Plus z_LB_1029cd=Minus z_LB_1032=Plus z_LB_1034ab=Minus z_LB_1034cd=Plus z_LB_1051=Plus z_LB_1081=Plus z_LB_1082=Plus z_LB_1083=Minus z_LB_1086=Minus z_LB_1087=Minus] id 2122261511: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm346 → LB_Q123kps [z_LB_1029ab=Plus z_LB_1029cd=Plus z_LB_1032=Plus z_LB_1051=Minus z_LB_1052=Minus z_LB_1081=Plus z_LB_1082=Plus z_LB_1083=Minus z_LB_1086=Minus z_LB_1087=Minus] id -297463632: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm346 → LB_Q125kps [z_LB_1029ab=Plus z_LB_1029cd=Plus z_LB_1052=Plus z_LB_1081=Plus z_LB_1082=Plus z_LB_1083=Minus z_LB_1086=Minus z_LB_1087=Minus] id 1409739829: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm346 → LB_Tm333 [z_LB_1081=Plus z_LB_1082=Plus z_LB_1083=Minus z_LB_1087=Plus] id 1689242988: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm351 → LB_P3kps [z_LB_361ab=Plus z_LB_361cd=Minus z_LB_371=Plus z_LB_381=Minus z_LB_382=Minus z_LB_383=Minus z_LB_384=Plus] id 471820038: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm355 → LB_Tm332 [z_LB_362ab=Plus z_LB_362cd=Plus z_LB_363=Minus] id -541893436: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm355 → LB_Tm345 [z_LB_361ab=Minus z_LB_361cd=Plus z_LB_362ab=Plus z_LB_362cd=Minus z_LB_363=Minus] id -1201593213: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm355 → LB_Tm346 [z_LB_361ab=Minus z_LB_361cd=Minus z_LB_362ab=Plus z_LB_362cd=Minus z_LB_363=Minus] id 282200980: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm356 → LB_Tm345 [z_LB_361ab=Plus z_LB_361cd=Plus] id -1650749482: katalog bez drogi wariantu – położony bez kontroli obwodów
+M LB_Tm356 → LB_Tm346 [z_LB_361ab=Plus z_LB_361cd=Minus] id -1111851289: katalog bez drogi wariantu – położony bez kontroli obwodów

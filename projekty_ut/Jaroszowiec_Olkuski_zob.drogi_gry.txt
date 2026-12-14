@@ -1,0 +1,18 @@
+Drogi przebiegów gry – Jaroszowiec_Olkuski_zob.json, 2026-12-10 00:04
+Wariantów od semaforów pulpitu: 23
+  niekładalny: 4
+  niezgodny: 3
+  zgodny: 16
+
+=== niezgodny ===
+P JO_H → JO1_C [z_JO_30=Plus z_JO_27=Plus z_JO_25=Plus] id 2070040734: od obwodu l62_jo_it2: gra – l62_jo_it2, rysunek – it4 (l62_jo_it4)
+P O1_H → O_C [z_O1_28=Plus z_O1_24=Plus] id 587042801: od obwodu l62_ol_iz28: gra – l62_ol_iz28, rysunek – iz23/24 (l62_ol_iz23/24)
+P O1_H → O_D [z_O1_28=Plus z_O1_24=Minus z_O1_23=Plus] id 2131248019: od obwodu l62_ol_iz28: gra – l62_ol_iz28, rysunek – iz23/24 (l62_ol_iz23/24)
+
+=== niekładalny ===
+P JO1_A → JO_G [z_JO1_1=Plus z_JO1_4=Plus z_JO1_6=Minus z_JO1_7=Minus z_JO1_9=Plus] id -850357962: przejazd przez nieczynną gałąź zwrotnicy 9 (wariant: 9+, droga po -)
+P JO1_B → JO1_SzN2kps [z_JO1_9=Plus z_JO1_7=Minus z_JO1_6=Minus z_JO1_4=Minus z_JO1_3=Minus z_JO1_2=Plus] id -492433803: zwrotnica 4 na drodze, a wariant nie podaje jej położenia
+P O_A → O1_E [z_O_2=Minus z_O_3=Minus z_O_5=Minus z_O_8=Minus] id -222809288: koniec toru za zwrotnicą 8 (węzeł GEN:o2_77add4ba)
+P O_D → O_SzN2kps [z_O_8=Minus z_O_5=Minus z_O_3=Plus z_O_1=Plus] id 874343063: przejazd przez nieczynną gałąź zwrotnicy 8 (wariant: 8-, droga po +)
+
+=== bez obwodów ===

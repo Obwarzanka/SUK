@@ -25,6 +25,8 @@ public partial class ObrView
 
     /// <summary>Klik narzędziem Symbol: rodzaj, odcinek / węzeł (null – wolny), położenie T, kierunek, punkt [j.].</summary>
     public event Action<string, string, double, int, int[]> SymbolPlaced;
+    /// <summary>Linia narysowana narzędziem Symbol (<see cref="ObrSymbole.Linia"/>): punkty łamanej [j.].</summary>
+    public event Action<List<int[]>> LiniaDone;
     /// <summary>Element przeciągnięty: id, nowe T (na torze) albo nowy punkt (wolny).</summary>
     public event Action<string, double, int[]> ElementMoved;
     /// <summary>Symbol przeciągnięty przez podział toru na sąsiednią część: id, odcinek, T, kierunek.</summary>
@@ -124,6 +126,13 @@ public partial class ObrView
             {
                 // napis i ikona nastawni – w obrysie tekstu / ikony (dowolna wysokość liter)
                 if (NapisObrys(Obraz, el) is Rect nr && nr.Contains(x, y)) return el;
+                continue;
+            }
+            if (el.Typ == ObrSymbole.Linia)
+            {
+                // na dowolnym odcinku łamanej (do 6 px)
+                var lp = ObrSymbole.PunktyLinii(el);
+                for (int i = 1; i < lp.Count; i++) if (ObrGraf.Rzut(lp[i - 1], lp[i], x, y).Dist * Zoom <= 6) return el;
                 continue;
             }
             if (el.Typ == ObrSymbole.OdstepySbl)
@@ -289,6 +298,9 @@ public partial class ObrView
         // powtórzenie stanu: na torze (jak WJ / WY na pulpicie z gry), poza torem – w dowolnym punkcie
         if (SymbolTyp == ObrSymbole.PowtorzenieStanu && ObrSymbole.NaTorzeW(Obraz, x, y, tol, G) is var (pe, pt, pp))
             return (pe.Id, pt, ObrSymbole.KierDomyslny(Obraz, pe, pp[0], pp[1], SymbolOdwroc), null);
+        // chlebek: na torze – w punkcie toru, poza torem – w punkcie siatki; spacja – półkole pod torem
+        if (SymbolTyp == ObrSymbole.Chlebek)
+            return (null, 0, SymbolOdwroc ? -1 : 1, ObrSymbole.NaTorzeW(Obraz, x, y, tol, G) is var (_, _, cp) ? cp : new[] { ZobTory.Grid(x, G), ZobTory.Grid(y, G) });
         if (ObrSymbole.Wolny(SymbolTyp))
         {
             if (SymbolTyp is ObrSymbole.Peron or ObrSymbole.PolePip)
@@ -357,10 +369,30 @@ public partial class ObrView
         return new[] { px, py };
     }
 
-    void SymbolClick(Point p)
+    void SymbolClick(Point p, int clicks = 1)
     {
+        if (SymbolTyp == ObrSymbole.Linia)
+        {
+            // linia: kolejne punkty siatki; koniec – dwuklik, Enter albo PPM; Backspace – cofnij punkt; Esc – przerwij
+            if (clicks >= 2) { FinishLinia(); return; }
+            var (gx, gy) = Snap(p);
+            if (Draft.Count > 0 && Draft[^1][0] == gx && Draft[^1][1] == gy) return;
+            Draft.Add(new[] { gx, gy });
+            Info?.Invoke(Draft.Count == 1 ? "Linia: klikaj kolejne punkty; koniec – dwuklik, Enter albo PPM; Backspace – cofnij punkt; Esc – przerwij" : $"Linia: {Draft.Count} punkty");
+            InvalidateVisual();
+            return;
+        }
         if (MiejsceSymbolu(p) is var (na, t, kier, pt)) SymbolPlaced?.Invoke(SymbolTyp, na, t, kier, pt);
         else Info?.Invoke(SymbolTyp == ObrSymbole.Koziol ? "Kozioł: kliknij przy końcu toru" : $"{ObrSymbole.NazwaTypu(SymbolTyp)}: kliknij na torze");
+    }
+
+    /// <summary>Koniec rysowania linii: co najmniej dwa punkty – nowy element.</summary>
+    public void FinishLinia()
+    {
+        if (Draft.Count < 2) { Info?.Invoke("Linia: potrzebne co najmniej dwa punkty"); return; }
+        var pts = Draft.Select(q => new[] { q[0], q[1] }).ToList();
+        Draft.Clear(); InvalidateVisual();
+        LiniaDone?.Invoke(pts);
     }
 
     // ------------------------------------------------------------------ rysowanie
@@ -408,6 +440,7 @@ public partial class ObrView
         ObrSymbole.Przejazd => PulpitSymbole.CrossPink,
         ObrSymbole.Peron => PulpitSymbole.Label,
         ObrSymbole.Napis => PulpitSymbole.Grey,
+        ObrSymbole.Chlebek => PulpitSymbole.TmName,
         _ => PulpitSymbole.SwLabel,
     };
 
@@ -447,7 +480,7 @@ public partial class ObrView
     /// <summary>Cień symbolu pod kursorem (narzędzie Symbol) – nakładka rysowana przy każdym ruchu myszy.</summary>
     void DrawSymbolCien(DrawingContext dc, ObrObraz o)
     {
-        if (Czysty || Tool != ObrTool.Symbol || SymbolTyp == null || hoverScreen is not Point hs || MiejsceSymbolu(hs) is not var (na, t, kier, pt)) return;
+        if (Czysty || Tool != ObrTool.Symbol || SymbolTyp == null || SymbolTyp == ObrSymbole.Linia || hoverScreen is not Point hs || MiejsceSymbolu(hs) is not var (na, t, kier, pt)) return;
         dc.PushTransform(new MatrixTransform(Zoom, 0, 0, Zoom, Off.X, Off.Y));
         try
         {
@@ -476,6 +509,11 @@ public partial class ObrView
         }
         if (el.Typ == ObrSymbole.Zwrotnica && el.Opisy.Count > 0 && OpisPkt(o, el, el.Opisy[0]) is var (zx, zy)) return new Rect(zx - 12, zy - 8, 24, 16);
         if (el.Typ == ObrSymbole.Napis && NapisObrys(o, el) is Rect nr) { nr.Inflate(2, 2); return nr; }
+        if (el.Typ == ObrSymbole.Linia && ObrSymbole.PunktyLinii(el) is { Count: >= 2 } lp)
+        {
+            double x0 = lp.Min(q => q[0]), x1 = lp.Max(q => q[0]), y0 = lp.Min(q => q[1]), y1 = lp.Max(q => q[1]);
+            return new Rect(x0 - 4, y0 - 4, x1 - x0 + 8, y1 - y0 + 8);
+        }
         if (ObrSymbole.Pozycja(o, el) is not var (x, y, _, _)) return null;
         return new Rect(x - 14, y - 12, 28, 24);
     }
@@ -532,7 +570,7 @@ public partial class ObrView
             var pola = ObrSymbole.PolaSbl(o, el);
             if (pola.Count == 0 || ObrSymbole.Pozycja(o, el) is not var (ex, ey, eux, euy)) return;
             int n = el.Pola ?? 0;
-            if (n > 0 && c != Ghost) dc.DrawLine(new Pen(PulpitSymbole.Bg, 8), new Point(ex - eux * 2, ey - euy * 2), new Point(ex + eux * (n * ObrSymbole.PoleSbl + 2), ey + euy * (n * ObrSymbole.PoleSbl + 2)));
+            if (n > 0 && c != Ghost) dc.DrawLine(new Pen(PulpitSymbole.Bg, 8), new Point(ex - eux * 2, ey - euy * 2), new Point(ex + eux * (n * ObrSymbole.DlPolaSbl(el) + 2), ey + euy * (n * ObrSymbole.DlPolaSbl(el) + 2)));
             var pen = new Pen(c, PulpitSymbole.Tor) { StartLineCap = PenLineCap.Flat, EndLineCap = PenLineCap.Flat };
             foreach (var (ax, ay, bx, by, _) in pola) dc.DrawLine(pen, new Point(ax, ay), new Point(bx, by));
             return;
@@ -553,6 +591,17 @@ public partial class ObrView
             return;
         }
         if (el.Typ == ObrSymbole.PowtorzenieStanu) { Powtorzenie(dc, el, c); return; }
+        if (el.Typ == ObrSymbole.Linia)
+        {
+            var lp = ObrSymbole.PunktyLinii(el).Select(q => new Point(q[0], q[1])).ToList();
+            PulpitSymbole.Linia(dc, lp, PulpitSymbole.PioroLinii(el.Styl != ObrSymbole.LiniaCiagla, c == Ghost ? Ghost : null));
+            return;
+        }
+        if (el.Typ == ObrSymbole.Chlebek)
+        {
+            if (el.P != null) PulpitSymbole.Chlebek(dc, el.P[0], el.P[1], el.Kier < 0 ? -1 : 1, c == Ghost ? Ghost : PulpitSymbole.Label);
+            return;
+        }
         if (ObrSymbole.Pozycja(o, el) is not var (x, y, ux, uy)) return;
         var bg = PulpitSymbole.Bg;
         double ang = Math.Atan2(uy, ux) * 180 / Math.PI;
@@ -562,6 +611,13 @@ public partial class ObrView
             switch (el.Typ)
             {
                 case ObrSymbole.Semafor:
+                    if (el.Styl == ObrSymbole.SemWjazdowyUkryty)
+                    {
+                        // blokada bez semafora wjazdowego: na pulpicie tylko trójkąt końca przebiegu; semafor blado – tylko w edytorze, do zaznaczania
+                        var blady = c.Clone(); blady.Opacity = 0.25; blady.Freeze();
+                        PulpitSymbole.Wjazdowy(dc, x, y, 1, blady, bg, true); PulpitSymbole.KoniecWyjazdu(dc, x, y, 1, c);
+                        break;
+                    }
                     dc.DrawRectangle(bg, null, new Rect(x - 9, y - 4, 18, 8));       // przerwa w torze pod sygnalizatorem (PanelView: 9 j. z każdej strony)
                     if (el.Styl == ObrSymbole.SemWjazdowy) { PulpitSymbole.Wjazdowy(dc, x, y, 1, c, bg); PulpitSymbole.KoniecWyjazdu(dc, x, y, 1, c); }
                     else if (el.Styl == ObrSymbole.SemWjazdowyBez) PulpitSymbole.Wjazdowy(dc, x, y, 1, c, bg, false);

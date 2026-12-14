@@ -873,7 +873,7 @@ public partial class MainWindow : Window
         else if (e.Key == Key.F6) { Przebiegi(); e.Handled = true; }
         else if (e.Key == Key.F5 && MapaGry != null) { PrzeliczGre(); e.Handled = true; }
         else if (e.Key == Key.Escape && Obraz?.Szkic != null && View.Tool == ObrTool.Wskaz) { OdrzucSzkic(); e.Handled = true; }
-        else if (e.Key is Key.V or Key.Escape) { if (View.Tool == ObrTool.Tor && View.Draft.Count > 0) View.CancelDraft(); else SetTool(ObrTool.Wskaz); e.Handled = true; }
+        else if (e.Key is Key.V or Key.Escape) { if (View.Tool is ObrTool.Tor or ObrTool.Symbol && View.Draft.Count > 0) View.CancelDraft(); else SetTool(ObrTool.Wskaz); e.Handled = true; }
         else if (e.Key == Key.T) { SetTool(ObrTool.Tor); e.Handled = true; }
         else if (e.Key == Key.R) { SetTool(ObrTool.Prowadnica); e.Handled = true; }
         else if (e.Key == Key.K) { SetTool(ObrTool.Ciecie); e.Handled = true; }

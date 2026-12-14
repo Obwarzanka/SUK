@@ -13,6 +13,7 @@
   <Project Path="Lcs.Jzh/Lcs.Jzh.csproj" />
   <Project Path="Lcs.Komputerownia/Lcs.Komputerownia.csproj" />
   <Project Path="Lcs.Model/Lcs.Model.csproj" />
+  <Project Path="Lcs.Manipulator/Lcs.Manipulator.csproj" />
   <Project Path="Lcs.Powtarzacz/Lcs.Powtarzacz.csproj" />
   <Project Path="Lcs.Przechylka/Lcs.Przechylka.csproj" />
   <Project Path="Lcs.PulpitJzh/Lcs.PulpitJzh.csproj" />

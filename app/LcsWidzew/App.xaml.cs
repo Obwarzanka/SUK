@@ -28,6 +28,12 @@ public partial class App : Application
     /// </summary>
     public static bool TrybSimRail { get; private set; }
 
+    /// <summary>
+    /// --srk [adres]: pulpit zdalny SimRail od razu przez serwer SRK gry (SimRailLAN), bez moda i jego portu UDP – tak działa kilka SUK naraz.
+    /// Bez adresu – ostatnio używany. null – przez mod SimRailMost.
+    /// </summary>
+    public static string AdresSrk { get; private set; }
+
     public static string ErrorLogDirectory => Diagnostyka.Silnik?.Katalog;
     public static void LogError(Exception ex, string where)
     {
@@ -100,6 +106,13 @@ public partial class App : Application
         int si = args.IndexOf("--station");
         if (si >= 0 && si + 1 < args.Count) { StationPath = Path.GetFullPath(args[si + 1]); args.RemoveRange(si, 2); }
         TrybSimRail = Zdejmij(args, "--simrail", false) != null;
+        int srk = args.IndexOf("--srk");
+        if (srk >= 0)
+        {
+            bool zAdresem = srk + 1 < args.Count && !args[srk + 1].StartsWith("--");
+            AdresSrk = SimRail.SrkPolaczenie.PelnyAdres(zAdresem ? args[srk + 1] : null);
+            args.RemoveRange(srk, zAdresem ? 2 : 1); TrybSimRail = true;
+        }
         var A = args.ToArray();
         DispatcherUnhandledException += (s, a) =>
         {

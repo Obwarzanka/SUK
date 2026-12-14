@@ -1,0 +1,313 @@
+{
+ "opis": "Stan przypięć elementów i odcinków zobrazowania do obiektów SimRail (zob_do_suk.py). Stan: mapa – z mapy, numer – po numerze z opisu, polozenie – leży na odcinku z gry, topologia – droga w grze między zwrotnicami (podzial – propozycja podziału odcinka: punkty i obwody części, topologia – inny obwód niż w mapie), sasiedzi – obwód sąsiadów, bez – świadomie bez obiektu gry, brak / niejednoznaczny – do przypięcia. Plik tylko do odczytu – przypięcia zapisuje się w mapie.",
+ "utworzono": "2026-12-09T23:46:46",
+ "kod": "DM",
+ "posterunek": "Domaniewice",
+ "liczby": {
+  "mapa": 53,
+  "topologia": 2
+ },
+ "obrazy": {
+  "286b14d0": {
+   "elementy": {
+    "754aed06": {
+     "gra": "z4423",
+     "stan": "mapa"
+    },
+    "637f077c": {
+     "gra": "z4421",
+     "stan": "mapa"
+    },
+    "74525d70": {
+     "gra": "z4422",
+     "stan": "mapa"
+    },
+    "0f40b861": {
+     "gra": "z4420",
+     "stan": "mapa"
+    },
+    "c95a757d": {
+     "gra": "824_Dm_K",
+     "stan": "mapa"
+    },
+    "d98a37c8": {
+     "gra": "824_Dm_L",
+     "stan": "mapa"
+    },
+    "01de35e5": {
+     "gra": "824_Dm_D",
+     "stan": "mapa"
+    },
+    "47c738db": {
+     "gra": "824_Dm_C",
+     "stan": "mapa"
+    },
+    "b714e039": {
+     "gra": "824_Dm_Akps",
+     "stan": "mapa"
+    },
+    "621834d7": {
+     "gra": "824_Dm_A",
+     "stan": "mapa"
+    },
+    "f464a9d1": {
+     "gra": "824_Dm_ToA",
+     "stan": "mapa"
+    },
+    "46866a35": {
+     "gra": "824_Dm_P",
+     "stan": "mapa"
+    },
+    "1cac7429": {
+     "gra": "824_Dm_Pkps",
+     "stan": "mapa"
+    },
+    "2187e419": {
+     "gra": "824_Dm_ToP",
+     "stan": "mapa"
+    },
+    "960160e5": {
+     "gra": "824_Dm_Tm6",
+     "stan": "mapa"
+    },
+    "597ac479": {
+     "gra": "824_Dm_Tm5",
+     "stan": "mapa"
+    },
+    "4eda8969": {
+     "gra": "824_Dm_Tm2",
+     "stan": "mapa"
+    },
+    "84fdd99d": {
+     "gra": "824_Dm_Tm3",
+     "stan": "mapa"
+    },
+    "fc04bce6": {
+     "gra": "t65797k",
+     "stan": "mapa"
+    },
+    "a9352369": {
+     "gra": "t65801k",
+     "stan": "mapa"
+    },
+    "2edf9f13": {
+     "gra": "824_Dm_Tm1",
+     "stan": "mapa"
+    },
+    "d04d4cac": {
+     "gra": "824_Dm_Wk2",
+     "stan": "mapa"
+    },
+    "01c79584": {
+     "gra": "824_Dm_Wk1",
+     "stan": "mapa"
+    },
+    "45a514bd": {
+     "gra": "L15_22.114_A",
+     "stan": "mapa"
+    },
+    "a723d503": {
+     "gra": "824_Dm_Abl",
+     "stan": "mapa"
+    },
+    "2ab1e5ba": {
+     "gra": "824_Dm_Pbl",
+     "stan": "mapa"
+    }
+   },
+   "odcinki": {
+    "9b8e555c": {
+     "gra": "l15_it_dm_gn_1",
+     "stan": "mapa"
+    },
+    "bc869e40": {
+     "gra": "824_dm_itp",
+     "stan": "mapa"
+    },
+    "9b14b8ee": {
+     "gra": "t65811",
+     "stan": "mapa",
+     "topologia": "824_dm_itp"
+    },
+    "ffb1adf4": {
+     "gra": "t65794",
+     "stan": "mapa",
+     "topologia": "824_dm_iz5/6"
+    },
+    "ff1ccac4": {
+     "gra": "t65790",
+     "stan": "mapa",
+     "topologia": "824_dm_iz5/6"
+    },
+    "1958e067": {
+     "gra": "t65789",
+     "stan": "mapa",
+     "podzial": {
+      "punkty": [
+       [
+        1128,
+        640
+       ]
+      ],
+      "obwody": [
+       "824_dm_iz5/6",
+       "824_dm_iz3"
+      ],
+      "zgodne": [
+       "t65789"
+      ]
+     }
+    },
+    "67e4d4bf": {
+     "gra": "t65789",
+     "stan": "mapa",
+     "topologia": "824_dm_iz3"
+    },
+    "7ce16c39": {
+     "gra": "t65787",
+     "stan": "mapa",
+     "podzial": {
+      "punkty": [
+       [
+        1120,
+        592
+       ]
+      ],
+      "obwody": [
+       "824_dm_iz3",
+       "824_dm_it1"
+      ],
+      "zgodne": [
+       "t65787"
+      ]
+     }
+    },
+    "785dfafc": {
+     "gra": "824_dm_it1",
+     "stan": "mapa"
+    },
+    "9d24a5f4": {
+     "gra": "824_dm_it1b",
+     "stan": "mapa",
+     "topologia": "824_dm_it1"
+    },
+    "11798043": {
+     "gra": "824_dm_it1c",
+     "stan": "mapa",
+     "topologia": "824_dm_it1b"
+    },
+    "6ebcba2a": {
+     "gra": "t65900",
+     "stan": "mapa",
+     "podzial": {
+      "punkty": [
+       [
+        704,
+        592
+       ]
+      ],
+      "obwody": [
+       "824_dm_it1c",
+       "824_dm_iz12"
+      ],
+      "zgodne": [
+       "t65900"
+      ]
+     }
+    },
+    "708522fa": {
+     "gra": "t65903",
+     "stan": "mapa",
+     "topologia": "824_dm_ita"
+    },
+    "f8d329e0": {
+     "gra": "824_dm_ita",
+     "stan": "mapa"
+    },
+    "a4271a86": {
+     "gra": "l15_it_lp_dm_1",
+     "stan": "mapa"
+    },
+    "238e2f4d": {
+     "gra": "t65813",
+     "stan": "mapa",
+     "topologia": "824_dm_iz12"
+    },
+    "2b22530a": {
+     "gra": "t65813",
+     "stan": "mapa",
+     "podzial": {
+      "punkty": [
+       [
+        696,
+        624
+       ]
+      ],
+      "obwody": [
+       "824_dm_it2b",
+       "824_dm_it2"
+      ]
+     }
+    },
+    "bae4cbe3": {
+     "gra": "t65813",
+     "stan": "mapa",
+     "topologia": "824_dm_it2"
+    },
+    "aaf8d691": {
+     "gra": "t65813",
+     "stan": "mapa",
+     "topologia": "824_dm_it2"
+    },
+    "4380a7eb": {
+     "gra": "824_dm_it2b",
+     "stan": "mapa",
+     "topologia": "824_dm_it2"
+    },
+    "57baa48e": {
+     "gra": "824_dm_it2",
+     "stan": "mapa"
+    },
+    "53f610dd": {
+     "gra": "t65792",
+     "stan": "mapa",
+     "topologia": "824_dm_iz5/6"
+    },
+    "b7104632": {
+     "gra": "t65798",
+     "stan": "mapa",
+     "topologia": "824_dm_iz5/6"
+    },
+    "f5a8fc03": {
+     "gra": "t65798",
+     "stan": "mapa",
+     "topologia": "824_dm_iz5/6"
+    },
+    "8a4a6b62": {
+     "gra": "t65798",
+     "stan": "mapa",
+     "topologia": "824_dm_iz5/6"
+    },
+    "a4ffda0f": {
+     "gra": "t65798",
+     "stan": "mapa",
+     "topologia": "824_dm_iz5/6"
+    },
+    "13782ff0": {
+     "gra": "t65789",
+     "stan": "mapa",
+     "topologia": "824_dm_iz5/6"
+    },
+    "9f310e89": {
+     "gra": "824_dm_iz5/6",
+     "stan": "topologia"
+    },
+    "4b6c864d": {
+     "gra": "824_dm_iz5/6",
+     "stan": "topologia"
+    }
+   }
+  }
+ },
+ "nieumieszczone": []
+}
