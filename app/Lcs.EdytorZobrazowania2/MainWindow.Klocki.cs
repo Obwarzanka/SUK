@@ -29,9 +29,9 @@ public partial class MainWindow
 
     string KlockiPlik => KlockiPath ??= Path.Combine(ProjectsDir(), "klocki_zobrazowania.json");
 
-    void BuildKlockiTorow(StackPanel sp)
+    void BuildKlockiTorow(StackPanel sp, ObrStyl styl)
     {
-        foreach (var (typ, nazwa, opis) in ObrKlocki.Wbudowane)
+        foreach (var (typ, nazwa, opis) in styl.Klocki)
         {
             var b = new ToggleButton { Content = PaletteRow(nazwa, ""), Focusable = false, HorizontalContentAlignment = HorizontalAlignment.Stretch, Padding = new Thickness(6, 3, 6, 3), Margin = new Thickness(0, 1, 0, 1), ToolTip = opis + "; klik – wstawienie w punkcie (węzeł, tor albo siatka)" };
             var t = typ; b.Click += (s, e) => SetKlocek(t);
@@ -55,11 +55,12 @@ public partial class MainWindow
         for (int i = 0; i < Wlasne.Count; i++)
         {
             var key = "w:" + i; var w = Wlasne[i];
+            if (w.Wyglad != paletaStyl.Wyglad) continue;   // klocek innego stylu – zostaje w bibliotece, tu go nie widać
             var b = new ToggleButton { Content = PaletteRow(w.Nazwa, ""), Focusable = false, HorizontalContentAlignment = HorizontalAlignment.Stretch, Padding = new Thickness(6, 3, 6, 3), Margin = new Thickness(0, 1, 0, 1), ToolTip = $"Własny klocek „{w.Nazwa}” ({w.Fragment.Odcinki.Count} odcinków): klik – wstawienie, punkt zaczepienia – lewy górny węzeł" };
             b.Click += (s, e) => SetKlocek(key);
             KlocekBtns[key] = b; MojeKlocki.Children.Add(b);
         }
-        if (Wlasne.Count == 0) MojeKlocki.Children.Add(Note("Brak – zaznacz fragment i „Zapisz zaznaczenie…”."));
+        if (MojeKlocki.Children.Count == 0) MojeKlocki.Children.Add(Note("Brak – zaznacz fragment i „Zapisz zaznaczenie…”."));
     }
 
     public void SetKlocek(string typ)
@@ -76,10 +77,10 @@ public partial class MainWindow
     ObrGraf.Fragment FragmentDla(int[] p)
     {
         if (Obraz == null || KlocekTyp == null) return null;
-        if (KlocekTyp.StartsWith("w:")) return int.TryParse(KlocekTyp[2..], out var i) && i < Wlasne.Count ? ObrKlocki.Odbij(Wlasne[i].Fragment, KlocekWariant) : null;
+        if (KlocekTyp.StartsWith("w:")) return int.TryParse(KlocekTyp[2..], out var i) && i < Wlasne.Count && Wlasne[i].Wyglad == Styl.Wyglad ? ObrKlocki.Odbij(Wlasne[i].Fragment, KlocekWariant) : null;
         bool wGore = (KlocekWariant & 2) != 0;
         var rz = Obraz.Rzedy.Where(y => wGore ? y < p[1] : y > p[1]).Select(y => Math.Abs(y - p[1])).DefaultIfEmpty(96).Min();
-        return ObrKlocki.Klocek(KlocekTyp, rz, KlocekWariant);
+        return Styl.Klocek(KlocekTyp, rz, KlocekWariant);
     }
 
     void InitKlocki()

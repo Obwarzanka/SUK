@@ -24,6 +24,8 @@ ap.add_argument('--top', type=int, default=128, help='y pierwszego rzędu torów
 A = ap.parse_args()
 zp, mp, oz, om, n = A.zob, A.mapa, A.wyj_zob, A.wyj_mapa, A.strony
 d = json.load(open(zp, encoding='utf-8')); m = json.load(open(mp, encoding='utf-8'))
+# plik z nazwą stylu (wersja 3, PLAN_EDYTOR_MOR.md § 2a) – to narzędzie zna tylko obrazy w wersji 2, stylu by nie przeniosło
+if d.get("wyglad") or d.get("version", 2) > 2: raise SystemExit(f"Zobrazowanie w stylu „{d.get('wyglad')}” – to narzędzie obsługuje tylko pliki w wersji 2")
 o = d['obrazy'][0]; mo = m['obrazy'][o['id']]
 W = {w['id']: w['p'] for w in o['wezly']}; OD = {s['id']: s for s in o['odcinki']}
 deg = collections.Counter(x for s in o['odcinki'] for x in (s['a'], s['b']))

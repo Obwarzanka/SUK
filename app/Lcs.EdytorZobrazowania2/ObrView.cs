@@ -70,8 +70,13 @@ public partial class ObrView : FrameworkElement
         if (dash != null) p.DashStyle = new DashStyle(dash, 0);
         p.Freeze(); return p;
     }
-    // barwy pulpitu wg Ie-104 § 4 ust. 13 (jak PanelView): tło czarne, tor w stanie zasadniczym szary
-    public static readonly Brush Bg = B(0, 0, 0), Grey = B(0x9a, 0x9a, 0x9a), Outside = B(0x2a, 0x2a, 0x2a), Hint = B(0x90, 0x90, 0x90);
+    /// <summary>Styl rysowania obrazu – zawsze ze stylu pliku (<see cref="ObrObraz.Styl"/>), więc nie może się z nim rozjechać.</summary>
+    StylRysunku Rys { get { var w = Obraz.Styl.Wyglad; return rys != null && rys.Wyglad == w ? rys : rys = StylRysunku.Dla(w); } }
+    StylRysunku rys;
+    /// <summary>Kształty i barwy wspólne z pulpitem.</summary>
+    PulpitStyl Pulpit => Rys.Pulpit;
+    // barwy znaczników edytora (siatka, prowadnice, zaznaczenie) – wspólne dla stylów
+    public static readonly Brush Outside = B(0x2a, 0x2a, 0x2a), Hint = B(0x90, 0x90, 0x90);
     static readonly Pen GridMinor = P(B(0x16, 0x16, 0x16), 1), GridMajor = P(B(0x2c, 0x2c, 0x2c), 1), Frame = P(B(0x60, 0x60, 0x60), 1),
         CursorPen = P(B(0x00, 0x90, 0x90), 1), RzadPen = P(B(0x30, 0x80, 0xc0, 0xb0), 1, new double[] { 6, 4 }), RzadHotPen = P(B(0x50, 0xb0, 0xff), 1.5, new double[] { 6, 3 }),
         StrefaPen = P(B(0xc0, 0x90, 0x30, 0xc0), 1, new double[] { 4, 3 }), NodePen = P(B(0x00, 0xb0, 0xb0), 1.2), SelPen = P(B(0x00, 0xa0, 0xff, 0x90), 12),
@@ -214,7 +219,7 @@ public partial class ObrView : FrameworkElement
     {
         var (x, y) = ToImage(s);
         double tol = Math.Max(6, 10 / Zoom);
-        int[] dir = Draft.Count > 0 ? ObrGraf.Kierunek(Draft[^1], x, y, G, ShowRzedy ? Obraz.Rzedy : null, tol) : null;
+        int[] dir = Draft.Count > 0 ? Obraz.Styl.Kierunek(Draft[^1], x, y, G, ShowRzedy ? Obraz.Rzedy : null, tol) : null;
         if (HitWezel(s, 10) is ObrWezel w) return (w.P, true);
         if (HitOdcinek(s, 8) is ObrOdcinek e)
         {
@@ -227,7 +232,7 @@ public partial class ObrView : FrameworkElement
                 if (dir[0] != Draft[^1][0] || dir[1] != Draft[^1][1])
                     if (ObrGraf.Przeciecie(Draft[^1], far, a, b) is int[] q && Math.Sqrt(Math.Pow(q[0] - x, 2) + Math.Pow(q[1] - y, 2)) * Zoom <= 16) return (q, true);
             }
-            return (ObrGraf.NaOdcinku(a, b, x, y, G), true);
+            return (Obraz.Styl.NaOdcinku(a, b, x, y, G), true);
         }
         if (dir != null) return (dir, false);
         int gx = ZobTory.Grid(x, G), gy = ZobTory.Grid(y, G);
@@ -398,7 +403,7 @@ public partial class ObrView : FrameworkElement
                     var msg = dx == 0 && dy == 0 ? null : ObrGraf.PrzesunZaznaczenie(preview, SelW, SelE, dx, dy);
                     dragOk = msg != null;
                     if (!dragOk) preview = null;
-                    if (dx != 0 || dy != 0) Info?.Invoke(msg ?? "Tego toru nie da się tak przesunąć bez psucia kątów 45° – zaznacz więcej (prostokąt) albo przeciągnij węzeł");
+                    if (dx != 0 || dy != 0) Info?.Invoke(msg ?? $"Tego toru nie da się tak przesunąć bez psucia kątów {Obraz.Styl.Katy} – zaznacz więcej (prostokąt) albo przeciągnij węzeł");
                 }
                 zmiana = true;
             }
@@ -487,7 +492,7 @@ public partial class ObrView : FrameworkElement
         var (q, naTorze) = PenPoint(p);
         if (Draft.Count > 0 && q[0] == Draft[^1][0] && q[1] == Draft[^1][1]) return;
         Draft.Add(q);
-        Info?.Invoke(Draft.Count == 1 ? "Pióro: klikaj kolejne punkty (co 45°); koniec – klik na torze, Enter, PPM albo dwuklik; Backspace – cofnij punkt; Esc – przerwij"
+        Info?.Invoke(Draft.Count == 1 ? $"Pióro: klikaj kolejne punkty ({Obraz.Styl.KierunkiOpis}); koniec – klik na torze, Enter, PPM albo dwuklik; Backspace – cofnij punkt; Esc – przerwij"
             : $"Pióro: {Draft.Count} punkty");
         // klik na torze albo węźle (nie pierwszy) kończy tor – rozjazd albo połączenie
         if (Draft.Count >= 2 && naTorze) FinishDraft();
@@ -521,7 +526,7 @@ public partial class ObrView : FrameworkElement
         LeftUp(b);
     }
 
-    static ObrObraz Clone(ObrObraz o) => System.Text.Json.JsonSerializer.Deserialize<ObrObraz>(System.Text.Json.JsonSerializer.Serialize(o, UtDocument.Json), UtDocument.Json);
+    static ObrObraz Clone(ObrObraz o) => o.Kopia();
 
     // ------------------------------------------------------------------ rysowanie
     protected override void OnRender(DrawingContext dc)
@@ -539,7 +544,7 @@ public partial class ObrView : FrameworkElement
         }
         // tło, siatka, strefy i prowadnice – tanie, zależą od widocznego wycinka: co klatkę
         var img = new Rect(ToScreen(0, 0), ToScreen(Obraz.Szer, Obraz.Wys));
-        dc.DrawRectangle(Bg, null, img);
+        dc.DrawRectangle(Pulpit.Bg, null, img);
         var vis = Rect.Intersect(img, all);
         if (!Czysty)
         {
@@ -629,17 +634,14 @@ public partial class ObrView : FrameworkElement
         }
     }
 
-    /// <summary>Przerwa przy węźle rozjazdu na nieczynnym ramieniu [j.] – jak na pulpicie (PanelView: 9 j., ROZWOJ.md § 2a).</summary>
-    public const int PrzerwaRozjazdu = 9;
-
     /// <summary>
     /// Tory jak na pulpicie w stanie zasadniczym: szare, grubość 4,6 px przy powiększeniu 1; odgałęzienie rozjazdu z przerwą przy węźle
     /// (zasadnicze – na wprost; strona „+” – etap E3). Znaczniki edytora: końce i rozjazdy, zaznaczenie, odcinki nie co 45°, uwagi ⚠.
     /// </summary>
     void DrawTracks(DrawingContext dc, ObrObraz o)
     {
-        var pen = new Pen(Grey, Math.Max(1, PulpitSymbole.Tor * Zoom)) { StartLineCap = PenLineCap.Flat, EndLineCap = PenLineCap.Flat };
-        var dash = new Pen(Grey, Math.Max(1, 4.5 * Zoom)) { DashStyle = new DashStyle(new double[] { 2.2, 1.6 }, 0) };
+        var pen = new Pen(Rys.Tor, Math.Max(1, Pulpit.Tor * Zoom)) { StartLineCap = PenLineCap.Flat, EndLineCap = PenLineCap.Flat };
+        var dash = new Pen(Rys.Tor, Math.Max(1, Pulpit.TorPrzerywany * Zoom)) { DashStyle = Pulpit.KreskiBezKontroli };
         var selPen = pen.Thickness + 7 <= SelPen.Thickness ? SelPen : new Pen(SelPen.Brush, pen.Thickness + 8) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
         var w = o.Wezly.ToDictionary(x => x.Id);
         // nieczynne ramię rozjazdu w stanie zasadniczym: odgałęzienie, a przy „+” na bok – przedłużenie na wprost
@@ -648,7 +650,7 @@ public partial class ObrView : FrameworkElement
         // przerwa wzdłuż toru jak na pulpicie (PanelView skraca całą łamaną): krótki skos przy rozjeździe – przerwa przechodzi za załamanie
         // (uwaga właściciela 2026-10-22: przerwa przy rozjeździe ledwo widoczna, gdy skos krótszy niż przerwa)
         var ciecia = new Dictionary<(string E, string W), double>();
-        // ramię wychodzące ukosem – jak w EbiScreen (PulpitSymbole.Ciecie, ten sam kod co pulpit): cięcie poziome ze stopką 45°
+        // ramię wychodzące ukosem – jak w EbiScreen (PulpitStyl.Ciecie, ten sam kod co pulpit): cięcie poziome ze stopką 45°
         var nieczynne = new HashSet<(string E, string W)>(); var ucieto = new HashSet<(string E, string W)>();
         var pasy = new Dictionary<string, List<Rect>>(); var stopki = new List<(List<Point> P, Rect Pas)>();
         foreach (var (wid, oe) in odg) nieczynne.Add((oe.Id, wid));
@@ -663,8 +665,8 @@ public partial class ObrView : FrameworkElement
                   if (nieczynne.Contains((cur.Id, wz))) ciec = 2;
                   var przy = ObrGraf.Przy(o, wz); cur = przy.Count == 2 ? przy.First(x => x != cur) : null;
               } }
-            double odst = PulpitSymbole.OdstCiecia(od.Max(p => p.Y) - od.Min(p => p.Y), ciec);
-            if (PulpitSymbole.Ciecie(od, odst) is not { } ct) continue;
+            double odst = Pulpit.OdstCiecia(od.Max(p => p.Y) - od.Min(p => p.Y), ciec, Pulpit.Tor);
+            if (Pulpit.Ciecie(od, odst, Pulpit.Tor) is not { } ct) continue;
             ucieto.Add((oe.Id, wid));
             foreach (var id in lan) { if (!pasy.TryGetValue(id, out var l)) pasy[id] = l = new(); l.Add(ct.Pas); }
             if (ct.Stopka != null) stopki.Add((ct.Stopka, ct.PasStopki));
@@ -672,7 +674,7 @@ public partial class ObrView : FrameworkElement
         foreach (var (wid, oe) in odg)
         {
             if (ucieto.Contains((oe.Id, wid))) continue;
-            double reszta = PrzerwaRozjazdu; var cur = oe; var wz = wid;
+            double reszta = Rys.PrzerwaRozjazdu; var cur = oe; var wz = wid;
             for (int i = 0; i < 8 && cur != null && reszta > 0; i++)
             {
                 var (qa, qb) = ObrGraf.Konce(o, cur);
@@ -708,27 +710,32 @@ public partial class ObrView : FrameworkElement
             if ((ka > 0 || kb > 0) && (ka + kb) * Zoom >= len - 1e-6) continue;      // cały krótki odcinek w przerwie
             // podświetlenie zawsze szersze od toru (przy powiększeniu stałe 12 px chowało się pod torem – nie było widać, co zaznaczone)
             if (SelE.Contains(e.Id) && preview == null) dc.DrawLine(selPen, ToScreen(a.P), ToScreen(b.P));
-            // bez przerwy tor przechodzi w sąsiedni ostrym narożnikiem – fazka 45° jak w EbiScreen i na pulpicie (PulpitSymbole.Naroznik)
+            // bez przerwy tor przechodzi w sąsiedni ostrym narożnikiem – fazka 45° jak w EbiScreen i na pulpicie (PulpitStyl.Naroznik)
             if (len > 1e-9)
             {
-                if (!cutA && Sasiad(e, a.Id) is { } sa) pa -= v * PulpitSymbole.Naroznik(v, Kier(sa, a.Id)) * Zoom;
-                if (!cutB && Sasiad(e, b.Id) is { } sb) pb += v * PulpitSymbole.Naroznik(-v, Kier(sb, b.Id)) * Zoom;
+                if (!cutA && Sasiad(e, a.Id) is { } sa) pa -= v * Pulpit.Naroznik(v, Kier(sa, a.Id), Pulpit.Tor) * Zoom;
+                if (!cutB && Sasiad(e, b.Id) is { } sb) pb += v * Pulpit.Naroznik(-v, Kier(sb, b.Id), Pulpit.Tor) * Zoom;
             }
             var tp = e.Styl == ObrOdcinek.BezKontroli ? dash : pen;
             bool przyciete = pasy.TryGetValue(e.Id, out var ep);
-            if (przyciete) dc.PushClip(PulpitSymbole.Bez(ep.Select(Ekran), new Rect(pa, pb)));
+            if (przyciete) dc.PushClip(PulpitGeometria.Bez(ep.Select(Ekran), new Rect(pa, pb)));
             dc.DrawLine(tp, pa, pb);
             if (przyciete) dc.Pop();
-            if (!Czysty && !ObrGraf.Osiowy(a.P, b.P)) dc.DrawLine(OddPen, ToScreen(a.P), ToScreen(b.P));
+            if (!Czysty && !o.Styl.Osiowy(a.P, b.P)) dc.DrawLine(OddPen, ToScreen(a.P), ToScreen(b.P));
         }
         foreach (var (sp, sPas) in stopki)
         {
             var g = new StreamGeometry();
             using (var ctx = g.Open()) { ctx.BeginFigure(ToScreen(sp[0].X, sp[0].Y), false, false); ctx.PolyLineTo(sp.Skip(1).Select(q => ToScreen(q.X, q.Y)).ToList(), true, true); }
-            dc.PushClip(PulpitSymbole.Bez(new[] { Ekran(sPas) }, g.Bounds));
-            dc.DrawGeometry(null, new Pen(Grey, pen.Thickness) { LineJoin = PenLineJoin.Miter }, g);
+            dc.PushClip(PulpitGeometria.Bez(new[] { Ekran(sPas) }, g.Bounds));
+            dc.DrawGeometry(null, new Pen(Rys.Tor, pen.Thickness) { LineJoin = PenLineJoin.Miter }, g);
             dc.Pop();
         }
+        // stałe przerwy w osi rozjazdu (styl, który je ma) – ten sam kod co na pulpicie
+        dc.PushTransform(new MatrixTransform(Zoom, 0, 0, Zoom, Off.X, Off.Y));
+        foreach (var n in o.Wezly.Where(x => ObrGraf.Odgalezienie(o, x.Id) != null))
+            Pulpit.PrzerwyRozjazdu(dc, new Point(n.P[0], n.P[1]), new[] { true, false }.Select(bok => ObrSymbole.OdcinekPlus(o, n.Id, bok)).Where(x => x != null).Select(x => Kier(x, n.Id)), Pulpit.Bg, Math.Max(Pulpit.Tor, 1 / Zoom));
+        dc.Pop();
         if (Czysty) return;
         foreach (var n in o.Wezly)
         {

@@ -30,7 +30,7 @@ public static partial class Test
         //     na A gęsto (ukos 8 j. przy krawędzi), na B rzadko – jedna funkcja osi daje na obu tę samą wysokość toru
         ObrObraz Obr(int szer, params (int X, int Y)[] pkt)
         {
-            var o = new ObrObraz { Szer = szer, Wys = 1080 };
+            var o = new ObrObraz { Styl = ObrStyl.Nowego, Szer = szer, Wys = 1080 };
             foreach (var (x, y) in pkt) o.Wezly.Add(new ObrWezel { P = new[] { x, y } });
             for (int i = 0; i + 1 < o.Wezly.Count; i++) o.Odcinki.Add(new ObrOdcinek { A = o.Wezly[i].Id, B = o.Wezly[i + 1].Id });
             return o;

@@ -72,6 +72,8 @@ public static partial class Test
                 log.AppendLine("== napisy dowolnej wysokości, ikona nastawni, przesuwanie napisów i przejazdów bez toru"); await RunNapisy(w, shot == null ? null : Path.ChangeExtension(shot, null) + "_napisy.png");
                 log.AppendLine("== linie (ramki okręgów) i chlebki („300k”): rysowanie, odmiana, przeciąganie, spacja, F8, eksport, podgląd pulpitu"); await RunLinie(w, shot == null ? null : Path.ChangeExtension(shot, null) + "_linie.png");
                 log.AppendLine("== łączenie zobrazowań (Dołącz zob…): obrazy, mapa gry, posterunek obrazu, Ctrl+Z, Uruchom pulpit"); await RunLaczenie(w, shot == null ? null : Path.ChangeExtension(shot, null) + "_laczenie.png");
+                log.AppendLine("== style zobrazowania: plik, schowek, klocki, dołączanie, symbole palety (PLAN_EDYTOR_MOR.md § 2a)"); await RunStyle(w);
+                log.AppendLine("== styl MOR-1, etap EM2: plik, pióro 1 : 2, rozjazdy w trzech położeniach"); await RunMor1(w, shot == null ? null : Path.ChangeExtension(shot, null) + "_mor1.png");
             }
             catch (Exception ex) { errors++; log.AppendLine("WYJĄTEK " + ex); }
             Finish();

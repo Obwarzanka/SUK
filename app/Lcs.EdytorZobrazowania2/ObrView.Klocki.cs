@@ -68,7 +68,7 @@ public partial class ObrView
         dc.PushTransform(new MatrixTransform(Zoom, 0, 0, Zoom, Off.X, Off.Y));
         try
         {
-            var pen = new Pen(Ghost, PulpitSymbole_Tor) { DashStyle = new DashStyle(new double[] { 1.2, 0.8 }, 0) };
+            var pen = new Pen(Ghost, Pulpit.Tor) { DashStyle = new DashStyle(new double[] { 1.2, 0.8 }, 0) };
             foreach (var e in k.Odcinki)
                 if (w.TryGetValue(e.A, out var a) && w.TryGetValue(e.B, out var b)) dc.DrawLine(pen, new Point(a.P[0], a.P[1]), new Point(b.P[0], b.P[1]));
             foreach (var el in k.Elementy.Where(e => e.Typ is not (ObrGraf.Skrzyzowanie)))
@@ -81,7 +81,6 @@ public partial class ObrView
         }
         finally { dc.Pop(); }
     }
-    const double PulpitSymbole_Tor = LcsWidzew.UI.PulpitSymbole.Tor;
 
     /// <summary>Warstwa szkicu (część warstwy obrazu).</summary>
     void DrawKlocki(DrawingContext dc)

@@ -27,7 +27,14 @@ public class ObrDocument
     ObrDocument(ObrProject p, string path, UtProject ut, string utPath) { P = p; Path = path; Ut = ut; UtPath = utPath; }
 
     public static string Serialize(ObrProject p) => JsonSerializer.Serialize(p, UtDocument.Json);
-    public static ObrProject Deserialize(string json) => JsonSerializer.Deserialize<ObrProject>(json, UtDocument.Json) ?? new ObrProject();
+    /// <summary>Zobrazowanie z tekstu; obrazy dostają styl pliku, nieznany styl – błąd.</summary>
+    public static ObrProject Deserialize(string json)
+    {
+        var p = JsonSerializer.Deserialize<ObrProject>(json, UtDocument.Json) ?? new ObrProject();
+        var styl = p.Styl;
+        foreach (var o in p.Obrazy ??= new()) o.Styl = styl;
+        return p;
+    }
 
     /// <summary>Plik zapisany starym edytorem (wersja 1) – odczyt i przekształcenie do wersji 2 w etapie E5.</summary>
     public class StaryFormatException(string m) : IOException(m);
@@ -51,20 +58,28 @@ public class ObrDocument
         return d.RootElement.ValueKind == JsonValueKind.Object && d.RootElement.TryGetProperty("version", out var v) && v.TryGetInt32(out var n) ? n : 0;
     }
 
-    public string DefaultPath => Path ?? (ZWersji1 != null ? NazwaV2(ZWersji1) : ZobDocument.ZobPathFor(UtPath));
+    public string DefaultPath => Path ?? (ZWersji1 != null ? NazwaV2(ZWersji1) : NazwaDla(UtPath, P.Wyglad));
+    /// <summary>Propozycja pliku obok UT: <c>widzew.zob.json</c>, dla stylu z nazwą – <c>widzew.mor1.zob.json</c> (dwa style jednej stacji to dwa pliki).</summary>
+    public static string NazwaDla(string utPath, string wyglad)
+    {
+        var p = ZobDocument.ZobPathFor(utPath);
+        return wyglad == null ? p : p[..^".zob.json".Length] + "." + wyglad + ".zob.json";
+    }
 
     /// <summary>Nowe zobrazowanie do projektu UT: jeden obraz szczegółowy ze wszystkimi posterunkami UT i domyślnymi strefami.</summary>
-    public static ObrDocument New(string utPath)
+    public static ObrDocument New(string utPath, ObrStyl styl = null)
     {
+        styl ??= ObrStyl.Nowego;
         utPath = System.IO.Path.GetFullPath(utPath);
         var ut = UtDocument.Load(utPath).P;
-        var p = new ObrProject { Ut = utPath };
+        var p = new ObrProject { Ut = utPath, Version = styl.Wersja, Wyglad = styl.Wyglad, Siatka = styl.Siatka };
         var o = new ObrObraz
         {
+            Styl = styl,
             Nazwa = ut.Posts.Count > 0 ? ut.Posts[0].Nazwa : ut.Name,
             Posterunki = ut.Posts.Select(x => x.Id).ToList(),
         };
-        o.Strefy = ObrObraz.StrefyDomyslne(o.Szer);
+        o.Strefy = styl.StrefyDomyslne(o.Szer, o.Wys); o.Rzedy = styl.RzedyDomyslne(o.Wys);
         p.Obrazy.Add(o);
         return new ObrDocument(p, null, ut, utPath);
     }
@@ -75,9 +90,8 @@ public class ObrDocument
         var json = File.ReadAllText(path);
         int v = WersjaPliku(json);
         if (v == 1) return ZWersji1Load(path, json);
-        if (v != ObrProject.Wersja) throw new InvalidDataException($"Nieznana wersja pliku zobrazowania ({v})");
+        if (v is not (ObrProject.Wersja or ObrProject.WersjaZeStylem)) throw new InvalidDataException($"Nieznana wersja pliku zobrazowania ({v})");
         var p = Deserialize(json);
-        p.Obrazy ??= new();
         foreach (var o in p.Obrazy) Normalize(o);
         if (string.IsNullOrEmpty(p.Ut)) throw new InvalidDataException("W pliku zobrazowania brak ścieżki projektu UT");
         var utPath = System.IO.Path.GetFullPath(System.IO.Path.Combine(System.IO.Path.GetDirectoryName(path)!, p.Ut));

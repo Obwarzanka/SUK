@@ -116,6 +116,7 @@ public partial class MainWindow : Window
         try
         {
             var st = Station.Load(path);
+            PulpitStyl.Dla(st.Wyglad);   // nieznany styl zobrazowania – odmowa przed zmianą układu
             var keep = Panel.Page?.Id;
             station = layout = st; App.StationPath = path;
             BuildTabs();
@@ -746,6 +747,7 @@ public partial class MainWindow : Window
         try
         {
             var uklad = Station.Load(App.StationPath);
+            PulpitStyl.Dla(uklad.Wyglad);
             if (adresSrk != null)
             {
                 SimRail.SrkPolaczenie.Polacz(odb, uklad, SimRail.SimRailMapa.Wczytaj(SimRail.SimRailMapa.PlikDla(uklad.SourcePath)), SimRail.SrkPolaczenie.PelnyAdres(adresSrk));
@@ -1534,7 +1536,7 @@ public partial class MainWindow : Window
         simRailWin.Show();
     }
     void Score_Click(object s, RoutedEventArgs e) => new ScoreWindow(ses) { Owner = this }.Show();
-    void Help_Click(object s, RoutedEventArgs e) => new HelpWindow() { Owner = this }.Show();
+    void Help_Click(object s, RoutedEventArgs e) => new HelpWindow(PulpitStyl.Dla(layout.Wyglad)) { Owner = this }.Show();
     void Net_Click(object s, RoutedEventArgs e)
     {
         if (DoGlownego(g => g.Net_Click(s, e))) return;

@@ -9,7 +9,13 @@ namespace Lcs.Model;
 public class ObrProject
 {
     public const int Wersja = 2;
+    /// <summary>Wersja pliku z nazwą stylu (<see cref="Wyglad"/>) – każdy styl oprócz stylu plików wersji 2.</summary>
+    public const int WersjaZeStylem = 3;
     public int Version { get; set; } = Wersja;
+    /// <summary>Nazwa stylu zobrazowania (<see cref="ObrStyl.Wyglad"/>), jedna dla całego pliku; null – plik wersji 2.</summary>
+    public string Wyglad { get; set; }
+    /// <summary>Styl tego zobrazowania; nieznany – błąd.</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public ObrStyl Styl => ObrStyl.ZPliku(Version, Wyglad);
     /// <summary>Ścieżka projektu UT względem pliku zobrazowania (poza katalogiem – bezwzględna).</summary>
     public string Ut { get; set; } = "";
     /// <summary>Czas zapisu pliku UT, z którym obraz był ostatnio zapisany – przy zmianie UT edytor ostrzega.</summary>
@@ -91,18 +97,24 @@ public class ObrObraz
     /// <summary>Szkic na życzenie (plan § 7, etap E7) – propozycja z UT na osobnej warstwie, nie jest częścią obrazu do „Przyjmij”; null – brak.</summary>
     public ObrGraf.Fragment Szkic { get; set; }
 
+    /// <summary>Styl zobrazowania, do którego należy obraz (nie w pliku obrazu – styl jest jeden dla całego pliku).</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public ObrStyl Styl { get => styl ?? throw new InvalidOperationException($"Obraz „{Nazwa}” bez stylu zobrazowania"); set => styl = value; }
+    ObrStyl styl;
+    /// <summary>Głęboka kopia obrazu w tym samym stylu.</summary>
+    public ObrObraz Kopia()
+    {
+        var k = System.Text.Json.JsonSerializer.Deserialize<ObrObraz>(System.Text.Json.JsonSerializer.Serialize(this, UtDocument.Json), UtDocument.Json);
+        k.styl = styl;
+        return k;
+    }
+
     /// <summary>
     /// Ślad zmian grafu w bieżącej operacji (nie w pliku): podział odcinka (Z → nowa część Nowy) i połączenie (Znika włączony w Zostaje).
     /// Edytor po zmianie przenosi po nim rzeczy trzymane po id odcinka poza obrazem (mapa obiektów gry) i czyści listy.
     /// </summary>
     [System.Text.Json.Serialization.JsonIgnore] public List<(string Z, string Nowy)> Podzialy { get; } = new();
     [System.Text.Json.Serialization.JsonIgnore] public List<(string Zostaje, string Znika)> Polaczenia { get; } = new();
-
-    /// <summary>
-    /// Domyślne strefy zarezerwowane (decyzja właściciela 2026-10-22, plan § 11 pkt 7): panel Polecenia / Historia 480 × 160 j.
-    /// w prawym górnym rogu (jak w ISDR). Człowiek zmienia je w zakładce Obraz.
-    /// </summary>
-    public static List<ObrStrefa> StrefyDomyslne(int szer) => new() { new ObrStrefa { Rodzaj = ObrStrefa.Polecenia, Prost = new[] { szer - 480, 0, 480, 160 } } };
 }
 
 /// <summary>Wycinek obrazu (zakładka pulpitu): ramka od <see cref="X0"/> do <see cref="X1"/> [j.] na całej wysokości obrazu.</summary>

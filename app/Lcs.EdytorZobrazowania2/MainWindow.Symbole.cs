@@ -58,15 +58,15 @@ public partial class MainWindow
         return g;
     }
 
-    void BuildSymbolePalette(StackPanel sp)
+    void BuildSymbolePalette(StackPanel sp, ObrStyl styl)
     {
         sp.Children.Add(new TextBlock { Text = "Symbole", FontWeight = FontWeights.SemiBold, Margin = new Thickness(2, 10, 0, 4) });
-        foreach (var (typ, nazwa, klawisz) in ObrSymbole.Paleta)
+        foreach (var poz in styl.Paleta)
         {
-            if (klawisz == "H") sp.Children.Add(new TextBlock { Text = "Rysunek", FontWeight = FontWeights.SemiBold, Margin = new Thickness(2, 10, 0, 4) });
-            if (klawisz == "N") sp.Children.Add(new TextBlock { Text = "Opisy", FontWeight = FontWeights.SemiBold, Margin = new Thickness(2, 10, 0, 4) });
+            var (typ, nazwa, klawisz) = (poz.Typ, poz.Nazwa, poz.Klawisz);
+            if (poz.Dzial != null) sp.Children.Add(new TextBlock { Text = poz.Dzial, FontWeight = FontWeights.SemiBold, Margin = new Thickness(2, 10, 0, 4) });
             var row = PaletteRow(nazwa, klawisz);
-            var ic = new Image { Source = Ikona(typ), Width = 30, Height = 18, Margin = new Thickness(0, 0, 6, 0) };
+            var ic = new Image { Source = StylRysunku.Dla(styl.Wyglad).Ikona(typ), Width = 30, Height = 18, Margin = new Thickness(0, 0, 6, 0) };
             var grid = new DockPanel(); DockPanel.SetDock(ic, System.Windows.Controls.Dock.Left); grid.Children.Add(ic); grid.Children.Add(row);
             var b = new ToggleButton { Content = grid, Focusable = false, HorizontalContentAlignment = HorizontalAlignment.Stretch, Padding = new Thickness(4, 2, 6, 2), Margin = new Thickness(0, 1, 0, 1),
                 ToolTip = typ == ObrSymbole.Linia ? $"{nazwa} ({klawisz}): klikaj kolejne punkty, koniec – dwuklik, Enter albo PPM; przerywana albo ciągła – Właściwości (np. ramka okręgu)"
@@ -80,7 +80,7 @@ public partial class MainWindow
     }
 
     /// <summary>Klocki szlaku (etap E6): koniec szlaku, odstępy SBL, okno numeru pociągu – klik przy końcu toru szlakowego / w miejscu okna.</summary>
-    void BuildKlockiSzlaku(StackPanel sp)
+    void BuildKlockiSzlaku(StackPanel sp, ObrStyl styl)
     {
         foreach (var (typ, nazwa, tip) in new[]
         {
@@ -88,9 +88,9 @@ public partial class MainWindow
             (ObrSymbole.OdstepySbl, "odstępy SBL", "Odstępy SBL: klik przy końcu toru szlakowego – rząd pól w osi toru i kolumna dalszych pól przy krawędzi (jak GrM); szlak wewnętrzny – klik na torze szlaku, pola idą w stronę stacji (spacja – w drugą); liczba pól i kierunek kolumny – w Właściwościach; po F8 pola dostają odstępy i semafory odstępowe z UT"),
             (ObrSymbole.StrzalkaBlokady, "strzałka blokady", "Sama strzałka blokady: klik na torze szlaku (np. przy drugiej stacji szlaku wewnętrznego); po F8 – szlak z UT"),
             (ObrSymbole.PolePip, "okno numeru pociągu", "Okno numeru pociągu dla szlaku (PIP): klik w miejscu okna; na pulpicie czerwone z numerem odstępu i pociągu, gdy szlak zajęty (tylko posterunek z PIP)"),
-        })
+        }.Where(k => styl.Zna(k.Item1)))
         {
-            var ic = new Image { Source = Ikona(typ), Width = 30, Height = 18, Margin = new Thickness(0, 0, 6, 0) };
+            var ic = new Image { Source = StylRysunku.Dla(styl.Wyglad).Ikona(typ), Width = 30, Height = 18, Margin = new Thickness(0, 0, 6, 0) };
             var grid = new DockPanel(); DockPanel.SetDock(ic, System.Windows.Controls.Dock.Left); grid.Children.Add(ic); grid.Children.Add(PaletteRow(nazwa, ""));
             var b = new ToggleButton { Content = grid, Focusable = false, HorizontalContentAlignment = HorizontalAlignment.Stretch, Padding = new Thickness(4, 2, 6, 2), Margin = new Thickness(0, 1, 0, 1), ToolTip = tip };
             var t = typ;
@@ -185,71 +185,9 @@ public partial class MainWindow
         return el;
     }
 
-    /// <summary>Ikona palety – symbol narysowany tym samym kodem co na pulpicie (<see cref="PulpitSymbole"/>), na czarnym tle.</summary>
-    static ImageSource Ikona(string typ)
-    {
-        var dg = new DrawingGroup();
-        using (var dc = dg.Open())
-        {
-            dc.DrawRectangle(PulpitSymbole.Bg, null, new Rect(-20, -12, 40, 24));
-            var tor = new Pen(PulpitSymbole.Grey, PulpitSymbole.Tor);
-            var g = PulpitSymbole.Grey; var bg = PulpitSymbole.Bg;
-            switch (typ)
-            {
-                case ObrSymbole.Koziol: dc.DrawLine(tor, new Point(-20, 0), new Point(2, 0)); PulpitSymbole.Koziol(dc, 2, 0, 1, g); break;
-                case ObrSymbole.Peron: PulpitSymbole.Peron(dc, new Rect(-18, -7, 36, 14)); break;
-                case ObrSymbole.PolePip: dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(0xa0, 0xa0, 0xa0)), new Pen(PulpitSymbole.White, 1), new Rect(-12, -9, 24, 18)); break;
-                case ObrSymbole.OdstepySbl:
-                    foreach (var x0 in new[] { -19, -6, 7 }) dc.DrawLine(tor, new Point(x0, 5), new Point(x0 + 10, 5));
-                    dc.DrawLine(tor, new Point(-19, -6), new Point(-9, -6));
-                    break;
-                case ObrSymbole.KoniecSzlaku:
-                    dc.DrawLine(tor, new Point(-20, 0), new Point(-14, 0)); dc.DrawLine(tor, new Point(12, 0), new Point(20, 0));
-                    PulpitSymbole.StrzalkaNeutralna(dc, new Point(-2, 0), new Vector(1, 0), g, bg);
-                    PulpitSymbole.Wjazdowy(dc, 12, 0, 1, g, bg);
-                    break;
-                case ObrSymbole.Napis: break;
-                case ObrSymbole.Linia:
-                    PulpitSymbole.Linia(dc, new[] { new Point(-18, 8), new Point(-18, -8), new Point(18, -8) }, PulpitSymbole.PioroLinii(true));
-                    break;
-                case ObrSymbole.Chlebek:
-                    dc.DrawLine(new Pen(PulpitSymbole.Grey, PulpitSymbole.Tor) { DashStyle = new DashStyle(new double[] { 1.2, 0.8 }, 0) }, new Point(-20, 0), new Point(20, 0));
-                    PulpitSymbole.Chlebek(dc, 0, -2, 1, PulpitSymbole.Label);
-                    break;
-                case ObrSymbole.PowtorzenieStanu:
-                    dc.DrawLine(tor, new Point(-20, 0), new Point(-12, 0)); dc.DrawLine(tor, new Point(12, 0), new Point(20, 0));
-                    PulpitSymbole.Powtarzacz(dc, -2, 0, 1, g, true); PulpitSymbole.Powtarzacz(dc, 2, 0, -1, g, true);
-                    break;
-                case ObrSymbole.IkonaNastawni: PulpitSymbole.Nastawnia(dc, 0, 8, 0.75, PulpitSymbole.Label); break;
-                case ObrSymbole.Przejazd: dc.DrawLine(tor, new Point(-20, 0), new Point(20, 0)); dc.DrawLine(new Pen(PulpitSymbole.CrossPink, 3), new Point(0, -11), new Point(0, 11)); break;
-                default:
-                    dc.DrawLine(tor, new Point(-20, 0), new Point(20, 0));
-                    switch (typ)
-                    {
-                        case ObrSymbole.Semafor: dc.DrawRectangle(bg, null, new Rect(-9, -4, 18, 8)); PulpitSymbole.Semafor(dc, 0, 0, 1, g, true); break;
-                        case ObrSymbole.Tarcza: dc.DrawRectangle(bg, null, new Rect(-9, -4, 18, 8)); PulpitSymbole.Tarcza(dc, 0, 0, 1, g); break;
-                        case ObrSymbole.Powtarzacz: dc.DrawRectangle(bg, null, new Rect(-9, -4, 18, 8)); PulpitSymbole.Powtarzacz(dc, 0, 0, 1, g, true); break;
-                        case ObrSymbole.Pk: dc.DrawRectangle(bg, null, new Rect(-9, -4, 18, 8)); PulpitSymbole.Pk(dc, 0, 0, 1, PulpitSymbole.SwLabel); break;
-                        case ObrSymbole.Przerwa: dc.DrawRectangle(bg, null, new Rect(-2.5, -4, 5, 8)); break;
-                        case ObrSymbole.Wykolejnica: PulpitSymbole.Wykolejnica(dc, 0, 0, g); break;
-                        case ObrSymbole.NumerToru: dc.DrawRectangle(bg, null, PulpitSymbole.PoleNumeruToru(0, 0)); break;
-                    }
-                    break;
-            }
-            var tekst = typ switch { ObrSymbole.NumerToru => "1", ObrSymbole.OpisOdcinka => "13", ObrSymbole.Napis => "Abc", _ => null };
-            if (tekst != null)
-            {
-                var ft = new FormattedText(tekst, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface("Consolas"), 10, PulpitSymbole.SwLabel, 1.0);
-                dc.DrawText(ft, new Point(-ft.Width / 2, typ == ObrSymbole.OpisOdcinka ? 2 : -ft.Height / 2));
-            }
-        }
-        dg.ClipGeometry = new RectangleGeometry(new Rect(-20, -12, 40, 24));
-        var img = new DrawingImage(dg); img.Freeze();
-        return img;
-    }
-
     public void SetSymbol(string typ)
     {
+        if (Obraz != null && !Styl.Zna(typ)) { Message($"Symbol „{ObrSymbole.NazwaTypu(typ)}” nie występuje w stylu {Styl.Nazwa}"); return; }
         View.SymbolTyp = typ; View.SymbolOdwroc = false;
         View.Tool = ObrTool.Symbol;
         // nowe wstawianie – spacja nie obraca symbolu zaznaczonego wcześniej
@@ -357,17 +295,10 @@ public partial class MainWindow
     /// <summary>Klawisze symboli (plan § 8): 1…9, N, O, X – symbol z palety, spacja – obrót, E – opis; true – obsłużony.</summary>
     internal bool SymbolKey(Key k)
     {
-        int n = k is >= Key.D1 and <= Key.D9 ? k - Key.D1 : k is >= Key.NumPad1 and <= Key.NumPad9 ? k - Key.NumPad1 : -1;
-        if (n >= 0) { SetSymbol(ObrSymbole.Paleta[n].Typ); return true; }
+        var znak = k is >= Key.D1 and <= Key.D9 ? (char)('1' + (k - Key.D1)) : k is >= Key.NumPad1 and <= Key.NumPad9 ? (char)('1' + (k - Key.NumPad1)) : k is >= Key.A and <= Key.Z ? (char)('A' + (k - Key.A)) : '\0';
+        if (znak != '\0' && Styl.Paleta.FirstOrDefault(p => p.Klawisz == znak.ToString()) is { } poz) { SetSymbol(poz.Typ); return true; }
         switch (k)
         {
-            case Key.N: SetSymbol(ObrSymbole.NumerToru); return true;
-            case Key.O: SetSymbol(ObrSymbole.OpisOdcinka); return true;
-            case Key.X: SetSymbol(ObrSymbole.Napis); return true;
-            case Key.W: SetSymbol(ObrSymbole.PowtorzenieStanu); return true;
-            case Key.Y: SetSymbol(ObrSymbole.IkonaNastawni); return true;
-            case Key.H: SetSymbol(ObrSymbole.Chlebek); return true;
-            case Key.L: SetSymbol(ObrSymbole.Linia); return true;
             case Key.Space: Obroc(); return true;
             case Key.E: EdytujZaznaczony(); return true;
         }
@@ -549,7 +480,8 @@ public partial class MainWindow
         });
 
     /// <summary>Odmiany elementu (styl): semafor, powtarzacz, zwrotnica.</summary>
-    static (string Styl, string Nazwa)[] Odmiany(string typ) => typ switch
+    (string Styl, string Nazwa)[] Odmiany(string typ) => OdmianyTypu(typ).Where(x => x.Styl != ZobNapis.Nastawnia || Styl.Zna(ObrSymbole.IkonaNastawni)).ToArray();
+    static (string Styl, string Nazwa)[] OdmianyTypu(string typ) => typ switch
     {
         ObrSymbole.Semafor => new[] { (ObrSymbole.SemManewrowy, "semafor z funkcją tarczy manewrowej"), (ObrSymbole.SemPociagowy, "semafor tylko pociągowy"), (ObrSymbole.SemWjazdowy, "semafor wjazdowy z końcem przebiegu wyjazdowego (trójkąt)"), (ObrSymbole.SemWjazdowyBez, "semafor wjazdowy bez końca przebiegu (bez trójkąta)"), (ObrSymbole.SemWjazdowyUkryty, "blokada bez semafora wjazdowego (tylko trójkąt)") },
         ObrSymbole.Powtarzacz => new[] { (ObrSymbole.PowtSemafora, "powtarzacz semafora"), (ObrSymbole.PowtTarcza, "tarcza ostrzegawcza") },

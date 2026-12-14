@@ -1,6 +1,6 @@
 # Edytor zobrazowania dla MOR – plan
 
-Stan: **propozycja, 2026-12-14. Kod nieruszany.** Właściciel: „plan edytora zobrazowania dla MOR” (z pięcioma zrzutami SPE, stacja LCS Ozorków). Wygląd i obsługę pulpitu opisuje `PLAN_ZOBRAZOWANIE_MOR.md`, stany i barwy – `Zrodla/SPE_notatki.md`. Ten plan dotyczy tylko **rysowania obrazu**. Pytania – § 9.
+Stan: **EM1 i EM2 zrobione 2026-12-14** (§ 7); EM2 do obejrzenia przez właściciela, EM3 czeka na jego zgodę. Właściciel: „plan edytora zobrazowania dla MOR” (z pięcioma zrzutami SPE, stacja LCS Ozorków). Wygląd i obsługę pulpitu opisuje `PLAN_ZOBRAZOWANIE_MOR.md`, stany i barwy – `Zrodla/SPE_notatki.md`. Ten plan dotyczy tylko **rysowania obrazu**. Pytania – § 9.
 
 ## 0. Propozycja w skrócie
 
@@ -30,7 +30,8 @@ Wymiary w j. (1 j. = 1 piksel przy powiększeniu 1; zrzuty są pomniejszone z 25
 | Odstęp torów | 64 (na zrzutach), na bocznych 32 lub 48 |
 | Tor | linia 3; bez kontroli – cienka przerywana |
 | Skos | 1 : 2 stromo, a także 45° |
-| Rozjazd | pole 24 długości, w osi małe przerwy po obu stronach |
+| Rozjazd | w osi dwie przerwy po 1 j.: w węźle i 16 dalej na ramieniu poziomym; ramię, do którego zwrotnica nie prowadzi, odsunięte o 16 (zmierzone 2026-12-14, zastępuje „pole 24”) |
+| Tor bez kontroli | linia ok. 1, kreska 3, przerwa 1 |
 | Opis nad albo pod torem | wysokość 16, litery 8 × 16 |
 | Strzałka blokady | 24 × 32 razem z lampką, nad torem |
 | Nastawnia | 32 × 32 |
@@ -96,7 +97,7 @@ Sprawdzane automatycznie w teście edytora:
 
 1. **Pióro (T)** w wyglądzie MOR ma kierunki: poziomo, pionowo, 1 : 2 i 45°. Domyślnie wybiera 1 : 2, a 45° dopiero przy wyraźnie płaskim ruchu myszy.
 2. **Skos 1 : 2 zmienia wysokość co 16 j.** Rzędy torów muszą więc leżeć w odstępach podzielnych przez 16. Prowadnice rzędów ustawiają się same co 64 j., do zmiany.
-3. **Rozjazd powstaje sam**, jak dziś, gdy pióro zacznie się na torze. Edytor pilnuje, żeby pole 24 j. nie nachodziło na sąsiedni rozjazd albo sygnalizator.
+3. **Rozjazd powstaje sam**, jak dziś, gdy pióro zacznie się na torze. Edytor pilnuje, żeby pole 16 j. nie nachodziło na sąsiedni rozjazd albo sygnalizator.
 4. **Końce skosów są ucięte prosto**, bez stopek i fazek EbiScreen.
 5. **Przesuwanie** zachowuje pochylenie skosów tak samo, jak dziś zachowuje 45°.
 6. **Skala obrazu:** w MOR tylko taka, po której rzędy dalej są co 16 j.
@@ -167,6 +168,22 @@ Wymaga etapu **M1** z `PLAN_ZOBRAZOWANIE_MOR.md` (wydzielenie wyglądu bez zmian
 | **EM6** | sygnalizator końcowy: UT, edytor, zależności | po odpowiedzi na § 9 pyt. 2 |
 
 Po EM2 można już próbować rysowania. Symbole próbne pokazuje sztuczny układ testowy ze wszystkimi elementami, a nie kopia stacji z SPE. Po każdym etapie: dowody z § 2a, testy edytora, zrzut i obejrzenie przez właściciela.
+
+**EM1 zrobiony 2026-12-14** (zgoda właściciela „Tak, zacznij”). EbiScreen jest pierwszym i jedynym stylem; w edytorze i na pulpicie nic się nie zmieniło.
+
+- **Trzy pary plików, po jednym na styl:** `Lcs.Model/ObrStyl*.cs` (kierunki, siatka, paleta, klocki, opisy, strefy), `LcsWidzew/UI/PulpitStyl*.cs` (barwy, czcionki, symbole – pulpit i edytor), `Lcs.EdytorZobrazowania2/StylRysunku*.cs` (różnice edytora: odcień toru, rozmiary opisów, ikony). `PulpitSymbole` już nie ma; geometria bez wyglądu – `PulpitGeometria`. Nowy styl = trzy nowe pliki i wpis na listach `wszystkie`.
+- **Plik:** `wyglad` + wersja 3; EbiScreen zostaje w wersji 2 bez wpisu. Nieznany styl – odmowa w edytorze, na pulpicie i w `zob_do_suk.py` / `zob_strony.py`.
+- **Dowody:** PNG 8 stacji i 47 zrzutów testu edytora – te same piksele co przed zmianą, poza miejscami, w których dwa uruchomienia starej wersji też się różnią; 4 zrzuty pulpitu – różni się tylko miganie symbolu kontrolnego; 91 plików z `projekty_ut` zapisuje się bajt w bajt jak w starej wersji; 2 mln losowych prób kierunków – bez różnic; test edytora `błędów: 0` (nowy `Test.Style.cs`), selftest 25 z 26, zależności 5 z 5.
+- **Zostało na EM2:** `ObrSkala` (przeskalowanie), `ObrSzkic` i wybór punktu dzielenia toru w `ObrPrzypinanie` nadal liczą tylko 45°; w `PanelView` są jeszcze grubości i kształty rysowane wprost (strzałka blokady, zamknięcia, ramki) – etap pulpitu M2. Dowodu 3 (MOR → EbiScreen → MOR) nie da się sprawdzić przed drugim stylem. Nazwa stylu na pasku i w palecie pokaże się, gdy style będą dwa.
+
+**EM2 zrobiony 2026-12-14** (zgoda właściciela „Tak, zacznij MOR-1”). Styl MOR-1: tory, skosy 1 : 2 i 45°, rozjazdy (także na załamaniu toru) w trzech położeniach, numery zwrotnic i torów, opisy odcinków, napisy.
+
+- Zasady – `ObrStyl.Mor1.cs`, rysowanie – `PulpitStyl.Mor1.cs`, edytor – `StylRysunku.Mor1.cs`. Przeskalowanie, szkic i dzielenie toru liczą już kierunki ze stylu.
+- „Nowy…” pyta o styl. MOR-1 ma osobny plik `<układ>.mor1.zob.json`, zobrazowanie EbiScreen tej samej stacji zostaje.
+- Porównanie ze wzorem: `zrzuty/em2_mor1_wzor_i_wynik.png`; okno edytora `em2_mor1_edytor.png`, pulpit `em2_mor1_pulpit.png`.
+- Dowody: 8 stacji EbiScreen co do piksela jak przed zmianą, pliki `.zob.json` bez zmian, pulpit różni się tylko migającą kropką, MOR → EbiScreen → MOR te same piksele (`Test.Mor1.cs`).
+- Czego nie ma: rozjazd krzyżowy i skrzyżowanie w rysunku MOR; sygnalizatory, kozły, perony, przejazdy i blokady (EM3, EM4) – nie ma ich na palecie, na pulpicie w ich miejscu jest czerwony znak. Okno pulpitu (pasek, komunikaty) jest nadal z EbiScreen – etap pulpitu. Litery to Consolas, a nie krój z SPE.
+- Niepewne, do sprawdzenia przez właściciela: wygląd rozprucia i braku kontroli zwrotnicy (u nas miga 16 j. toru przy rozjeździe) – na zrzutach SPE tego stanu nie ma.
 
 ## 8. Ryzyka
 

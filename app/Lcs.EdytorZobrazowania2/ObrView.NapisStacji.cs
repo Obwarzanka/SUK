@@ -15,13 +15,15 @@ public partial class ObrView
     /// <summary>Napis przesunięty – nowy środek [j.].</summary>
     public event Action<int, int> NapisStacjiPrzesuniety;
     (Point Od, int X0, int Y0, int Dx, int Dy)? napisDrag;
-    static readonly Typeface NapisFont = new("Consolas");
-    static readonly Brush NapisNazwa = Zamrozony(Color.FromRgb(0xe8, 0xe8, 0xe8)), NapisRamka = Zamrozony(Color.FromRgb(0x60, 0x90, 0xc0));
-    const double NapisSize = 19, DyzurnySize = 9.5, DyzurnyOdstep = 30;
+    static readonly Brush NapisRamka = Zamrozony(Color.FromRgb(0x60, 0x90, 0xc0));
+    const double DyzurnyOdstep = 30;
+
+    double NapisSize => Rys.RozmiarNazwy;
+    double DyzurnySize => Rys.RozmiarDyzurnego;
 
     static Brush Zamrozony(Color c) { var b = new SolidColorBrush(c); b.Freeze(); return b; }
 
-    static FormattedText NapisTekst(string s, double size, Brush b) => new(s ?? "", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, NapisFont, size, b, 1.0);
+    FormattedText NapisTekst(string s, double size, Brush b) => new(s ?? "", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, Mono, size, b, 1.0);
 
     /// <summary>Środek napisu [j.] – w trakcie przeciągania przesunięty.</summary>
     (int X, int Y) NapisP()
@@ -34,7 +36,8 @@ public partial class ObrView
     Rect NapisRect()
     {
         var (x, y) = NapisP();
-        var n = NapisTekst((Obraz.Nazwa ?? "").ToUpperInvariant(), NapisSize, NapisNazwa);
+        var n = NapisTekst(Pulpit.NazwaObrazu(Obraz.Nazwa), NapisSize, Rys.NazwaStacji);
+        if (DyzurnySize <= 0) return new Rect(x - n.Width / 2 - 4, y - n.Height / 2 - 2, n.Width + 8, n.Height + 4);
         double w = Math.Max(n.Width, 160);
         return new Rect(x - w / 2 - 4, y - DyzurnyOdstep - DyzurnySize, w + 8, DyzurnyOdstep + DyzurnySize + n.Height / 2 + 4);
     }
@@ -78,8 +81,8 @@ public partial class ObrView
             dc.DrawText(ft, new Point(Off.X / Zoom + x - ft.Width / 2, Off.Y / Zoom + cy - ft.Height / 2));
             dc.Pop();
         }
-        T("Dyżurny ruchu: …", DyzurnySize, PulpitSymbole.Grey, y - DyzurnyOdstep);
-        T((Obraz.Nazwa ?? "").ToUpperInvariant(), NapisSize, NapisNazwa, y);
+        if (DyzurnySize > 0) T("Dyżurny ruchu: …", DyzurnySize, Pulpit.Grey, y - DyzurnyOdstep);
+        T(Pulpit.NazwaObrazu(Obraz.Nazwa), NapisSize, Rys.NazwaStacji, y);
         if (Czysty) return;
         var r = NapisRect();
         var pen = new Pen(NapisRamka, 1) { DashStyle = DashStyles.Dash };

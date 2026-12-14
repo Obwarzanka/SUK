@@ -561,6 +561,8 @@ Obiekt inżynieryjny – klawisz I. Peron, Przejazd i km nie mają klawisza – 
 
 ## Edytor zobrazowania (EdytorZobrazowania2)
 
+**Styl zobrazowania:** jeden plik ma jeden styl – EbiScreen albo MOR-1. Wybiera się go przy „Nowy…” i potem nie da się go zmienić. MOR-1 jest w budowie: tory, rozjazdy i opisy są, sygnalizatorów, peronów, przejazdów i blokad jeszcze nie ma (na pulpicie w ich miejscu jest czerwony znak). Zobrazowanie MOR-1 zapisuje się obok jako `<układ>.mor1.zob.json`; tory rysuje się poziomo, pionowo, w skosie 1 : 2 albo 45°. Plik w stylu, którego program nie zna, nie otworzy się; wklejanie, klocki i „Dołącz zob…” działają tylko w obrębie jednego stylu.
+
 Osobny program: `uruchom_edytor_zobrazowania2.bat` albo `app/Lcs.EdytorZobrazowania2/bin/Release/net10.0-windows/EdytorZobrazowania2.exe [plik.zob.json | plik.ut.json]`. Zasada: **najpierw rysunek, potem przypięcie do UT** – rysuje się bez wybierania obiektów UT, program nie odrzuca kliknięć. Plan, decyzje i etapy: `PLAN_EDYTOR_ZOBRAZOWANIA_V2.md`. Stary edytor zobrazowania (`EdytorZobrazowania.exe`, plan `PLAN_EDYTOR_ZOBRAZOWANIA.md`) usunięto 2026-10-22 po etapie E8 – jego pliki (`*.zob.json` w wersji 1) otwiera nowy edytor.
 
 Stan: **etapy E1–E8** (szkielet, rysowanie torów, symbole i opisy, przypinanie do UT, eksport do symulatora, szlaki, klocki i szkic, obraz poglądowy, PNG i wydruk). Działa:

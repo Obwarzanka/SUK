@@ -87,7 +87,7 @@ public partial class MainWindow
         var baza = (src.Nazwa.Length > 0 ? src.Nazwa : "Obraz") + " (kopia";
         var nazwa = baza + ")";
         for (int n = 2; Doc.P.Obrazy.Any(o => o.Nazwa == nazwa); n++) nazwa = $"{baza} {n})";
-        var k = JsonSerializer.Deserialize<ObrObraz>(JsonSerializer.Serialize(src, UtDocument.Json), UtDocument.Json);
+        var k = src.Kopia();
         k.Id = ObrId.Nowy(); k.Nazwa = nazwa; k.Szkic = null;
         var srcId = src.Id;
         Doc.Change("Kopia obrazu", p => p.Obrazy.Insert(p.Obrazy.FindIndex(o => o.Id == srcId) + 1, k));

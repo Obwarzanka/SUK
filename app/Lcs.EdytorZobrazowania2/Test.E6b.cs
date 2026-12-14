@@ -95,8 +95,8 @@ public static partial class Test
         var ka = Koniec1GW(oa); var kb = Koniec1GW(ob);
         Ok(ka != null && kb != null, $"końce toru 1GW: TG ({ka?.P[0]}, {ka?.P[1]}), TW ({kb?.P[0]}, {kb?.P[1]})");
         if (ka == null || kb == null) return;
-        var nowy = new ObrObraz { Nazwa = "TG + TW", Rodzaj = ZobObraz.Szczegolowy, Posterunki = new() { tg.Id, tw.Id }, Szer = oa.Szer + ob.Szer, Wys = Math.Max(oa.Wys, ob.Wys) };
-        nowy.Strefy = ObrObraz.StrefyDomyslne(nowy.Szer);
+        var nowy = new ObrObraz { Styl = oa.Styl, Nazwa = "TG + TW", Rodzaj = ZobObraz.Szczegolowy, Posterunki = new() { tg.Id, tw.Id }, Szer = oa.Szer + ob.Szer, Wys = Math.Max(oa.Wys, ob.Wys) };
+        nowy.Strefy = nowy.Styl.StrefyDomyslne(nowy.Szer, nowy.Wys);
         ObrGraf.Wklej(nowy, ObrGraf.Kopiuj(oa, oa.Wezly.Select(n => n.Id), Array.Empty<string>()), 0, 0);
         ObrGraf.Wklej(nowy, ObrGraf.Kopiuj(ob, ob.Wezly.Select(n => n.Id), Array.Empty<string>()), oa.Szer, 0);
         // semafory odstępowe szlaku (w starym edytorze – symbole) zastąpią odstępy SBL
@@ -136,7 +136,7 @@ public static partial class Test
         Ok(na1.Count == 2 && kon.Distinct().Count() == 2, $"F8: strzałki blokady obu stacji przypięte do 1GW ({na1.Count}), dwa różne końce szlaku ({string.Join(", ", kon)})");
         // Sprawdź (uwaga właściciela 2026-10-26): semafory końców 1GW bez przypięcia – strzałki na ślepo, obie w ten sam koniec
         Ok(!w.Sprawdz().Any(x => x.Tekst.StartsWith("strzałka blokady szlaku")), "Sprawdź: strzałki 1GW bez błędów (semafory końców przypięte)");
-        var bez = JsonSerializer.Deserialize<ObrObraz>(JsonSerializer.Serialize(w.Obraz, UtDocument.Json), UtDocument.Json);
+        var bez = w.Obraz.Kopia();
         var semKonca = l1gw.Konce.Select(k => k.Semafor).ToHashSet();
         bez.Przypiecia.RemoveAll(p => p.Ut != null && semKonca.Contains(p.Ut));
         // strzałki ze starego edytora mają koniec szlaku zapisany (Pola) – jak narysowane w nowym: bez

@@ -63,7 +63,7 @@ public partial class MainWindow : Window
         root.Children.Add(Dock(BuildToolbar(), System.Windows.Controls.Dock.Top));
         root.Children.Add(Dock(new Border { Child = Tabs, Background = ToolbarBg, BorderBrush = Border, BorderThickness = new Thickness(0, 0, 0, 1) }, System.Windows.Controls.Dock.Top));
         root.Children.Add(Dock(BuildStatus(), System.Windows.Controls.Dock.Bottom));
-        root.Children.Add(Dock(BuildPalette(), System.Windows.Controls.Dock.Left));
+        root.Children.Add(Dock(paleta, System.Windows.Controls.Dock.Left)); BuildPalette();
         root.Children.Add(Dock(BuildSide(), System.Windows.Controls.Dock.Right));
         root.Children.Add(BuildCanvas());
         Content = root;
@@ -146,23 +146,29 @@ public partial class MainWindow : Window
     /// Paleta (plan § 5 „oba naraz”, § 8): narzędzia, symbole z klawiszami 1…9 (kolejność wg Ie-104 – decyzja 2026-10-22), klocki.
     /// Działają narzędzia, symbole i opisy; klocki są zapowiedzią z numerem etapu.
     /// </summary>
-    UIElement BuildPalette()
+    readonly Border paleta = new();
+    /// <summary>Styl otwartego zobrazowania; bez pliku – styl nowego zobrazowania.</summary>
+    ObrStyl Styl => Doc?.P.Styl ?? ObrStyl.Nowego;
+    /// <summary>Styl, dla którego zbudowano paletę – inny przy otwarciu pliku oznacza budowę od nowa.</summary>
+    ObrStyl paletaStyl;
+    internal void BuildPalette()
     {
+        var styl = paletaStyl = Styl;
+        ToolBtns.Clear(); SymBtns.Clear(); KlocekBtns.Clear();
+        (MojeKlocki.Parent as Panel)?.Children.Remove(MojeKlocki);
         var sp = new StackPanel { Margin = new Thickness(6) };
+        if (ObrStyl.Wszystkie.Count > 1) sp.Children.Add(new TextBlock { Text = "Styl: " + styl.Nazwa, FontWeight = FontWeights.Bold, Margin = new Thickness(2, 0, 0, 8) });
         sp.Children.Add(new TextBlock { Text = "Narzędzia", FontWeight = FontWeights.SemiBold, Margin = new Thickness(2, 0, 0, 4) });
         sp.Children.Add(ToolBtn(ObrTool.Wskaz, "Wskaż", "V", "Wskaż (V / Esc): klik – zaznaczenie, Shift + klik – dodaj / zdejmij, prostokąt na pustym miejscu; przeciąganie zaznaczenia albo węzła; tor poziomy – cały rząd w pionie z łącznikami; strzałki – o 8 j. (Shift – o 40 j.); Del – usuń; PPM – menu; środkowy przycisk – przesuwanie widoku"));
-        sp.Children.Add(ToolBtn(ObrTool.Tor, "Pióro toru", "T", "Pióro toru (T): klik – klik, kierunek co 45° najbliższy myszy, przyklejanie do siatki, prowadnic i torów; tor zaczęty albo skończony na innym torze – rozjazd powstaje sam; koniec – klik na torze, Enter, PPM, dwuklik; Backspace – cofnij punkt; Esc – przerwij"));
+        sp.Children.Add(ToolBtn(ObrTool.Tor, "Pióro toru", "T", $"Pióro toru (T): klik – klik, kierunek {styl.KierunkiOpis} najbliższy myszy, przyklejanie do siatki, prowadnic i torów; tor zaczęty albo skończony na innym torze – rozjazd powstaje sam; koniec – klik na torze, Enter, PPM, dwuklik; Backspace – cofnij punkt; Esc – przerwij"));
         sp.Children.Add(ToolBtn(ObrTool.Prowadnica, "Prowadnica rzędu", "R", "Prowadnica rzędu (R): klik – nowa prowadnica w tej rzędnej; przeciągnięcie – przesunięcie (poza obraz – usunięcie); PPM – usunięcie"));
         sp.Children.Add(ToolBtn(ObrTool.Ciecie, "Linia cięcia", "K", "Linia cięcia (K) – podział obrazu na zakładki pulpitu jak w EbiScreen: klik – pionowa linia cięcia; przeciągnięcie – przesunięcie (poza obraz – usunięcie); PPM – usunięcie; potem „Podziel wg linii cięcia” w zakładce Obraz"));
-        BuildSymbolePalette(sp);
+        BuildSymbolePalette(sp, styl);
         sp.Children.Add(new TextBlock { Text = "Klocki", FontWeight = FontWeights.SemiBold, Margin = new Thickness(2, 10, 0, 4) });
-        BuildKlockiSzlaku(sp);
-        BuildKlockiTorow(sp);
-        return new Border
-        {
-            Width = 170, Background = PaletteBg, BorderBrush = Border, BorderThickness = new Thickness(0, 0, 1, 0),
-            Child = new ScrollViewer { Content = sp, VerticalScrollBarVisibility = ScrollBarVisibility.Auto },
-        };
+        BuildKlockiSzlaku(sp, styl);
+        BuildKlockiTorow(sp, styl);
+        paleta.Width = 170; paleta.Background = PaletteBg; paleta.BorderBrush = Border; paleta.BorderThickness = new Thickness(0, 0, 1, 0);
+        paleta.Child = new ScrollViewer { Content = sp, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
     }
 
     static Grid PaletteRow(string text, string key)
@@ -298,7 +304,7 @@ public partial class MainWindow : Window
             ObrTool.Ciecie => "Linia cięcia: klik – nowa linia; przeciągnij – przesuń (poza obraz – usuń); PPM – usuń; potem „Podziel wg linii cięcia” (zakładka Obraz); Esc – Wskaż",
             ObrTool.Prowadnica => "Prowadnica: klik – nowa prowadnica; przeciągnij – przesuń (poza obraz – usuń); PPM – usuń; Esc – Wskaż",
             ObrTool.Symbol => $"{ObrSymbole.NazwaTypu(View.SymbolTyp)}: klik na torze",
-            ObrTool.Tor => "Pióro: klik – pierwszy punkt (na torze – rozjazd), dalej punkty co 45°; koniec – klik na torze, Enter, PPM, dwuklik",
+            ObrTool.Tor => $"Pióro: klik – pierwszy punkt (na torze – rozjazd), dalej punkty {Styl.KierunkiOpis}; koniec – klik na torze, Enter, PPM, dwuklik",
             _ => "Wskaż: klik, Shift + klik, prostokąt; przeciągnij zaznaczenie; PPM – menu; środkowy przycisk – przesuwanie widoku",
         });
     }
@@ -318,6 +324,7 @@ public partial class MainWindow : Window
         Doc = d; Doc.Changed += Refresh;
         Current = d.P.Obrazy.FirstOrDefault()?.Id;
         WczytajGre();
+        if (paletaStyl != Styl) BuildPalette();
         View.Tool = ObrTool.Wskaz;
         Refresh();
         Dispatcher.BeginInvoke(() => View.Fit(), System.Windows.Threading.DispatcherPriority.Loaded);
@@ -342,7 +349,7 @@ public partial class MainWindow : Window
         {
             bool has = Doc != null;
             if (has && Obraz == null) Current = Doc.P.Obrazy.FirstOrDefault()?.Id;
-            Title = !has ? "Edytor zobrazowania 2" : $"{(Dirty ? "* " : "")}{Path.GetFileName(Doc.DefaultPath)} – {Doc.Ut.Name} – Edytor zobrazowania 2";
+            Title = !has ? "Edytor zobrazowania 2" : $"{(Dirty ? "* " : "")}{Path.GetFileName(Doc.DefaultPath)} – {Doc.Ut.Name}{(ObrStyl.Wszystkie.Count > 1 ? " – " + Styl.Nazwa : "")} – Edytor zobrazowania 2";
             SaveBtn.IsEnabled = SaveAsBtn.IsEnabled = ReloadUtBtn.IsEnabled = SprawdzBtn.IsEnabled = PrzypnijBtn.IsEnabled = PodgladBtn.IsEnabled = SymBtn.IsEnabled = PrzebiegiBtn.IsEnabled = has;
             UndoBtn.IsEnabled = has && Doc.UndoName != null; UndoBtn.ToolTip = has && Doc.UndoName != null ? $"Cofnij: {Doc.UndoName} (Ctrl+Z)" : "Nic do cofnięcia";
             RedoBtn.IsEnabled = has && Doc.RedoName != null; RedoBtn.ToolTip = has && Doc.RedoName != null ? $"Ponów: {Doc.RedoName} (Ctrl+Y)" : "Nic do ponowienia";
@@ -612,12 +619,13 @@ public partial class MainWindow : Window
         int n = Doc.P.Obrazy.Count + 1;
         var o = new ObrObraz
         {
+            Styl = Styl,
             Rodzaj = rodzaj,
             Nazwa = rodzaj == ZobObraz.Pogladowy ? "Obraz poglądowy" : $"Obraz {n}",
             // poglądowy – cały obszar (wszystkie posterunki); szczegółowy – posterunki wybiera człowiek
             Posterunki = rodzaj == ZobObraz.Pogladowy ? Doc.Ut.Posts.Select(x => x.Id).ToList() : new(),
         };
-        o.Strefy = ObrObraz.StrefyDomyslne(o.Szer);
+        o.Strefy = Styl.StrefyDomyslne(o.Szer, o.Wys); o.Rzedy = Styl.RzedyDomyslne(o.Wys);
         Doc.Change(rodzaj == ZobObraz.Pogladowy ? "Nowy obraz poglądowy" : "Nowy obraz szczegółowy", p => p.Obrazy.Add(o));
         ShowImage(o.Id);
         Message($"Nowy obraz „{o.Nazwa}” – " + (rodzaj == ZobObraz.Pogladowy ? "cały obszar" : "wybierz posterunki w zakładce Obraz"));
@@ -684,20 +692,40 @@ public partial class MainWindow : Window
     }
 
     /// <summary>Nowe zobrazowanie do projektu UT (gdy obok UT jest już zobrazowanie – pytanie, czy je otworzyć).</summary>
-    public bool NewFromUt(string utPath)
+    /// <param name="styl">styl nowego pliku; null – pytanie (w teście – EbiScreen)</param>
+    public bool NewFromUt(string utPath, ObrStyl styl = null)
     {
         var existing = ZobDocument.ZobPathFor(utPath);
         if (File.Exists(existing) && !NoPrompt &&
             MessageBox.Show(this, $"Obok projektu UT jest już zobrazowanie {Path.GetFileName(existing)}. Otworzyć je?", "Nowe zobrazowanie", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
             return OpenPath(existing);
+        styl ??= NoPrompt ? ObrStyl.Nowego : WybierzStyl();
+        if (styl == null) return false;
         try
         {
-            SetDoc(ObrDocument.New(utPath));
+            SetDoc(ObrDocument.New(utPath, styl));
+            existing = ObrDocument.NazwaDla(utPath, styl.Wyglad);
             Message($"Nowe zobrazowanie do {Path.GetFileName(utPath)}: obraz „{Obraz.Nazwa}”" + (Doc.Ut.Posts.Count == 0 ? " (w UT nie ma posterunków – obraz obejmuje cały obszar)" : ""));
             ProponujAutozapis(existing);
             return true;
         }
         catch (Exception ex) { Message("Nie można wczytać UT: " + ex.Message); if (!NoPrompt) MessageBox.Show(this, ex.Message, "Projekt UT"); return false; }
+    }
+
+    /// <summary>Okno „Styl zobrazowania” dla nowego pliku; null – Anuluj. Styl jest na stałe, więc pytanie pada przed utworzeniem pliku.</summary>
+    ObrStyl WybierzStyl()
+    {
+        var d = new Window { Title = "Nowe zobrazowanie – styl", WindowStartupLocation = WindowStartupLocation.CenterScreen, SizeToContent = SizeToContent.WidthAndHeight, ResizeMode = ResizeMode.NoResize, ShowInTaskbar = false };
+        if (IsLoaded) { d.Owner = this; d.WindowStartupLocation = WindowStartupLocation.CenterOwner; }
+        var sp = new StackPanel { Margin = new Thickness(14), Width = 360 };
+        sp.Children.Add(new TextBlock { Text = "W jakim stylu rysować obraz? Stylu pliku nie da się potem zmienić.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) });
+        var rb = ObrStyl.Wszystkie.Select((s, i) => (s, b: new RadioButton { Content = s.Nazwa + (StylRysunku.Dla(s.Wyglad).Pulpit.Urzadzenia ? "" : " (w budowie: na razie tory, rozjazdy i opisy)"), IsChecked = i == 0, Margin = new Thickness(0, 3, 0, 3) })).ToList();
+        foreach (var (_, b) in rb) sp.Children.Add(b);
+        var ok = new Button { Content = "Utwórz", IsDefault = true, Padding = new Thickness(14, 3, 14, 3) }; ok.Click += (s, e) => d.DialogResult = true;
+        var an = new Button { Content = "Anuluj", IsCancel = true, Padding = new Thickness(14, 3, 14, 3), Margin = new Thickness(8, 0, 0, 0) };
+        sp.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0), Children = { ok, an } });
+        d.Content = sp;
+        return d.ShowDialog() == true ? rb.First(x => x.b.IsChecked == true).s : null;
     }
 
     void OpenDoc()

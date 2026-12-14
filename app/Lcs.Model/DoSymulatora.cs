@@ -741,6 +741,7 @@ public static class DoSymulatora
         };
         if (noPass.Count > 0) root["noPass"] = noPass;
         if (bsSekcja != null) root["blokadaStacyjna"] = bsSekcja;
+        if (display != null && zob.Wyglad != null) display["wyglad"] = zob.Wyglad;   // pulpit wybiera po tym styl rysowania
         if (display != null) root["display"] = display;
         if (przebiegi != null) root["przebiegi"] = PrzebiegiJson(przebiegi);
         return new Wynik(root, uw) { Sygnaly = sigKey, Krawedzie = kraw };

@@ -45,6 +45,7 @@ public partial class MainWindow
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or System.Text.Json.JsonException)
         { Message("Dołącz zobrazowanie: " + ex.Message); return ex.Message; }
         if (src.P.Obrazy.Count == 0) { Message($"Dołącz zobrazowanie: {Path.GetFileName(path)} nie ma obrazów"); return "brak obrazów"; }
+        if (ObrStyl.Odmowa($"{Path.GetFileName(path)}", src.P.Styl, Styl) is string odm) { Message("Dołącz zobrazowanie: " + odm); return odm; }
         // mapa gry leży obok pliku zobrazowania – nowe musi być najpierw zapisane
         if (mapa != null && Doc.Path == null && !SaveDoc(false)) { Message("Dołącz zobrazowanie: najpierw zapisz zobrazowanie – mapa gry leży obok pliku"); return "zobrazowanie niezapisane"; }
         CommitName();

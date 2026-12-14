@@ -133,8 +133,8 @@ Bez zmian: zależności, UT, tablica przebiegów, łącze z SimRail.
 | Etap | Zakres | Gotowe, gdy |
 |---|---|---|
 | **M0** | Wzór MOR-1 **jest**. Zostaje: zrzuty SPE w kilku stanach (przebieg, menu, potwierdzenie SZ, rozprucie) dla sprawdzenia odczytanych barw, wzory z PDF do `zrzuty/wzory/` | każdy stan do narysowania ma obraz |
-| **M1** | Wydzielenie `StylPulpitu` bez zmiany wyglądu | zrzuty kilku stacji przed i po są **identyczne co do piksela**; selftest i test edytora bez zmian |
-| **M2** | **MOR-1**: symbole i wybór w edytorze, potem pasek, komunikaty, alarmy i wskaźniki, na końcu polecenia | zrzut zgodny ze wzorem MOR-1, zatwierdza właściciel |
+| **M1** (zrobiony 2026-12-14 w zakresie symboli, barw i czcionek – `PulpitStyl`; opis: `PLAN_EDYTOR_MOR.md` § 7) | Wydzielenie `StylPulpitu` bez zmiany wyglądu | zrzuty kilku stacji przed i po są **identyczne co do piksela**; selftest i test edytora bez zmian |
+| **M2** (w toku: tory i rozjazdy zrobione 2026-12-14, `PLAN_EDYTOR_MOR.md` § 7 EM2) | **MOR-1**: symbole i wybór w edytorze, potem pasek, komunikaty, alarmy i wskaźniki, na końcu polecenia | zrzut zgodny ze wzorem MOR-1, zatwierdza właściciel |
 | **M3** | Próba MOR-1: Będzin narysowany przez właściciela, nakładka na Domino w SimRail | właściciel prowadzi ruch na pulpicie MOR-1 |
 | **M4** | **MOR-2zs**: własne symbole i obudowa, kilka stacji, numery pociągów, podgląd planowanej drogi | zgodny ze wzorem MOR-2zs; dwie stacje z jednego stanowiska |
 | **M5** | **MOR-3**: własne symbole i obudowa, na komputerze zależności SUK | zgodny ze wzorem MOR-3, zatwierdza właściciel |

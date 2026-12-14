@@ -13,7 +13,7 @@ public static class ObrKompilacja
     public static Wynik Kompiluj(UtProject ut, ObrProject p)
     {
         var uw = new List<string>();
-        var z = new ZobProject { Ut = p.Ut, UtZapis = p.UtZapis, Siatka = p.Siatka };
+        var z = new ZobProject { Ut = p.Ut, UtZapis = p.UtZapis, Siatka = p.Siatka, Wyglad = p.Wyglad };
         var len = ut.Tracks.ToDictionary(t => t.Id, t => Trasa.Compute(t).Length);
         foreach (var o in p.Obrazy)
         {

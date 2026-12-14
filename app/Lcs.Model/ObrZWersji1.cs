@@ -15,8 +15,8 @@ public static class ObrZWersji1
         var p = new ObrProject { Ut = v1.Ut, UtZapis = v1.UtZapis, Siatka = v1.Siatka };
         foreach (var zo in v1.Obrazy)
         {
-            var o = new ObrObraz { Id = zo.Id, Nazwa = zo.Nazwa, Rodzaj = zo.Rodzaj, Posterunki = zo.Posterunki.ToList(), Szer = zo.Szer, Wys = zo.Wys, OpisyOdcinkow = zo.OpisyOdcinkow };
-            o.Strefy = ObrObraz.StrefyDomyslne(o.Szer);
+            var o = new ObrObraz { Styl = p.Styl, Id = zo.Id, Nazwa = zo.Nazwa, Rodzaj = zo.Rodzaj, Posterunki = zo.Posterunki.ToList(), Szer = zo.Szer, Wys = zo.Wys, OpisyOdcinkow = zo.OpisyOdcinkow };
+            o.Strefy = p.Styl.StrefyDomyslne(o.Szer, o.Wys);
             p.Obrazy.Add(o);
             Obraz(ut, zo, o, uw);
         }

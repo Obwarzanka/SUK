@@ -39,6 +39,8 @@ BEZ = "-"              # przypięcie „bez obiektu gry” (świadomie)
 SKALA_X = 1.5          # obraz EBI jest ciasny w poziomie (komórka 16 j.), symbole SUK mają stały rozmiar
 ODSTEP = 200           # odstęp między obrazami na pulpicie [j.]
 zob = json.load(open(zob_plik, encoding="utf-8"))
+# plik z nazwą stylu (wersja 3, PLAN_EDYTOR_MOR.md § 2a) – to narzędzie zna tylko obrazy w wersji 2, stylu by nie przeniosło
+if zob.get("wyglad") or zob.get("version", 2) > 2: raise SystemExit(f"Zobrazowanie w stylu „{zob.get('wyglad')}” – to narzędzie obsługuje tylko pliki w wersji 2")
 mp = zob_plik[:-len(".zob.json")] + ".simrail.json" if zob_plik.endswith(".zob.json") else zob_plik + ".simrail.json"
 mapa = json.load(open(mp, encoding="utf-8")) if os.path.exists(mp) else {"obrazy": {}, "kod": "PO", "posterunek": "Posterunek"}
 POST = mapa.get("kod") or "PO"; NAZWA = mapa.get("posterunek") or "Posterunek"

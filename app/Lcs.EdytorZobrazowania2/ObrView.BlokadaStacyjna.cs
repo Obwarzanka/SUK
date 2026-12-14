@@ -23,7 +23,7 @@ public partial class ObrView
     /// <summary>Zaznaczona ramka (Id) – obwódka turkusowa.</summary>
     public string WybranaRamkaBs;
     (string Id, Point Od, int[] P0, int Dx, int Dy)? ramkaDrag;
-    static readonly Typeface BsFont = new(new FontFamily("Arial"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
+    Typeface BsFont => Pulpit.BlokadaFont;
     const double BsSize = 11, BsPad = 5, BsOdstep = 6, BsGrot = 8;
 
     /// <summary>Wymiary ramki [j.]: szerokość części prostokątnej i wysokość.</summary>
@@ -35,7 +35,7 @@ public partial class ObrView
         return (w + 2 * BsPad, Math.Max(r.H, Math.Max(1, r.Wiersze.Count) * BsSize * 1.35 + 4));
     }
 
-    static FormattedText Tekst(string s, Brush b = null) => new(s ?? "", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, BsFont, BsSize, b ?? PulpitSymbole.Grey, 1.0);
+    FormattedText Tekst(string s, Brush b = null) => new(s ?? "", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, BsFont, BsSize, b ?? Pulpit.Grey, 1.0);
 
     Rect ProstRamki(ObrRamkaBs r, int[] p = null)
     {
@@ -101,7 +101,7 @@ public partial class ObrView
                 else c.PolyLineTo(new[] { S(x + w, y), S(x + w, y + h), S(x, y + h), S(x - BsGrot, y + h / 2) }, true, false);
             }
             g.Freeze();
-            dc.DrawGeometry(null, new Pen(PulpitSymbole.Grey, Math.Max(1, 1.4 * Zoom)), g);
+            dc.DrawGeometry(null, new Pen(Pulpit.Grey, Math.Max(1, 1.4 * Zoom)), g);
             double ty = p[1] + (h - r.Wiersze.Count * BsSize * 1.35) / 2;
             foreach (var row in r.Wiersze)
             {

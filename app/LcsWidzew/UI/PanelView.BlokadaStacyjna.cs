@@ -17,7 +17,7 @@ public partial class PanelView
     public event Action<string, MouseButtonEventArgs> BlokStacyjnyClicked;
     /// <summary>Prostokąty nazw bloków z ostatniego rysowania (współrzędne obrazu) – do trafiania myszą.</summary>
     readonly List<(Rect R, string Id)> bsTrafienia = new();
-    static readonly Typeface BsFont = new(new FontFamily("Arial"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
+    Typeface BsFont => Rys.BlokadaFont;
 
     bool RamkaNaObrazie(RamkaBsDef f) => OnPage(f.X) && (string.IsNullOrEmpty(f.Post) || Page == null || Page.Posts.Count == 0 || Page.Posts.Contains(f.Post));
 

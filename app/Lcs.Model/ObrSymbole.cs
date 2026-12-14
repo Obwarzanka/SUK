@@ -3,7 +3,7 @@ namespace Lcs.Model;
 /// <summary>
 /// Symbole i opisy obrazu w wersji 2 (PLAN_EDYTOR_ZOBRAZOWANIA_V2.md § 2, § 5, etap E3): rodzaje elementów, położenie na torze, kierunek,
 /// domyślne miejsca opisów wg pulpitu (Ie-104 § 8: opis sygnalizatora z prawej strony patrząc w kierunku wskazanym). Bez WPF.
-/// Kształty rysuje wspólny kod pulpitu (<c>LcsWidzew/UI/PulpitSymbole.cs</c>).
+/// Kształty rysuje wspólny kod pulpitu (<c>LcsWidzew/UI/PulpitStyl*.cs</c>).
 /// </summary>
 public static class ObrSymbole
 {
@@ -89,17 +89,15 @@ public static class ObrSymbole
     // role opisów
     public const string Nazwa = "nazwa", Numer = "numer";
 
-    /// <summary>Paleta (decyzja właściciela 2026-10-22, plan § 11 pkt 9): klawisze 1…9 wg Ie-104, potem opisy.</summary>
-    public static readonly (string Typ, string Nazwa, string Klawisz)[] Paleta =
+    /// <summary>Nazwy rodzajów elementów dla człowieka (wspólne dla stylów; kolejność i klawisze palety – <see cref="ObrStyl.Paleta"/>).</summary>
+    public static string NazwaTypu(string t) => t switch
     {
-        (Semafor, "semafor", "1"), (Tarcza, "tarcza manewrowa", "2"), (Powtarzacz, "powtarzacz", "3"), (Pk, "PK", "4"), (Przerwa, "przerwa izolacyjna", "5"),
-        (Wykolejnica, "wykolejnica", "6"), (Koziol, "kozioł", "7"), (Przejazd, "przejazd", "8"), (Peron, "peron", "9"),
-        (PowtorzenieStanu, "powtórzenie stanu", "W"),
-        (NumerToru, "numer toru", "N"), (OpisOdcinka, "opis odcinka", "O"), (Napis, "napis", "X"), (IkonaNastawni, "ikona nastawni", "Y"),
-        (Chlebek, "chlebek", "H"), (Linia, "linia", "L"),
+        Semafor => "semafor", Tarcza => "tarcza manewrowa", Powtarzacz => "powtarzacz", Pk => "PK", Przerwa => "przerwa izolacyjna", Wykolejnica => "wykolejnica",
+        Koziol => "kozioł", Przejazd => "przejazd", Peron => "peron", PowtorzenieStanu => "powtórzenie stanu", NumerToru => "numer toru", OpisOdcinka => "opis odcinka",
+        Napis => "napis", IkonaNastawni => "ikona nastawni", Chlebek => "chlebek", Linia => "linia", Zwrotnica => "zwrotnica", StrzalkaBlokady => "strzałka blokady",
+        OdstepySbl => "odstępy SBL", PolePip => "okno numeru pociągu", KoniecSzlaku => "koniec szlaku",
+        ObrGraf.Skrzyzowanie => "skrzyżowanie", ObrGraf.RozjazdKrzyzowy => "rozjazd krzyżowy", _ => t,
     };
-    public static string NazwaTypu(string t) => t == Zwrotnica ? "zwrotnica" : t == StrzalkaBlokady ? "strzałka blokady" : t == OdstepySbl ? "odstępy SBL" : t == PolePip ? "okno numeru pociągu" : t == KoniecSzlaku ? "koniec szlaku" : t == IkonaNastawni ? "ikona nastawni" : t == ObrGraf.Skrzyzowanie ? "skrzyżowanie" : t == ObrGraf.RozjazdKrzyzowy ? "rozjazd krzyżowy"
-        : Paleta.FirstOrDefault(p => p.Typ == t).Nazwa ?? t;
 
     /// <summary>Rodzaj i odmiana symbolu sygnalizatora z UT (rodzaj, funkcja, komora B – tarcza manewrowa); null – nie sygnalizator.</summary>
     public static (string Typ, string Styl)? ZUt(UtDevice d) => d.Kind switch
@@ -199,41 +197,8 @@ public static class ObrSymbole
     /// <summary>Zwrotnica (element numeru) w węźle rozjazdu; null – rozjazd bez numeru.</summary>
     public static ObrElement ZwrotnicaW(ObrObraz o, string wezel) => o.Elementy.FirstOrDefault(x => x.Typ == Zwrotnica && x.Na == wezel);
 
-    /// <summary>
-    /// Domyślne przesunięcie opisu od elementu [j.] – jak na pulpicie (PanelView): sygnalizator – z prawej strony patrząc w kierunku ostrza
-    /// (w prawo – pod torem, w lewo – nad torem), zwrotnica – po stronie przeciwnej do odgałęzienia, przesunięta od iglicy; numer toru –
-    /// w osi toru; opis odcinka – pod torem; wykolejnica – pod torem; przejazd – obok linii przejazdu.
-    /// </summary>
-    public static int[] OpisDomyslny(ObrObraz o, ObrElement el)
-    {
-        var poz = Pozycja(o, el);
-        double ux = poz?.Ux ?? 1, uy = poz?.Uy ?? 0;
-        // prawa strona kierunku na ekranie (oś y w dół): (−uy, ux)
-        int[] Prawa(double r) => new[] { (int)Math.Round(-uy * r), (int)Math.Round(ux * r) };
-        switch (el.Typ)
-        {
-            case Semafor: case Tarcza: return Prawa(ux < 0 ? 16 : 17);
-            case Powtarzacz: return Prawa(15);
-            case Pk: return Prawa(13);
-            case Wykolejnica: return new[] { 0, 17 };
-            case Przejazd: return new[] { 8, -(Rozmiar(el)[0] + 4) };
-            case NumerToru: case Napis: return new[] { 0, 0 };
-            case PowtorzenieStanu: return new[] { 0, 18 };
-            case Chlebek: return new[] { 0, el.Kier < 0 ? -12 : 12 };     // opis po drugiej stronie toru niż półkole
-            case OpisOdcinka: return new[] { 0, 14 };
-            case Peron: return new[] { (el.Rozm?[0] ?? 160) / 2, (el.Rozm?[1] ?? 24) / 2 };
-            case OdstepySbl: return new[] { 0, -12 };
-            case Zwrotnica:
-                {
-                    var odg = ObrGraf.Odgalezienie(o, el.Na);
-                    bool odgDol = odg != null && ObrGraf.Kier(o, odg, el.Na).Y > 0;
-                    var ig = Iglica(o, el.Na);
-                    int ix = ig?.X ?? -1;
-                    return new[] { ix < 0 ? 8 : ix > 0 ? -8 : 0, odgDol ? -12 : 13 };
-                }
-        }
-        return new[] { 0, -14 };
-    }
+    /// <summary>Domyślne przesunięcie opisu od elementu [j.] – ze stylu obrazu (<see cref="ObrStyl.OpisDomyslny"/>).</summary>
+    public static int[] OpisDomyslny(ObrObraz o, ObrElement el) => o.Styl.OpisDomyslny(o, el);
 
     /// <summary>Zasięg przejazdu w górę i w dół [j.] (domyślnie 28 / 28 jak w starym edytorze).</summary>
     public static int[] Rozmiar(ObrElement el) => el.Typ switch
@@ -271,7 +236,7 @@ public static class ObrSymbole
         var best = o.Odcinki.Select(e => { var (a, b) = ObrGraf.Konce(o, e); return (e, a, b, r: ObrGraf.Rzut(a, b, x, y)); })
             .Where(z => z.r.Dist <= tol).OrderBy(z => z.r.Dist).FirstOrDefault();
         if (best.e == null) return null;
-        var p = ObrGraf.NaOdcinku(best.a, best.b, x, y, g);
+        var p = o.Styl.NaOdcinku(best.a, best.b, x, y, g);
         double len = Math.Sqrt(Math.Pow(best.b[0] - best.a[0], 2) + Math.Pow(best.b[1] - best.a[1], 2));
         double t = len < 1e-9 ? 0 : Math.Sqrt(Math.Pow(p[0] - best.a[0], 2) + Math.Pow(p[1] - best.a[1], 2)) / len;
         return (best.e, t, p);
@@ -344,6 +309,7 @@ public static class ObrSymbole
     /// <summary>Nowy element z opisem w miejscu domyślnym (tekst pusty – wpisuje człowiek).</summary>
     public static ObrElement Nowy(ObrObraz o, string typ, string na, double t, int kier, int[] p = null)
     {
+        if (!o.Styl.Zna(typ)) throw new InvalidOperationException($"Symbol „{NazwaTypu(typ)}” nie występuje w stylu {o.Styl.Nazwa}");
         var el = new ObrElement { Typ = typ, Na = na, T = t, Kier = kier, P = p };
         if (typ == Semafor) el.Styl = SemManewrowy;
         if (typ == Powtarzacz) el.Styl = PowtSemafora;
@@ -374,6 +340,7 @@ public static class ObrSymbole
         var r = new List<(string, string)>();
         foreach (var el in o.Elementy)
         {
+            if (!o.Styl.Zna(el.Typ)) r.Add((el.Id, $"symbol „{NazwaTypu(el.Typ)}” nie występuje w stylu {o.Styl.Nazwa}"));
             if (el.Typ == PowtorzenieStanu) { if (string.IsNullOrEmpty(el.Powtarza) && PowtorzenieZGry?.Invoke(o.Id, el.Id) != true) r.Add((el.Id, "powtórzenie stanu – nie wskazano urządzenia (Właściwości: z UT albo obiekt gry)")); }
             else if (Kierunkowy(el.Typ) && el.Opisy.All(d => string.IsNullOrWhiteSpace(d.Tekst))) r.Add((el.Id, $"{NazwaTypu(el.Typ)} bez nazwy"));
             if (el.Typ == Koziol && ObrGraf.Przy(o, el.Na).Count != 1) r.Add((el.Id, "kozioł nie na końcu toru"));

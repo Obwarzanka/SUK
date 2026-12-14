@@ -14,6 +14,8 @@ public class ZobProject
     public DateTime? UtZapis { get; set; }
     /// <summary>Krok przyciągania [j.].</summary>
     public int Siatka { get; set; } = 8;
+    /// <summary>Nazwa stylu z edytora wersji 2 (<see cref="ObrProject.Wyglad"/>) – do sekcji „display” symulatora; null – bez wpisu.</summary>
+    public string Wyglad { get; set; }
     public List<ZobObraz> Obrazy { get; set; } = new();
     /// <summary>Blokada stacyjna (nowy edytor, z <see cref="ObrProject.BlokiStacyjne"/>); null – brak.</summary>
     public List<ObrBlokStacyjny> BlokiStacyjne { get; set; }

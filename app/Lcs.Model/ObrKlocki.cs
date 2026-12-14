@@ -26,6 +26,8 @@ public static class ObrKlocki
         for (int i = 1; i < f.Wezly.Count; i++) f.Odcinki.Add(new ObrOdcinek { A = f.Wezly[i - 1].Id, B = f.Wezly[i].Id });
         return f;
     }
+    /// <summary>Klocek z samej łamanej – dla klocków stylu (<see cref="ObrStyl.Klocek"/>).</summary>
+    public static ObrGraf.Fragment Lamana(params int[][] pts) => F(Z(pts));
     static int[] P(int x, int y) => new[] { x, y };
     static ObrGraf.Fragment F(Fragment f) => new() { Wezly = f.Wezly, Odcinki = f.Odcinki, Elementy = f.Elementy };
     sealed class Fragment { public List<ObrWezel> Wezly = new(); public List<ObrOdcinek> Odcinki = new(); public List<ObrElement> Elementy = new(); }
@@ -124,6 +126,8 @@ public static class ObrKlocki
     public class Wlasny
     {
         public string Nazwa { get; set; } = "";
+        /// <summary>Styl zobrazowania, z którego jest klocek (<see cref="ObrStyl.Wyglad"/>); null – jak pliki wersji 2.</summary>
+        public string Wyglad { get; set; }
         public ObrGraf.Fragment Fragment { get; set; } = new();
     }
 
@@ -136,7 +140,7 @@ public static class ObrKlocki
         var z = f.Wezly.OrderBy(w => w.P[1]).ThenBy(w => w.P[0]).First().P.ToArray();
         foreach (var w in f.Wezly) { w.P = new[] { w.P[0] - z[0], w.P[1] - z[1] }; w.Poza = null; }
         foreach (var e in f.Elementy.Where(e => e.P != null)) e.P = new[] { e.P[0] - z[0], e.P[1] - z[1] };
-        return new Wlasny { Nazwa = nazwa, Fragment = f };
+        return new Wlasny { Nazwa = nazwa, Wyglad = o.Styl.Wyglad, Fragment = f };
     }
 
     public static List<Wlasny> Wczytaj(string path)

@@ -18,44 +18,16 @@ public static class ObrGraf
     public static (int[] A, int[] B) Konce(ObrObraz o, ObrOdcinek e) => (Wezel(o, e.A).P, Wezel(o, e.B).P);
     static bool Rowne(int[] a, int[] b) => a[0] == b[0] && a[1] == b[1];
 
-    /// <summary>Kierunek odcinka od węzła <paramref name="z"/>: (dx, dy) sprowadzone do −1 / 0 / +1 (dla kierunków co 45°).</summary>
+    /// <summary>Kierunek odcinka od węzła <paramref name="z"/>: krok kierunku ze stylu (<see cref="ObrStyl.Krok"/>; co 45° – −1 / 0 / +1).</summary>
     public static (int X, int Y) Kier(ObrObraz o, ObrOdcinek e, string z)
     {
         var a = Wezel(o, z).P; var b = Wezel(o, Drugi(e, z)).P;
-        return (Math.Sign(b[0] - a[0]), Math.Sign(b[1] - a[1]));
+        return o.Styl.Krok(b[0] - a[0], b[1] - a[1]);
     }
 
-    /// <summary>Odcinek co 45° (poziomy, pionowy albo ukośny 1:1).</summary>
-    public static bool Osiowy(int[] a, int[] b)
-    {
-        int dx = Math.Abs(b[0] - a[0]), dy = Math.Abs(b[1] - a[1]);
-        return dx == 0 || dy == 0 || dx == dy;
-    }
     public static bool Poziomy(ObrObraz o, ObrOdcinek e) { var (a, b) = Konce(o, e); return a[1] == b[1]; }
     public static bool Pionowy(ObrObraz o, ObrOdcinek e) { var (a, b) = Konce(o, e); return a[0] == b[0]; }
-    public static bool Ukosny(ObrObraz o, ObrOdcinek e) { var (a, b) = Konce(o, e); return a[0] != b[0] && Math.Abs(b[0] - a[0]) == Math.Abs(b[1] - a[1]); }
-
-    /// <summary>
-    /// Następny punkt pióra od <paramref name="prev"/> (plan § 5): kierunek co 45° najbliższy myszy, długość do siatki; koniec ukosu albo pionu
-    /// przykleja się do prowadnicy rzędu bliższej niż <paramref name="tol"/> j. (rzędy torów § 2).
-    /// </summary>
-    public static int[] Kierunek(int[] prev, double x, double y, int g, IList<int> rzedy = null, double tol = 0)
-    {
-        double dx = x - prev[0], dy = y - prev[1];
-        if (Math.Abs(dx) < 1e-9 && Math.Abs(dy) < 1e-9) return new[] { prev[0], prev[1] };
-        double ang = Math.Round(Math.Atan2(dy, dx) / (Math.PI / 4));
-        int ux = (int)Math.Round(Math.Cos(ang * Math.PI / 4)), uy = (int)Math.Round(Math.Sin(ang * Math.PI / 4));
-        double len = ux != 0 && uy != 0 ? (dx * ux + dy * uy) / 2 : dx * ux + dy * uy;      // ukos: długość wzdłuż osi x (= wzdłuż y)
-        int n = Math.Max(0, ZobTory.Grid(len, g));
-        if (uy != 0 && rzedy != null)
-        {
-            // prowadnica najbliższa końcowi – koniec dokładnie na niej (gdy po drodze w tę stronę)
-            int ey = prev[1] + uy * n;
-            var r = rzedy.Where(ry => Math.Abs(ry - ey) <= tol && Math.Sign(ry - prev[1]) == uy).OrderBy(ry => Math.Abs(ry - ey)).Cast<int?>().FirstOrDefault();
-            if (r is int ry2) n = Math.Abs(ry2 - prev[1]);
-        }
-        return new[] { prev[0] + ux * n, prev[1] + uy * n };
-    }
+    public static bool Ukosny(ObrObraz o, ObrOdcinek e) { var (a, b) = Konce(o, e); return a[0] != b[0] && a[1] != b[1] && o.Styl.Osiowy(a, b); }
 
     /// <summary>Rzut punktu na odcinek: odległość, część długości od A (0–1), punkt rzutu.</summary>
     public static (double Dist, double T, double X, double Y) Rzut(int[] a, int[] b, double x, double y)
@@ -64,24 +36,6 @@ public static class ObrGraf
         double t = l2 < 1e-9 ? 0 : Math.Clamp(((x - a[0]) * vx + (y - a[1]) * vy) / l2, 0, 1);
         double px = a[0] + t * vx, py = a[1] + t * vy;
         return (Math.Sqrt((x - px) * (x - px) + (y - py) * (y - py)), t, px, py);
-    }
-
-    /// <summary>Punkt siatki na odcinku najbliższy (x, y) – na ukosie w punktach, gdzie x i y są w siatce; null – brak takiego punktu wewnątrz.</summary>
-    public static int[] NaOdcinku(int[] a, int[] b, double x, double y, int g)
-    {
-        int dx = Math.Sign(b[0] - a[0]), dy = Math.Sign(b[1] - a[1]);
-        int len = Math.Max(Math.Abs(b[0] - a[0]), Math.Abs(b[1] - a[1]));
-        if (!Osiowy(a, b) || len == 0)
-        {
-            var r = Rzut(a, b, x, y); return new[] { (int)Math.Round(r.X), (int)Math.Round(r.Y) };
-        }
-        var rr = Rzut(a, b, x, y);
-        int k = ZobTory.Grid(rr.T * len, g);
-        // na torze poziomym / pionowym – rzędna siatki; na ukosie od węzła w siatce też wychodzi siatka
-        if (dy == 0) k = ZobTory.Grid(rr.X, g) - a[0] == 0 ? 0 : (ZobTory.Grid(rr.X, g) - a[0]) * dx;
-        else if (dx == 0) k = (ZobTory.Grid(rr.Y, g) - a[1]) * dy;
-        k = Math.Clamp(k, 0, len);
-        return new[] { a[0] + dx * k, a[1] + dy * k };
     }
 
     /// <summary>Punkt leży na odcinku (z końcami) – dokładnie, w liczbach całkowitych.</summary>
@@ -259,7 +213,7 @@ public static class ObrGraf
         if (o.Elementy.Any(x => x.Na == wezel)) return "w węźle stoi element (np. kozioł, odstępy SBL) – najpierw go zdejmij";
         var p1 = Wezel(o, Drugi(przy[0], wezel)).P; var p2 = Wezel(o, Drugi(przy[1], wezel)).P;
         var k1 = Kier(o, przy[0], wezel); var k2 = Kier(o, przy[1], wezel);
-        if (!NaLinii(p1, p2, w.P) || k1.X != -k2.X || k1.Y != -k2.Y) return "tor się tu załamuje – po połączeniu nie biegłby co 45°";
+        if (!NaLinii(p1, p2, w.P) || k1.X != -k2.X || k1.Y != -k2.Y) return $"tor się tu załamuje – po połączeniu nie biegłby {o.Styl.KierunkiOpis}";
         if (przy[0].Styl != przy[1].Styl) return "jeden kawałek jest z kontrolą niezajętości, drugi bez – ustaw ten sam styl";
         return null;
     }
@@ -325,7 +279,7 @@ public static class ObrGraf
         var wa = Wezel(o, a); var wb = Wezel(o, b);
         if (wa == null || wb == null || a == b) return "brak końców";
         if (Przy(o, a).Count != 1 || Przy(o, b).Count != 1) return "łączyć można tylko końce torów";
-        if (!Osiowy(wa.P, wb.P)) return "końce nie leżą co 45° względem siebie – połącz je piórem (T) z załamaniem";
+        if (!o.Styl.Osiowy(wa.P, wb.P)) return $"końce nie leżą {o.Styl.KierunkiOpis} względem siebie – połącz je piórem (T) z załamaniem";
         var e = new ObrOdcinek { A = a, B = b, Styl = Przy(o, a)[0].Styl };
         o.Odcinki.Add(e);
         // na prostej – jeden odcinek (koniec bez elementów)
@@ -527,8 +481,7 @@ public static class ObrGraf
     }
 
     /// <summary>Kopia obrazu (podgląd, próba ruchu).</summary>
-    public static ObrObraz Kopia(ObrObraz o) =>
-        System.Text.Json.JsonSerializer.Deserialize<ObrObraz>(System.Text.Json.JsonSerializer.Serialize(o, UtDocument.Json), UtDocument.Json);
+    public static ObrObraz Kopia(ObrObraz o) => o.Kopia();
 
     /// <summary>
     /// Przesunięcie zaznaczenia we Wskaż (przeciąganie, strzałki): z zachowaniem kątów co 45° (<see cref="PrzesunZKatami"/>); gdy się nie da,
@@ -546,7 +499,7 @@ public static class ObrGraf
         if (PlanZKatami(o, s, dx, dy) is var (r, cx, cy) && Kopia(o) is var kp && Sprawdzony(kp, r) <= uw0)
         {
             Zastosuj(o, r); Upros(o);
-            return (cx, cy) == (dx, dy) ? $"Przesunięto o Δx {dx}, Δy {dy} j." : $"Przesunięto o Δx {cx}, Δy {cy} j. (w drugiej osi zepsułoby kąty 45°)";
+            return (cx, cy) == (dx, dy) ? $"Przesunięto o Δx {dx}, Δy {dy} j." : $"Przesunięto o Δx {cx}, Δy {cy} j. (w drugiej osi zepsułoby kąty {o.Styl.Katy})";
         }
         var es = o.Odcinki.Where(e => selE.Contains(e.Id)).ToList();
         if (dy != 0 && es.Count > 0 && es.All(e => Poziomy(o, e)))
@@ -557,7 +510,7 @@ public static class ObrGraf
             var posO = o.Wezly.ToDictionary(w => w.Id, w => w.P); var posK = k.Wezly.ToDictionary(w => w.Id, w => w.P);
             if (Zle(k, posK, null) <= Zle(o, posO, null) && Uwagi(k).Count <= uw0) { PrzesunRzad(o, rz, dy); return $"Przesunięto cały rząd o Δy {dy} j. z łącznikami (sam tor rozerwałby rząd)"; }
         }
-        if (selW.Count > 0) { Przesun(o, s, dx, dy); return $"Przesunięto o Δx {dx}, Δy {dy} j. – odcinki rozciągnięte (nie co 45°)"; }
+        if (selW.Count > 0) { Przesun(o, s, dx, dy); return $"Przesunięto o Δx {dx}, Δy {dy} j. – odcinki rozciągnięte (nie {o.Styl.KierunkiOpis})"; }
         return null;
     }
 
@@ -609,7 +562,7 @@ public static class ObrGraf
         {
             if (!pos.TryGetValue(e.A, out var a0) || !pos.TryGetValue(e.B, out var b0)) continue;
             var a = r != null && r.TryGetValue(e.A, out var ra) ? ra : a0; var b = r != null && r.TryGetValue(e.B, out var rb) ? rb : b0;
-            if (!Osiowy(a, b) || (long)(b[0] - a[0]) * (b0[0] - a0[0]) + (long)(b[1] - a[1]) * (b0[1] - a0[1]) <= 0) n++;
+            if (!o.Styl.Osiowy(a, b) || (long)(b[0] - a[0]) * (b0[0] - a0[0]) + (long)(b[1] - a[1]) * (b0[1] - a0[1]) <= 0) n++;
         }
         return n;
     }
@@ -625,27 +578,27 @@ public static class ObrGraf
             if (a == b || !pos.ContainsKey(e.A) || !pos.ContainsKey(e.B)) continue;
             string u = a ? e.A : e.B, m = a ? e.B : e.A;
             var up = P(u); var mp = P(m);
-            if (Osiowy(up, mp)) continue;
+            if (o.Styl.Osiowy(up, mp)) continue;
             var dOld = new[] { pos[m][0] - pos[u][0], pos[m][1] - pos[u][1] };
             // węzeł obok (załamanie) ślizga się po swoim drugim odcinku
             if (!r.ContainsKey(m) && przy.TryGetValue(m, out var pm) && pm.Count == 2)
             {
                 var n = Drugi(pm[0] == e ? pm[1] : pm[0], m);
                 if (s.Contains(n)) { r[m] = new[] { pos[m][0] + dx, pos[m][1] + dy }; continue; }
-                if (Slizg(up, dOld, pos[m], pos[n]) is int[] q) { r[m] = q; continue; }
+                if (Slizg(o.Styl, up, dOld, pos[m], pos[n]) is int[] q) { r[m] = q; continue; }
             }
             // węzeł obok zostaje (rozjazd) – węzeł zaznaczenia ślizga się po swoim torze
             if (przy.TryGetValue(u, out var pu) && pu.Count == 2)
             {
                 var n = Drugi(pu[0] == e ? pu[1] : pu[0], u);
-                if (Slizg(mp, new[] { -dOld[0], -dOld[1] }, up, P(n)) is int[] q) r[u] = q;
+                if (Slizg(o.Styl, mp, new[] { -dOld[0], -dOld[1] }, up, P(n)) is int[] q) r[u] = q;
             }
         }
         return r;
     }
 
     /// <summary>Punkt na odcinku p–n (przed n), do którego z punktu a prowadzi kierunek d; null – brak (równoległe, poza odcinkiem, nie co 45° po zaokrągleniu).</summary>
-    static int[] Slizg(int[] a, int[] d, int[] p, int[] n)
+    static int[] Slizg(ObrStyl st, int[] a, int[] d, int[] p, int[] n)
     {
         double fx = n[0] - p[0], fy = n[1] - p[1];
         double cr = d[0] * fy - d[1] * fx;
@@ -654,7 +607,7 @@ public static class ObrGraf
         double t = (wx * fy - wy * fx) / cr, sp = (d[1] * wx - d[0] * wy) / cr;
         if (t <= 1e-9 || sp >= 1 - 1e-9) return null;
         var q = new[] { (int)Math.Round(p[0] + sp * fx), (int)Math.Round(p[1] + sp * fy) };
-        return Osiowy(a, q) && Osiowy(q, n) && !Rowne(q, n) && !Rowne(q, a) ? q : null;
+        return st.Osiowy(a, q) && st.Osiowy(q, n) && !Rowne(q, n) && !Rowne(q, a) ? q : null;
     }
 
     /// <summary>Rząd: odcinki poziome w tej samej rzędnej połączone z odcinkiem <paramref name="odcinek"/> (przez węzły).</summary>
@@ -708,7 +661,7 @@ public static class ObrGraf
     /// Przesunięcie x węzła na ukosie o kierunku <paramref name="k"/> (od węzła do węzła stałego), gdy węzeł idzie w pionie o <paramref name="dy"/>:
     /// zostaje na prostej przez węzeł stały.
     /// </summary>
-    static int SlizgX((int X, int Y) k, int dy) => k.X * k.Y * dy;
+    static int SlizgX((int X, int Y) k, int dy) => k.X * dy / k.Y;
 
     /// <summary>
     /// Rozsuń rzędy (Ctrl+G, plan § 8): rzędne <paramref name="ys"/> (co najmniej trzy) – skrajne zostają, środkowe w równych odstępach
@@ -739,6 +692,8 @@ public static class ObrGraf
     /// <summary>Fragment rysunku do schowka (kopiuj / wklej / powiel – bez przypięć, plan § 8).</summary>
     public class Fragment
     {
+        /// <summary>Styl zobrazowania, z którego skopiowano (schowek); null – fragment bez stylu (klocek wbudowany, szkic).</summary>
+        [System.Text.Json.Serialization.JsonIgnore] public ObrStyl Styl { get; set; }
         public List<ObrWezel> Wezly { get; set; } = new();
         public List<ObrOdcinek> Odcinki { get; set; } = new();
         public List<ObrElement> Elementy { get; set; } = new();
@@ -759,12 +714,14 @@ public static class ObrGraf
         var es = f.Odcinki.Select(e => e.Id).ToHashSet();
         f.Elementy = o.Elementy.Where(x => x.Na != null && (s.Contains(x.Na) || es.Contains(x.Na)))
             .Select(x => System.Text.Json.JsonSerializer.Deserialize<ObrElement>(System.Text.Json.JsonSerializer.Serialize(x, UtDocument.Json), UtDocument.Json)).ToList();
+        f.Styl = o.Styl;
         return f;
     }
 
     /// <summary>Wklejenie fragmentu przesuniętego o (dx, dy) – nowe id; węzły w miejscu istniejących łączą się z nimi. Zwraca id węzłów i odcinków.</summary>
     public static (HashSet<string> Wezly, HashSet<string> Odcinki) Wklej(ObrObraz o, Fragment f, int dx, int dy)
     {
+        if (f.Styl != null && ObrStyl.Odmowa("Skopiowany fragment", f.Styl, o.Styl) is string odm) throw new InvalidOperationException(odm);
         var map = new Dictionary<string, string>();
         foreach (var w in f.Wezly) { var n = NowyWezel(o, new[] { w.P[0] + dx, w.P[1] + dy }); map[w.Id] = n.Id; }
         foreach (var e in f.Odcinki) { var n = new ObrOdcinek { A = map[e.A], B = map[e.B], Styl = e.Styl }; o.Odcinki.Add(n); map[e.Id] = n.Id; }
@@ -816,7 +773,7 @@ public static class ObrGraf
     public static List<(string El, string Tekst)> Uwagi(ObrObraz o)
     {
         var r = new List<(string, string)>();
-        foreach (var e in o.Odcinki) { var (a, b) = Konce(o, e); if (!Osiowy(a, b)) r.Add((e.Id, "odcinek nie co 45°")); }
+        foreach (var e in o.Odcinki) { var (a, b) = Konce(o, e); if (!o.Styl.Osiowy(a, b)) r.Add((e.Id, $"odcinek nie {o.Styl.KierunkiOpis}")); }
         foreach (var w in o.Wezly)
             if (RodzajWezla(o, w.Id) == Rodzaj.Nieznany)
                 r.Add((w.Id, Przy(o, w.Id).Count == 3 ? "rozjazd bez toru na wprost" : $"węzeł z {Przy(o, w.Id).Count} torami – skrzyżowanie / rozjazd krzyżowy (PPM)"));

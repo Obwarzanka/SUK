@@ -48,7 +48,7 @@ public partial class MainWindow
         row.Children.Add(Btn("Przeskaluj", (s, e) => Wykonaj(), "Zmienia położenie torów, symboli, opisów i wymiary obrazu; wielkość symboli i napisów zostaje (Ctrl+Z cofa)"));
         row.Children.Add(wsz);
         ImgPanel.Children.Add(row);
-        ImgPanel.Children.Add(Note("Tylko geometria: odstępy torów, długości, wymiary obrazu. Symbole i napisy tej samej wielkości. Zaokrąglenie do siatki, ukosy zostają co 45°. Sama szerokość / wysokość: rozciągają się proste odcinki, ukosy zostają jak były."));
+        ImgPanel.Children.Add(Note("Tylko geometria: odstępy torów, długości, wymiary obrazu. Symbole i napisy tej samej wielkości. Zaokrąglenie do siatki, ukosy zostają " + Styl.KierunkiOpis + ". Sama szerokość / wysokość: rozciągają się proste odcinki, ukosy zostają jak były."));
     }
 
     public static readonly string[] OsieSkali = { "proporcjonalnie", "tylko szerokość", "tylko wysokość" };

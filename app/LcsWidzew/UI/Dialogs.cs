@@ -228,14 +228,14 @@ public class ScoreWindow : DarkWindow
 // ---------------------------------------------------------------------- pomoc
 public class HelpWindow : DarkWindow
 {
-    public HelpWindow() : base("Pomoc", 760, 680)
+    public HelpWindow(PulpitStyl rys) : base("Pomoc", 760, 680)
     {
         var sp = new StackPanel { Margin = new Thickness(14) };
         sp.Children.Add(T("Obsługa myszą", 14, Brushes.White, true));
         sp.Children.Add(T("LPM na semaforze – początek przebiegu (turkusowe kółka na możliwych końcach), LPM na końcu – para początek–koniec. Polecenia w panelu „Polecenia” w prawym górnym rogu obrazu: klik na obiekcie (semafor, zwrotnica, odcinek, szlak, wykolejnica, ikona nastawni) pokazuje jego przyciski (ciemne – niedostępne), klik na przycisku przygotowuje polecenie, „Wyślij” je przekazuje. SZI → po 5 s SZ / NSZ, ZDP → po 5 s ZDPP (zwolnienie natychmiastowe), ZD – zwłoka 90 s przy pociągu w strefie zbliżania, OPS – odwołanie. Kółko – powiększenie, przeciąganie LPM – przesuwanie obrazu. Esc albo klik w puste miejsce – rezygnacja."));
         sp.Children.Add(T("Polecenia specjalne są dwuetapowe: zainicjowanie, ponowne wpisanie adresu i potwierdzenie w ciągu 30 s (§13 ust. 7–9). Po wykonaniu otwiera się książka kontroli urządzeń.", 12));
         sp.Children.Add(T("Barwy zobrazowania (Ie-104)", 14, Brushes.White, true));
-        foreach (var (b, t) in new[] { (PanelView.Grey, "stan podstawowy"), (PanelView.Red, "odcinek zajęty; semafor „Stój”"), (PanelView.Green, "przebieg pociągowy / sygnał zezwalający"), (PanelView.Yellow, "przebieg manewrowy, droga ochronna"), (PanelView.Magenta, "zwalnianie czasowe, zastopowanie, zamknięcie"), (PanelView.White, "brak kontroli (miganie), sygnał zastępczy / manewrowy"), (PanelView.DarkRed, "oczekiwanie na pierwszy przejazd (po zerowaniu)") })
+        foreach (var (b, t) in new[] { (rys.Grey, "stan podstawowy"), (rys.Red, "odcinek zajęty; semafor „Stój”"), (rys.Green, "przebieg pociągowy / sygnał zezwalający"), (rys.Yellow, "przebieg manewrowy, droga ochronna"), (rys.Magenta, "zwalnianie czasowe, zastopowanie, zamknięcie"), (rys.White, "brak kontroli (miganie), sygnał zastępczy / manewrowy"), (rys.DarkRed, "oczekiwanie na pierwszy przejazd (po zerowaniu)") })
         {
             var p = new StackPanel { Orientation = Orientation.Horizontal };
             p.Children.Add(new Border { Width = 30, Height = 5, Background = b, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center });

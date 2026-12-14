@@ -16,8 +16,10 @@ public partial class MainWindow
 {
     /// <summary>Zakładka Właściwości: zaznaczony element albo podsumowanie rysunku i uwagi.</summary>
     public readonly StackPanel PropPanel = new() { Margin = new Thickness(10) };
-    /// <summary>Schowek edytora (fragment rysunku bez przypięć).</summary>
+    /// <summary>Schowek edytora (fragment rysunku bez przypięć) – zostaje po otwarciu innego pliku, więc pamięta styl (<see cref="ObrGraf.Fragment.Styl"/>).</summary>
     static ObrGraf.Fragment clip;
+    /// <summary>Test: fragment w schowku.</summary>
+    internal void SchowekTest(ObrGraf.Fragment f) => clip = f;
     /// <summary>Ostatnio otwarte menu PPM (test).</summary>
     public ContextMenu LastMenu { get; private set; }
 
@@ -68,7 +70,7 @@ public partial class MainWindow
         if (n.Count == 0) { if (View.SelEl.Count == 0) View.PanBy(-Math.Sign(dx) * 80, -Math.Sign(dy) * 80); return; }
         var sw = View.SelW.ToList(); var se = View.SelE.ToList();
         // próba na kopii – odmowa nie zostawia pustego kroku „Cofnij”
-        if (ObrGraf.PrzesunZaznaczenie(ObrGraf.Kopia(Obraz), sw, se, dx, dy) is not string msg) { Message("Tego nie da się przesunąć bez psucia kątów 45° – zaznacz więcej (prostokąt) albo przesuń węzeł"); return; }
+        if (ObrGraf.PrzesunZaznaczenie(ObrGraf.Kopia(Obraz), sw, se, dx, dy) is not string msg) { Message($"Tego nie da się przesunąć bez psucia kątów {Styl.Katy} – zaznacz więcej (prostokąt) albo przesuń węzeł"); return; }
         Ch($"Przesunięcie o {dx}, {dy}", o => ObrGraf.PrzesunZaznaczenie(o, sw, se, dx, dy));
         Message(msg);
     }
@@ -86,6 +88,7 @@ public partial class MainWindow
     public void Paste(bool atCursor = true)
     {
         if (Obraz == null || clip == null || clip.Wezly.Count == 0) return;
+        if (ObrStyl.Odmowa("Skopiowany fragment", clip.Styl, Styl) is string odm) { Message("Wklejenie: " + odm); return; }
         int minX = clip.Wezly.Min(w => w.P[0]), minY = clip.Wezly.Min(w => w.P[1]);
         int dx = 40, dy = 40;
         if (atCursor && View.CursorPt is var (cx, cy) && cx >= 0 && cy >= 0 && cx <= Obraz.Szer && cy <= Obraz.Wys) { dx = cx - minX; dy = cy - minY; }
@@ -170,7 +173,7 @@ public partial class MainWindow
             // PPM zaznacza to samo co LPM: cały tor (Alt – sam kawałek); wcześniej sam kawałek – „Usuń”, styl działały na kawałek, a klik na cały tor
             if (!View.SelE.Contains(odcinek)) View.Select(null, View.TorKliku(e, Keyboard.Modifiers));
             var (a, b) = ObrGraf.Konce(o, e);
-            var q = ObrGraf.NaOdcinku(a, b, p[0], p[1], Doc.P.Siatka);
+            var q = Styl.NaOdcinku(a, b, p[0], p[1], Doc.P.Siatka);
             m.Items.Add(Item("Podziel tor tutaj", () => PodzielTor(odcinek, q)));
             var sel = View.SelE.ToList();
             if (sel.Any(id => ObrGraf.Odcinek(o, id) is ObrOdcinek s && (ObrGraf.PodzialNaProstej(o, s.A) || ObrGraf.PodzialNaProstej(o, s.B))))
@@ -308,7 +311,7 @@ public partial class MainWindow
         {
             var (a, b) = ObrGraf.Konce(o, e);
             int dx = b[0] - a[0], dy = b[1] - a[1];
-            string kier = dy == 0 ? "poziomy" : dx == 0 ? "pionowy" : Math.Abs(dx) == Math.Abs(dy) ? "ukos 45°" : "nie co 45° (popraw)";
+            string kier = dy == 0 ? "poziomy" : dx == 0 ? "pionowy" : Math.Abs(dx) == Math.Abs(dy) ? "ukos 45°" : o.Styl.Osiowy(a, b) ? "skos 1 : 2" : $"nie {o.Styl.KierunkiOpis} (popraw)";
             PropPanel.Children.Add(Label("Odcinek toru"));
             PropPanel.Children.Add(Note($"od ({a[0]}, {a[1]}) do ({b[0]}, {b[1]}), długość {Math.Sqrt(dx * dx + dy * dy):0.#} j., {kier}"));
             var styl = new ComboBox { Margin = new Thickness(0, 2, 0, 8) };
@@ -349,7 +352,7 @@ public partial class MainWindow
         }
         var uw = ObrGraf.Uwagi(o).Concat(ObrSymbole.Uwagi(o)).ToList();
         PropPanel.Children.Add(new TextBlock { Text = $"Uwagi do rysunku ({uw.Count})", FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 10, 0, 4) });
-        if (uw.Count == 0) PropPanel.Children.Add(Note("Brak – tory co 45°, węzły o znanym kształcie."));
+        if (uw.Count == 0) PropPanel.Children.Add(Note($"Brak – tory {o.Styl.KierunkiOpis}, węzły o znanym kształcie."));
         foreach (var (el, tekst) in uw)
         {
             var id = el;

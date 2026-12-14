@@ -641,7 +641,7 @@ public static class ObrPrzypinanie
 
     /// <summary>
     /// Punkt podziału odcinka łańcucha najbliżej położenia <paramref name="poz"/>, ściśle między <paramref name="od"/> a <paramref name="doP"/>:
-    /// w całych jednostkach rysunku na odcinku poziomym, pionowym albo ukośnym 45°; null – nie da się (odcinek za krótki, inny skos).
+    /// w całych jednostkach rysunku na odcinku w kierunku stylu; null – nie da się (odcinek za krótki, inny skos).
     /// </summary>
     static (ObrOdcinek E, int[] P)? PunktPodzialu(ObrObraz o, Lancuch l, double od, double doP, double poz)
     {
@@ -651,14 +651,16 @@ public static class ObrPrzypinanie
             double p0 = l.Poz[i], p1 = l.Poz[i + 1];
             if (p1 <= od + 1e-6 || p0 >= doP - 1e-6) continue;
             var a = ObrGraf.Wezel(o, l.Wezly[i]).P; var b = ObrGraf.Wezel(o, l.Wezly[i + 1]).P;
-            int dx = b[0] - a[0], dy = b[1] - a[1], n = Math.Max(Math.Abs(dx), Math.Abs(dy));
-            if (n < 2 || dx % n != 0 || dy % n != 0) continue;
+            int dx = b[0] - a[0], dy = b[1] - a[1];
+            if (dx == 0 && dy == 0 || !o.Styl.Osiowy(a, b)) continue;
+            var (ux, uy) = o.Styl.Krok(dx, dy); int n = ux != 0 ? dx / ux : dy / uy;
+            if (n < 2 || ux * n != dx || uy * n != dy) continue;
             double krok = (p1 - p0) / n;
             int kMin = Math.Max(1, (int)Math.Floor((od - p0) / krok + 1e-9) + 1), kMax = Math.Min(n - 1, (int)Math.Ceiling((doP - p0) / krok - 1e-9) - 1);
             if (kMin > kMax) continue;
             int k = Math.Clamp((int)Math.Round((poz - p0) / krok), kMin, kMax);
             double d = Math.Abs(p0 + k * krok - poz);
-            if (d < bd) { bd = d; best = (l.Odc[i].E, new[] { a[0] + dx / n * k, a[1] + dy / n * k }); }
+            if (d < bd) { bd = d; best = (l.Odc[i].E, new[] { a[0] + ux * k, a[1] + uy * k }); }
         }
         return best;
     }
@@ -817,7 +819,7 @@ public static class ObrPrzypinanie
         var stare = o.Przypiecia.Where(p => Ok(p) && ut.Tracks.Any(t => t.Id == p.Tor.Tor)).GroupBy(p => p.El).ToDictionary(g => g.Key, g => g.First());
         var res = new List<KmNieaktualny>();
         if (stare.Count == 0) return res;
-        var kopia = System.Text.Json.JsonSerializer.Deserialize<ObrObraz>(System.Text.Json.JsonSerializer.Serialize(o, UtDocument.Json), UtDocument.Json);
+        var kopia = o.Kopia();
         Przypnij(ut, kopia);
         var nowe = kopia.Przypiecia.GroupBy(p => p.El).ToDictionary(g => g.Key, g => g.First());
         var rozj = o.Przypiecia.Where(p => p.Ut != null && p.Stan is ObrPrzypiecie.Pewne or ObrPrzypiecie.Potwierdzone && ObrGraf.Wezel(o, p.El) != null).Select(p => p.El).ToHashSet();

@@ -24,11 +24,13 @@ public static class ObrSkala
         /// <summary>Funkcje osi użyte przy skali (np. do zapamiętanych położeń w mapie gry).</summary>
         public Func<int, int> Fx { get; init; }
         public Func<int, int> Fy { get; init; }
+        /// <summary>Styl skalowanych obrazów – opis kątów.</summary>
+        public ObrStyl Styl { get; init; }
         public string Opis()
         {
             var l = new List<string>();
-            if (Ukosy > 0) l.Add($"poprawiono ukosów 45°: {Ukosy}");
-            if (NieCo45 > 0) l.Add($"odcinków nie co 45°: {NieCo45}");
+            if (Ukosy > 0) l.Add($"poprawiono ukosów {Styl.Katy}: {Ukosy}");
+            if (NieCo45 > 0) l.Add($"odcinków nie {Styl.KierunkiOpis}: {NieCo45}");
             if (Zerowe > 0) l.Add($"odcinków zerowej długości (za małe): {Zerowe}");
             if (NaSobie > 0) l.Add($"węzłów w tym samym miejscu: {NaSobie}");
             return string.Join("; ", l);
@@ -95,6 +97,7 @@ public static class ObrSkala
         if (sy < Min || sy > Max) throw new ArgumentOutOfRangeException(nameof(sy));
         bool rowne = Math.Abs(sx - sy) < 1e-9;
         double s = rowne ? sx : Math.Abs(sx - 1) <= Math.Abs(sy - 1) ? sx : sy;   // współczynnik ukosów
+        var styl = obrazy[0].Styl; int gy = styl.SiatkaRzedow(siatka);
         var ux = new List<(int, int)>(); var uy = new List<(int, int)>();
         void Ukosy(List<ObrWezel> wezly, List<ObrOdcinek> odcinki)
         {
@@ -131,14 +134,14 @@ public static class ObrSkala
             foreach (var st in o.Strefy.Where(x => x.Prost is { Length: 4 })) Pkt(st.Prost);
         }
         var fx = rowne ? new Os(xs, s, siatka) : new Os(xs, sx, siatka, ux, s);
-        var fy = rowne ? new Os(ys, s, siatka) : new Os(ys, sy, siatka, uy, s);
+        var fy = rowne ? new Os(ys, s, gy) : new Os(ys, sy, gy, uy, s);
         int uk = 0, nie = 0, zer = 0, nas = 0;
         foreach (var o in obrazy)
         {
             var w = Skaluj(o, fx, fy, sy, siatka);
             uk += w.Ukosy; nie += w.NieCo45; zer += w.Zerowe; nas += w.NaSobie;
         }
-        return new Wynik(uk, nie, zer, nas) { Fx = v => fx[v], Fy = v => fy[v] };
+        return new Wynik(uk, nie, zer, nas) { Fx = v => fx[v], Fy = v => fy[v], Styl = styl };
     }
 
     public static Wynik Skaluj(ObrObraz o, double s, int siatka) => Skaluj(new[] { o }, s, siatka);
@@ -148,7 +151,7 @@ public static class ObrSkala
     {
         int szer0 = o.Szer, wys0 = o.Wys;
         o.Szer = fx[o.Szer]; o.Wys = fy[o.Wys];
-        var w = SkalujGraf(o.Wezly, o.Odcinki, fx, fy, siatka);
+        var w = SkalujGraf(o.Styl, o.Wezly, o.Odcinki, fx, fy, siatka);
         SkalujElementy(o.Elementy, fx, fy, sy, siatka);
         o.Rzedy = o.Rzedy.Select(y => fy[y]).Distinct().OrderBy(y => y).ToList();
         foreach (var st in o.Strefy.Where(x => x.Prost is { Length: 4 }))
@@ -159,7 +162,7 @@ public static class ObrSkala
         }
         foreach (var r in o.RamkiBs ?? new()) if (r.P is { Length: 2 }) r.P = new[] { fx[r.P[0]], fy[r.P[1]] };
         if (o.NapisStacji is { Length: 2 } ns) o.NapisStacji = new[] { fx[ns[0]], fy[ns[1]] };
-        if (o.Szkic != null) { SkalujGraf(o.Szkic.Wezly, o.Szkic.Odcinki, fx, fy, siatka); SkalujElementy(o.Szkic.Elementy, fx, fy, sy, siatka); }
+        if (o.Szkic != null) { SkalujGraf(o.Styl, o.Szkic.Wezly, o.Szkic.Odcinki, fx, fy, siatka); SkalujElementy(o.Szkic.Elementy, fx, fy, sy, siatka); }
         return w;
     }
 
@@ -182,9 +185,9 @@ public static class ObrSkala
     }
 
     /// <summary>Odcinek łamanej: punkty (tablice z węzła albo załamania – wspólne z rysunkiem) i kierunek przed skalą.</summary>
-    sealed record Odc(int[] P, int[] Q, int Sx, int Sy, bool Ukos);
+    sealed record Odc(int[] P, int[] Q, int Sx, int Sy, bool Ukos, int Kx, int Ky);
 
-    static Wynik SkalujGraf(List<ObrWezel> wezly, List<ObrOdcinek> odcinki, Os fx, Os fy, int siatka)
+    static Wynik SkalujGraf(ObrStyl styl, List<ObrWezel> wezly, List<ObrOdcinek> odcinki, Os fx, Os fy, int siatka)
     {
         var wz = wezly.ToDictionary(x => x.Id, x => x);
         var odc = new List<Odc>();
@@ -196,12 +199,13 @@ public static class ObrSkala
             for (int i = 0; i + 1 < pts.Count; i++)
             {
                 int dx = pts[i + 1][0] - pts[i][0], dy = pts[i + 1][1] - pts[i][1];
-                var d = new Odc(pts[i], pts[i + 1], Math.Sign(dx), Math.Sign(dy), dx != 0 && Math.Abs(dx) == Math.Abs(dy));
+                var (kx, ky) = styl.Krok(dx, dy);
+                var d = new Odc(pts[i], pts[i + 1], Math.Sign(dx), Math.Sign(dy), dx != 0 && dy != 0 && styl.Osiowy(pts[i], pts[i + 1]), Math.Abs(kx), Math.Abs(ky));
                 odc.Add(d);
                 foreach (var p in new[] { d.P, d.Q }) { if (!przy.TryGetValue(p, out var l)) przy[p] = l = new(); l.Add(d); }
             }
         }
-        // osiowe przed skalą (poziome, pionowe, ukośne 1:1) – takie mają zostać
+        // osiowe przed skalą (w kierunkach stylu) – takie mają zostać
         var osiowe = odc.Where(d => d.Sx == 0 || d.Sy == 0 || d.Ukos).ToHashSet();
         // skala w miejscu: tablice węzłów i załamań są wspólne z odcinkami łamanej
         foreach (var p in przy.Keys) { p[0] = fx[p[0]]; p[1] = fy[p[1]]; }
@@ -211,9 +215,9 @@ public static class ObrSkala
         {
             int dx = d.Q[0] - d.P[0], dy = d.Q[1] - d.P[1];
             if (Math.Sign(dx) != d.Sx || Math.Sign(dy) != d.Sy) return false;   // zerowy albo odwrócony
-            return !d.Ukos || Math.Abs(dx) == Math.Abs(dy);
+            return !d.Ukos || Math.Abs(dx) * d.Ky == Math.Abs(dy) * d.Kx;
         }
-        // poprawka ukosów: przesunięcie jednego końca w x albo y tak, żeby ukos był 1:1, a inne odcinki osiowe tego punktu – nadal dobre
+        // poprawka ukosów: przesunięcie jednego końca w x albo y tak, żeby ukos zachował pochylenie, a inne odcinki osiowe tego punktu – nadal dobre
         int ukosy = 0;
         for (int przebieg = 0; przebieg < 8; przebieg++)
         {
@@ -223,8 +227,8 @@ public static class ObrSkala
                 int dx = Math.Abs(d.Q[0] - d.P[0]), dy = Math.Abs(d.Q[1] - d.P[1]);
                 var proby = new List<(int[] Pt, int Os, int Wart)>
                 {
-                    (d.Q, 0, d.P[0] + d.Sx * dy), (d.P, 0, d.Q[0] - d.Sx * dy),
-                    (d.Q, 1, d.P[1] + d.Sy * dx), (d.P, 1, d.Q[1] - d.Sy * dx),
+                    (d.Q, 0, d.P[0] + d.Sx * dy * d.Kx / d.Ky), (d.P, 0, d.Q[0] - d.Sx * dy * d.Kx / d.Ky),
+                    (d.Q, 1, d.P[1] + d.Sy * dx * d.Ky / d.Kx), (d.P, 1, d.Q[1] - d.Sy * dx * d.Ky / d.Kx),
                 };
                 foreach (var (pt, os, v) in proby.OrderBy(x => Math.Abs(x.Wart - x.Pt[x.Os])))
                 {
@@ -239,6 +243,6 @@ public static class ObrSkala
         int nie45 = odc.Count(d => osiowe.Contains(d) && Math.Sign(d.Q[0] - d.P[0]) == d.Sx && Math.Sign(d.Q[1] - d.P[1]) == d.Sy && !Dobry(d));
         int zerowe = odc.Count(d => d.P[0] == d.Q[0] && d.P[1] == d.Q[1]);
         int naSobie = wezly.Count - wezly.Select(w => (w.P[0], w.P[1])).Distinct().Count();
-        return new Wynik(ukosy, nie45, zerowe, naSobie);
+        return new Wynik(ukosy, nie45, zerowe, naSobie) { Styl = styl };
     }
 }

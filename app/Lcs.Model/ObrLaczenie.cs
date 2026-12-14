@@ -24,6 +24,7 @@ public static class ObrLaczenie
     /// </summary>
     public static Wynik Przygotuj(ObrProject cel, string celUt, ObrDocument zrodlo)
     {
+        if (ObrStyl.Odmowa("Dołączane zobrazowanie", zrodlo.P.Styl, cel.Styl) is string odm) throw new InvalidDataException(odm);
         var uwagi = new List<string>();
         var ten = string.Equals(Path.GetFullPath(celUt), Path.GetFullPath(zrodlo.UtPath), StringComparison.OrdinalIgnoreCase);
         var ids = cel.Obrazy.Select(o => o.Id).ToHashSet();
@@ -32,7 +33,7 @@ public static class ObrLaczenie
         int przyp = 0;
         foreach (var src in zrodlo.P.Obrazy)
         {
-            var o = JsonSerializer.Deserialize<ObrObraz>(JsonSerializer.Serialize(src, UtDocument.Json), UtDocument.Json)!;
+            var o = src.Kopia();
             o.Szkic = null;
             while (ids.Contains(o.Id)) o.Id = ObrId.Nowy();
             ids.Add(o.Id); noweId[src.Id] = o.Id;

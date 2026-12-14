@@ -28,7 +28,8 @@
 
   <ItemGroup>
     <!-- kształty symboli pulpitu – ten sam kod co w symulatorze (PanelView), plan § 10 E3 -->
-    <Compile Include="..\LcsWidzew\UI\PulpitSymbole.cs" Link="Pulpit\PulpitSymbole.cs" />
+    <Compile Include="..\LcsWidzew\UI\PulpitStyl*.cs" Link="Pulpit\%(Filename)%(Extension)" />
+    <Compile Include="..\LcsWidzew\UI\PulpitGeometria.cs" Link="Pulpit\PulpitGeometria.cs" />
     <!-- E5: ten sam kod pulpitu i okno podglądu co w starym edytorze (przed usunięciem starego edytora – E8 – okno podglądu przenieść do wspólnego miejsca) -->
     <Compile Include="..\LcsWidzew\UI\PanelView.cs" Link="Pulpit\PanelView.cs" />
     <Compile Include="..\LcsWidzew\UI\PanelView.BlokadaStacyjna.cs" Link="Pulpit\PanelView.BlokadaStacyjna.cs" />

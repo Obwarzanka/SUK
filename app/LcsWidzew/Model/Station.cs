@@ -349,6 +349,8 @@ public class Station
     /// Elementy układu nieumieszczone na zobrazowaniu leżą poza obrazami (Hidden) i nie są rysowane.
     /// </summary>
     public Station Display;
+    /// <summary>Nazwa stylu zobrazowania z sekcji „display” (pole „wyglad”); null – bez wpisu. Styl wybiera pulpit (<c>PulpitStyl.Dla</c>).</summary>
+    public string Wyglad;
     /// <summary>Zobrazowanie: symbole (sygnalizatory, wykolejnice, kozły – identyfikatory) ukryte na pulpicie, choć ich węzeł leży na torze obrazu.</summary>
     public HashSet<string> HiddenSyms = new();
     /// <summary>
@@ -460,6 +462,8 @@ public class Station
                         d.PageViews[pid] = BuildDisplay((System.Text.Json.Nodes.JsonObject)baseRoot.DeepClone(), pgo, st);
                     }
             st.Display = d;
+            st.Wyglad = d.Wyglad = disp["wyglad"]?.GetValue<string>();
+            foreach (var pv in d.PageViews.Values) pv.Wyglad = d.Wyglad;
         }
         if (root != null && st.Display == null) RysunekBezDisplay(root, st);
         st.Visual(st.Display ?? st);

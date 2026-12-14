@@ -33,13 +33,15 @@ public static class ObrSzkic
         var lacz = ut.Turnouts.Where(z => z.Partner != null && z.Branch != null && r.ContainsKey(z.Branch)).Select(z => z.Branch).ToHashSet();
         var rzedy = r.Keys.Where(t => !lacz.Contains(t)).OrderByDescending(t => V(t, r[t].Length / 2)).ToList();
         if (rzedy.Count == 0) return null;
+        int gy = o.Styl.SiatkaRzedow(g);
+        int Dx(int dy) => Math.Abs(dy) * o.Styl.Skos.X / o.Styl.Skos.Y;      // długość zwykłego skosu w poziomie
         int x0 = prost[0] + 2 * g, x1 = prost[0] + prost[2] - 2 * g;
-        int krok = rzedy.Count == 1 ? 0 : Math.Clamp((prost[3] - 4 * g) / (rzedy.Count - 1) / g * g, 6 * g, 12 * g);
-        var rzadY = rzedy.Select((t, i) => (t, y: ZobTory.Grid(prost[1] + 2 * g + i * krok, g))).ToDictionary(z => z.t, z => z.y);
+        int krok = rzedy.Count == 1 ? 0 : Math.Clamp((prost[3] - 4 * g) / (rzedy.Count - 1) / gy * gy, 6 * g, 12 * g);
+        var rzadY = rzedy.Select((t, i) => (t, y: ZobTory.Grid(prost[1] + 2 * g + i * krok, gy))).ToDictionary(z => z.t, z => z.y);
         double umin = rzedy.Min(t => Math.Min(U(t, 0), U(t, r[t].Length))), umax = rzedy.Max(t => Math.Max(U(t, 0), U(t, r[t].Length)));
         int X(double u) => ZobTory.Grid(x0 + (u - umin) / Math.Max(1e-9, umax - umin) * (x1 - x0), g);
 
-        var s = new ObrObraz { Szer = o.Szer, Wys = o.Wys, Posterunki = o.Posterunki };
+        var s = new ObrObraz { Styl = o.Styl, Szer = o.Szer, Wys = o.Wys, Posterunki = o.Posterunki };
         var lamane = new List<(string Track, int[] A, int[] B, double KmA, double KmB)>();
         void Rysuj(string tr, int[] a, int[] b, double ka, double kb)
         {
@@ -66,7 +68,7 @@ public static class ObrSzkic
             var a = pkt[z.Id]; int dy = rzadY[zp.Track] - a[1];
             if (dy == 0) continue;
             int sg = Math.Sign(X(U(zp.Track, zp.S)) - a[0]); if (sg == 0) sg = z.Dir >= 0 ? 1 : -1;
-            var b = new[] { a[0] + sg * Math.Abs(dy), rzadY[zp.Track] };
+            var b = new[] { a[0] + sg * Dx(dy), rzadY[zp.Track] };
             pkt[zp.Id] = b;
             Rysuj(z.Branch, a, b, 0, r[z.Branch].Length);
         }
@@ -76,7 +78,7 @@ public static class ObrSzkic
             var a = pkt[z.Id]; int dy = rzadY[z.Branch] - a[1]; if (dy == 0) continue;
             var start = z.BranchAtEnd ? konceRzedu[z.Branch].B : konceRzedu[z.Branch].A;
             int sg = Math.Sign(start[0] - a[0]); if (sg == 0) sg = 1;
-            var b = new[] { a[0] + sg * Math.Abs(dy), rzadY[z.Branch] };
+            var b = new[] { a[0] + sg * Dx(dy), rzadY[z.Branch] };
             ObrGraf.Rysuj(s, new List<int[]> { a, b });
             lamane.Add((z.Branch, a, b, z.BranchAtEnd ? r[z.Branch].Length : 0, z.BranchAtEnd ? r[z.Branch].Length : 0));
         }
@@ -112,6 +114,7 @@ public static class ObrSzkic
             var p = new[] { X(U(d.Track, d.S)), rzadY[d.Track] };
             if (d.Kind == UtDevice.Koziol)
             {
+                if (!o.Styl.Zna(ObrSymbole.Koziol)) continue;
                 var (ka, kb) = konceRzedu[d.Track];
                 var kon = Math.Abs(d.S) < Math.Abs(d.S - r[d.Track].Length) ? ka : kb;
                 var w = s.Wezly.FirstOrDefault(x => x.P[0] == kon[0] && x.P[1] == kon[1]);
@@ -125,6 +128,7 @@ public static class ObrSzkic
             else if (d.Kind == UtDevice.Semafor && d.Funkcja == UtDevice.FOdstepowy) continue;      // odstępowe – odstępy SBL szlaku (E6)
             else if (ObrSymbole.ZUt(d) is var (zt, zs)) { typ = zt; styl = zs; }
             else continue;
+            if (!o.Styl.Zna(typ)) continue;
             if (Na(p) is not var (e, t)) continue;
             var pr = s.Przypiecia.FirstOrDefault(x => x.El == e.Id)?.Tor;
             int kier = pr == null ? 1 : Math.Sign(pr.S1 - pr.S0) == (d.Dir < 0 ? -1 : 1) ? 1 : -1;
@@ -156,5 +160,5 @@ public static class ObrSzkic
 
     /// <summary>Obraz tymczasowy z treścią fragmentu (do rysowania szkicu tym samym kodem co obraz).</summary>
     public static ObrObraz JakoObraz(ObrGraf.Fragment f, ObrObraz o) =>
-        new() { Id = o.Id, Szer = o.Szer, Wys = o.Wys, Wezly = f.Wezly, Odcinki = f.Odcinki, Elementy = f.Elementy, Przypiecia = f.Przypiecia };
+        new() { Styl = o.Styl, Id = o.Id, Szer = o.Szer, Wys = o.Wys, Wezly = f.Wezly, Odcinki = f.Odcinki, Elementy = f.Elementy, Przypiecia = f.Przypiecia };
 }
