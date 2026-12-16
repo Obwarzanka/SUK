@@ -1,4 +1,8 @@
-﻿using System;
+﻿// SUK – symulator LCS
+// © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+// Zakaz edycji bez zgody autora.
+
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.ComponentModel;

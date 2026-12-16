@@ -1,4 +1,8 @@
-﻿using System.Collections.ObjectModel;
+﻿// SUK – symulator LCS
+// © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+// Zakaz edycji bez zgody autora.
+
+using System.Collections.ObjectModel;
 using System.IO;
 using System.Text;
 using System.Windows;
@@ -1221,6 +1225,19 @@ public partial class MainWindow : Window
         return (n, list, $"{(d.Type == "tm" ? "Tarcza" : "Semafor")} {n}: {asp}{(s.Closed ? ", zastopowany" : "")}{(szi ? ", zainicjowano SZI" : "")}");
     }
 
+    /// <summary>
+    /// Przebieg pociągowy kończący się na szlaku – polecenie „Pociąg” dostępne tylko przy ustalonym kierunku blokady WYJAZD
+    /// (od tego semafora) i szlaku bez pociągu; bez danych o blokadzie kierunek jest nieznany, więc też niedostępne.
+    /// Telefoniczne zapowiadanie (bez blokady) – tylko szlak wolny. Koniec, który nie jest szlakiem – bez warunku.
+    /// </summary>
+    bool SzlakNaWyjazd(string start, string end, Indication I)
+    {
+        if (end == null || !station.Blocks.TryGetValue(end, out var b) || !I.Blocks.TryGetValue(end, out var bi)) return true;
+        if (bi.TrainOn) return false;
+        if (b.NoBlock) return true;
+        return !bi.NoData && !bi.BezStanu && station.Signals.TryGetValue(start, out var sd) && bi.Dir != 0 && bi.Dir == sd.Dir;
+    }
+
     /// <summary>Wyjazd z semafora na tor szlaku w kierunku przeciwnym do zasadniczego (warunek NSZ).</summary>
     bool PodPrad(string s) => ses.RouteTable.GetValueOrDefault(s, new()).Any(r => r.Type == "P" && r.EndKind == "szlak" && station.Blocks.TryGetValue(r.End, out var b) && !b.OneWay && b.DefDir != 0 && station.Signals[s].Dir == -b.DefDir);
 
@@ -1257,7 +1274,7 @@ public partial class MainWindow : Window
         var list = new List<PolecenieBtn>
         {
             // przebieg pociągowy spoza tablicy (Domino) tylko od semafora wjazdowego / wyjazdowego do semafora, PK pociągowego albo na szlak – nie do tarczy manewrowej
-            new("POCIĄG", rp != null ? Line(rp, "Pociąg") : domino ? $"{Oz(start)} {e} Pociąg" : "", (rp != null || domino && ZaczynaP(start) && KonczyP(selEndKey)) && cur == null, false,
+            new("POCIĄG", rp != null ? Line(rp, "Pociąg") : domino ? $"{Oz(start)} {e} Pociąg" : "", (rp != null || domino && ZaczynaP(start) && KonczyP(selEndKey)) && cur == null && SzlakNaWyjazd(start, rp?.End ?? selEndKey, I), false,
                 rp != null ? $"Przebieg pociągowy {(rp.Variant == 0 ? "zasadniczy" : "wariantowy " + rp.Variant)} [{rp.SwText}]" : domino ? DominoOpis : null),
             // przebieg manewrowy spoza tablicy (Domino, złożony) tylko od sygnalizatora, który podaje Ms2 – nie od semafora wjazdowego, odstępowego ani wyjazdowego bez funkcji tarczy
             new("MANEWR", rm != null ? Line(rm, "Manewr") : $"{Oz(start)} {e} Manewr", cur == null && (rm != null || DajeMs2(start) && KonczyM(selEndKey) && (domino || (selAll.Count == 0 && station.Signals.ContainsKey(selEndKey)))), false,
@@ -1529,12 +1546,17 @@ public partial class MainWindow : Window
         int outw = b.Ends[i].Outward;
         // pulpit zdalny SimRail: stan bloków zna gra (SUK nie zna bloku początkowego sąsiada) – przyciski czynne, decyduje serwer gry
         bool gra = ses is SimRailSession;
-        Add(m, "Blok początkowy (Po)" + where, $"{id} Po{side}", enabled: gra || bs.AwaitEnd == null && bs.Dir == outw);
-        Add(m, "Blok końcowy (Ko)" + where + (bs.KoReady.Length > i && bs.KoReady[i] ? " – wjazd stwierdzony" : ""), $"{id} Ko{side}", enabled: gra || bs.AwaitEnd == i);
-        if (b.TypC) { if (!b.OneWay) Add(m, "Blok pozwolenia – oddanie pozwolenia sąsiadowi (Poz)" + where, $"{id} Poz{side}", enabled: gra || bs.AwaitEnd == null && bs.Dir == outw && !bs.Pwl[i]); }
-        else Add(m, "Blok pozwolenia – oddanie pozwolenia (Poz)" + where, $"{id} Poz{side}", enabled: bs.AwaitEnd == null && b.Permission);
-        Add(m, "Doraźny blok początkowy (dPo) – wyjazd na Sz / rozkaz" + where, $"{id} dPo{side}", special: true, enabled: gra || bs.AwaitEnd == null);
-        Add(m, "Doraźny blok końcowy (dKo) – wjazd na Sz / rozkaz" + where, $"{id} dKo{side}", special: true, enabled: gra || bs.AwaitEnd == i);
+        // jednokierunkowa: posterunek wyprawiający ma tylko Po i dPo, przyjmujący tylko Ko i dKo (KOMPUTERY 1.6.2)
+        bool wyprawia = !b.OneWay || outw == b.DefDir, przyjmuje = !b.OneWay || outw != b.DefDir;
+        if (wyprawia) Add(m, "Blok początkowy (Po)" + where, $"{id} Po{side}", enabled: gra || bs.AwaitEnd == null && bs.Dir == outw);
+        if (przyjmuje) Add(m, "Blok końcowy (Ko)" + where + (bs.KoReady.Length > i && bs.KoReady[i] ? " – wjazd stwierdzony" : ""), $"{id} Ko{side}", enabled: gra || bs.AwaitEnd == i);
+        if (!b.OneWay)
+        {
+            if (b.TypC) Add(m, "Blok pozwolenia – oddanie pozwolenia sąsiadowi (Poz)" + where, $"{id} Poz{side}", enabled: gra || bs.AwaitEnd == null && bs.Dir == outw && !bs.Pwl[i]);
+            else Add(m, "Blok pozwolenia – oddanie pozwolenia (Poz)" + where, $"{id} Poz{side}", enabled: bs.AwaitEnd == null && b.Permission);
+        }
+        if (wyprawia) Add(m, "Doraźny blok początkowy (dPo) – wyjazd na Sz / rozkaz" + where, $"{id} dPo{side}", special: true, enabled: gra || bs.AwaitEnd == null);
+        if (przyjmuje) Add(m, "Doraźny blok końcowy (dKo) – wjazd na Sz / rozkaz" + where, $"{id} dKo{side}", special: true, enabled: gra || bs.AwaitEnd == i);
     }
 
     /// <summary>Przyciski blokady półsamoczynnej Eap (BSK, Ie-20 zał. pkt 16): Wbl, oWbl, Poz, Ko, dKo, dPo – bez Po (blok początkowy samoczynny).</summary>

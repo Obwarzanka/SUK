@@ -1,3 +1,7 @@
+# SUK – symulator LCS
+# © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+# Zakaz edycji bez zgody autora.
+
 """
 Zobrazowanie SUK (*.zob.json, wersja 2) + mapa ID SimRail (*.simrail.json z pulpit_do_zob.py) → układ SUK (station.json)
 do PULPITU ZDALNEGO SimRail – bez UT. Topologię i zależności ma gra (jak pulpit EBI w SimRail: rysunek + ID obiektów);
@@ -725,10 +729,17 @@ for oi, o in enumerate(zob.get("obrazy", [])):
         elif t == "polePip" and e.get("p"):
             r = e.get("rozm") or [88, 68]
             okna_pip.append({"x": P(e["p"])[0], "y": float(e["p"][1]), "w": round(r[0] * SKALA_X, 1), "h": float(r[1])})
-        elif t == "opisOdcinka" and WYGLAD and e.get("p") and tekst:   # tylko style z opisami stale na obrazie (MOR-1); EbiScreen bez zmian
-            # opis odcinka z edytora („it3071”) – napis w miejscu z rysunku, widoczność jak „opisy odcinków” obrazu
+        elif t == "opisOdcinka" and WYGLAD and tekst:   # tylko style z opisami stale na obrazie (MOR-1); EbiScreen bez zmian
+            # opis odcinka z edytora („it3071”, „JTS1”) – napis w miejscu z rysunku, widoczność jak „opisy odcinków” obrazu;
+            # punkt: własny „p” albo punkt odcinka rysunku („na”, „t”) – tak zapisuje EZ opisy z nazw gry
+            so = next((s for s in o["odcinki"] if s["id"] == e.get("na")), None) if e.get("na") else None
+            if so and so["a"] in W and so["b"] in W:
+                (ax, ay), (bx, by) = W[so["a"]]["p"], W[so["b"]]["p"]; tt = e.get("t", 0.5)
+                px, py = ax + (bx - ax) * tt, ay + (by - ay) * tt
+            elif e.get("p"): px, py = e["p"]
+            else: continue
             dd = next((d.get("d") for d in e.get("opisy", []) if d.get("tekst")), None) or [0, 0]
-            opisy_odc.append({"text": tekst, "x": round(P(e["p"])[0] + dd[0], 1), "y": round(e["p"][1] + dd[1], 1)})
+            opisy_odc.append({"text": tekst, "x": round(P([px, py])[0] + dd[0], 1), "y": round(py + dd[1], 1)})
             tryb_opisow = o.get("opisyOdcinkow") or tryb_opisow
         elif t == "wskaznikStacji" and e.get("p"):
             # wskaźnik stacji (MOR-1): nazwa z kreską życia, A / V, StZal, licznik, wzorzec barw – bez obiektu gry
@@ -1306,6 +1317,27 @@ def blokada_stacyjna():
     raport.append(f"blokada stacyjna: bloków {len(sek)} z {len(bloki)}, ramek {len(ramki)}")
     return {"bloki": sek, "ramki": ramki} if sek else None
 bs_sekcja = blokada_stacyjna()
+
+# zwrotnice sprzężone z edytora zobrazowania (projekt: „sprzezenia”, klucz „nr:numer” – zobrazowanie bez UT): „sprz” – druga zwrotnica
+# pary, „sprzOdwr” – położenia przeciwne. Pulpit wysyła wtedy polecenie zwrotnicy do gry dla obu. Para w obrębie posterunku; ta sama
+# zwrotnica na kilku obrazach („~2”) – para z tą samą powtórką.
+def sprzezenia():
+    po_nr = collections.defaultdict(list)
+    for num, s in switches.items(): po_nr[(s["post"], s["label"])].append(num)
+    ile = 0
+    for sp in zob.get("sprzezenia") or []:
+        a, b = (str(sp.get(k) or "") for k in ("a", "b"))
+        if not (a.startswith("nr:") and b.startswith("nr:")): raport.append(f"sprzężenie {a} i {b}: zwrotnica z UT, nie z numeru – pominięte"); continue
+        a, b = a[3:], b[3:]
+        pary = [(pa, pb) for (pa, la), na in po_nr.items() if la == a for (pb, lb), nb in po_nr.items() if lb == b and pb == pa]
+        if not pary: raport.append(f"sprzężenie {a} i {b}: brak obu zwrotnic na jednym posterunku – pominięte"); continue
+        for pa, pb in pary:
+            for x, y in zip(po_nr[(pa, a)], po_nr[(pb, b)]):
+                if switches[x].get("sprz") or switches[y].get("sprz"): raport.append(f"sprzężenie {x} i {y}: zwrotnica już sprzężona – pominięte"); continue
+                switches[x]["sprz"] = y; switches[y]["sprz"] = x; ile += 1
+                if sp.get("odwrotne"): switches[x]["sprzOdwr"] = switches[y]["sprzOdwr"] = True
+    if ile: raport.append(f"zwrotnice sprzężone: par {ile}")
+sprzezenia()
 
 for e in krawedzie: e.pop("_seg", None); e.pop("_kier", None)
 maxx = max(w["x"] for w in wezly.values()) + 40; maxy = max(w["y"] for w in wezly.values()) + 60

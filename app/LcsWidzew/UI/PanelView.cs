@@ -1,4 +1,8 @@
-﻿using System.Globalization;
+﻿// SUK – symulator LCS
+// © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+// Zakaz edycji bez zgody autora.
+
+using System.Globalization;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -57,6 +61,8 @@ public partial class PanelView : FrameworkElement
     public List<string> Planowana = new();
     /// <summary>Drogi przebiegów wysłanych z planowanej drogi (MOR-1): rysowane jak planowana do ułożenia, odwołania albo 30 s czasu symulacji (najwyżej 60 s rzeczywistych).</summary>
     public List<(List<string> Edges, string Start, double Od, DateTime Kiedy)> Wyslane = new();
+    /// <summary>Droga jazdy na sygnał zastępczy (MOR-1) – od wskazania celu do wykonania albo rezygnacji; zaznaczanie obiektów jej nie czyści.</summary>
+    public List<string> DrogaSz = new();
     /// <summary>Szare tło w czasie wyboru celu jazdy na sygnał zastępczy (MOR-1, wzór SPE).</summary>
     public bool TloSz;
 
@@ -70,12 +76,15 @@ public partial class PanelView : FrameworkElement
         if (S != null) Wyslane.RemoveAll(w => S.T - w.Od > 30 || S.T < w.Od || DateTime.UtcNow - w.Kiedy > TimeSpan.FromSeconds(60)
             || w.Start != null && S.Sigs.TryGetValue(w.Start, out var g) && g.Route != null
             || Ulozona(w.Edges, L, S));
-        foreach (var id in Planowana.Concat(Wyslane.SelectMany(w => w.Edges)).Distinct())
+        foreach (var id in Planowana.Concat(DrogaSz).Concat(Wyslane.SelectMany(w => w.Edges)).Distinct())
         {
             if (!L.Edges.TryGetValue(id, out var e) || e.Link || !OnPageNode(e.A) && !OnPageNode(e.B)) continue;
+            if (S != null && WPrzebiegu(S, e.Sec)) continue;   // wzór SPE: tor już w przebiegu – sama zieleń, bez turkusu
             LinieDrogi(dc, e.Pts.Select(p => new Point(p.X, p.Y)).ToList());
         }
     }
+    /// <summary>Odcinek utwierdzony w przebiegu pociągowym albo manewrowym (bez drogi ochronnej) – w MOR-1 bez turkusowej drogi.</summary>
+    static bool WPrzebiegu(Indication S, string sec) => sec != null && S.Secs.TryGetValue(sec, out var s) && s.Lock != null && s.LockType is "train" or "shunt";
     /// <summary>Droga wysłanego przebiegu ułożona: każdy jej odcinek z danymi ma przebieg (Lock). Bez odcinków z danymi – nie.</summary>
     static bool Ulozona(List<string> edges, Station L, Indication S)
     {
@@ -623,7 +632,7 @@ public partial class PanelView : FrameworkElement
         if (bs.NoData) { arrowDir = 0; sa = sb = White; }
         else if (b.NoBlock) { arrowDir = 0; sa = sb = Dim; }
         else if (b.OneWay && bs.AzkUntil == null) { arrowDir = b.DefDir; if (sa == Grey) sa = sb = White; }
-        if ((b.TypC || b.Eap) && !bs.NoData) TypCBarwy(b, bs, arrowDir, ref sa, ref sb);
+        if (b.SemiAuto && !bs.NoData) TypCBarwy(b, bs, arrowDir, ref sa, ref sb);
         else if (bs.AwaitEnd != null) { sb = Red; if (!b.SecsWE.Any(S.SecOcc) && !BlinkOn) sb = Dim; if (sa == Grey || sa == White) sa = Red; }
         // kierunek blokady (wg toru A→B) → zwrot strzałki na rysunku (oś u w prawo)
         if (b.Ends.Count > 0) arrowDir *= b.Ends[0].VOut * b.Ends[0].Outward;
@@ -637,12 +646,13 @@ public partial class PanelView : FrameworkElement
             g.Freeze(); dc.DrawGeometry(c, null, g);
         }
         var shaft = new Pen(sb, 6) { StartLineCap = PenLineCap.Flat, EndLineCap = PenLineCap.Flat };
-        if (arrowDir == 0) { var nc = bs.NoData ? White : Grey; dc.DrawLine(new Pen(nc, 6), P(-7), P(7)); Head(16, 1, nc); Head(-16, -1, nc); }
-        else if (arrowDir > 0) { dc.DrawLine(shaft, P(-16), P(7)); Head(16, 1, sa); }
-        else { dc.DrawLine(shaft, P(-7), P(16)); Head(-16, -1, sa); }
+        // grot „a” i trzon „b” rozdzielone przerwą 2 j. (Ie-104 § 8 pkt 16–19, rysunki Ie-20 zał.)
+        if (arrowDir == 0) { var nc = bs.NoData ? White : Grey; dc.DrawLine(new Pen(nc, 6) { StartLineCap = PenLineCap.Flat, EndLineCap = PenLineCap.Flat }, P(-4), P(4)); Head(16, 1, nc); Head(-16, -1, nc); }
+        else if (arrowDir > 0) { dc.DrawLine(shaft, P(-16), P(4)); Head(16, 1, sa); }
+        else { dc.DrawLine(shaft, P(-4), P(16)); Head(-16, -1, sa); }
         // pulpit LCS (lcs_polacz.py): szlak „WPN:szB” – na rysunku sam napis szlaku („szB”)
         Text(dc, string.IsNullOrEmpty(b.Label) ? Station.Lbl(b.Id) : b.Label, mp.X, mp.Y - 14, 10, SigName, true, dpi, Mono);
-        if (FreeBar(b)) dc.DrawRectangle(Green, null, new Rect(mp.X - 6, mp.Y - 25, 12, 3));
+        if (LampkaTor(b)) { var gp = P(arrowDir * 10); dc.DrawRectangle(Green, null, new Rect(gp.X - 6, mp.Y - 25, 12, 3)); }   // nad grotem
         if (closed && BlinkOn) { dc.DrawRectangle(Red, null, new Rect(mp.X + 16, mp.Y + 8, 24, 9)); Text(dc, "STOP", mp.X + 28, mp.Y + 12.5, 6.5, White, true, dpi, MonoB); }
         var rc = MidRect(b);
         if (S.Pending?.Targets.Contains(b.Id) == true) dc.DrawRectangle(null, new Pen(Orange, 2), rc);
@@ -773,11 +783,27 @@ public partial class PanelView : FrameworkElement
 
 
     /// <summary>
-    /// Zielona kreska nad strzałką: szlak wolny i nie nastawiono przebiegu na ten szlak. Blokada ze stanem z SimRail (Info „gra …”)
-    /// – jak na pulpicie gry: kreska tylko przy ustawionym kierunku, w stanie neutralnym brak.
+    /// Lampka TOR (Ie-104 § 8 pkt 16–17 lit. d, Ie-20 zał. pkt 14–15 rys. 4): tylko blokada samoczynna; zielona, gdy kierunek jest ustawiony,
+    /// szlak niezajęty, sygnalizatory odstępowe „wolna droga” (brak przebiegu na szlak) – można zmienić kierunek. W stanie neutralnym,
+    /// przy żądaniu, AZK i zwalnianiu – ciemna. Półsamoczynne (Eap, C) lampki TOR nie mają – ich zielony prostokąt to Ko (<see cref="KoBarwa"/>).
+    /// Gaśnie też przy przebiegu wyjazdowym na szlak ze stacji sąsiedniej (właściciel 2026-12-16): szlak wewnętrzny – przebieg drugiej
+    /// stacji LCS kończy się na tym szlaku; gra – „sygnał wyjazdowy u sąsiada”; sąsiad spoza LCS – pociąg na jego części szlaku (TrainOn).
     /// </summary>
-    bool FreeBar(BlockDef b) => !b.NoBlock && !Ind.NoLink && !Ind.Blocks[b.Id].NoData &&!b.SecsWE.Any(Ind.SecOcc) && !Ind.Routes.Values.Any(r => r.End == b.Id) && Ind.Blocks[b.Id].AwaitEnd == null
-                                && !(Ind.Blocks[b.Id].Dir == 0 && Ind.Blocks[b.Id].Info?.StartsWith("gra ", StringComparison.Ordinal) == true);
+    bool LampkaTor(BlockDef b)
+    {
+        var bs = Ind.Blocks[b.Id];
+        return !b.NoBlock && !b.SemiAuto && !Ind.NoLink && !bs.NoData && !bs.BezStanu && bs.Dir != 0 && bs.Req == null && bs.AzkUntil == null
+            && bs.ReleaseUntil == null && bs.AwaitEnd == null && !bs.TrainOn && !bs.WyjazdSasiada
+            && !b.SecsWE.Any(Ind.SecOcc) && !Ind.Routes.Values.Any(r => r.End == b.Id);
+    }
+
+    /// <summary>
+    /// Symbol Ko/dKo blokady półsamoczynnej (Ie-104 § 8 pkt 18–19 lit. d) na końcu <paramref name="ei"/>: w stanie podstawowym niewidoczny (null);
+    /// zielony – stwierdzony wjazd pociągu (ZPG, można dać Ko); żółty migający – przygotowany wjazd na sygnał zastępczy / rozkaz pisemny (dKo).
+    /// </summary>
+    Brush KoBarwa(BlockInd bs, int ei) => bs.AwaitEnd != ei ? null
+        : bs.KoReady.Length > ei && bs.KoReady[ei] ? Green
+        : bs.DKo.Length > ei && bs.DKo[ei] ? (BlinkOn ? Yellow : null) : null;
 
     bool BlinkOn => (Environment.TickCount64 / 500) % 2 == 0;
 
@@ -1023,7 +1049,8 @@ public partial class PanelView : FrameworkElement
                 // Ie-104 § 8 pkt 1 lit. f i ust. 2 lit. m: równoległe linie nad i pod odcinkiem (wysokość i odstęp ok. 0,25 grubości toru),
                 // zielone – przebieg pociągowy, żółte – manewrowy
                 // MOR-1 (wzór SPE, Zrodla/SPE_notatki.md § 8): droga do ułożenia – turkusowe linie przerywane po obu stronach toru
-                if (Rys.DrogaPlanowana) LinieDrogi(dc, pts);
+                // gra potrafi podawać zaznaczanie (Choosed / Building) przy przebiegu już utwierdzonym – wtedy sama zieleń, jak w SPE
+                if (Rys.DrogaPlanowana) { if (!WPrzebiegu(S, e.Sec)) LinieDrogi(dc, pts); }
                 else
                 {
                     DrawPoly(dc, new Pen(mk == "M" ? Yellow : Green, torW + 4 * 1.2) { LineJoin = PenLineJoin.Miter }, pts);
@@ -1120,7 +1147,7 @@ public partial class PanelView : FrameworkElement
             if (w.NoData) mark = White;
             else if (w.Rozpr) mark = BlinkOn ? Red : null;
             else if (w.NoCtrl || (w.Moving != null && w.Frozen && S.T - w.Moving.Started > Simulator.Cfg.SwTimeout)) mark = BlinkOn ? White : null;   // Ie-104 § 8 pkt 8 ust. 2 lit. a – biały migający
-            else if (w.Stopped) mark = Magenta;
+            else if (w.Stopped && w.Lock == null) mark = Magenta;     // zastopowana w przebiegu – barwa przebiegu (właściciel 2026-12-16)
             else if (w.Local) mark = Cyan;
             if (S.Secs.TryGetValue(sw.Sec, out var zsec) && zsec.Closed && w.Moving == null && !w.NoCtrl && !w.NoData)
             {
@@ -1175,10 +1202,11 @@ public partial class PanelView : FrameworkElement
                     dc.DrawLine(new Pen(TargetSym, 3), new Point(n.X - 8, n.Y), new Point(n.X + 8, n.Y));
                 }
             }
-            else if (SelSwitch == sw.Num)
+            else if (SelSwitch == sw.Num || SelSwitch != null && sw.Sprz != null && L.Switches.TryGetValue(SelSwitch, out var selSw) && selSw.Sprz == sw.Num)
             {
                 // zaznaczona zwrotnica – ramka wokół jej zobrazowania na torze (iglica i początki obu odgałęzień);
-                // turkusowa, po wybraniu polecenia (do „Wyślij”) zielona – jak na filmie ISDR
+                // turkusowa, po wybraniu polecenia (do „Wyślij”) zielona – jak na filmie ISDR. Zwrotnica sprzężona z zaznaczoną
+                // dostaje taką samą ramkę – polecenie przestawia obie
                 double fx = n.X - sw.TipDir * 6;
                 RamkaOb(dc, Rys.RamkaZwrotnicy(n.X, n.Y, minusDown, L.Edges[sw.Minus].Pts.Any(p => p.X > n.X + 1)) ?? new Rect(fx - 15, n.Y - 9 + (minusDown ? 3 : -3), 30, 18), Prepared);
             }
@@ -1303,7 +1331,7 @@ public partial class PanelView : FrameworkElement
         if (bs.NoData) { arrowDir = 0; sa = sb = White; }
         else if (b.NoBlock) { arrowDir = 0; sa = sb = Dim; }
         else if (b.OneWay && bs.AzkUntil == null) { arrowDir = b.DefDir; if (sa == Grey) sa = sb = White; }
-        if ((b.TypC || b.Eap) && !bs.NoData) TypCBarwy(b, bs, arrowDir, ref sa, ref sb);
+        if (b.SemiAuto && !bs.NoData) TypCBarwy(b, bs, arrowDir, ref sa, ref sb);
         else if (bs.AwaitEnd != null) { sb = Red; if (!b.SecsWE.Any(S.SecOcc) && !BlinkOn) sb = Dim; if (sa == Grey || sa == White) sa = Red; }
         // uszkodzone urządzenia blokady (Ie-104 § 8 pkt 19): symbol neutralny, biały na przemian z czerwonym
         bool bezStanu = bs.BezStanu && !bs.NoData;
@@ -1312,11 +1340,19 @@ public partial class PanelView : FrameworkElement
         double d0 = 14, d1 = 46;                                  // od granicy na zewnątrz
         if (Rys.StrzalkaNadTorem)
         {
-            // strzałka nad torem (wzór MOR): bez wycięcia toru, oznaczenia szlaku i lampek – opis odcinka szlaku stawia człowiek na obrazie
+            // strzałka nad torem (wzór MOR): bez wycięcia toru i oznaczenia szlaku – opis odcinka szlaku stawia człowiek na obrazie
             var nk = bs.NoData ? White : bezStanu ? (BlinkOn ? White : Red) : Grey;
             int zw = arrowDir == 0 ? 0 : arrowDir == outward ? 1 : -1;
             Rys.StrzalkaBlokady(dc, P(30), u, zw, zw == 0 ? nk : sa, zw == 0 ? nk : sb);
-            if (!bezStanu && bs.Usterka != null) RamkaUsterki(dc, bs.Usterka, true, Rys.PoleStrzalki(P(30)));
+            var pole = Rys.PoleStrzalki(P(30));
+            if (!bezStanu && bs.Usterka != null) RamkaUsterki(dc, bs.Usterka, true, pole);
+            // lampki nad strzałką (rysunki Ie-104 § 8 pkt 16–19): TOR i Ko/dKo nad grotem, STOP nad nimi
+            // zielony prostokąt (TOR, Ko) zawsze nad grotem – na końcu strzałki (decyzja właściciela 2026-12-16)
+            int kg = Math.Sign(Math.Abs(u.X) > 1e-6 ? u.X : u.Y) * zw;   // grot na ekranie: + w prawo
+            double cx = pole.X + pole.Width / 2, cy = pole.Top - 4;
+            if (LampkaTor(b)) dc.DrawRectangle(Green, null, new Rect(cx + kg * 7 - 6, cy - 2, 12, 4));
+            if (b.SemiAuto && KoBarwa(bs, ei) is Brush kob) dc.DrawRectangle(kob, null, new Rect(cx + kg * 7 - 7, cy - 3, 14, 6));
+            if (closedHere || (closedThere && BlinkOn)) { dc.DrawRectangle(Red, null, new Rect(cx - 12, cy - 15, 24, 9)); Text(dc, "STOP", cx, cy - 10.5, 6.5, White, true, dpi, MonoB); }
             if (S.Pending?.Targets.Contains(b.Id) == true) dc.DrawRectangle(null, new Pen(Orange, 2), BlockRect(b, ei));
             return;
         }
@@ -1327,11 +1363,12 @@ public partial class PanelView : FrameworkElement
         if (arrowDir == 0)
         {
             var nc = bs.NoData ? White : bezStanu ? (BlinkOn ? White : Red) : Grey;
-            dc.DrawLine(new Pen(nc, 6), P(d0 + 9), P(d1 - 9));
+            dc.DrawLine(new Pen(nc, 6) { StartLineCap = PenLineCap.Flat, EndLineCap = PenLineCap.Flat }, P(d0 + 12), P(d1 - 12));
             Head(d1, 1, nc); Head(d0, -1, nc);
         }
-        else if (arrowDir == outward) { dc.DrawLine(shaft, P(d0), P(d1 - 9)); Head(d1, 1, sa); }
-        else { dc.DrawLine(shaft, P(d0 + 9), P(d1)); Head(d0, -1, sa); }
+        // grot „a” (10 j.) i trzon „b” rozdzielone przerwą 2 j. (Ie-104 § 8 pkt 16–19, rysunki Ie-20 zał.)
+        else if (arrowDir == outward) { dc.DrawLine(shaft, P(d0), P(d1 - 12)); Head(d1, 1, sa); }
+        else { dc.DrawLine(shaft, P(d0 + 12), P(d1)); Head(d0, -1, sa); }
         if (!bezStanu && bs.Usterka != null)
         {
             var ru = new Rect(P(d0), P(d1)); ru.Inflate(3, 9);
@@ -1343,28 +1380,19 @@ public partial class PanelView : FrameworkElement
         var name = string.IsNullOrEmpty(en.Label) ? nazwaSzlaku : en.Label;
         bool dup = ei == 1 && b.Ends.Count == 2 && (b.Ends[0].Label ?? nazwaSzlaku) == name && (new Point(Lay.Nodes[b.Ends[0].Boundary].X, Lay.Nodes[b.Ends[0].Boundary].Y) - new Point(bn.X, bn.Y)).Length < 110;
         if (!dup) Text(dc, name, lp.X + (en.Lbl?[0] ?? 0), lp.Y + (en.Lbl?[1] ?? -14), 10, SigName, true, dpi, Mono);     // położenie z edytora (Lbl)
-        // lampki TOR / STOP – małe, obok oznaczenia
+        // lampki TOR / STOP – małe, obok oznaczenia; zielony prostokąt (TOR, Ko) zawsze nad grotem – na końcu strzałki (decyzja właściciela 2026-12-16)
         double lx = lp.X + (en.VOut > 0 ? 18 : -42);
-        if (FreeBar(b)) dc.DrawRectangle(Green, null, new Rect(lp.X - 6, lp.Y - 25, 12, 3));
+        var nadGrotem = P(arrowDir == outward ? d1 - 6 : d0 + 6);
+        if (LampkaTor(b)) dc.DrawRectangle(Green, null, new Rect(nadGrotem.X - 6, lp.Y - 25, 12, 3));
         // oznaczenie szlaku (np. it1Z, 1ŁF) – nad torem szlakowym, za strzałką (szlak zewnętrzny, jak w SimRail)
         if (!b.Internal && b.SecsWE.Count == 1 && !string.IsNullOrEmpty(b.Label) && b.Label != name) { var ip = P(d1 + 26); Text(dc, b.Label, ip.X, ip.Y - 13, 8.5, SwLabel, true, dpi, Mono); }
         if (closedHere || (closedThere && BlinkOn)) { dc.DrawRectangle(Red, null, new Rect(lx, lp.Y + 8, 24, 9)); Text(dc, "STOP", lx + 12, lp.Y + 12.5, 6.5, White, true, dpi, MonoB); }
-        // półsamoczynna: Pwl (czerwona – przeciwwtórność liniowa), Ko (biała – wjazd stwierdzony, można dać blok końcowy); SBL: kTor (czerwona)
+        // półsamoczynna (Eap, C): Ko/dKo – obok oznaczenia szlaku, od strony stacji (rysunek Ie-104: nad strzałką, przy głowicy);
+        // sygnał zezwalający na wyjazd (Pwl) pokazuje czerwony trzon (TypCBarwy), nie osobna lampka. SBL: kTor (czerwona)
         double ly2 = lp.Y + 19;
-        if (b.TypC)
+        if (b.SemiAuto)
         {
-            // Ko/dKo (Ie-104 § 8 pkt 19 ust. 2 lit. d): w stanie podstawowym niewidoczny; zielony – stwierdzony wjazd pociągu
-            // (można dać Ko), żółty migający – przygotowany wjazd na sygnał zastępczy / rozkaz pisemny (dKo)
-            Brush ko = bs.AwaitEnd == ei && bs.KoReady.Length > ei && bs.KoReady[ei] ? Green
-                     : bs.AwaitEnd == ei && bs.DKo.Length > ei && bs.DKo[ei] ? (BlinkOn ? Yellow : null) : null;
-            // obok oznaczenia szlaku, od strony stacji (rysunek Ie-104: nad strzałką, przy głowicy)
-            var kc = new Point(lp.X - u.X * 25, lp.Y - 14);
-            if (ko != null) dc.DrawRectangle(ko, null, new Rect(kc.X - 7, kc.Y - 3, 14, 6));
-        }
-        else if (b.SemiAuto)
-        {
-            if (bs.Pwl.Length > ei && bs.Pwl[ei]) { dc.DrawRectangle(Red, null, new Rect(lx, ly2, 20, 9)); Text(dc, "Pwl", lx + 10, ly2 + 4.5, 6.5, White, true, dpi, MonoB); }
-            if (bs.KoReady.Length > ei && bs.KoReady[ei]) { dc.DrawRectangle(White, null, new Rect(lx + 22, ly2, 16, 9)); Text(dc, "Ko", lx + 30, ly2 + 4.5, 6.5, Bg, true, dpi, MonoB); }
+            if (KoBarwa(bs, ei) is Brush ko) dc.DrawRectangle(ko, null, new Rect(nadGrotem.X - 7, lp.Y - 26, 14, 5));
         }
         else if (bs.KTor) { dc.DrawRectangle(Red, null, new Rect(lx, ly2, 24, 9)); Text(dc, "kTor", lx + 12, ly2 + 4.5, 6.5, White, true, dpi, MonoB); }
         var rc = BlockRect(b, ei);
@@ -1376,12 +1404,13 @@ public partial class PanelView : FrameworkElement
     /// Blokada typu C – barwy segmentów strzałki (Ie-104 § 8 pkt 19 ust. 2 lit. b–c; Ie-20 zał. pkt 17): a – grot, b – trzon.
     /// Kierunek ustawiony – żółty / żółty; sygnał zezwalający na wyjazd (Pwl) – grot żółty, trzon czerwony; wykorzystany kierunek
     /// (blok początkowy zablokowany, do bloku końcowego) – czerwony / czerwony, światłem ciągłym na obu posterunkach.
-    /// Eap (Ie-20 zał. pkt 16, BSK, SPE Eap05) – te same barwy, a po bloku końcowym zwalnianie kierunku: strzałka miga na biało.
+    /// Eap (Ie-104 § 8 pkt 18 tabele b–c, Ie-20 zał. pkt 16) – te same barwy, a po bloku końcowym zwalnianie kierunku: grot żółty,
+    /// trzon żółty migający (ustawia to już DrawBlock przy ReleaseUntil).
     /// </summary>
     void TypCBarwy(BlockDef b, BlockInd bs, int arrowDir, ref Brush sa, ref Brush sb)
     {
         if (arrowDir == 0 || bs.AzkUntil != null) return;
-        if (b.Eap && bs.ReleaseUntil != null && bs.AwaitEnd == null) { sa = sb = BlinkOn ? White : Bg; return; }
+        if (bs.ReleaseUntil != null && bs.AwaitEnd == null) return;
         if (sa == White) sa = sb = Yellow;                         // jednokierunkowa: kierunek stały – ustawiony
         if (bs.AwaitEnd != null) { sa = sb = Red; return; }
         int e = EndIdxDlaKierunku(b, arrowDir);
@@ -1761,6 +1790,11 @@ public partial class PanelView : FrameworkElement
             return;
         }
         Brush c = SigBrush(st);
+        // MOR-1 (wzór SPE): semafor, od którego każdy przebieg byłby sprzeczny z ułożonym – pierwszy odcinek przed nim
+        // zamknięty w przebiegu albo w drodze ochronnej – ciemnoczerwony; tarcze manewrowe bez zmian
+        if (c == Grey && Rys.SprzecznyCiemnoczerwony && s.Type is "wjazdowy" or "wyjazdowy" && !st.NoData
+            && s.Ahead != null && Lay.Edges.TryGetValue(s.Ahead, out var przed) && przed.Sec != null
+            && S.Secs.TryGetValue(przed.Sec, out var sp) && !sp.NoData && (sp.LockType != null || sp.Lock != null)) c = DarkRed;
         if (c == Grey && CeleNaObrazie.Contains(s.Name) && !CeleNaObrazie.Contains("blk:" + s.Node)) c = TargetSym;      // symbol na turkusowym polu – ciemny
         var pole = Rys.PoleZnaku(cx, cy, d, ZnakSyg(s)); var ramka = Rect.Inflate(pole, 1, 1);
         if (S.Pending?.Targets.Contains(s.Name) == true) dc.DrawRectangle(Orange, null, pole);

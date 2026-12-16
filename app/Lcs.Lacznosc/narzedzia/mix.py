@@ -1,3 +1,7 @@
+# SUK – symulator LCS
+# © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+# Zakaz edycji bez zgody autora.
+
 import sys, os
 sys.argv = [sys.argv[0], "x"]
 src = open("ikony.py", encoding="utf-8").read().split("ikony = {")[0]

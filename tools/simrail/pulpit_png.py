@@ -1,3 +1,7 @@
+# SUK – symulator LCS
+# © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+# Zakaz edycji bez zgody autora.
+
 """Szybki podgląd zrzutu pulpitu SimRail (pulpit_*.json) jako PNG – czysty Python (bez PIL)."""
 import json, sys, zlib, struct
 

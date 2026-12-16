@@ -1,3 +1,7 @@
+# SUK – symulator LCS
+# © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+# Zakaz edycji bez zgody autora.
+
 """Układanie rzędów obrazu zobrazowania (z rysunku gry) – moduł dla zob_strony.py: ciągi torów poziomych w rzędy co P j.
 od góry z zachowaniem kolejności ciągów nachodzących na siebie, łączniki krótkie; x bez zmian. Wolny prostokąt w prawym górnym
 rogu (panel poleceń): PANEL_X, PANEL_H."""

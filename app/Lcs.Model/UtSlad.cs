@@ -1,3 +1,7 @@
+// SUK – symulator LCS
+// © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+// Zakaz edycji bez zgody autora.
+
 namespace Lcs.Model;
 
 /// <summary>Próbka krzywizny śladu: km wzdłuż śladu [m w terenie], krzywizna [1/m w terenie, + w prawo], punkt śladu (w układzie).</summary>

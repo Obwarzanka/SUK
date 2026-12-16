@@ -1,3 +1,7 @@
+# SUK – symulator LCS
+# © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+# Zakaz edycji bez zgody autora.
+
 """Okno kontrolera zwrotnic SimRail (przez mod SimRailMost, UDP 127.0.0.1:47131).
 
 Kafelki zwrotnic obsadzonej stacji z przyciskami + / −, wyszukiwanie po numerze, wybór stacji, wyniki z gry.

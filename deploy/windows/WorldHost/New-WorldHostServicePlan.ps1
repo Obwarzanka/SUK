@@ -1,4 +1,8 @@
-﻿#requires -Version 5.1
+﻿# SUK – symulator LCS
+# © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+# Zakaz edycji bez zgody autora.
+
+#requires -Version 5.1
 <#
 .SYNOPSIS
 Tworzy profil i plan instalacji. Nie instaluje ani nie uruchamia usługi.

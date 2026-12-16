@@ -1,4 +1,8 @@
-﻿<#
+﻿# SUK – symulator LCS
+# © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+# Zakaz edycji bez zgody autora.
+
+<#
 .SYNOPSIS
   Uruchamia wybraną wersję SUK, Edytora zobrazowania albo Edytora UT, opcjonalnie z plikiem stacji.
 .DESCRIPTION

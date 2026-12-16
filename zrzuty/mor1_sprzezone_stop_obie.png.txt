@@ -1,0 +1,2 @@
+616 Stop: OK zwrotnica zastopowana
+613 Stop: OK zwrotnica zastopowana

@@ -1,4 +1,8 @@
-﻿namespace Lcs.Model;
+﻿// SUK – symulator LCS
+// © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+// Zakaz edycji bez zgody autora.
+
+namespace Lcs.Model;
 
 /// <summary>Położenie rozjazdu na torze zasadniczym: na prostej albo na stałym promieniu (Ok), na krzywej przejściowej, na granicy prostej i łuku.</summary>
 public enum NaLuku { Ok, Przejsciowa, Granica }

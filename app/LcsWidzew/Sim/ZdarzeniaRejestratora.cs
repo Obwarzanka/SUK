@@ -1,3 +1,7 @@
+// SUK – symulator LCS
+// © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+// Zakaz edycji bez zgody autora.
+
 // SYSLIB1015: pola rekordu nie muszą występować w szablonie komunikatu – trafiają jako właściwości strukturalne.
 #pragma warning disable SYSLIB1015
 using LcsWidzew.Model;

@@ -1,3 +1,7 @@
+// SUK – symulator LCS
+// © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+// Zakaz edycji bez zgody autora.
+
 namespace Lcs.Tabor;
 
 /// <summary>Plik taboru otwarty w edytorze: zmiany z cofaniem (migawki JSON, jak w edytorach UT i zobrazowania), zapis z <c>.bak</c>.</summary>

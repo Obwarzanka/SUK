@@ -1,3 +1,7 @@
+// SUK – symulator LCS
+// © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+// Zakaz edycji bez zgody autora.
+
 using System.Linq;
 using System.Net;
 using System.Text.RegularExpressions;

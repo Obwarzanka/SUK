@@ -1,3 +1,7 @@
+// SUK – symulator LCS
+// © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+// Zakaz edycji bez zgody autora.
+
 namespace LcsWidzew.Model;
 
 /// <summary>Punkt rysunku układu lub zobrazowania. Wartość bez zależności od interfejsu graficznego.</summary>

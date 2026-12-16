@@ -1,4 +1,8 @@
-﻿using System.Globalization;
+﻿// SUK – symulator LCS
+// © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+// Zakaz edycji bez zgody autora.
+
+using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -365,7 +369,7 @@ public partial class MainWindow
             mor.Potwierdzenie("p|" + morSz.Line, MorTytul(morSzStart, "NSZ"), MorGdzie(morSzStart) ?? punktMenu, Panel.ActualWidth, Panel.ActualHeight);
             mor.PotwierdzenieCzas(true, "Wykonanie polecenia NSZ");
             mor.Przeszkody(przeszkody);
-            Panel.Planowana = droga; Panel.InvalidateVisual();
+            Panel.DrogaSz = droga; Panel.InvalidateVisual();
             return true;
         }
         morNsz = morSz.Label == "NSZ" ? morSz.Line : null;
@@ -373,7 +377,9 @@ public partial class MainWindow
         MorOdrzucone(r);
         if (!r.Ok) { MorSzKoniec(); mor.PotwierdzenieUkryj(); Panel.InvalidateVisual(); return true; }
         mor.Przeszkody(przeszkody);
-        Panel.Planowana = droga;   // wzór SPE: droga jazdy na SZ turkusowa przerywana do wykonania albo rezygnacji
+        // wzór SPE: droga jazdy na SZ turkusowa przerywana do wykonania albo rezygnacji – osobno od zaznaczenia, bo ClearSel
+        // (klik w puste miejsce albo inny obiekt, odświeżenie okna potwierdzenia) czyścił ją, choć okno SZ dalej czekało
+        Panel.DrogaSz = droga;
         Panel.InvalidateVisual();
         return true;
     }
@@ -416,12 +422,14 @@ public partial class MainWindow
         return w.Distinct().ToList();
     }
 
-    void MorSzKoniec() { if (morSz != null) Panel.Planowana = new(); morSz = null; morSzStart = null; morSzCel = null; Panel.TloSz = false; }
+    void MorSzKoniec() { Panel.DrogaSz = new(); morSz = null; morSzStart = null; morSzCel = null; Panel.TloSz = false; }
 
     /// <summary>Odrzucone polecenie w MOR-1 – także alarm (wzór SPE: „Polecenie odrzucone - SS: …”); po potwierdzeniu znika, bo przyczyna nie trwa.</summary>
     void MorOdrzucone(CmdResult r)
     {
-        if (mor == null || r == null || r.Ok || ses?.Sim == null || string.IsNullOrEmpty(r.Msg)) return;
+        if (mor == null || r == null || r.Ok || string.IsNullOrEmpty(r.Msg)) return;
+        if (ses is SimRailSession sr) { sr.Alarm("Polecenie odrzucone - SS: " + r.Msg); return; }   // pulpit nad grą: bez własnego rejestratora
+        if (ses?.Sim == null) return;
         ses.Sim.Alarm("Polecenie odrzucone - SS: " + r.Msg, "Polecenie", "", "odrz|" + ses.Receive()?.T + "|" + r.Msg, () => false);
     }
 

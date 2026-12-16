@@ -1,4 +1,8 @@
-﻿using System.Text.Json;
+﻿// SUK – symulator LCS
+// © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+// Zakaz edycji bez zgody autora.
+
+using System.Text.Json;
 using System.Text.Json.Nodes;
 
 namespace Lcs.Model;

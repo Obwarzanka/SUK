@@ -1,3 +1,7 @@
+# SUK – symulator LCS
+# © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+# Zakaz edycji bez zgody autora.
+
 """Podgląd na żywo przejazdów (SSP / UZK / TOP) w trakcie testów – czyta to, co mod SimRailMost dopisuje do
 stany_diag_*.jsonl (rodzaje przejazdP0, przejazdP0swiat, przejazdP0_3d) i polecenia_*.jsonl (ZAMK / OTW …).
 Niczego nie wysyła do gry ani SUK – tylko czyta pliki.

@@ -1,3 +1,7 @@
+# SUK – symulator LCS
+# © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+# Zakaz edycji bez zgody autora.
+
 """
 Pulpit LCS z kilku stacji SUK: łączy gotowe pulpity zdalne SimRail (<stacja>_zob.json + <stacja>_zob.simrail.json,
 wynik zob_do_suk.py) w jeden układ – stacje obok siebie od lewej, w kolejności argumentów.

@@ -1,4 +1,5 @@
-﻿<Application x:Class="LcsWidzew.App"
+﻿<!-- SUK – symulator LCS © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone. Zakaz edycji bez zgody autora. -->
+<Application x:Class="LcsWidzew.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:LcsWidzew"

@@ -1,3 +1,7 @@
+# SUK – symulator LCS
+# © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+# Zakaz edycji bez zgody autora.
+
 """
 Pulpit SimRail z pliku .ebis (bez gry i bez moda SimRailMost) → zrzut pulpitu w formacie moda („simrail-most-pulpit v1”),
 z którego dalej korzystają zwykłe skrypty stacji (pulpit_do_suk.py, pulpit_do_zob.py, nowa_stacja.cmd).

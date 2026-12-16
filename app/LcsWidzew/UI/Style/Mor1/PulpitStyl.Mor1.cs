@@ -1,3 +1,7 @@
+// SUK – symulator LCS
+// © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+// Zakaz edycji bez zgody autora.
+
 using System.Windows;
 using System.Windows.Media;
 
@@ -48,6 +52,7 @@ public sealed class PulpitStylMor1 : PulpitStyl
     public override double GruboscRamki => 1;
     public override bool PolecenieNaTorze => false;
     public override bool ZnacznikWariantu => false;
+    public override bool SprzecznyCiemnoczerwony => true;
     public override double RogRamki => 0;
     public override Brush TargetSym { get; } = B(64, 64, 64);
     public override Brush PolePociagu { get; } = B(128, 128, 128);
@@ -137,7 +142,6 @@ public sealed class PulpitStylMor1 : PulpitStyl
     {
         Znak.Pk or Znak.KoniecToru => 0,
         Znak.Wykolejnica => 8,
-        Znak.Powtarzacz => 11.5,      // przerwa w torze za kropkami (wzór SPE)
         _ => PolZnaku(z) + PolStyku,
     };
     public override Rect PoleZnaku(double cx, double cy, double d, Znak z) { double w = PolZnaku(z) + 2; return new(cx - w, cy - 10, 2 * w, 20); }
@@ -145,7 +149,7 @@ public sealed class PulpitStylMor1 : PulpitStyl
     public override Vector OpisZnaku(Znak z, double d)
     {
         double s = d < 0 ? -1 : 1;
-        return z switch { Znak.Pk => new(0, 24 * s), Znak.KoniecToru => new(0, -24), Znak.Semafor => new(-4, 16 * s), _ => new(0, 16 * s) };
+        return z switch { Znak.Pk => new(0, 24 * s), Znak.KoniecToru => new(0, -24), Znak.Semafor => new(-4, 16 * s), Znak.Powtarzacz => new(0, 20 * s), _ => new(0, 16 * s) };
     }
     public override double RozmiarZnaku(Znak z) => Litery;
     public override string TekstPk(string nazwa) => nazwa ?? "";
@@ -313,11 +317,11 @@ public sealed class PulpitStylMor1 : PulpitStyl
         int k = zwrot == 0 ? 0 : NaEkranie(u, zwrot);
         if (k == 0)
         {
-            dc.DrawRectangle(grot, null, new Rect(s.X - 4, s.Y - 3, 8, 6));
+            dc.DrawRectangle(grot, null, new Rect(s.X - 2.5, s.Y - 3, 5, 6));      // osobny środek, z przerwą od grotów (obraz „A” Ie-104)
             dc.DrawGeometry(grot, null, GrotStrzalki(new Point(s.X + 12, s.Y), 1)); dc.DrawGeometry(grot, null, GrotStrzalki(new Point(s.X - 12, s.Y), -1));
             return;
         }
-        dc.DrawRectangle(trzon, null, new Rect(k > 0 ? s.X - 12 : s.X - 4, s.Y - 3, 16, 6));
+        dc.DrawRectangle(trzon, null, new Rect(k > 0 ? s.X - 12 : s.X - 2, s.Y - 3, 14, 6));   // przerwa 2 j. przed grotem (Ie-104: segmenty a i b)
         dc.DrawGeometry(grot, null, GrotStrzalki(new Point(s.X + k * 12, s.Y), k));
     }
     public override Rect PoleStrzalki(Point srodek) { var s = NadTorem(srodek); return new(s.X - 14, s.Y - 10, 28, 20); }
@@ -393,16 +397,17 @@ public sealed class PulpitStylMor1 : PulpitStyl
     // ---- symbole bez wzoru ----
     /// <summary>Okna pociągu, powtórzenia stanu i blokada stacyjna – wzoru jeszcze nie ma.</summary>
     public override bool OknaPociagow => false;
+    static readonly Pen RamkaPowt = new(B(128, 128, 128), 1);
     /// <summary>
-    /// Powtarzacz (Sp) – dwa otwarte groty ostrzami do siebie, w otwarciu każdego kropka na osi toru („·&gt;&lt;·”); tor przerwany przed kropkami
-    /// (wzór ze zrzutu SPE, właściciel 2026-12-15). Tarcza ostrzegawcza (To) – tak samo (wzoru osobnego brak); rozróżnia je opis.
+    /// Powtarzacz (Sp) – szara ramka 16 × 20 j. (dwa pola znakowe), w środku grot „&lt;” / „&gt;” 5 × 8 j. ostrzem jak semafor, w barwie stanu;
+    /// tor przerwany przy ramce (wzór SPE, właściciel 2026-12-16). Tarcza ostrzegawcza (To) – tak samo (wzoru osobnego brak); rozróżnia je opis.
     /// </summary>
     public override void Powtarzacz(DrawingContext dc, double cx, double cy, double d, Brush c, bool sp)
     {
-        Grot(dc, cx - 1.5, cy, 1, c);
-        Grot(dc, cx + 1.5, cy, -1, c);
-        dc.DrawRectangle(c, null, new Rect(cx - 9, cy - 1.5, 3, 3));
-        dc.DrawRectangle(c, null, new Rect(cx + 6, cy - 1.5, 3, 3));
+        double k = d < 0 ? -1 : 1, x = cx + 2.5 * k;
+        const double w = 2.4;
+        dc.DrawRectangle(Bg, RamkaPowt, new Rect(cx - 7.5, cy - 9.5, 15, 19));
+        dc.DrawGeometry(c, null, Wielokat((x, cy), (x - 4.5 * k, cy - 4), (x - 4.5 * k, cy - 4 + w), (x - w * k, cy), (x - 4.5 * k, cy + 4 - w), (x - 4.5 * k, cy + 4)));
     }
     public override Pen PioroLinii(bool przerywana, Brush c = null) => new(Brushes.Red, 2);
 }

@@ -1,3 +1,7 @@
+# SUK – symulator LCS
+# © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+# Zakaz edycji bez zgody autora.
+
 """
 Eksport zrzutu pulpitu SimRail (pulpit_*.json z moda SimRailMost) do ZOBRAZOWANIA SUK w wersji 2 (*.zob.json) – do otwarcia
 i dalszej pracy w Edytorze zobrazowania (EdytorZobrazowania2.exe).

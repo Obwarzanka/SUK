@@ -1,3 +1,7 @@
+# SUK – symulator LCS
+# © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+# Zakaz edycji bez zgody autora.
+
 """
 Import rzeczywistego rozkładu PKP Intercity dla obszaru LCS Łódź Widzew (ŁW, ŁF, ŁN).
 

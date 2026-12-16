@@ -1,11 +1,11 @@
 {
  "opis": "Stan przypięć elementów i odcinków zobrazowania do obiektów SimRail (zob_do_suk.py). Stan: mapa – z mapy, numer – po numerze z opisu, polozenie – leży na odcinku z gry, topologia – droga w grze między zwrotnicami (podzial – propozycja podziału odcinka: punkty i obwody części, topologia – inny obwód niż w mapie), sasiedzi – obwód sąsiadów, bez – świadomie bez obiektu gry, brak / niejednoznaczny – do przypięcia. Plik tylko do odczytu – przypięcia zapisuje się w mapie.",
- "utworzono": "2026-12-16T11:23:40",
+ "utworzono": "2026-12-16T13:12:41",
  "kod": "ŁC",
  "posterunek": "Łazy Łc",
  "liczby": {
   "brak": 1,
-  "mapa": 119
+  "mapa": 122
  },
  "obrazy": {
   "58e0fa69": {
@@ -293,7 +293,7 @@
      "stan": "mapa"
     },
     "6361f11b": {
-     "gra": "l1_lc_iz616",
+     "gra": "l1_lc_iz642",
      "stan": "mapa"
     },
     "6a2fa5fb": {
@@ -330,46 +330,20 @@
      "topologia": "l1_lc_iz653"
     },
     "fc7c209d": {
-     "gra": "l1_lc_iz645/647",
-     "stan": "mapa",
-     "topologia": "l1_lc_iz646"
+     "gra": "l1_lc_iz646",
+     "stan": "mapa"
     },
     "57678d7c": {
-     "gra": "l1_lc_iz642",
-     "stan": "mapa",
-     "topologia": "l1_lc_iz646"
+     "gra": "l1_lc_iz646",
+     "stan": "mapa"
     },
     "19da5858": {
      "gra": "l1_lc_iz646",
-     "stan": "mapa",
-     "podzial": {
-      "punkty": [
-       [
-        872,
-        512
-       ]
-      ],
-      "obwody": [
-       "l1_lc_iz646",
-       "l1_lc_it3ca"
-      ]
-     }
+     "stan": "mapa"
     },
     "1a03c108": {
-     "gra": "l1_lc_iz616",
-     "stan": "mapa",
-     "podzial": {
-      "punkty": [
-       [
-        624,
-        512
-       ]
-      ],
-      "obwody": [
-       "l1_lc_it3ca",
-       "l1_lc_iz615"
-      ]
-     }
+     "gra": "l1_lc_iz615",
+     "stan": "mapa"
     },
     "3079dba9": {
      "gra": "l1_lc_iz615",
@@ -516,7 +490,19 @@
      "gra": "l1_lc_its3",
      "stan": "mapa"
     },
+    "43072697": {
+     "gra": "l1_lc_it3ca",
+     "stan": "mapa"
+    },
     "cdafb271": {
+     "gra": "l1_lc_iz654/656",
+     "stan": "mapa"
+    },
+    "ca7b78a5": {
+     "gra": "l1_lc_iz616",
+     "stan": "mapa"
+    },
+    "46384fb7": {
      "gra": null,
      "stan": "brak",
      "kandydaci": [

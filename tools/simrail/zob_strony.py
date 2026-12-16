@@ -1,3 +1,7 @@
+# SUK – symulator LCS
+# © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+# Zakaz edycji bez zgody autora.
+
 """Zobrazowanie z gry (jeden duży obraz) → kilka obrazów (stron) z osobnym układem rzędów na każdej (zob_uklad.pakuj).
 
 Cięcia pionowe z dala od zwrotnic, symboli i łączników, tam gdzie przecina się najmniej torów; tor przecięty –

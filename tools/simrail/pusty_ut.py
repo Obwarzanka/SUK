@@ -1,3 +1,7 @@
+# SUK – symulator LCS
+# © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+# Zakaz edycji bez zgody autora.
+
 """Pusty projekt UT (*.ut.json) dla nowej stacji z pulpitu SimRail.
 Użycie: python -I pusty_ut.py "Nazwa posterunku" wynik.ut.json
 """

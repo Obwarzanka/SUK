@@ -1,3 +1,7 @@
+# SUK – symulator LCS
+# © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+# Zakaz edycji bez zgody autora.
+
 """
 Posterunki SimRail w SUK – jedno polecenie zamiast skryptów na każdą stację (PLAN_POSTERUNKI_SIMRAIL.md, P1–P2).
 

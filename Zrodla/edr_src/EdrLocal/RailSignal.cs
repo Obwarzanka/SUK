@@ -1,3 +1,7 @@
+// SUK – symulator LCS
+// © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+// Zakaz edycji bez zgody autora.
+
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;

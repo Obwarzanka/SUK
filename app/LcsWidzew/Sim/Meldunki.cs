@@ -1,4 +1,8 @@
-﻿using LcsWidzew.Model;
+﻿// SUK – symulator LCS
+// © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+// Zakaz edycji bez zgody autora.
+
+using LcsWidzew.Model;
 
 namespace LcsWidzew.Sim;
 
@@ -30,6 +34,8 @@ public class BlockInd
 {
     public int Dir, AzkDir; public ReqInd Req; public double? ReleaseUntil, AzkUntil; public int? AwaitEnd;
     public bool[] StopEnd = new bool[2]; public bool NbrStop, TrainOn, NoData;
+    /// <summary>Posterunek sąsiedni podał sygnał wyjazdowy (przebieg wyjazdowy) na ten szlak – pulpit zdalny SimRail: „NeighbourDepartureSignal”.</summary>
+    public bool WyjazdSasiada;
     /// <summary>Pulpit zdalny SimRail: barwy strzałki w grze (grot, trzon – „ffd600” żółty, „e50000” czerwony; null – brak).</summary>
     public string GrotGry, TrzonGry;
     /// <summary>Półsamoczynna: lampki Pwl (czerwona), Ko możliwy (biała) dla każdego końca; kTor – szczelina kontrolna SBL (czerwona).</summary>

@@ -1,4 +1,8 @@
-﻿using System.Windows;
+﻿// SUK – symulator LCS
+// © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+// Zakaz edycji bez zgody autora.
+
+using System.Windows;
 using System.Windows.Media;
 
 namespace LcsWidzew.UI;
@@ -266,7 +270,7 @@ public sealed class PulpitStylEbiScreen : PulpitStyl
     public override void StrzalkaNeutralna(DrawingContext dc, Point srodek, Vector u, Brush c, Brush bg)
     {
         dc.DrawLine(new Pen(bg, 9) { StartLineCap = PenLineCap.Flat, EndLineCap = PenLineCap.Flat }, srodek - u * 18, srodek + u * 18);
-        dc.DrawLine(new Pen(c, 6), srodek - u * 7, srodek + u * 7);
+        dc.DrawLine(new Pen(c, 6) { StartLineCap = PenLineCap.Flat, EndLineCap = PenLineCap.Flat }, srodek - u * 4, srodek + u * 4);
         GrotBlokady(dc, srodek + u * 16, u, 1, c); GrotBlokady(dc, srodek - u * 16, u, -1, c);
     }
 
@@ -277,9 +281,10 @@ public sealed class PulpitStylEbiScreen : PulpitStyl
     {
         Point P(double d) => srodek + u * (d - 30);
         var shaft = new Pen(trzon, 6) { StartLineCap = PenLineCap.Flat, EndLineCap = PenLineCap.Flat };
-        if (zwrot == 0) { dc.DrawLine(new Pen(grot, 6), P(23), P(37)); GrotBlokady(dc, P(46), u, 1, grot); GrotBlokady(dc, P(14), u, -1, grot); }
-        else if (zwrot > 0) { dc.DrawLine(shaft, P(14), P(37)); GrotBlokady(dc, P(46), u, 1, grot); }
-        else { dc.DrawLine(shaft, P(23), P(46)); GrotBlokady(dc, P(14), u, -1, grot); }
+        // grot i trzon rozdzielone przerwą 2 j. (Ie-104 § 8 pkt 16–19)
+        if (zwrot == 0) { dc.DrawLine(new Pen(grot, 6) { StartLineCap = PenLineCap.Flat, EndLineCap = PenLineCap.Flat }, P(26), P(34)); GrotBlokady(dc, P(46), u, 1, grot); GrotBlokady(dc, P(14), u, -1, grot); }
+        else if (zwrot > 0) { dc.DrawLine(shaft, P(14), P(34)); GrotBlokady(dc, P(46), u, 1, grot); }
+        else { dc.DrawLine(shaft, P(26), P(46)); GrotBlokady(dc, P(14), u, -1, grot); }
     }
     public override Rect PoleStrzalki(Point srodek) => new(srodek.X - 18, srodek.Y - 8, 36, 16);
 

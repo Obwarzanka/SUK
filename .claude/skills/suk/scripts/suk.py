@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# SUK – symulator LCS
+# © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+# Zakaz edycji bez zgody autora.
+
 """Pomocnik pracy nad SUK: co przebudować, build, testy, zrzuty, szukanie w dokumentach, wpis do ROZWOJ.md.
 
 Użycie: python .claude/skills/suk/scripts/suk.py <polecenie> [...]   (--help przy każdym poleceniu)

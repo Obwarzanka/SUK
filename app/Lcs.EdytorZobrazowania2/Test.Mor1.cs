@@ -1,3 +1,7 @@
+// SUK – symulator LCS
+// © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+// Zakaz edycji bez zgody autora.
+
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -72,8 +76,8 @@ public static partial class Test
         Ok(Sz(200, 448) && Sz(200, 455) && Cz(200, 441) && Sz(296, 448) && Sz(296, 440) && Cz(296, 455), "chlebek po stronie opisu, tor pod nim ciągły");
         Ok(Sz(488, 442) && Cz(484, 448) && Cz(492, 448) && Sz(478, 448), "wykolejnica: kreska w przerwie 16 j.");
         Ok(Sz(800, 442) && Sz(796, 441) && Cz(796, 452), "koniec toru z kontrolą – klamra w stronę toru");
-        Ok(Sz(576, 442) && Sz(575, 454) && Sz(580, 448) && Cz(584, 448) && Sz(587, 448) && Sz(592, 442) && Cz(584, 441) && Sz(576.5, 448) && Sz(591.5, 448) && Cz(573.5, 448) && Cz(594.5, 448) && Sz(571, 448), "powtarzacz: dwa groty ostrzami do siebie, kropki w otwarciach, przerwa w torze");
-        Ok(Sz(736, 442) && Cz(744, 448) && Sz(752, 454), "tarcza ostrzegawcza: jak powtarzacz");
+        Ok(Sz(576, 448) && Sz(591, 448) && Sz(584, 438) && Sz(584, 457) && Cz(584, 436) && Cz(578, 448) && Cz(582, 448) && Sz(585, 448) && Cz(589, 448) && Sz(570, 448) && Sz(597, 448), "powtarzacz: szara ramka 16 × 20 j., w środku grot ostrzem jak semafor, tor do ramki");
+        Ok(Sz(736, 448) && Sz(751, 448) && Cz(740, 448) && Sz(742, 448) && Cz(746, 448), "tarcza ostrzegawcza: jak powtarzacz, grot w drugą stronę");
         Ok(Sz(200, 360) && Sz(200, 364) && Cz(200, 391) && Sz(400, 391) && Cz(400, 360) && Sz(600, 360) && Sz(600, 399), "perony: krawędź u góry, u dołu, z obu stron");
 
         // strona chlebka idzie za opisem, odmiana peronu przenosi opis

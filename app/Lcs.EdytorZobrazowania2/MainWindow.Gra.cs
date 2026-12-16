@@ -1,4 +1,8 @@
-﻿using System.Diagnostics;
+﻿// SUK – symulator LCS
+// © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+// Zakaz edycji bez zgody autora.
+
+using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;

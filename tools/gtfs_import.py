@@ -1,3 +1,7 @@
+# SUK – symulator LCS
+# © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+# Zakaz edycji bez zgody autora.
+
 """
 Import rzeczywistego rozkładu (wszyscy przewoźnicy: ŁKA, Polregio, PKP Intercity) z GTFS „Polish Trains”
 (https://mkuran.pl/gtfs/polish_trains.zip – dane PKP PLK, z numerami peronów i torów) dla obszaru LCS Łódź Widzew.

@@ -1,3 +1,7 @@
+// SUK – symulator LCS
+// © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+// Zakaz edycji bez zgody autora.
+
 namespace Lcs.Powtarzacz;
 
 /// <summary>Dane przykładowe (--demo, zrzuty): cykle zamykania i otwierania jak w grze (P0 2026-11-21) i awaria jednego przejazdu.</summary>

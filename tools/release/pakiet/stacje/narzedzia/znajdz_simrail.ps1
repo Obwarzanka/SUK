@@ -1,3 +1,7 @@
+# SUK – symulator LCS
+# © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+# Zakaz edycji bez zgody autora.
+
 # Wypisuje katalog gry SimRail znaleziony w bibliotekach Steam (pusty wynik, gdy nie ma).
 $ErrorActionPreference = 'SilentlyContinue'
 $kandydaci = New-Object System.Collections.Generic.List[string]

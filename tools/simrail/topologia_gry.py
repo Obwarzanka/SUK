@@ -1,3 +1,7 @@
+# SUK – symulator LCS
+# © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+# Zakaz edycji bez zgody autora.
+
 """
 Topologia gry SimRail → propozycje przypięć zobrazowania (zob_do_suk.py; plan: ROZWOJ.md 2026-12-07 „autopodział”).
 

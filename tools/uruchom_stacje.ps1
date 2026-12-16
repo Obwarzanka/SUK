@@ -1,4 +1,8 @@
-﻿<#
+﻿# SUK – symulator LCS
+# © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+# Zakaz edycji bez zgody autora.
+
+<#
 .SYNOPSIS
   Okno z listą wszystkich stacji: „Otwórz w EZ” (edytor zobrazowania, *.zob.json) i „Uruchom SUK” (pulpit, *_zob.json).
 .DESCRIPTION

@@ -1,2 +1,2 @@
 Elementy zobrazowania bez obiektu gry (nie będą sterowane/pokazywane z SimRail):
-Łazy Łcmor: odcinek toru cdafb271 [1112, 576]–[840, 576] – bez obwodu gry (bez zajętości)
+Łazy Łcmor: odcinek toru 46384fb7 [1080, 576]–[840, 576] – bez obwodu gry (bez zajętości)

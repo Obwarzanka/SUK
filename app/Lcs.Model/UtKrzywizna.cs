@@ -1,3 +1,7 @@
+// SUK – symulator LCS
+// © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+// Zakaz edycji bez zgody autora.
+
 namespace Lcs.Model;
 
 /// <summary>Kawałek wykresu krzywizny: km od–do [m w terenie], krzywizna na początku i na końcu [1/m, + w prawo], element osi.</summary>

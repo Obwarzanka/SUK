@@ -1,3 +1,7 @@
+# SUK – symulator LCS
+# © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+# Zakaz edycji bez zgody autora.
+
 """Wykaz urządzeń SRK wszystkich posterunków z zrzut_*.json moda SimRailMost -> srk.json (dla strony)."""
 import json, re, sys, collections
 

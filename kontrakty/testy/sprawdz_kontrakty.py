@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# SUK – symulator LCS
+# © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+# Zakaz edycji bez zgody autora.
+
 """Sprawdzenie kontraktów SUK (S00.03).
 
 Uruchomienie z katalogu repo:  python3 kontrakty/testy/sprawdz_kontrakty.py [--wynik plik.txt] [--jsonl ścieżka ...] [--mapa plik.json ...] [--wejscia katalog ...]

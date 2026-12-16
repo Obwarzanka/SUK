@@ -1,3 +1,7 @@
+# SUK – symulator LCS
+# © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+# Zakaz edycji bez zgody autora.
+
 """P0 planu przejazdów (SUK/PLAN_PRZEJAZDY_SSP_UZK.md) – zestawienie tego, co mod zebrał w grze.
 
 Czyta z katalogu UserData/SimRailMost (domyślnie w folderze gry, albo podany jako argument):

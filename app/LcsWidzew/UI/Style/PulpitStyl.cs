@@ -1,3 +1,7 @@
+// SUK – symulator LCS
+// © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+// Zakaz edycji bez zgody autora.
+
 using System.IO;
 using System.Windows;
 using System.Windows.Media;
@@ -109,6 +113,8 @@ public abstract class PulpitStyl
     public virtual bool PolecenieNaTorze => true;
     /// <summary>Turkusowy prostokąt na zwrotnicy wskazanej jako punkt pośredni przebiegu wariantowego (EbiScreen); MOR-1 bez niego.</summary>
     public virtual bool ZnacznikWariantu => true;
+    /// <summary>Semafor, od którego przebieg byłby sprzeczny z ułożonym (pierwszy odcinek przed nim w przebiegu lub drodze ochronnej) – ciemnoczerwony (MOR-1, wzór SPE); EbiScreen – bez zmian.</summary>
+    public virtual bool SprzecznyCiemnoczerwony => false;
     /// <summary>Połowa przerwy w torze pod symbolem [j.]; 0 – tor ciągły.</summary>
     public abstract double PrzerwaZnaku(Znak z);
     /// <summary>Pole sygnalizatora: podświetlenie celu i polecenia, ramki wyboru.</summary>

@@ -1,3 +1,7 @@
+# SUK – symulator LCS
+# © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+# Zakaz edycji bez zgody autora.
+
 """
 Jednorazowa konwersja zrzutu pulpitu SimRail (pulpit_*.json z moda SimRailMost) na PROJEKT układu SUK (station.json).
 

@@ -1,3 +1,7 @@
+# SUK – symulator LCS
+# © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+# Zakaz edycji bez zgody autora.
+
 """Ikony programów: tools/ikony/svg/*.svg -> app/<projekt>/app.ico.
 
 Każdy rozmiar jest rysowany z wektora osobno (Chrome bez okna), żeby małe

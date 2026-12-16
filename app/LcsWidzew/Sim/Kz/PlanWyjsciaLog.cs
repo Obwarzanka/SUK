@@ -1,3 +1,7 @@
+// SUK – symulator LCS
+// © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+// Zakaz edycji bez zgody autora.
+
 // SYSLIB1015: pola rekordu trafiają do właściwości strukturalnych także bez użycia w szablonie komunikatu.
 #pragma warning disable SYSLIB1015
 using Microsoft.Extensions.Logging;

@@ -1,3 +1,7 @@
+// SUK – symulator LCS
+// © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+// Zakaz edycji bez zgody autora.
+
 namespace Lcs.Model;
 
 /// <summary>Kawałek osi toru do usunięcia: prosta albo cały łuk w wierzchołku (z krzywymi przejściowymi), km od–do [m w terenie].</summary>

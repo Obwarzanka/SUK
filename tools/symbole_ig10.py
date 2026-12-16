@@ -1,3 +1,7 @@
+# SUK – symulator LCS
+# © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+# Zakaz edycji bez zgody autora.
+
 # Generator pliku app/Lcs.EdytorUT/Dane/symbole_ig10.json – znaki rozjazdów wg Ig-10, zał. 8 (s. 18–24).
 # Wymiary w mm arkusza; x – wzdłuż toru (rozjazd: od początku rozjazdu PR w stronę KR), y – w stronę odgałęzienia.
 # Plik JSON można potem poprawiać ręcznie (wtedy nie uruchamiać generatora ponownie).

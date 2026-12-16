@@ -1,3 +1,7 @@
+// SUK – symulator LCS
+// © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+// Zakaz edycji bez zgody autora.
+
 using LcsWidzew.Model;
 
 using Cfg = LcsWidzew.Sim.Simulator.Cfg;
@@ -143,7 +147,13 @@ public partial class KomputerZaleznosci
                     if (on && Sigs[k].Aspect is Aspect.Train or Aspect.Shunt) { Sigs[k].Aspect = Aspect.Stop; if (Sigs[k].Route != null && Routes.TryGetValue(Sigs[k].Route, out var q)) q.State = "stopped"; }
                     return new(true, on ? "sygnalizator zastopowany" : "odwołano zastopowanie sygnalizatora");
                 }
-                if (L.Switches.ContainsKey(k)) { Sws[k].Stopped = on; return new(true, on ? "zwrotnica zastopowana" : "odwołano zastopowanie zwrotnicy"); }
+                if (L.Switches.TryGetValue(k, out var zd))
+                {
+                    // zwrotnica sprzężona: zastopowanie i odwołanie obejmuje obie zwrotnice pary (właściciel 2026-12-16)
+                    Sws[k].Stopped = on;
+                    if (zd.Sprz is string zb && Sws.ContainsKey(zb)) Sws[zb].Stopped = on;
+                    return new(true, on ? "zwrotnica zastopowana" : "odwołano zastopowanie zwrotnicy");
+                }
                 return BlockCmd(code, k, p.Koniec);
             }
             case "OSZ":

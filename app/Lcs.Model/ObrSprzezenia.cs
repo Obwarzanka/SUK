@@ -1,3 +1,7 @@
+// SUK – symulator LCS
+// © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+// Zakaz edycji bez zgody autora.
+
 namespace Lcs.Model;
 
 /// <summary>
@@ -23,6 +27,7 @@ public static class ObrSprzezenia
     /// <summary>Numer zwrotnicy UT do opisów (rozjazd albo koniec rozjazdu krzyżowego); „?” – brak w UT.</summary>
     public static string Numer(UtProject ut, string id)
     {
+        if (id?.StartsWith(PrefiksNumeru) == true) return id[PrefiksNumeru.Length..];
         if (ut.Turnouts.FirstOrDefault(t => t.Id == id) is UtTurnout t) return t.Number;
         if (Krzyzowe.Parse(ut, id) is var (c, k)) return Krzyzowe.Numer(c, k);
         return "?";
@@ -32,13 +37,27 @@ public static class ObrSprzezenia
     public static string ZwrotnicaUt(ObrObraz o, string wezel) =>
         o.Przypiecia.FirstOrDefault(x => x.El == wezel && x.Stan is ObrPrzypiecie.Pewne or ObrPrzypiecie.Potwierdzone)?.Ut;
 
+    /// <summary>Przedrostek klucza zwrotnicy bez UT (zobrazowanie SimRail): „nr:” + numer zwrotnicy z obrazu.</summary>
+    public const string PrefiksNumeru = "nr:";
+
+    /// <summary>
+    /// Klucz zwrotnicy do sprzężenia: zwrotnica UT przypięta do węzła, a bez przypięcia „nr:numer” z numeru zwrotnicy na obrazie
+    /// (zobrazowanie SimRail bez UT – zob_do_suk.py łączy po numerze). Null – węzeł bez przypięcia i bez numeru.
+    /// </summary>
+    public static string Klucz(ObrObraz o, string wezel)
+    {
+        if (ZwrotnicaUt(o, wezel) is string ut) return ut;
+        var nr = ObrSymbole.ZwrotnicaW(o, wezel)?.Opisy.FirstOrDefault()?.Tekst?.Trim();
+        return string.IsNullOrEmpty(nr) ? null : PrefiksNumeru + nr;
+    }
+
     /// <summary>
     /// Nowe sprzężenie A–B (w <see cref="ObrDocument.Change"/>): wcześniejsze sprzężenia obu zwrotnic znikają (zwrotnica ma najwyżej jedną parę).
     /// Zwraca błąd albo null.
     /// </summary>
     public static string Sprzez(ObrProject p, string a, string b, bool odwrotne)
     {
-        if (string.IsNullOrEmpty(a) || string.IsNullOrEmpty(b)) return "zwrotnica nie jest przypięta do UT (F8)";
+        if (string.IsNullOrEmpty(a) || string.IsNullOrEmpty(b)) return "zwrotnica bez numeru i bez przypięcia do UT (F8)";
         if (a == b) return "to ta sama zwrotnica";
         Rozlacz(p, a); Rozlacz(p, b);
         (p.Sprzezenia ??= new()).Add(new ObrSprzezenie { A = a, B = b, Odwrotne = odwrotne });

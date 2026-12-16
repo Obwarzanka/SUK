@@ -1,3 +1,7 @@
+# SUK – symulator LCS
+# © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+# Zakaz edycji bez zgody autora.
+
 <#
 .SYNOPSIS
   Buduje paczkę wydania SUK: pulpit, edytor zobrazowania, edytor UT, Łączność (EZP), mod SimRailMost i skrypty stacji.

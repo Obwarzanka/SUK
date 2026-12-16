@@ -1,3 +1,7 @@
+// SUK – symulator LCS
+// © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+// Zakaz edycji bez zgody autora.
+
 namespace Lcs.Model;
 
 /// <summary>Wynik łączenia: błąd (null – dobrze), tor wynikowy, opis.</summary>

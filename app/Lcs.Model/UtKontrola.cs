@@ -1,3 +1,7 @@
+// SUK – symulator LCS
+// © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+// Zakaz edycji bez zgody autora.
+
 namespace Lcs.Model;
 
 /// <summary>Uwaga z kontroli układu: błąd albo ostrzeżenie, miejsce (do pokazania na planie) i obiekt.</summary>

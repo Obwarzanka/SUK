@@ -1,4 +1,8 @@
-﻿using System.Globalization;
+﻿// SUK – symulator LCS
+// © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+// Zakaz edycji bez zgody autora.
+
+using System.Globalization;
 using System.Windows;
 using LcsWidzew.UI;
 using System.Windows.Input;

@@ -1,3 +1,7 @@
+// SUK – symulator LCS
+// © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+// Zakaz edycji bez zgody autora.
+
 using System.IO;
 using System.Windows.Threading;
 using LcsWidzew.Model;
@@ -127,8 +131,8 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         // symbol kontroli łączności (Ie-104 § 4 ust. 16): element odświeżania zmienia się tylko przy nowych danych z nastawnicy
         if (odb.OstatniPakiet != ostatniPakiet && (DateTime.Now - zmianaZycia).TotalSeconds >= 1) { ostatniPakiet = odb.OstatniPakiet; zycie++; zmianaZycia = DateTime.Now; }
         I.Zycie = zycie;
-        // zasilanie: gra nie podaje napięcia nastawczego ani zasilań, a zwrotnice przestawia zawsze – załączone (wskaźnik V w MOR-1 zielony)
-        I.Power = new PowerInd { Mains = true, Ups = true, NN = true };
+        // zasilanie: gra nie podaje napięcia nastawczego ani zasilań – sieć i UPS załączone, napięcie nastawcze trzyma SUK (NN / oNN)
+        I.Power = new PowerInd { Mains = true, Ups = true, NN = napiecieNastawcze };
         I.T =TimeSpan.TryParse(I.Clock, out var ts) ? ts.TotalSeconds : 0;
         foreach (var k in L.Sections.Keys) I.Secs[k] = new SecInd();
         foreach (var k in L.Switches.Keys) I.Sws[k] = new SwInd { Pos = Last?.Sws.GetValueOrDefault(k)?.Pos ?? "+" };
@@ -237,7 +241,8 @@ public sealed class SimRailSession : ILcsSession, IDisposable
                 d.Flank = boczna; if (pociagowy || manewrowy || ochronna) d.Lock = "simrail";
                 if (srk) WykolejnicaZSrk(d, o, nieznany, lokalny, zastopowany);
             }
-            if (o.Rodzaj is "sygnalizator" or "" && I.Sigs.TryGetValue(id, out var g))
+            // pulpit Domino w grze (np. Łazy Łc): semafory przychodzą z rodzajem „inny” – liczy się przypięcie do sygnalizatora
+            if (o.Rodzaj is "sygnalizator" or "inny" or "" && I.Sigs.TryGetValue(id, out var g))
             {
                 g.NoData = false;      // powtórzenie „gra:ID” – gra podała stan
                 if (pociagowy || manewrowy) wPrzebiegu[id] = (pociagowy ? "P" : "M", czasowe);
@@ -289,8 +294,10 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         if (posterunkiUkladu.Domino) DominoPrzebiegiZSuk(I, wPrzebiegu);
         DrogaZGry(I, wPrzebiegu);
         PrzebiegiOdSemaforow(I, wPrzebiegu);
-        if (pending != null && I.T > pending.Until) { Zdarz("Polecenie", Station.Lbl(pending.Arg), $"Upłynął czas na wykonanie polecenia specjalnego {pending.Line}"); pending = null; }
+        if (pending != null) { pending.NotBefore = I.T + DoWykonania; pending.Until = I.T + DoKonca; }
+        if (pending != null && DoKonca <= 0) { Zdarz("Polecenie", Station.Lbl(pending.Arg), $"Upłynął czas na wykonanie polecenia specjalnego {pending.Line}"); pending = null; }
         I.Pending = pending;
+        I.LicznikSpecjalnych = licznikSpecjalnych;
         DominoCzekaj(I);
         if (posterunkiUkladu.Domino) DominoZaznaczanie(I, wPrzebiegu);
         foreach (var o in obiekty)
@@ -812,6 +819,15 @@ public sealed class SimRailSession : ILcsSession, IDisposable
 
     /// <summary>Polecenie specjalne zainicjowane z tego pulpitu (ZDP, SZI) – w meldunku jako Pending, wykonanie po 5 s (ZDPP / SZ / NSZ), OPS – odwołanie.</summary>
     PendingInd pending;
+    /// <summary>
+    /// Czas polecenia specjalnego liczony zegarem komputera, nie zegarem gry: czas gry przychodzi tylko z pakietami,
+    /// a serwer SRK milczy, gdy nic się nie zmienia – wtedy 5 s rozciągało się do kilkunastu (2026-12-16).
+    /// </summary>
+    readonly System.Diagnostics.Stopwatch zegarLok = System.Diagnostics.Stopwatch.StartNew();
+    double pendingOdLok;
+    double Lok => zegarLok.Elapsed.TotalSeconds;
+    double DoWykonania => pending == null ? 0 : Math.Max(0, pendingOdLok + ZwlokaWykonania - Lok);
+    double DoKonca => pending == null ? 0 : Math.Max(0, pendingOdLok + 60 - Lok);
     /// <summary>Semafor SUK → koniec (id SUK) i rodzaj ostatniego przebiegu nastawionego z pulpitu SUK.</summary>
     readonly Dictionary<string, (string Koniec, string Typ, double Od, RouteDef Rd)> nastawioneZSuk = new(StringComparer.Ordinal);
     /// <summary>Semafory, których przebieg wysłany z SUK gra już utwierdziła – po jego zwolnieniu droga nie jest znowu zaznaczana jako ustawiana.</summary>
@@ -915,6 +931,7 @@ public sealed class SimRailSession : ILcsSession, IDisposable
                 bi.Req = (lb & LbDepartureRequest) != 0 ? new ReqInd { EndIdx = e } : (lb & LbArrivalRequest) != 0 ? new ReqInd { EndIdx = inny } : null;
             }
             bi.TrainOn = (lb & LbTrainOnRoute) != 0;
+            bi.WyjazdSasiada = (lb & LbNeighbourDepartureSignal) != 0;     // gasi lampkę TOR (właściciel 2026-12-16)
             // mod ≥ 0.11.3: barwy grota i trzonu z pulpitu gry („… grot=e50000 trzon=e50000”); grot migający – ostatni widoczny
             var mg = System.Text.RegularExpressions.Regex.Match(o.WidokBlokady, @"grot=(\S+) trzon=(\S+)");
             if (mg.Success)
@@ -1479,13 +1496,14 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         ["ZEROLO"] = ("AxleCounterResetInit", "AxleCounterResetConfirm"),
     };
 
-    /// <summary>Gra przyjmuje potwierdzenie polecenia specjalnego nie wcześniej niż 5 s po inicjacji (podsłuch pulpitu gry: SZ → SZP po 6–11 s).</summary>
-    const double ZwlokaSpecjalnego = 6;
+    /// <summary>Gra przyjmuje potwierdzenie polecenia specjalnego nie wcześniej niż 5 s po inicjacji; mod wysyła je po tylu sekundach (ok. 5 s – polecenie właściciela 2026-12-16).</summary>
+    const double ZwlokaSpecjalnego = 5.5;
     /// <summary>
-    /// Czas od SZI / ZDP do czynnego wykonania na pulpicie: 5 s z Ie-104 § 11 ust. 13 i 1 s zapasu, bo zegar gry ma pełne sekundy
-    /// (przy „+ 5” wykonanie szło po 4–5 s, gra je odrzucała i kasowała inicjację – potem już tylko „polecenie specjalne bez inicjacji”).
+    /// Czas od SZI / ZDP do czynnego wykonania na pulpicie: 5 s z Ie-104 § 11 ust. 13, liczone zegarem komputera (<see cref="zegarLok"/>).
+    /// Dawniej „+ 5” liczone od zegara gry dawało po 4–5 s rzeczywistych (meldunek z czasem gry bywa spóźniony) i gra odrzucała wykonanie;
+    /// 5,2 s rzeczywistych daje w zegarze gry (pełne sekundy) różnicę co najmniej 5 s.
     /// </summary>
-    const double ZwlokaWykonania = 6;
+    const double ZwlokaWykonania = 5.2;
 
     /// <summary>Polecenia przejazdu (spoza słownika poleceń LCS – tylko pulpit zdalny SimRail): ZAMK – zamknięcie, OTW – otwarcie.</summary>
     static readonly Dictionary<string, string> PrzejazdNaGre = new() { ["ZAMK"] = "CloseCrossing", ["OTW"] = "OpenCrossing", ["AZAMK"] = "EmergencyCloseCrossing" };
@@ -1542,12 +1560,73 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         niejednoznaczne = null;
         var r = ExecWew(line);
         if (!r.Ok && niejednoznaczne != null) r = new CmdResult(false, $"{r.Msg} – {niejednoznaczne}");
+        if (r.Ok) PoliczSpecjalne(line);
         return r;
+    }
+
+    /// <summary>
+    /// Napięcie nastawcze pulpitu nad grą. Gra go nie zna, więc trzyma je SUK: oNN odłącza od razu, NN to polecenie specjalne
+    /// (inicjacja, potwierdzenie po 5 s – Ie-104 § 11 ust. 13). Przy odłączonym napięciu SUK nie wysyła do gry poleceń
+    /// przestawienia zwrotnic (Plus, Minus, PlusBZ, MinBZ); przebiegi idą dalej – gra przestawia zwrotnice w przebiegu sama.
+    /// </summary>
+    bool napiecieNastawcze = true;
+
+    CmdResult NapiecieNastawczePolecenie(List<string> t)
+    {
+        int ik = SystemNadrzedny.IndeksKodu(t, L);
+        var kod = ik < 0 ? null : SystemNadrzedny.KodPolecenia(t[ik]);
+        switch (kod)
+        {
+            case "ONN":
+                if (!napiecieNastawcze) return new(false, "Napięcie nastawcze jest odłączone");
+                napiecieNastawcze = false;
+                if (pending?.Code == "NN") pending = null;
+                Zdarz("Polecenie", "", "oNN – napięcie nastawcze odłączone (stan w SUK, gra go nie zna)");
+                return new(true, "napięcie nastawcze odłączone");
+            case "NN":
+                if (napiecieNastawcze) return new(false, "Napięcie nastawcze jest załączone");
+                if (pending != null) return new(false, $"Czeka inne polecenie specjalne: {pending.Line}");
+                pending = new PendingInd { Code = "NN", Arg = "NN", Line = "NN", Desc = "załączenie napięcia nastawczego – inicjalizacja", NotBefore = Teraz + ZwlokaWykonania, Until = Teraz + 60 };
+                pendingOdLok = Lok;
+                Zdarz("Polecenie", "", "NN – inicjalizacja załączenia napięcia nastawczego");
+                return new(true, "NN zainicjowane – potwierdź po 5 s");
+            case "OPS" when pending?.Code == "NN":
+                pending = null;
+                Zdarz("Polecenie", "", "OPS – odwołano NN");
+                return new(true, "odwołano polecenie specjalne NN");
+            case "PLUS" or "MINUS" or "PLUSBZ" or "MINBZ" when !napiecieNastawcze:
+                return new(false, "Napięcie nastawcze odłączone – zwrotnicy nie można przestawić (załącz NN)");
+        }
+        return null;
+    }
+
+    /// <summary>Potwierdzenie NN: załącza napięcie nastawcze nie wcześniej niż 5 s po inicjacji.</summary>
+    CmdResult PotwierdzNN()
+    {
+        if (DoWykonania > 0) return new(false, $"Wykonanie możliwe po upływie 5 s od inicjalizacji (Ie-104 § 11 ust. 13) – jeszcze {Math.Ceiling(DoWykonania):0} s");
+        pending = null; napiecieNastawcze = true; licznikSpecjalnych++;
+        Zdarz("Polecenie", "", "NN – napięcie nastawcze załączone");
+        return new(true, "napięcie nastawcze załączone");
+    }
+
+    /// <summary>Licznik wykonanych poleceń specjalnych (wskaźnik na obrazie MOR-1) – jak <see cref="SystemNadrzedny.LicznikSpecjalnych"/>.</summary>
+    int licznikSpecjalnych;
+    /// <summary>Liczy wykonanie polecenia specjalnego przyjęte przez grę; sama inicjacja (SZI, ZDP) się nie liczy – liczy się jej wykonanie (SZ, ZDPP).</summary>
+    void PoliczSpecjalne(string line)
+    {
+        var t = (line ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).ToList();
+        int ik = SystemNadrzedny.IndeksKodu(t, L);
+        if (ik < 0) return;
+        var kod = SystemNadrzedny.KodPolecenia(t[ik]);
+        if (kod is null or "SZI" or "ZDP" or "NN") return;   // NN liczy się przy potwierdzeniu (Confirm)
+        if (SystemNadrzedny.Codes.TryGetValue(kod, out var ci) && ci.Special) licznikSpecjalnych++;
     }
 
     CmdResult ExecWew(string line)
     {
         var t = (line ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).ToList();
+        if (t.Count == 1 && SystemNadrzedny.Fold(t[0]) == "KW") { foreach (var a in Alarms) a.Ack = true; return new CmdResult(true, "Alarmy potwierdzone"); }
+        if (NapiecieNastawczePolecenie(t) is CmdResult rn) return rn;
         var kp = t.Select(x => SystemNadrzedny.Fold(x)).LastOrDefault(PrzejazdNaGre.ContainsKey);
         if (kp != null) return Przejazd(t.Where(x => !PrzejazdNaGre.ContainsKey(SystemNadrzedny.Fold(x))).ToList(), kp);
         int ik = SystemNadrzedny.IndeksKodu(t, L);
@@ -1560,6 +1639,13 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         if (kod is "WBL" or "OWBL" or "PZK" or "POZ" or "ZWBL" or "AZK" or "ZKB" or "OZKB" or "PZM" or "BKON" or "PO" or "DKO" or "DPO" or "NO" or "ONO" or "NP" or "ONP" || (kod is "STOP" or "OSTOP" && obiekty.Any(o => L.Blocks.ContainsKey(o))))
             return Blokada(obiekty, kod);
         if (kod is "SZ" or "SZI" or "NSZ" or "OSZ") return SygnalZastepczy(obiekty, kod, line);
+        // Domino: inicjacja SZ jest tylko w SUK (SygnalZastepczy), więc OPS odwołuje ją bez wysyłania do gry
+        if (posterunkiUkladu.Domino && kod == "OPS" && pending?.Code == "SZI")
+        {
+            var pl = pending.Line; var pa = Station.Lbl(pending.Arg); pending = null;
+            Zdarz("Polecenie", pa,"OPS – odwołano inicjację SZ (pulpit Domino: inicjacja tylko w SUK, do gry nic nie poszło)");
+            return new CmdResult(true, "odwołano polecenie specjalne " + pl);
+        }
         // nakładka na pulpit Domino (edytor zobrazowania, zakładka Gra): Domino nie ma tych poleceń – odmowa od razu, bez wysyłania do moda
         if (posterunkiUkladu.Domino && kod is "ZDP" or "ZDPP" or "ZCZ" or "OZCZ" or "OPS" or "ZRP")
             return new CmdResult(false, $"Pulpit Domino nie ma polecenia {kod} (jest ZD, ZDM, przebiegi, zwrotnice, sygnał zastępczy)");
@@ -1570,16 +1656,34 @@ public sealed class SimRailSession : ILcsSession, IDisposable
             return new CmdResult(false, $"Pulpit zdalny SimRail: polecenie {kod} jeszcze nieobsługiwane (Plus, Minus, PlusBZ, MinBZ, KSR, ZeroLO, Stop, oStop, Stój, ZMK, oZMK, Pociąg, Manewr, ZD, ZDM, ZDP, ZDPP, ZCZ, OPS, SZ, SZI, NSZ, oSZ, blokada: Wbl, oWbl, Pzk, Zwbl, AZK, ZKB, oZKB, PZM, przejazd: ZAMK, OTW).");
         if (obiekty.Count == 0) return new CmdResult(false, "Brak obiektu polecenia");
         var wyniki = new List<string>(); bool wszystkieOk = true;
+        // zwrotnice sprzężone (pole „sprz” z edytora zobrazowania): gra ich nie sprzęga – SUK wysyła polecenie do obu
+        var wyslane = new HashSet<string>();
+        var cele = new List<(string Ob, string Id, string Kod, string Order, string Potem)>();
         foreach (var ob in obiekty)
         {
             var id = Znajdz(ob, kod);
+            cele.Add((ob, id, kod, order, potem));
+            if (id != null && L.Switches.TryGetValue(id, out var sd) && sd.Sprz is string sb && L.Switches.TryGetValue(sb, out var sdb)
+                && kod is "PLUS" or "MINUS" or "PLUSBZ" or "MINBZ" or "ZMK" or "OZMK" or "STOP" or "OSTOP")
+            {
+                var k2 = sd.SprzOdwr ? kod switch { "PLUS" => "MINUS", "MINUS" => "PLUS", "PLUSBZ" => "MINBZ", "MINBZ" => "PLUSBZ", _ => kod } : kod;
+                string o2 = null, p2 = null;
+                if (SpecjalneNaGre.TryGetValue(k2, out var sp2)) (o2, p2) = sp2; else o2 = NaGre[k2];
+                cele.Add((sdb.Label + " (sprzężona)", sb, k2, o2, p2));
+            }
+        }
+        foreach (var (ob, id, kodC, orderC, potemC) in cele)
+        {
             if (id == null) { wszystkieOk = false; wyniki.Add($"{ob}: nie ma takiego obiektu na pulpicie"); continue; }
+            if (!wyslane.Add(id)) continue;
             var ng = NazwaGry(id, RodzajSuk(id));
             if (ng == null) { wszystkieOk = false; wyniki.Add($"{ob}: brak w mapie SimRail"); continue; }
-            var (ok, msg) = potem != null ? odb.WyslijPolecenie(ng, order, potem, ZwlokaSpecjalnego) : odb.WyslijPolecenie(ng, order);
-            if (ok && potem != null) msg += $" – potwierdzenie za {ZwlokaSpecjalnego:0} s";
+            // „Stój” na semaforze z sygnałem zastępczym: StopSignal gry SZ nie gasi – odwołanie SZ (jak w STW)
+            var orderW = kodC == "STOJ" && Last?.Sigs.GetValueOrDefault(id)?.Aspect == Aspect.Sz ? "RevokeSubsidiarySignal" : orderC;
+            var (ok, msg) = potemC != null ? odb.WyslijPolecenie(ng, orderW, potemC, ZwlokaSpecjalnego) : odb.WyslijPolecenie(ng, orderW);
+            if (ok && potemC != null) msg += $" – potwierdzenie za {ZwlokaSpecjalnego:0} s";
             wszystkieOk &= ok; wyniki.Add($"{ob}: {msg}");
-            Zdarz("Polecenie", ob, $"{kod} → gra: {(ok ? "wysłano" : "odrzucono")} ({msg})");
+            Zdarz("Polecenie", ob, $"{kodC} → gra: {(ok ? "wysłano" : "odrzucono")} ({msg})");
         }
         return new CmdResult(wszystkieOk, string.Join("; ", wyniki));
     }
@@ -1621,8 +1725,19 @@ public sealed class SimRailSession : ILcsSession, IDisposable
             if (ng == null) { wszystkieOk = false; wyniki.Add($"{ob}: brak w mapie SimRail"); continue; }
             // SZ po SZI z tego pulpitu: gra ma już inicjację – samo potwierdzenie (nie wcześniej niż po 5 s, Ie-104 § 11 ust. 13)
             bool poSzi = pending?.Code == "SZI" && pending.Arg == sg.Name;
-            if (poSzi && kod is "SZ" or "NSZ" && Teraz < pending.NotBefore)
-            { wszystkieOk = false; wyniki.Add($"{ob}: wykonanie możliwe po upływie 5 s od SZI – jeszcze {pending.NotBefore - Teraz:0} s"); continue; }
+            if (poSzi && kod is "SZ" or "NSZ" && DoWykonania > 0)
+            { wszystkieOk = false; wyniki.Add($"{ob}: wykonanie możliwe po upływie 5 s od SZI – jeszcze {Math.Ceiling(DoWykonania):0} s"); continue; }
+            // Domino: pulpit gry nie ma inicjacji SZ (wysyła samo potwierdzenie). Inicjacja wysłana do gry zostawała w niej
+            // po rezygnacji (OPS na Domino nie ma) i kolejne polecenia nie przechodziły – SZI zostaje więc tylko w SUK,
+            // a gra dostaje SZ dopiero przy wykonaniu
+            if (kod == "SZI" && posterunkiUkladu.Domino)
+            {
+                pending = new PendingInd { Code = "SZI", Arg = sg.Name, Line = line, Desc = "sygnał zastępczy – inicjalizacja", Targets = { ng }, NotBefore = Teraz + ZwlokaWykonania, Until = Teraz + 60 };
+                pendingOdLok = Lok;
+                wyniki.Add($"{ob}: zainicjowano w SUK (pulpit Domino – gra dostanie SZ przy wykonaniu)");
+                Zdarz("Polecenie", ob, "SZI – inicjacja tylko w SUK (pulpit Domino)");
+                continue;
+            }
             var (ok, msg) = kod switch
             {
                 "SZ" when poSzi => odb.WyslijPolecenie(ng, "SubsidiarySignalConfirm"),
@@ -1632,6 +1747,7 @@ public sealed class SimRailSession : ILcsSession, IDisposable
                 _ => odb.WyslijPolecenie(ng, "RevokeSubsidiarySignal"),
             };
             if (ok && kod == "SZI") pending = new PendingInd { Code = "SZI", Arg = sg.Name, Line = line, Desc = "sygnał zastępczy – inicjalizacja", Targets = { ng }, NotBefore = Teraz + ZwlokaWykonania, Until = Teraz + 60 };
+            if (ok && kod == "SZI") pendingOdLok = Lok;
             else if (poSzi && kod is "SZ" or "NSZ") pending = null;   // odrzucone potwierdzenie gra kasuje razem z inicjacją – SZ trzeba podać od nowa
             wszystkieOk &= ok; wyniki.Add($"{ob}: {msg}");
             Zdarz("Polecenie", ob, $"{kod} → gra: {(ok ? "wysłano" : "odrzucono")} ({msg})");
@@ -1691,7 +1807,7 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         if (kod == "ZDPP")
         {
             if (!mojePending || pending.Code != "ZDP") return new CmdResult(false, "Najpierw zainicjuj zwolnienie doraźne (ZDP), wykonanie ZDPP po 5 s");
-            if (Teraz < pending.NotBefore) return new CmdResult(false, $"Wykonanie możliwe po upływie 5 s od inicjalizacji (Ie-104 § 11 ust. 13) – jeszcze {pending.NotBefore - Teraz:0} s");
+            if (DoWykonania > 0) return new CmdResult(false, $"Wykonanie możliwe po upływie 5 s od inicjalizacji (Ie-104 § 11 ust. 13) – jeszcze {Math.Ceiling(DoWykonania):0} s");
         }
         if (kod == "ZDP" && pending != null) return new CmdResult(false, $"Zainicjowano już polecenie specjalne {pending.Line} – wykonaj je albo odwołaj (OPS)");
 
@@ -1707,6 +1823,7 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         if (ok && kod == "ZDP")
             pending = new PendingInd { Code = "ZDP", Arg = start.Name, Line = line, Desc = "zwolnienie doraźne przebiegu – inicjalizacja",
                                        Targets = { sStart, koniecGry, rodzaj }, NotBefore = Teraz + ZwlokaWykonania, Until = Teraz + 60 };
+        if (ok && kod == "ZDP") pendingOdLok = Lok;
         else if (ok && kod is "ZDPP" or "OPS" && mojePending) pending = null;
         Zdarz("Polecenie", start.Label, $"{kod} {start.Label}{(koniecSuk != null ? " → " + Station.Lbl(koniecSuk) : "")} → gra: {(ok ? "wysłano" : "odrzucono")} ({msg})");
         return new CmdResult(ok, msg);
@@ -1798,7 +1915,14 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         };
         if (polecenia.Length == 0) return new CmdResult(false, $"Polecenie {kod} dla blokady nieobsługiwane");
         var wyniki = new List<string>(); bool wszystkieOk = true;
-        foreach (var pol in polecenia)
+        // polecenie specjalne gry (dPo, dKo, AZK): potwierdzenie po zwłoce, jak SZ i NSZ – wysłane od razu po inicjacji gra
+        // je pomijała, dPo nie działało (właściciel 2026-12-16, MOR-1 Łazy Łc)
+        if (polecenia.Length == 2 && polecenia[0].EndsWith("Init") && polecenia[1].EndsWith("Confirm"))
+        {
+            var (ok, msg) = odb.WyslijPolecenie(ng, polecenia[0], polecenia[1], ZwlokaSpecjalnego);
+            wszystkieOk = ok; wyniki.Add(msg);
+        }
+        else foreach (var pol in polecenia)
         {
             var (ok, msg) = odb.WyslijPolecenie(ng, pol);
             wszystkieOk &= ok; wyniki.Add(msg);
@@ -2042,13 +2166,32 @@ public sealed class SimRailSession : ILcsSession, IDisposable
     public CmdResult Confirm(string typed)
     {
         var p = pending; if (p == null) return new(false, "Brak polecenia do potwierdzenia");
+        if (p.Code == "NN") return PotwierdzNN();
         var lbl = Station.Lbl(p.Arg);
         var tf = SystemNadrzedny.Fold((typed ?? "").Trim());
         if (tf != SystemNadrzedny.Fold(lbl) && tf != SystemNadrzedny.Fold(p.Arg ?? "") && tf != SystemNadrzedny.Fold(L.Signals.TryGetValue(p.Arg ?? "", out var sg) ? sg.Label ?? "#" : "#"))
             return new(false, $"Wpisany adres nie zgadza się z adresem polecenia ({lbl})");
         return Exec($"{lbl} {(p.Code == "ZDP" ? "ZDPP" : "SZ")}");
     }
-    public void Cancel() { if (pending != null) Exec($"{Station.Lbl(pending.Arg)} OPS"); }
+    /// <summary>
+    /// Rezygnacja z polecenia specjalnego: OPS do gry, a u nas polecenie znika zawsze – także gdy gra OPS nie przyjęła
+    /// (jej inicjacja i tak wygasa), inaczej okno potwierdzenia wracałoby przy każdym meldunku i nie dałoby się go zamknąć.
+    /// </summary>
+    public void Cancel()
+    {
+        var p = pending; if (p == null) return;
+        if (p.Code == "NN") { pending = null; Zdarz("Polecenie", "", "Wycofano polecenie specjalne: NN"); return; }
+        Exec($"{Station.Lbl(p.Arg)} OPS");
+        if (pending == p) { pending = null; Zdarz("Polecenie", Station.Lbl(p.Arg), $"Wycofano polecenie specjalne: {p.Line}"); }
+    }
+    /// <summary>Alarm pulpitu nad grą (lista alarmów, dźwięk) – np. przerwane albo odrzucone polecenie; po potwierdzeniu znika, bo przyczyna nie trwa.</summary>
+    public void Alarm(string tekst, string obiekt = "")
+    {
+        var e = new EventRecord { Id = ++nrZdarzenia, Czas = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"), Obszar = L.Name ?? "SimRail", Stacja = "SimRail",
+                                  TypObiektu = "Polecenie", Obiekt = obiekt, Kategoria = "Alarm", Zdarzenie = tekst, Operator = user?.Name ?? "", Zrodlo = "SimRail" };
+        void Dodaj() { Alarms.Add(e); Events.Add(e); EventAdded?.Invoke(e); AlarmAdded?.Invoke(e); Beep?.Invoke(); }
+        if (ui.CheckAccess()) Dodaj(); else ui.BeginInvoke(Dodaj);
+    }
     public void AckAlarm(long id) { }
     public void Login(User u) => user = u;
     public void SetPage(string page)

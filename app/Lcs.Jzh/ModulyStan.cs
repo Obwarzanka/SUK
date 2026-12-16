@@ -1,3 +1,7 @@
+// SUK – symulator LCS
+// © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+// Zakaz edycji bez zgody autora.
+
 namespace Lcs.Jzh;
 
 /// <summary>Stan modułu w podglądzie (kolor). Kolejność nie ma znaczenia.</summary>

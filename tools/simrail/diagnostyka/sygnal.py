@@ -1,3 +1,7 @@
+# SUK – symulator LCS
+# © 2026 Autorzy projektu SUK. Wszelkie prawa zastrzeżone.
+# Zakaz edycji bez zgody autora.
+
 """Sygnał zastępczy na semaforze SimRail przez mod SimRailMost (UDP 127.0.0.1:47131) – odpowiednik zwrotnica.py.
 
 Użycie:
