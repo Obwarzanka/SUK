@@ -100,6 +100,8 @@ public class Indication
     public int BookDrafts;
     /// <summary>Posterunki z zastopowanymi wszystkimi sygnalizatorami (SSS) i wszystkimi zwrotnicami (ZSS).</summary>
     public List<string> Sss = new(), Zss = new();
+    /// <summary>Licznik wykonanych poleceń specjalnych.</summary>
+    public int LicznikSpecjalnych;
     public bool SecOcc(string id) => Secs.TryGetValue(id, out var s) && (s.TrainOcc || s.Fault != null);
 }
 
@@ -179,6 +181,7 @@ public partial class Simulator : IPulpitSource
         I.Power = new PowerInd { Mains = Power.Mains, Ups = Power.Ups, Gen = Power.Gen, NN = Power.NN };
         I.Windows = Nadrzedny.Pip.Okna();
         I.Sss = Kz.SssPosts.ToList(); I.Zss = Kz.ZssPosts.ToList();
+        I.LicznikSpecjalnych = Nadrzedny.LicznikSpecjalnych;
         I.Control = new(Control);
         I.Desks = Desks.Values.Select(x => new DeskInd { Id = x.Id, Name = x.Name, User = x.User?.Name, Host = x.Host }).ToList();
         // żądania do tego stanowiska (zgoda) i od niego (oZPO, szary migający – Ie-104 § 8 ust. 22)

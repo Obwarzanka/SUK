@@ -36,11 +36,15 @@ ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
 zob_plik = ARGS[0]; wyj = ARGS[1] if len(ARGS) > 1 else None
 if not wyj and not TYLKO_PRZYP: raise SystemExit("Użycie: zob_do_suk.py <zobrazowanie.zob.json> <wynik.json> | --tylko-przypiecia")
 BEZ = "-"              # przypięcie „bez obiektu gry” (świadomie)
-SKALA_X = 1.5          # obraz EBI jest ciasny w poziomie (komórka 16 j.), symbole SUK mają stały rozmiar
 ODSTEP = 200           # odstęp między obrazami na pulpicie [j.]
-zob = json.load(open(zob_plik, encoding="utf-8"))
-# plik z nazwą stylu (wersja 3, PLAN_EDYTOR_MOR.md § 2a) – to narzędzie zna tylko obrazy w wersji 2, stylu by nie przeniosło
-if zob.get("wyglad") or zob.get("version", 2) > 2: raise SystemExit(f"Zobrazowanie w stylu „{zob.get('wyglad')}” – to narzędzie obsługuje tylko pliki w wersji 2")
+zob = json.load(open(zob_plik, encoding="utf-8-sig"))
+# plik z nazwą stylu (wersja 3, PLAN_EDYTOR_MOR.md § 2a): styl przechodzi do pulpitu („wyglad”); nieznany styl – odmowa
+WYGLAD = zob.get("wyglad")
+ZNANE_WYGLADY = {"mor1"}
+if (WYGLAD or zob.get("version", 2) > 2) and WYGLAD not in ZNANE_WYGLADY:
+    raise SystemExit(f"Zobrazowanie w stylu „{WYGLAD}” – to narzędzie zna pliki w wersji 2 (EbiScreen) i style: {', '.join(sorted(ZNANE_WYGLADY))}")
+# obraz EBI jest ciasny w poziomie (komórka 16 j.), symbole SUK mają stały rozmiar; MOR-1 – siatka 8 j., wymiary jak na pulpicie (1 : 1)
+SKALA_X = 1.0 if WYGLAD == "mor1" else 1.5
 mp = zob_plik[:-len(".zob.json")] + ".simrail.json" if zob_plik.endswith(".zob.json") else zob_plik + ".simrail.json"
 mapa = json.load(open(mp, encoding="utf-8")) if os.path.exists(mp) else {"obrazy": {}, "kod": "PO", "posterunek": "Posterunek"}
 POST = mapa.get("kod") or "PO"; NAZWA = mapa.get("posterunek") or "Posterunek"
@@ -106,6 +110,8 @@ wezly, krawedzie, switches, signals, derailers, bumpers = {}, [], {}, {}, {}, {}
 platforms, labels, crossings, pages, sekcje = [], [], [], [], {}
 track_labels = []                                 # numery torów w miejscu z edytora
 linie, chlebki = [], []                           # linie (ramki okręgów) i chlebki („300k”) z edytora – bez znaczenia ruchowego
+wskazniki = []                                     # wskaźniki stacji MOR-1 (nazwa, A / V, StZal, licznik, wzorzec barw)
+opisy_odc, tryb_opisow = [], "nazadanie"            # opisy odcinków z edytora (MOR-1)
 miejsce_bl = {}                                   # blokada gry → (x, y środka strzałki, przesunięcie opisu) z edytora
 strzalki_bl = []                                  # (prefiks obrazu, odcinek obrazu) strzałek blokady liniowej
 przerwy, okna_pip, bez_konca = set(), [], []    # węzły przerw z edytora, okna numeru pociągu (PIP), wjazdowe bez trójkąta końca
@@ -158,6 +164,9 @@ nieprzypisane, przyp_numer, przyp_obwod = [], [], 0
 # odstępy SBL z edytora (element „odstepySbl”) z polami przypiętymi do izolacji gry (mapa: „pola”): tor pod rzędem pól wycięty,
 # w jego miejscu kreski pól (jak kompilacja z UT, ObrKompilacja.Odstepy); po zbudowaniu szlaków – izolacje pól do odstępów szlaku
 POLE_SBL, KROK_KOLUMNY = 40, 42                     # ObrSymbole.PoleSbl, KrokKolumny
+# wymiary pól ze stylu (ObrStyl.Sbl): EbiScreen – 40 j., przerwa 6, kolumna; MOR-1 – 80 j., przerwa 2, bez kolumny (wzór Będzina)
+if WYGLAD == "mor1": POLE_SBL = 80
+PRZERWA_SBL = (2 if WYGLAD == "mor1" else 6) / 2
 def dl_pola_sbl(e):
     """Długość pola odstępów SBL [j.] (jak ObrSymbole.DlPolaSbl): rozm[2], bez wpisu – POLE_SBL."""
     rz = e.get("rozm") or []
@@ -175,13 +184,45 @@ def pola_sbl(e, Wp, przy_o):
     z = next((z for z in sas if (kier(z)[0] or kier(z)[1]) == k), sas[0]) if len(sas) == 2 else sas[0]
     kx, ky = kier(z); l = (kx * kx + ky * ky) ** 0.5 or 1; ux, uy = kx / l, ky / l
     x, y = Wp[w]
-    n = max(0, e.get("pola") or 0); rz = e.get("rozm") or [0, -1]; mk = max(0, rz[0]); cd = -1 if rz[1] < 0 else 1; D = dl_pola_sbl(e)
-    res = [(x + ux * (j * D + 3), y + uy * (j * D + 3), x + ux * ((j + 1) * D - 3), y + uy * ((j + 1) * D - 3), False)
+    n = max(0, e.get("pola") or 0); rz = e.get("rozm") or [0, -1]; mk = 0 if WYGLAD == "mor1" else max(0, rz[0]); cd = -1 if rz[1] < 0 else 1; D = dl_pola_sbl(e)
+    res = [(x + ux * (j * D + PRZERWA_SBL), y + uy * (j * D + PRZERWA_SBL), x + ux * ((j + 1) * D - PRZERWA_SBL), y + uy * ((j + 1) * D - PRZERWA_SBL), False)
            for j in range(n - 1, -1, -1)]
     px, py = (cd, 0) if abs(uy) > 0.5 else (0, cd)
-    res += [(x + ux * 3 + px * KROK_KOLUMNY * c, y + uy * 3 + py * KROK_KOLUMNY * c,
-             x + ux * (D - 3) + px * KROK_KOLUMNY * c, y + uy * (D - 3) + py * KROK_KOLUMNY * c, True) for c in range(1, mk + 1)]
+    res += [(x + ux * PRZERWA_SBL + px * KROK_KOLUMNY * c, y + uy * PRZERWA_SBL + py * KROK_KOLUMNY * c,
+             x + ux * (D - PRZERWA_SBL) + px * KROK_KOLUMNY * c, y + uy * (D - PRZERWA_SBL) + py * KROK_KOLUMNY * c, True) for c in range(1, mk + 1)]
     return res, (ux, uy)
+def napisy_pol_sbl(o, e, Wp, przy_o):
+    """MOR-1 (wzór Będzina): nad każdym polem odstępów SBL nazwa z obrazu (it3037) – jak ObrKompilacja.Odstepy / ObrSymbole.SrodekPolaSbl.
+    Pole przy stacji sięga do semafora wjazdowego, nazwa stoi nad jego częścią za strzałką blokady."""
+    pola, _ = pola_sbl(e, Wp, przy_o)
+    ods = {s["id"]: s for s in o["odcinki"]}
+    def poz(x):
+        s = ods.get(x.get("na"))
+        if not s or s["a"] not in Wp or s["b"] not in Wp: return None
+        (ax_, ay_), (bx_, by_) = Wp[s["a"]], Wp[s["b"]]; t = x.get("t", 0.5)
+        return ax_ + (bx_ - ax_) * t, ay_ + (by_ - ay_) * t
+    for i, (ax, ay, bx, by, kol) in enumerate(pola):
+        op = (e.get("opisy") or [])[i] if i < len(e.get("opisy") or []) else None
+        tekst = (op or {}).get("tekst") or ""
+        if not tekst: continue
+        cx, cy = (ax + bx) / 2, (ay + by) / 2
+        L = ((bx - ax) ** 2 + (by - ay) ** 2) ** 0.5
+        if i == 0 and not kol and L > 1e-6:
+            ux, uy = (bx - ax) / L, (by - ay) / L
+            def S(x):
+                p = poz(x)
+                if not p: return None
+                dx, dy = p[0] - ax, p[1] - ay
+                return dx * ux + dy * uy if abs(dx * uy - dy * ux) <= 4 else None
+            kon = min([v for x in o["elementy"] if x["typ"] == "semafor" and x.get("styl") in ("wjazdowy", "wjazdowyBezKonca", "wjazdowyTylkoKoniec")
+                       for v in [S(x)] if v is not None and L - 4 <= v <= L + 200] or [L])
+            for x in o["elementy"]:
+                if x["typ"] == "strzalkaBlokady" and (v := S(x)) is not None and v > 0 and v - 16 < kon: kon = max(8, v - 16)
+            cx, cy = ax + ux * kon / 2, ay + uy * kon / 2
+        d = (op or {}).get("d") or [0, 0]
+        q = P((cx + d[0], cy + d[1]))
+        labels.append({"x": q[0], "y": q[1], "text": tekst, "anchor": "middle", "size": 14.5})   # ObrStyl.Mor1.WysNapisu
+
 przypiecia_gry, nieumieszczone, uzyte_gry = {}, set(), set()
 
 def katalogi_szukania():
@@ -601,6 +642,7 @@ for oi, o in enumerate(zob.get("obrazy", [])):
             dl = ((pv[0] - pu[0]) ** 2 + (pv[1] - pu[1]) ** 2) ** 0.5
             krawedzie.append({"a": u, "b": v, "pts": [list(pu), list(pv)], "sec": sec, "len": round(max(5.0, dl / 2), 1), "track": "", "line": "",
                               "id": f"e{len(krawedzie)}", "_seg": s["id"], "_kier": (pv[0] - pu[0], pv[1] - pu[1])})
+            if s.get("styl") == "bezKontroli": krawedzie[-1]["noDetect"] = True     # tor bez kontroli niezajętości narysowany w edytorze
             if EDYTOR_O != MAPA_Z_EDYTORA: kraw_inne.add(krawedzie[-1]["id"])
     # zwrotnice
     for e in o["elementy"]:
@@ -646,7 +688,8 @@ for oi, o in enumerate(zob.get("obrazy", [])):
         if t == "koziol" and e.get("na") and pref + e["na"] in wezly: bumpers[pref + e["na"]] = {}
         elif t == "peron" and e.get("p"):
             r = e.get("rozm") or [64, 24]
-            platforms.append({"name": tekst, "x": P(e["p"])[0], "y": e["p"][1], "w": round(r[0] * SKALA_X, 1), "h": r[1]})
+            platforms.append({"name": tekst, "x": P(e["p"])[0], "y": e["p"][1], "w": round(r[0] * SKALA_X, 1), "h": r[1],
+                              **({"edges": e["styl"]} if e.get("styl") in ("dol", "obie") else {})})     # odmiana krawędzi peronu (PulpitStyl.Peron)
         elif t == "napis" and e.get("p") and tekst:
             dd = next((d.get("d") for d in e.get("opisy", []) if d.get("tekst")), None) or [0, 0]   # przesunięcie opisu z edytora
             lb = {"x": P(e["p"])[0] + dd[0], "y": e["p"][1] + dd[1], "text": tekst,
@@ -682,6 +725,14 @@ for oi, o in enumerate(zob.get("obrazy", [])):
         elif t == "polePip" and e.get("p"):
             r = e.get("rozm") or [88, 68]
             okna_pip.append({"x": P(e["p"])[0], "y": float(e["p"][1]), "w": round(r[0] * SKALA_X, 1), "h": float(r[1])})
+        elif t == "opisOdcinka" and WYGLAD and e.get("p") and tekst:   # tylko style z opisami stale na obrazie (MOR-1); EbiScreen bez zmian
+            # opis odcinka z edytora („it3071”) – napis w miejscu z rysunku, widoczność jak „opisy odcinków” obrazu
+            dd = next((d.get("d") for d in e.get("opisy", []) if d.get("tekst")), None) or [0, 0]
+            opisy_odc.append({"text": tekst, "x": round(P(e["p"])[0] + dd[0], 1), "y": round(e["p"][1] + dd[1], 1)})
+            tryb_opisow = o.get("opisyOdcinkow") or tryb_opisow
+        elif t == "wskaznikStacji" and e.get("p"):
+            # wskaźnik stacji (MOR-1): nazwa z kreską życia, A / V, StZal, licznik, wzorzec barw – bez obiektu gry
+            wskazniki.append({"kind": e.get("styl") or "nazwa", "x": P(e["p"])[0], "y": float(e["p"][1]), "post": PE(e["id"])})
         elif t == "przejazd" and e.get("p"):
             r = e.get("rozm") or [0, 64]
             crossings.append({"name": tekst, "kind": "Y", "x": P(e["p"])[0], "y0": e["p"][1] - 16, "y1": e["p"][1] - 16 + r[1]})
@@ -701,6 +752,7 @@ for oi, o in enumerate(zob.get("obrazy", [])):
     # odstępy SBL z przypiętymi polami: tor pod rzędem pól (od końca toru do wnętrza) wycięty, kreski pól z izolacjami
     for e in o["elementy"]:
         if e["typ"] != "odstepySbl": continue
+        if WYGLAD == "mor1": napisy_pol_sbl(o, e, Wp, przy_o)
         pl = [x or "" for x in (m0.get("pola") or {}).get(e["id"], [])]
         if not any(g and g != BEZ for g in pl): continue
         pola, (ux, uy) = pola_sbl(e, Wp, przy_o)
@@ -1123,6 +1175,27 @@ for nm, s in signals.items():
         if mb[2]: en0["lbl"] = mb[2]
     blk_pkt[bid] = [p for i in lan for p in krawedzie[i]["pts"]]
 
+# kierunek zasadniczy szlaku dwutorowego (jak pulpit_do_suk.py): dwa szlaki po tej samej stronie stacji, wzajemnie najbliższe
+# w pionie (do 120 j.) – ruch prawostronny: górny tor w lewo (-1), dolny w prawo (+1). Wcześniej każdy szlak miał kierunek
+# zasadniczy WYJAZD, więc wyjazd na tor przyjazdowy nie był „pod prąd” i SZ nie przechodził w NSZ (Będzin K8 → szS, 2026-12-15).
+# Szlak jednokierunkowy wjazdowy („wj”) i pojedynczy tor – bez zmian.
+def _strona_y(b):
+    bn = b["ends"][0]["boundary"]
+    return wezly[b["far"]]["x"] < wezly[bn]["x"], wezly[bn]["y"]
+_zewn = {bid: _strona_y(b) for bid, b in blocks.items() if not b.get("internal") and b.get("far") in wezly
+         and b["defDir"] == (-1 if _strona_y(b)[0] else 1)}
+def _najblizszy(bid):
+    wl, y = _zewn[bid]
+    kand = [(abs(y2 - y), b2) for b2, (wl2, y2) in _zewn.items() if b2 != bid and wl2 == wl and abs(y2 - y) > 1]
+    return min(kand)[1] if kand and min(kand)[0] <= 120 else None
+for bid in _zewn:
+    para = _najblizszy(bid)
+    if para and _najblizszy(para) == bid:
+        nowy = -1 if _zewn[bid][1] < _zewn[para][1] else 1
+        if blocks[bid]["defDir"] != nowy:
+            blocks[bid]["defDir"] = nowy
+            raport.append(f"szlak {bid}: kierunek zasadniczy PRZYJAZD (para z {para}, ruch prawostronny)")
+
 # dalsze odstępy szlaku: pulpit EBI w grze rysuje je jako osobne kreski w kolumnie przy końcu szlaku (Koluszki: x 12–60, nad A i pod B),
 # niepołączone z torem. Kreska (tor bez sąsiadów) należy do szlaku o najbliższym końcu (far) – jej obwód dochodzi do odstępów szlaku
 # (zajętość szlaku, okno numeru pociągu PIP); najbliższa końcowi toru = pierwszy odstęp za nim
@@ -1247,6 +1320,9 @@ wynik = {"name": f"{' + '.join(n for _, n in POSTY)} (zobrazowanie z SimRail –
 if powtorzenia: wynik["repeaters"] = powtorzenia
 if linie: wynik["lines"] = linie
 if chlebki: wynik["domes"] = chlebki
+if wskazniki: wynik["indicators"] = wskazniki
+if opisy_odc: wynik["secLabels"] = opisy_odc; wynik["secLabelsMode"] = tryb_opisow
+if WYGLAD: wynik["wyglad"] = WYGLAD                  # styl rysowania pulpitu (PulpitStyl.Dla) – układ bez sekcji „display”
 if bs_sekcja: wynik["blokadaStacyjna"] = bs_sekcja
 # tor bez obwodu w grze – linia przerywana tylko przy mapie z pulpitu gry (MAPA_Z_EDYTORA, wyżej); obraz dołączony – jego źródło
 for e in krawedzie:

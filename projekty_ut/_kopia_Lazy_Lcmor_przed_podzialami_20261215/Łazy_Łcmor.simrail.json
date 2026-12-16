@@ -1,0 +1,50 @@
+{
+  "opis": "ID SimRail elementów i odcinków zobrazowania (obraz → id rysunku → railNetworkName). Utworzona w edytorze zobrazowania – nazwy wpisane ręcznie.",
+  "zrodlo": "edytor",
+  "posterunek": "Łazy Łcmor",
+  "kod": "ŁC",
+  "obrazy": {
+    "58e0fa69": {
+      "elementy": {
+        "aa6f5b5a": "LC_Tbl",
+        "da1957fc": "LC_Zbl"
+      },
+      "numery": {},
+      "pola": {
+        "cc9fb7eb": [
+          "l1_it2854",
+          "l1_it2868",
+          "l1_it2886",
+          "l1_it2902",
+          "l1_it2914"
+        ],
+        "421da22a": [
+          "l1_it2851",
+          "l1_it2869",
+          "l1_it2885",
+          "l1_it2987",
+          "l1_it2901"
+        ],
+        "f91c3982": [
+          "l160_it2839",
+          "l160_it2853",
+          "l160_it2869",
+          "l160_it2885",
+          "l160_it2899"
+        ],
+        "93cd83d1": [
+          "l186_it2852",
+          "l186_it2870",
+          "l186_it2886",
+          "l186_it2900",
+          "l186_it2912"
+        ]
+      }
+    }
+  },
+  "blokady": {
+    "LC_Tbl": "c",
+    "LC_Zbl": "c"
+  },
+  "pulpitGry": "domino"
+}

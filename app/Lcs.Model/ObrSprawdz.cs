@@ -34,7 +34,7 @@ public static class ObrSprawdz
     public static IEnumerable<string> DoPrzypiecia(ObrObraz o) =>
         o.Odcinki.Select(e => e.Id)
             .Concat(o.Wezly.Where(w => ObrGraf.RodzajWezla(o, w.Id) == ObrGraf.Rodzaj.Rozjazd).Select(w => w.Id))
-            .Concat(o.Elementy.Where(e => e.Typ is not (ObrSymbole.Napis or ObrSymbole.Linia or ObrSymbole.Chlebek or ObrSymbole.Zwrotnica or ObrGraf.Skrzyzowanie or ObrGraf.RozjazdKrzyzowy)).Select(e => e.Id));
+            .Concat(o.Elementy.Where(e => e.Typ is not (ObrSymbole.Napis or ObrSymbole.Linia or ObrSymbole.Chlebek or ObrSymbole.WskaznikStacji or ObrSymbole.Zwrotnica or ObrGraf.Skrzyzowanie or ObrGraf.RozjazdKrzyzowy)).Select(e => e.Id));
 
     public static List<ObrUwaga> Sprawdz(UtProject ut, ObrObraz o)
     {

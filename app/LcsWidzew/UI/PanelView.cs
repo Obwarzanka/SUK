@@ -22,6 +22,8 @@ public partial class PanelView : FrameworkElement
     public bool Overview;
     /// <summary>Opisy odcinków na żądanie dyżurnego (Ie-104 § 5 ust. 2) – gdy zobrazowanie ma tryb „nazadanie”.</summary>
     public bool ShowOpisy;
+    /// <summary>Schowane opisy semaforów, tarcz i zwrotnic (przyciski paska MOR-1 „Sem”, „Tm”, „Zwr”); domyślnie widoczne.</summary>
+    public bool BezSem, BezTm, BezZwr;
     public event Action<string> OverviewClicked;
     public double Scale => scale;
     IPulpitSource sim;
@@ -48,6 +50,53 @@ public partial class PanelView : FrameworkElement
     public List<string> SelVia = new();
     /// <summary>Możliwe końce przebiegu od wybranego początku: klucze sygnalizatorów, znaczników końca, „blk:węzeł granicy” szlaku.</summary>
     public HashSet<string> Targets = new();
+    /// <summary>Końce oznaczane na obrazie – w stylu bez oznaczeń pusty zbiór (wybór końca kliknięciem działa dalej według <see cref="Targets"/>).</summary>
+    HashSet<string> CeleNaObrazie => Rys.OznaczaCele ? Targets : BezCelow;
+    static readonly HashSet<string> BezCelow = new();
+    /// <summary>Krawędzie planowanej drogi (wskazany koniec, polecenie jeszcze niewydane) – rysowane tylko w stylu z <see cref="PulpitStyl.DrogaPlanowana"/>.</summary>
+    public List<string> Planowana = new();
+    /// <summary>Drogi przebiegów wysłanych z planowanej drogi (MOR-1): rysowane jak planowana do ułożenia, odwołania albo 30 s czasu symulacji (najwyżej 60 s rzeczywistych).</summary>
+    public List<(List<string> Edges, string Start, double Od, DateTime Kiedy)> Wyslane = new();
+    /// <summary>Szare tło w czasie wyboru celu jazdy na sygnał zastępczy (MOR-1, wzór SPE).</summary>
+    public bool TloSz;
+
+    /// <summary>Planowana droga (wzór SPE): turkusowe linie przerywane po obu stronach osi toru.</summary>
+    void RysujPlanowana(DrawingContext dc, Station L)
+    {
+        if (!Rys.DrogaPlanowana) return;
+        // wzór SPE: po wydaniu polecenia droga zostaje turkusowa przerywana do ułożenia – nie tylko gdy źródło melduje zaznaczanie
+        // (gra nad EBI, Łazy Łc: bity Choosed / Building przychodzą rzadko albo wcale, więc droga znikała do ułożenia)
+        var S = Ind;
+        if (S != null) Wyslane.RemoveAll(w => S.T - w.Od > 30 || S.T < w.Od || DateTime.UtcNow - w.Kiedy > TimeSpan.FromSeconds(60)
+            || w.Start != null && S.Sigs.TryGetValue(w.Start, out var g) && g.Route != null
+            || Ulozona(w.Edges, L, S));
+        foreach (var id in Planowana.Concat(Wyslane.SelectMany(w => w.Edges)).Distinct())
+        {
+            if (!L.Edges.TryGetValue(id, out var e) || e.Link || !OnPageNode(e.A) && !OnPageNode(e.B)) continue;
+            LinieDrogi(dc, e.Pts.Select(p => new Point(p.X, p.Y)).ToList());
+        }
+    }
+    /// <summary>Droga wysłanego przebiegu ułożona: każdy jej odcinek z danymi ma przebieg (Lock). Bez odcinków z danymi – nie.</summary>
+    static bool Ulozona(List<string> edges, Station L, Indication S)
+    {
+        var secs = edges.Select(id => L.Edges.TryGetValue(id, out var e) ? e.Sec : null)
+            .Where(s => s != null && S.Secs.TryGetValue(s, out var si) && !si.NoData).Distinct().ToList();
+        return secs.Count > 0 && secs.All(s => S.Secs[s].Lock != null);
+    }
+
+    /// <summary>Turkusowe linie przerywane po obu stronach osi toru (droga planowana i droga w trakcie ustawiania – wzór SPE).</summary>
+    void LinieDrogi(DrawingContext dc, IList<Point> pts)
+    {
+        var pen = new Pen(Cyan, 1) { DashStyle = new DashStyle(new double[] { 3, 2 }, 0) };
+        double od = torW / 2 + 2.5;
+        for (int i = 0; i + 1 < pts.Count; i++)
+        {
+            var v = pts[i + 1] - pts[i]; if (v.Length < 0.01) continue;
+            v.Normalize(); var nrm = new Vector(-v.Y, v.X) * od;
+            dc.DrawLine(pen, pts[i] + nrm, pts[i + 1] + nrm);
+            dc.DrawLine(pen, pts[i] - nrm, pts[i + 1] - nrm);
+        }
+    }
 
     /// <summary>Możliwy koniec przebiegu – turkusowe kółko i wypełniony kwadrat pod symbolem (jak na pulpicie).</summary>
     void TargetMark(DrawingContext dc, Rect r, string key = null)
@@ -57,6 +106,8 @@ public partial class PanelView : FrameworkElement
         dc.DrawRoundedRectangle(key != null && key == HoverTarget ? Yellow : SetFrame, null, r, 3, 3);
     }
     /// <summary>Ramka wybranego końca przebiegu (turkusowa, po wybraniu polecenia zielona).</summary>
+    /// <summary>Ramka obiektu z otwartym menu albo początku przebiegu (barwa i kształt wg stylu).</summary>
+    void RamkaOb(DrawingContext dc, Rect r, bool gotowe = false) => dc.DrawRoundedRectangle(null, new Pen(gotowe ? Green : Rys.RamkaObiektu, Rys.GruboscRamki <= 1 ? Rys.GruboscRamki / scale : Rys.GruboscRamki), r, Rys.RogRamki, Rys.RogRamki);
     void EndFrame(DrawingContext dc, Rect r) => dc.DrawRoundedRectangle(null, new Pen(FrameBrush, 2), r, 3, 3);
     public event Action<string, MouseButtonEventArgs> SignalClicked, SwitchClicked, SectionClicked, BlockClicked, TrackEndClicked, DerailerClicked, LinkClicked, PostClicked, CrossingClicked;
     /// <summary>Klik w puste miejsce obrazu (bez przeciągania).</summary>
@@ -212,6 +263,12 @@ public partial class PanelView : FrameworkElement
     }
 
     Point S2W(Point p) => new((p.X - offX) / scale, (p.Y - offY) / scale);
+    /// <summary>Punkt ekranu [jednostki kontrolki] → punkt rysunku (np. położenie tabliczki MOR).</summary>
+    public Point NaRysunek(Point ekran) => S2W(ekran);
+    /// <summary>Punkt rysunku → punkt ekranu; null – poza bieżącym obrazem albo obraz poglądowy.</summary>
+    public Point? NaEkran(Point rys) => Page == null || !OnPage(rys.X) ? null : new Point(rys.X * scale + offX, rys.Y * scale + offY);
+    /// <summary>Obraz przerysowany (także po przesunięciu i powiększeniu widoku) – do warstw nad obrazem.</summary>
+    public event Action Narysowano;
     /// <summary>Widoczny fragment obrazu we współrzędnych układu.</summary>
     public Rect ViewWorld => new(S2W(new Point(0, 0)), S2W(new Point(ActualWidth, ActualHeight)));
     public void SetZoom(double s) { scale = s; }
@@ -287,9 +344,70 @@ public partial class PanelView : FrameworkElement
             case "sec": SectionClicked?.Invoke(id, e); break;
             case "blk": BlockClicked?.Invoke(id, e); break;
             case "bst": BlokStacyjnyClicked?.Invoke(id, e); break;
+            case "wsk": WskaznikClicked?.Invoke(id, e); break;
             case "te": TrackEndClicked?.Invoke(id, e); break;
             case "der": DerailerClicked?.Invoke(id, e); break;
             case "link": LinkClicked?.Invoke(id, e); break;
+        }
+    }
+
+    /// <summary>
+    /// Miejsce obiektu na obrazie [jednostki kontrolki] – przy nim otwiera się menu obiektu MOR-1. Obiekt bez jednego punktu (odcinek,
+    /// blokada stacyjna) – miejsce kliknięcia <paramref name="klik"/>, a gdy kliknięcia nad nim nie było, środek odcinka; null – nieznane.
+    /// </summary>
+    /// <summary>Ramka zaznaczonej zwrotnicy na ekranie [jednostki kontrolki] – menu MOR-1 przylega do jej rogu; null – styl bez własnej ramki.</summary>
+    public Rect? RamkaZwrotnicyEkran(string num)
+    {
+        if (Lay is not Station L || num == null || !L.Switches.TryGetValue(num, out var sw) || !L.Nodes.TryGetValue(sw.Node, out var n) || !OnPage(n.X)) return null;
+        bool minusDown = L.Edges[sw.Minus].Pts.Any(p => p.Y > n.Y + 1);
+        if (Rys.RamkaZwrotnicy(n.X, n.Y, minusDown, L.Edges[sw.Minus].Pts.Any(p => p.X > n.X + 1)) is not Rect r) return null;
+        return new Rect(r.X * scale + offX, r.Y * scale + offY, r.Width * scale, r.Height * scale);
+    }
+    /// <summary>Pole wskaźnika stacji na ekranie [jednostki kontrolki] – menu MOR-1 przylega do jego prawego dolnego rogu; null – poza obrazem.</summary>
+    public Rect? PoleWskaznikaEkran(string id)
+    {
+        if (Lay is not Station L || !int.TryParse(id, out var i) || i < 0 || i >= L.Indicators.Count || !OnPage(L.Indicators[i].X)) return null;
+        var w = L.Indicators[i]; var r = Rys.PoleWskaznika(w.Kind, w.X, w.Y, null);
+        return new Rect(r.X * scale + offX, r.Y * scale + offY, r.Width * scale, r.Height * scale);
+    }
+    /// <summary>Indeks pierwszego wskaźnika danego rodzaju na bieżącym obrazie albo null.</summary>
+    public string Wskaznik(string rodzaj) => Lay is Station L ? Enumerable.Range(0, L.Indicators.Count).Where(i => L.Indicators[i].Kind == rodzaj && OnPage(L.Indicators[i].X)).Select(i => i.ToString()).FirstOrDefault() : null;
+    /// <summary>Skala obrazu [jednostki kontrolki na jednostkę rysunku].</summary>
+    public double Skala => scale;
+    public Point? Miejsce(string kind, string id, Point klik)
+    {
+        if (Lay is not Station L || id == null) return null;
+        Point Ekran(double x, double y) => new(x * scale + offX, y * scale + offY);
+        Point? Wezel(string n) => n != null && L.Nodes.TryGetValue(n, out var w) && OnPage(w.X) ? Ekran(w.X, w.Y) : null;
+        var wk = S2W(klik);
+        if (HitTest(wk) == (kind, id) && kind is not ("sig" or "sw" or "der"))
+        {
+            if (kind != "sec") return klik;
+            // na osi toru: najbliższy punkt odcinka (ramka i menu nie zależą od tego, jak wysoko trafił kursor)
+            Point? best = null; double bd = double.MaxValue;
+            foreach (var ed in L.Edges.Values.Where(x => x.Sec == id && !x.Link))
+                for (int i = 1; i < ed.Pts.Count; i++)
+                {
+                    var a = new Point(ed.Pts[i - 1].X, ed.Pts[i - 1].Y); var v = new Point(ed.Pts[i].X, ed.Pts[i].Y) - a;
+                    double t = v.LengthSquared < 1e-9 ? 0 : Math.Clamp(((wk - a) * v) / v.LengthSquared, 0, 1);
+                    var c = a + v * t; double dd = (c - wk).LengthSquared;
+                    if (dd < bd) { bd = dd; best = c; }
+                }
+            return best is Point bp ? Ekran(bp.X, bp.Y) : klik;
+        }
+        switch (kind)
+        {
+            case "sig": return L.Signals.TryGetValue(id, out var s) ? Wezel(s.Node) : null;
+            case "sw": return L.Switches.TryGetValue(id, out var z) ? Wezel(z.Node) : null;
+            case "der": return L.Derailers.TryGetValue(id, out var d) ? Wezel(d.Node) : null;
+            case "blk": return L.Blocks.TryGetValue(id, out var b) ? b.Ends.Select(x => Wezel(x.Boundary)).FirstOrDefault(x => x != null) : null;
+            case "post": return L.Labels.Where(l => l.Anchor == "nastawnia" && l.Text == id && OnPage(l.X)).Select(l => (Point?)Ekran(l.X, l.Y)).FirstOrDefault();
+            case "wsk": return int.TryParse(id, out var wi) && wi < L.Indicators.Count && OnPage(L.Indicators[wi].X) ? Ekran(L.Indicators[wi].X, L.Indicators[wi].Y) : null;
+            case "prz": return L.Crossings.Where(c => c.Name == id && OnPage(c.X)).Select(c => (Point?)Ekran(c.X, c.Y0)).FirstOrDefault();
+            case "sec":
+                var e = L.Edges.Values.Where(x => x.Sec == id && !x.Link).OrderByDescending(x => x.Len).FirstOrDefault(); if (e == null) return null;
+                var p = e.Pts[0]; var q = e.Pts[^1]; return OnPage((p.X + q.X) / 2) ? Ekran((p.X + q.X) / 2, (p.Y + q.Y) / 2) : null;
+            default: return null;
         }
     }
 
@@ -315,6 +433,12 @@ public partial class PanelView : FrameworkElement
         foreach (var (nid, te) in L.TrackEnds) { var n = L.Nodes[nid]; if (L.HiddenSyms.Contains(nid)) continue; if (Math.Abs(w.X - n.X) < 14 && Math.Abs(w.Y - n.Y) < 16) return ("te", te.Id); }
         // ikona nastawni (polecenia stacji: SSS, OSSS, ZSS, OZSS, OSZ)
         foreach (var l in L.Labels) { double k = l.Size / 10; if (l.Anchor == "nastawnia" && OnPage(l.X) && Math.Abs(w.X - l.X) < 16 * k && w.Y > l.Y - 25 * k && w.Y < l.Y + 10 * k) return ("post", l.Text); }
+        // wskaźniki stacji z menu (MOR-1): A / V – NN, oNN; StZal – Stój
+        for (int i = 0; i < L.Indicators.Count; i++)
+        {
+            var wi = L.Indicators[i];
+            if (wi.Kind is PulpitStyl.WskNapiecie or PulpitStyl.WskStZal && OnPage(wi.X) && Rys.PoleWskaznika(wi.Kind, wi.X, wi.Y, null).Contains(w)) return ("wsk", i.ToString());
+        }
         // przejazd ze stanem (pulpit zdalny SimRail): linia przejazdu i jego kilometr
         if (Ind?.Crossings.Count > 0)
             foreach (var c in L.Crossings)
@@ -397,7 +521,7 @@ public partial class PanelView : FrameworkElement
             {
                 var b = L.Blocks[id]; var bs = S.Blocks[id]; int e = EndIdxOnPage(b);
                 var req = (bs.Req == null ? "" : bs.Req.EndIdx == e ? ", wysłano żądanie pozwolenia" : ", ŻĄDANIE POZWOLENIA od strony przeciwnej")
-                          + (b.SemiAuto && bs.Pwl.Length > e && bs.Pwl[e] ? ", Pwl – po wyprawieniu pociągu daj Po" : "")
+                          + (b.SemiAuto && bs.Pwl.Length > e && bs.Pwl[e] ? (b.Eap ? ", Pwl – po „Stój” na semaforze wyjazdowym szlak zablokuje się samoczynnie" : ", Pwl – po wyprawieniu pociągu daj Po") : "")
                           + (b.SemiAuto && bs.AwaitEnd == e ? (bs.KoReady.Length > e && bs.KoReady[e] ? ", wjazd stwierdzony – można dać Ko" : bs.DKo.Length > e && bs.DKo[e] ? ", dKo – przygotowany wjazd na Sz / rozkaz" : ", oczekuje na Ko") : "")
                           + OpisUsterki(bs.Usterka) + (bs.Info != null ? $" [{bs.Info}]" : "");
                 return $"Szlak {id} – {b.TypeName} (LK{b.Line}, tor {b.Tor}, {b.Nbr}): {(b.NoBlock ? "bez blokady" : bs.NoData ? "brak danych" + (bs.Info?.StartsWith("gra", StringComparison.Ordinal) == true ? " – " + bs.Info : "") : bs.Dir == 0 ? "stan neutralny" : bs.Dir == b.Ends[e].Outward ? "kierunek WYJAZD" : "kierunek PRZYJAZD")}{req}{(bs.AwaitEnd != null ? ", ZABLOKOWANY – brak bloku końcowego" : "")}{(bs.StopEnd[e] ? ", wyjazd zamknięty" : "")}   ·  LPM: koniec przebiegu albo polecenia w panelu";
@@ -412,6 +536,19 @@ public partial class PanelView : FrameworkElement
             }
         }
         return "";
+    }
+
+    /// <summary>Rzędne torów poziomych przecinanych przez linię przejazdu (przerwy w linii w stylach, które je mają).</summary>
+    List<double> ToryPrzejazdu(CrossingDef c)
+    {
+        var r = new List<double>();
+        foreach (var e in Lay.Edges.Values)
+            for (int i = 0; i + 1 < e.Pts.Count; i++)
+            {
+                var a = e.Pts[i]; var b = e.Pts[i + 1];
+                if (Math.Abs(a.Y - b.Y) < 0.5 && Math.Min(a.X, b.X) <= c.X && Math.Max(a.X, b.X) >= c.X && a.Y > c.Y0 && a.Y < c.Y1 && !r.Any(y => Math.Abs(y - a.Y) < 1)) r.Add(a.Y);
+            }
+        return r;
     }
 
     /// <summary>Koniec szlaku po stronie posterunku wyświetlanego obrazu.</summary>
@@ -486,7 +623,7 @@ public partial class PanelView : FrameworkElement
         if (bs.NoData) { arrowDir = 0; sa = sb = White; }
         else if (b.NoBlock) { arrowDir = 0; sa = sb = Dim; }
         else if (b.OneWay && bs.AzkUntil == null) { arrowDir = b.DefDir; if (sa == Grey) sa = sb = White; }
-        if (b.TypC && !bs.NoData) TypCBarwy(b, bs, arrowDir, ref sa, ref sb);
+        if ((b.TypC || b.Eap) && !bs.NoData) TypCBarwy(b, bs, arrowDir, ref sa, ref sb);
         else if (bs.AwaitEnd != null) { sb = Red; if (!b.SecsWE.Any(S.SecOcc) && !BlinkOn) sb = Dim; if (sa == Grey || sa == White) sa = Red; }
         // kierunek blokady (wg toru A→B) → zwrot strzałki na rysunku (oś u w prawo)
         if (b.Ends.Count > 0) arrowDir *= b.Ends[0].VOut * b.Ends[0].Outward;
@@ -515,6 +652,7 @@ public partial class PanelView : FrameworkElement
     Rect BlockRect(BlockDef b, int endIdx)
     {
         var bn = BlockBase(b, endIdx); var u = BlockAxis(b, endIdx);
+        if (Rys.StrzalkaNadTorem) return Rys.PoleStrzalki(new Point(bn.X + u.X * 30, bn.Y + u.Y * 30));
         var p0 = new Point(bn.X + u.X * 14, bn.Y + u.Y * 14); var p1 = new Point(bn.X + u.X * 46, bn.Y + u.Y * 46);
         var r = new Rect(p0, p1); r.Inflate(4, 6); r.Union(new Point(r.X, bn.Y - 22));
         return r;
@@ -678,14 +816,15 @@ public partial class PanelView : FrameworkElement
     protected override void OnRender(DrawingContext dc)
     {
         I = sim?.Receive();                                    // telegram stanu z komputera zależności
-        var bgBrush = I?.Pending?.Code == "SZ" ? BgSz : Bg;   // Ie-104 § 4 ust. 18 – przekolorowanie tła przed sygnałem zastępczym
+        Narysowano?.Invoke();
+        var bgBrush = TloSz || I?.Pending?.Code == "SZ" ? BgSz : Bg;   // Ie-104 § 4 ust. 18 – przekolorowanie tła przed sygnałem zastępczym
         dc.DrawRectangle(bgBrush, null, new Rect(0, 0, ActualWidth, ActualHeight));
         if (sim == null || Page == null || I == null || Lay == null) return;
         var S = I; var L = Lay;
         dc.PushTransform(new MatrixTransform(scale, 0, 0, scale, offX, offY));
         // przycięcie do strony w poziomie; w pionie cała wysokość obrazu (pulpit gry na kilka monitorów ma kilka tysięcy j.)
         dc.PushClip(new RectangleGeometry(new Rect(Page.X0, -100, Page.X1 - Page.X0, Math.Max(1400, L.Height + 300))));
-        fontK = Math.Clamp(0.95 / scale, 0.9, 1.7) * TekstK;
+        fontK = Rys.LiteryZObrazem ? 1 : Math.Clamp(0.95 / scale, 0.9, 1.7) * TekstK;
         torW = Math.Max(Rys.Tor, MinTorPx / scale);
         double dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
         double cxPage = (Page.X0 + Page.X1) / 2;
@@ -695,13 +834,16 @@ public partial class PanelView : FrameworkElement
         // napis stacji – miejsce z edytora zobrazowania („title”), domyślnie na środku u góry; wiersz dyżurnego 30 j. wyżej
         double tx = Page.TitleX ?? cxPage, ty = Page.TitleY ?? 118;
         if (Rys.RozmiarDyzurnego > 0) Text(dc, $"Dyżurny ruchu: {S.User?.Name ?? "–"}", tx, ty - 30, Rys.RozmiarDyzurnego, Dim2, true, dpi, Mono);
-        Text(dc, Rys.NazwaObrazu(Page.Name), tx, ty, Rys.RozmiarNazwy, Rys.BarwaNazwy, true, dpi, Mono);
-        if (Rys.Urzadzenia) DrawControlSymbol(dc, Page.X1 - 120, 80);
+        // nazwę pokazuje wskaźnik stacji z kreską życia (MOR-1) – wtedy bez drugiego napisu
+        if (!L.Indicators.Any(w => w.Kind == "nazwa" && OnPage(w.X)))
+            Text(dc, Rys.NazwaObrazu(Page.Name), tx, ty, Rys.RozmiarNazwy, Rys.BarwaNazwy, true, dpi, Mono);
+        if (Rys.OknaPociagow) DrawControlSymbol(dc, Page.X1 - 120, 80);
 
         foreach (var p in L.Platforms.Where(p => OnPage(p.X)))
         {
-            Rys.Peron(dc, new Rect(p.X, p.Y, p.W, p.H));
-            Text(dc, p.Name, p.X + p.W / 2, p.Y + p.H / 2, 10, Label, true, dpi, Mono);
+            var pr = new Rect(p.X, p.Y, p.W, p.H); var po = Rys.OpisPeronu(pr, p.Odmiana);
+            Rys.Peron(dc, pr, p.Odmiana);
+            Text(dc, p.Name, po.X, po.Y, Rys.RozmiarPeronu, Label, true, dpi, Mono);
         }
         var postyZIkona = new HashSet<string>();
         foreach (var l in L.Labels.Where(l => OnPage(l.X)))
@@ -711,13 +853,22 @@ public partial class PanelView : FrameworkElement
                 // nastawnia: ikona i skrót posterunku w cudzysłowie, w skali z edytora zobrazowania (wysokość liter / 10)
                 double k = l.Size / 10;
                 Rys.Nastawnia(dc, l.X, l.Y, k, Dim2);
-                Text(dc, "„" + l.Text + "”", l.X, l.Y + 3 * k, l.Size, StatusObslugi(l.Text), true, dpi, Mono);
-                if (SelObj == "post:" + l.Text) dc.DrawRoundedRectangle(null, new Pen(SetFrame, 2), new Rect(l.X - 17 * k, l.Y - 26 * k, 34 * k, 41 * k), 3, 3);
+                if (Rys.SkrotNastawni) Text(dc, "„" + l.Text + "”", l.X, l.Y + 3 * k, l.Size, StatusObslugi(l.Text), true, dpi, Mono);
+                if (SelObj == "post:" + l.Text) RamkaOb(dc, Rys.SkrotNastawni ? new Rect(l.X - 17 * k, l.Y - 26 * k, 34 * k, 41 * k) : Rys.NastawniaObrys(l.X, l.Y, k, 0));
                 if (S.Posty.Count > 0 && PosterunekEtykiety(l.Text) is string pn && postyZIkona.Add(pn) && S.Posty.TryGetValue(pn, out var awaria))
                     StanAwaryjny(dc, l.X, l.Y + 3 * k + (l.Size * 0.6 + 8) * fontK, awaria.Napisy, dpi);
                 continue;
             }
-            Text(dc, l.Text, l.X, l.Y, l.Size, Grey, l.Anchor == "middle", dpi, Mono, l.Anchor == "end");
+            Text(dc, l.Text, l.X, l.Y, l.Size, Rys.BarwaNapisu, l.Anchor == "middle", dpi, Mono, l.Anchor == "end");
+        }
+        // wskaźniki stacji z edytora zobrazowania (nazwa z kreską życia, A / V, StZal, licznik, wzorzec barw)
+        foreach (var w in L.Indicators.Where(w => OnPage(w.X)))
+        {
+            var post = w.Post ?? Page.Posts.FirstOrDefault();
+            bool bezDanych = S.NoLink || S.Zycie < 0 || post != null && S.PostyBezDanych.Contains(post);
+            int przest = S.Sws.Count(kv => kv.Value.Moving != null && L.Switches.TryGetValue(kv.Key, out var sd) && L.Nodes.TryGetValue(sd.Node, out var sn) && (post == null || sn.Post == post));
+            var stw = new StanWskaznika(post == null ? "" : L.Posts.GetValueOrDefault(post) ?? post, bezDanych ? -1 : (int)(S.Zycie % 4), S.Power.NN, przest > 0, S.LicznikSpecjalnych, w.Max > 0 && przest >= w.Max);
+            Rys.WskaznikStacji(dc, w.Kind, w.X, w.Y, stw, (tt, tp, th, tb, ts) => Text(dc, tt, tp.X, tp.Y, th / fontK, tb, ts, dpi, Mono));     // napis w ramce wskaźnika – bez powiększania opisów (fontK), rośnie z obrazem
         }
         // posterunek bez ikony nastawni na tym obrazie – stan awaryjny pod napisem stacji
         double yAw = ty + 24;
@@ -731,7 +882,7 @@ public partial class PanelView : FrameworkElement
         foreach (var cb in L.Domes.Where(c => OnPage(c.X)))
         {
             Rys.Chlebek(dc, cb.X, cb.Y, cb.Dir, Rys.Label);
-            if (cb.Text.Length > 0) Text(dc, cb.Text, cb.Tx, cb.Ty, 8, Rys.TmName, true, dpi, Mono);
+            if (cb.Text.Length > 0) Text(dc, cb.Text, cb.Tx, cb.Ty, Rys.RozmiarChlebka, Rys.TmName, true, dpi, Mono);
         }
         var dash = new Pen(Grey, Rys.TorPrzerywany) { DashStyle = Rys.KreskiBezKontroli };
         foreach (var d in L.Dashed.Where(d => OnPage(d.X0))) dc.DrawLine(dash, new Point(d.X0, d.Y), new Point(d.X1, d.Y));
@@ -741,18 +892,11 @@ public partial class PanelView : FrameworkElement
             // stan pośredni rogatek – różowy migający (gra: różowy ⇄ zgaszony), zamknięty – szary, utwierdzony w przebiegu – rogatki
             // („3a”) żółte przy szarej linii; uszkodzony – czerwony na przemian z białym (§ 14, awaria SSP); bez stanu – barwa rysunku
             var ci = S.Crossings.GetValueOrDefault(c.Name ?? "");
-            Brush cb = ci == null ? CrossPink : ci.Stan switch
-            {
-                "zamkniety" => Grey,
-                "zamykanie" or "otwieranie" => BlinkOn ? CrossPink : Bg,
-                "uszkodzony" => BlinkOn ? Red : White,
-                null => White,
-                _ => CrossPink,
-            };
+            Brush cb = Rys.BarwaPrzejazdu(c.Kind, ci?.Stan, ci != null, BlinkOn);
             Brush konce = ci is { Utwierdzony: true, Stan: "zamkniety" } ? Yellow : null;
-            Rys.Przejazd(dc, c.X, c.Y0, c.Y1, c.Kind, cb, konce);
-            Text(dc, c.Name, c.X + 8, c.Y0 - 4, 8, ci == null ? cb : Grey, false, dpi, Mono);
-            if (SelObj == "prz:" + c.Name) dc.DrawRoundedRectangle(null, new Pen(SetFrame, 2), new Rect(c.X - 9, c.Y0 - 18, 18 + 6 * (c.Name?.Length ?? 0), c.Y1 - c.Y0 + 36), 3, 3);
+            Rys.Przejazd(dc, c.X, c.Y0, c.Y1, c.Kind, cb, konce, ToryPrzejazdu(c));
+            foreach (var (tt, tp, tr, ts) in Rys.NapisyPrzejazdu(c.X, c.Y0, c.Name, c.Km, c.Kind)) Text(dc, tt, tp.X, tp.Y, tr, Rys.BarwaNapisuPrzejazdu(ci != null, cb), ts, dpi, Mono);
+            if (SelObj == "prz:" + c.Name) RamkaOb(dc, new Rect(c.X - 9, c.Y0 - 18, 18 + 6 * (c.Name?.Length ?? 0), c.Y1 - c.Y0 + 36));
         }
 
         // tory
@@ -873,13 +1017,18 @@ public partial class PanelView : FrameworkElement
                 if (n == e.A) pts[0] -= t1 * ext; else pts[^1] -= t1 * ext;
             }
             if (pasy.Count > 0) dc.PushClip(PulpitGeometria.Bez(pasy, PulpitGeometria.Obwiednia(pts)));
-            if (pend.Contains(e.Sec)) DrawPoly(dc, new Pen(Orange, torW + 6.4), pts);
+            if (pend.Contains(e.Sec) && Rys.PolecenieNaTorze) DrawPoly(dc, new Pen(Orange, torW + 6.4), pts);
             if (S.Secs[e.Sec].Mark is string mk && !S.Secs[e.Sec].NoData && znaczone.Contains(e.Id))
             {
                 // Ie-104 § 8 pkt 1 lit. f i ust. 2 lit. m: równoległe linie nad i pod odcinkiem (wysokość i odstęp ok. 0,25 grubości toru),
                 // zielone – przebieg pociągowy, żółte – manewrowy
-                DrawPoly(dc, new Pen(mk == "M" ? Yellow : Green, torW + 4 * 1.2) { LineJoin = PenLineJoin.Miter }, pts);
-                DrawPoly(dc, new Pen(bgBrush, torW + 2 * 1.2) { LineJoin = PenLineJoin.Miter }, pts);
+                // MOR-1 (wzór SPE, Zrodla/SPE_notatki.md § 8): droga do ułożenia – turkusowe linie przerywane po obu stronach toru
+                if (Rys.DrogaPlanowana) LinieDrogi(dc, pts);
+                else
+                {
+                    DrawPoly(dc, new Pen(mk == "M" ? Yellow : Green, torW + 4 * 1.2) { LineJoin = PenLineJoin.Miter }, pts);
+                    DrawPoly(dc, new Pen(bgBrush, torW + 2 * 1.2) { LineJoin = PenLineJoin.Miter }, pts);
+                }
             }
             bool closed = S.Secs[e.Sec].Closed;
             // zamknięty dla ruchu – linia podwójna (Ie-104 § 8 pkt 1 ust. 1, symbole 52.3/52.4): dwie cienkie linie z wyraźną szczeliną
@@ -999,7 +1148,7 @@ public partial class PanelView : FrameworkElement
             bool minusDown = L.Edges[sw.Minus].Pts.Any(p => p.Y > n.Y + 1);
             double ly = minusDown ? n.Y - 12 : n.Y + 13, lx = n.X + (sw.TipDir < 0 ? 8 : -8);
             if (sw.Lbl != null) { lx = n.X + sw.Lbl[0]; ly = n.Y + sw.Lbl[1]; }     // położenie z edytora zobrazowania
-            if (pend.Contains(sw.Num)) dc.DrawRectangle(Orange, null, new Rect(lx - 14, ly - 7, 28, 14));
+            if (pend.Contains(sw.Num)) dc.DrawRectangle(Orange, null, Rys.PolecenieNaTorze ? new Rect(lx - 14, ly - 7, 28, 14) : new Rect(n.X - 9, n.Y - 9, 18, 18));
             if (Rys.StanNaTorze > 0)
             {
                 // stan na torze rozjazdu: dojazd do iglicy i – gdy zwrotnica jest ułożona – ramię; w przerwie migania barwa tła
@@ -1013,35 +1162,27 @@ public partial class PanelView : FrameworkElement
             }
             else if (mark != null) dc.DrawRectangle(mark, null, new Rect(n.X - 4, n.Y - 4, 8, 8));
             RamkaUsterki(dc, w.Usterka, w.Uszkodzony, new Rect(n.X - 8, n.Y - 8, 16, 16));
-            Text(dc, sw.Label, lx, ly, Rys.RozmiarZwrotnicy, Rys.NumerZwrotnicy, true, dpi, Mono);         // Ie-104 § 8 pkt 8 ust. 3 – stan podstawowy ciemny szary
+            if (!BezZwr) Text(dc, sw.Label, lx, ly, Rys.RozmiarZwrotnicy, Rys.NumerZwrotnicy, true, dpi, Mono);         // Ie-104 § 8 pkt 8 ust. 3 – stan podstawowy ciemny szary
             // „+” – położenie zasadnicze, od strony odgałęzienia zasadniczego
             int pd = L.EdgeDir(sw.Plus, sw.Node); if (pd == 0) pd = -sw.TipDir;
-            if (Rys.PlusPrzyNumerze) Text(dc, "+", lx + pd * (5 + sw.Label.Length * 3.2), ly - 2, 8, Grey, true, dpi, Mono);
+            if (Rys.PlusPrzyNumerze && !BezZwr) Text(dc, "+", lx + pd * (5 + sw.Label.Length * 3.2), ly - 2, 8, Grey, true, dpi, Mono);
             if (SelVia.Contains(sw.Num) || SelVia.Contains(sw.Num + "+") || SelVia.Contains(sw.Num + "-"))
             {
-                // wariant przebiegu przez tę zwrotnicę – turkusowy prostokąt na torze
-                dc.DrawRoundedRectangle(SetFrame, null, new Rect(n.X - 11, n.Y - 10, 22, 20), 2.5, 2.5);
-                dc.DrawLine(new Pen(TargetSym, 3), new Point(n.X - 8, n.Y), new Point(n.X + 8, n.Y));
+                if (Rys.ZnacznikWariantu)
+                {
+                    // wariant przebiegu przez tę zwrotnicę – turkusowy prostokąt na torze
+                    dc.DrawRoundedRectangle(SetFrame, null, new Rect(n.X - 11, n.Y - 10, 22, 20), 2.5, 2.5);
+                    dc.DrawLine(new Pen(TargetSym, 3), new Point(n.X - 8, n.Y), new Point(n.X + 8, n.Y));
+                }
             }
             else if (SelSwitch == sw.Num)
             {
                 // zaznaczona zwrotnica – ramka wokół jej zobrazowania na torze (iglica i początki obu odgałęzień);
                 // turkusowa, po wybraniu polecenia (do „Wyślij”) zielona – jak na filmie ISDR
                 double fx = n.X - sw.TipDir * 6;
-                dc.DrawRoundedRectangle(null, new Pen(FrameBrush, 2), new Rect(fx - 15, n.Y - 9 + (minusDown ? 3 : -3), 30, 18), 3, 3);
+                RamkaOb(dc, Rys.RamkaZwrotnicy(n.X, n.Y, minusDown, L.Edges[sw.Minus].Pts.Any(p => p.X > n.X + 1)) ?? new Rect(fx - 15, n.Y - 9 + (minusDown ? 3 : -3), 30, 18), Prepared);
             }
         }
-        if (!Rys.Urzadzenia)
-        {
-            // styl w budowie: urządzenia, których rysunku jeszcze nie ma, jako znak błędu – bez kształtów z innego stylu
-            var wz = L.Signals.Values.Where(s => !L.HiddenSyms.Contains(s.Name)).Select(s => s.Node).Concat(L.Derailers.Values.Where(d => !L.HiddenSyms.Contains(d.Name)).Select(d => d.Node))
-                .Concat(L.Bumpers).Concat(L.TrackEnds.Keys.Where(k => !L.HiddenSyms.Contains(k))).Concat(L.Blocks.Values.SelectMany(b => b.Ends.Select(e => e.Boundary))).ToHashSet();
-            foreach (var id in wz) if (id != null && L.Nodes.TryGetValue(id, out var nn) && OnPage(nn.X)) PulpitStyl.Nieznany(dc, nn.X, nn.Y);
-            foreach (var tf in L.TrainFields.Where(t => OnPage(t.X))) PulpitStyl.Nieznany(dc, tf.X, tf.Y);
-            foreach (var rp in L.Repeaters.Where(r => OnPage(r.X))) PulpitStyl.Nieznany(dc, rp.X, rp.Y);
-        }
-        else
-        {
         foreach (var d in L.Derailers.Values)
         {
             var n = L.Nodes[d.Node]; if (!OnPage(n.X) || L.HiddenSyms.Contains(d.Name)) continue;
@@ -1052,39 +1193,48 @@ public partial class PanelView : FrameworkElement
                     : st.Lock != null || st.Flank ? Yellow : st.Stopped ? Magenta : st.Local ? Cyan : st.On ? Grey : Dim;
             if (c != null) Rys.Wykolejnica(dc, n.X, n.Y, c);
             RamkaUsterki(dc, st.Usterka, st.Uszkodzony, new Rect(n.X - 9, n.Y - 9, 18, 18));
-            Text(dc, d.Label, n.X, n.Y + 17, 9, SwLabel, true, dpi, Mono);
+            var dop = d.Lbl != null ? new Vector(d.Lbl[0], d.Lbl[1]) : Rys.OpisZnaku(Znak.Wykolejnica, 1);
+            if (!BezZwr) Text(dc, d.Label, n.X + dop.X, n.Y + dop.Y, Rys.RozmiarZnaku(Znak.Wykolejnica), SwLabel, true, dpi, Mono);
         }
         // kozły oporowe – sam symbol: nawias zamykający koniec toru, otwarty w stronę toru
         foreach (var nid in L.Bumpers)
         {
             if (!L.Nodes.TryGetValue(nid, out var n) || !OnPage(n.X) || n.Edges.Count != 1) continue;
             int od = -L.EdgeDir(n.Edges[0], nid); if (od == 0) od = 1;                 // na zewnątrz toru
-            Rys.Koziol(dc, n.X, n.Y, od, Grey);
+            Rys.Koziol(dc, n.X, n.Y, od, Grey, L.Edges[n.Edges[0]] is var ke && (ke.NoDetect || S.Secs.TryGetValue(ke.Sec ?? "", out var ks) && ks.BezKontroli));
         }
         // znaczniki końca przebiegu manewrowego (półkole, Ie-104 § 8 pkt 6) i kozły
         foreach (var (nid, te) in L.TrackEnds)
         {
             var n = L.Nodes[nid]; if (!OnPage(n.X) || L.HiddenSyms.Contains(nid)) continue;
-            if (Targets.Contains(te.Id)) TargetMark(dc, new Rect(n.X - 10, n.Y - 19, 20, 14), te.Id);
+            if (CeleNaObrazie.Contains(te.Id)) TargetMark(dc, new Rect(n.X - 10, n.Y - 19, 20, 14), te.Id);
             if (SelEnd == te.Id) EndFrame(dc, new Rect(n.X - 12, n.Y - 21, 24, 40));
-            dc.DrawLine(new Pen(Grey, 3), new Point(n.X, n.Y - 7), new Point(n.X, n.Y + 7));
-            if (!te.Marker) continue;
+            int od = n.Edges.Count == 0 ? 1 : -L.EdgeDir(n.Edges[0], nid); if (od == 0) od = 1;
             bool end = S.Routes.Values.Any(r => r.End == te.Id && r.State != "setting");
-            var g = new StreamGeometry();
-            using (var ctx = g.Open()) { ctx.BeginFigure(new Point(n.X - 6, n.Y - 9), false, false); ctx.ArcTo(new Point(n.X + 6, n.Y - 9), new Size(6, 6), 0, false, SweepDirection.Clockwise, true, false); }
-            dc.DrawGeometry(null, new Pen(end ? Red : Grey, 1.6), g);
-            Text(dc, te.Disp, n.X, n.Y + 15, 9, TmName, true, dpi, Mono);
+            Rys.ZnacznikKonca(dc, n.X, n.Y, od, Grey, !te.Marker ? null : end ? Red : Grey);
+            if (!te.Marker) continue;
+            var top = Rys.OpisZnaku(Znak.KoniecToru, 1);
+            if (!BezTm) Text(dc, te.Disp, n.X + top.X, n.Y + top.Y, Rys.RozmiarZnaku(Znak.KoniecToru), TmName, true, dpi, Mono);
         }
 
+        RysujPlanowana(dc, L);
         foreach (var s in L.Signals.Values) if (OnPageNode(s.Node) && !L.HiddenSyms.Contains(s.Name)) DrawSignal(dc, s, dpi);
         foreach (var b in L.Blocks.Values)
         {
             if (MidBlock(b)) { DrawBlockMid(dc, b, dpi); continue; }
             for (int i = 0; i < b.Ends.Count; i++) if (OnPageNode(b.Ends[i].Boundary)) DrawBlock(dc, b, i, dpi);
         }
-        foreach (var tf in L.TrainFields.Where(t => OnPage(t.X))) DrawTrainField(dc, tf, dpi);
-        foreach (var rp in L.Repeaters.Where(r => OnPage(r.X))) DrawRepeater(dc, rp, dpi);
-        RysujBlokadeStacyjna(dc, dpi);
+        if (!Rys.OknaPociagow)
+        {
+            // styl w budowie: urządzenia, których rysunku jeszcze nie ma, jako znak błędu – bez kształtów z innego stylu
+            foreach (var tf in L.TrainFields.Where(t => OnPage(t.X))) PulpitStyl.Nieznany(dc, tf.X, tf.Y);
+            foreach (var rp in L.Repeaters.Where(r => OnPage(r.X))) PulpitStyl.Nieznany(dc, rp.X, rp.Y);
+        }
+        else
+        {
+            foreach (var tf in L.TrainFields.Where(t => OnPage(t.X))) DrawTrainField(dc, tf, dpi);
+            foreach (var rp in L.Repeaters.Where(r => OnPage(r.X))) DrawRepeater(dc, rp, dpi);
+            RysujBlokadeStacyjna(dc, dpi);
         }
 
         if (Overview)
@@ -1153,13 +1303,23 @@ public partial class PanelView : FrameworkElement
         if (bs.NoData) { arrowDir = 0; sa = sb = White; }
         else if (b.NoBlock) { arrowDir = 0; sa = sb = Dim; }
         else if (b.OneWay && bs.AzkUntil == null) { arrowDir = b.DefDir; if (sa == Grey) sa = sb = White; }
-        if (b.TypC && !bs.NoData) TypCBarwy(b, bs, arrowDir, ref sa, ref sb);
+        if ((b.TypC || b.Eap) && !bs.NoData) TypCBarwy(b, bs, arrowDir, ref sa, ref sb);
         else if (bs.AwaitEnd != null) { sb = Red; if (!b.SecsWE.Any(S.SecOcc) && !BlinkOn) sb = Dim; if (sa == Grey || sa == White) sa = Red; }
         // uszkodzone urządzenia blokady (Ie-104 § 8 pkt 19): symbol neutralny, biały na przemian z czerwonym
         bool bezStanu = bs.BezStanu && !bs.NoData;
         if (bezStanu) arrowDir = 0;
         Point P(double d) => new(bn.X + u.X * d, bn.Y + u.Y * d);
         double d0 = 14, d1 = 46;                                  // od granicy na zewnątrz
+        if (Rys.StrzalkaNadTorem)
+        {
+            // strzałka nad torem (wzór MOR): bez wycięcia toru, oznaczenia szlaku i lampek – opis odcinka szlaku stawia człowiek na obrazie
+            var nk = bs.NoData ? White : bezStanu ? (BlinkOn ? White : Red) : Grey;
+            int zw = arrowDir == 0 ? 0 : arrowDir == outward ? 1 : -1;
+            Rys.StrzalkaBlokady(dc, P(30), u, zw, zw == 0 ? nk : sa, zw == 0 ? nk : sb);
+            if (!bezStanu && bs.Usterka != null) RamkaUsterki(dc, bs.Usterka, true, Rys.PoleStrzalki(P(30)));
+            if (S.Pending?.Targets.Contains(b.Id) == true) dc.DrawRectangle(null, new Pen(Orange, 2), BlockRect(b, ei));
+            return;
+        }
         var bg = new Pen(Bg, 9) { StartLineCap = PenLineCap.Flat, EndLineCap = PenLineCap.Flat };
         dc.DrawLine(bg, P(d0 - 2), P(d1 + 2));                     // wycięcie toru pod strzałką
         void Head(double at, double toward, Brush c) => Rys.GrotBlokady(dc, P(at), u, toward, c);
@@ -1216,10 +1376,12 @@ public partial class PanelView : FrameworkElement
     /// Blokada typu C – barwy segmentów strzałki (Ie-104 § 8 pkt 19 ust. 2 lit. b–c; Ie-20 zał. pkt 17): a – grot, b – trzon.
     /// Kierunek ustawiony – żółty / żółty; sygnał zezwalający na wyjazd (Pwl) – grot żółty, trzon czerwony; wykorzystany kierunek
     /// (blok początkowy zablokowany, do bloku końcowego) – czerwony / czerwony, światłem ciągłym na obu posterunkach.
+    /// Eap (Ie-20 zał. pkt 16, BSK, SPE Eap05) – te same barwy, a po bloku końcowym zwalnianie kierunku: strzałka miga na biało.
     /// </summary>
     void TypCBarwy(BlockDef b, BlockInd bs, int arrowDir, ref Brush sa, ref Brush sb)
     {
         if (arrowDir == 0 || bs.AzkUntil != null) return;
+        if (b.Eap && bs.ReleaseUntil != null && bs.AwaitEnd == null) { sa = sb = BlinkOn ? White : Bg; return; }
         if (sa == White) sa = sb = Yellow;                         // jednokierunkowa: kierunek stały – ustawiony
         if (bs.AwaitEnd != null) { sa = sb = Red; return; }
         int e = EndIdxDlaKierunku(b, arrowDir);
@@ -1238,14 +1400,17 @@ public partial class PanelView : FrameworkElement
     double EndGap(Edge e, string node)
     {
         var n = Lay.Nodes[node];
-        if (n.Signals.Any(x => Lay.Signals[x].Type != "odstepowy")) return 9;
+        double pod = n.Signals.Select(x => Lay.Signals[x]).Where(x => x.Type != "odstepowy").Select(x => Rys.PrzerwaZnaku(ZnakSyg(x))).DefaultIfEmpty(0).Max();
+        if (pod == 0 && Rys.PrzerwaZnaku(Znak.Wykolejnica) is > 0 and var pw && Lay.Derailers.Values.Any(x => x.Node == node)) pod = pw;
+        if (pod > 0) return pod;
+        bool odst = n.Signals.Any(x => Lay.Signals[x].Type == "odstepowy");
         // szlak z edytora zobrazowania: przerwa tylko tam, gdzie postawił ją człowiek (granice odstępów jak na obrazie)
         if (e.Szlak && Lay.SzlakGaps != null && n.Switch == null)
-            return !Lay.SzlakGaps.Contains(node) || n.Edges.Count < 2 ? 0 : n.Signals.Count > 0 ? 3 : Rys.PolStyku;
+            return !Lay.SzlakGaps.Contains(node) || n.Edges.Count < 2 ? 0 : odst ? 3 : Rys.PolStyku;
         // układ z zob_do_suk.py (pulpit zdalny SimRail): przerwa tylko tam, gdzie postawiono ją w edytorze – jak na obrazie i w EBI gry
         if (Lay.Gaps != null && n.Switch == null)
-            return !Lay.Gaps.Contains(node) || n.Edges.Count < 2 ? 0 : n.Signals.Count > 0 ? 3 : Rys.PolStyku;
-        if (n.Signals.Count > 0) return 3;
+            return !Lay.Gaps.Contains(node) || n.Edges.Count < 2 ? 0 : odst ? 3 : Rys.PolStyku;
+        if (odst) return 3;
         if (n.Switch != null || n.Edges.Count < 2) return 0;
         // przerwa izolacyjna tylko na prostym przejściu toru; na załamaniu łącznika (ukos → pion) tor rysowany jest w sposób ciągły
         var other = n.Edges.Where(x => x != e.Id && Lay.Edges[x].Sec != e.Sec).ToList();
@@ -1512,8 +1677,18 @@ public partial class PanelView : FrameworkElement
     /// Opis z prawej strony patrząc w kierunku wskazanym (w prawo – pod torem, w lewo – nad torem); pociągowe żółte, tarcze turkusowe (sam numer).
     /// </summary>
     /// <summary>Miejsce nazwy sygnalizatora: z edytora zobrazowania (<see cref="SignalDef.Lbl"/>) albo domyślne – nad / pod symbolem.</summary>
-    static (double X, double Y) OpisSyg(SignalDef s, double cx, double cy, double dyDomyslne) =>
-        s.Lbl != null ? (cx + s.Lbl[0], cy + s.Lbl[1]) : (cx, cy + dyDomyslne);
+    (double X, double Y) OpisSyg(SignalDef s, double cx, double cy)
+    {
+        var v = s.Lbl != null ? new Vector(s.Lbl[0], s.Lbl[1]) : Rys.OpisZnaku(ZnakSyg(s), s.VDir);
+        return (cx + v.X, cy + v.Y);
+    }
+
+    /// <summary>Rodzaj symbolu sygnalizatora na pulpicie (odstępowe nie mają symbolu).</summary>
+    static Znak ZnakSyg(SignalDef s) => s.Type switch
+    {
+        "pk" => Znak.Pk, "to" or "sp" => Znak.Powtarzacz, "tm" => Znak.Tarcza, "wjazdowy" => Znak.Wjazdowy,
+        _ => s.NoShunt ? Znak.SemaforPociagowy : Znak.Semafor,
+    };
 
     /// <summary>Barwa symbolu sygnalizatora wg stanu (Ie-104 § 8 pkt 3) – na torze i w powtórzeniu stanu.</summary>
     Brush SigBrush(SigInd st)
@@ -1533,14 +1708,14 @@ public partial class PanelView : FrameworkElement
     void DrawSignal(DrawingContext dc, SignalDef s, double dpi)
     {
         var S = Ind; var st = S.Sigs[s.Name]; var n = Lay.Nodes[s.Node];
-        double d = s.VDir, cx = n.X, cy = n.Y, h = 6.2;     // zwrot na rysunku pulpitu (kierunek obowiązywania – s.Dir)
+        double d = s.VDir, cx = n.X, cy = n.Y;     // zwrot na rysunku pulpitu (kierunek obowiązywania – s.Dir)
         if (s.Type == "odstepowy")
         {
             // szlak jak na pulpicie: odstępy rozdzielone przerwami, nad torem numer sygnalizatora odstępowego dla kierunku
             // ustawionego (w stanie neutralnym – zasadniczego); bez symboli sygnalizatorów
             var bs = S.Blocks.GetValueOrDefault(s.Szlak); var bd = Lay.Blocks.GetValueOrDefault(s.Szlak);
             int show = bs != null && bs.Dir != 0 ? bs.Dir : bd != null && bd.DefDir != 0 ? bd.DefDir : 1;
-            if (s.Dir != show || string.IsNullOrEmpty(s.Label)) return;
+            if (!Rys.NumeryOdstepowych || s.Dir != show || string.IsNullOrEmpty(s.Label)) return;
             Text(dc, s.Label, cx + d * 14, cy - 11, 8, SwLabel, true, dpi, Mono);
             return;
         }
@@ -1548,10 +1723,10 @@ public partial class PanelView : FrameworkElement
         {
             // PK – punkt końcowy przebiegu: mały trójkąt w osi toru; czerwony, gdy kończy się w nim nastawiony przebieg
             bool endHere = S.Routes.Values.Any(r => r.End == s.Name && r.State != "setting");
-            var pc = endHere ? Red : SwLabel;
-            Rys.Pk(dc, cx, cy, d, pc);
-            var (pkx, pky) = OpisSyg(s, cx, cy, d > 0 ? 13 : -12);
-            Text(dc, string.IsNullOrEmpty(s.Label) ? "PK" : s.Label.StartsWith("PK") ? s.Label : "PK " + s.Label, pkx, pky, 8, pc, true, dpi, Mono);
+            var pc = endHere ? Red : Rys.BarwaPk;
+            var (pkx, pky) = OpisSyg(s, cx, cy);
+            Rys.Pk(dc, cx, cy, d, pc, pky < cy ? -1 : 1);
+            if (!BezTm) Text(dc, Rys.TekstPk(s.Label), pkx, pky, Rys.RozmiarZnaku(Znak.Pk), Rys.BarwaOpisuPk(pc), true, dpi, Mono);
             return;
         }
         if (s.Type is "to" or "sp")
@@ -1570,27 +1745,26 @@ public partial class PanelView : FrameworkElement
                 rc = bgn >= 0x80 && br < 0x60 ? Green : br >= 0xa0 && bgn < 0x60 ? Red : Grey;
             }
             Rys.Powtarzacz(dc, cx, cy, d, rc, s.Type == "sp");
-            var (rx, ry) = OpisSyg(s, cx, cy, d > 0 ? 15 : -14);
-            Text(dc, s.Label, rx, ry, 8, SigName, true, dpi, Mono);
+            var (rx, ry) = OpisSyg(s, cx, cy);
+            if (!BezSem) Text(dc, s.Label, rx, ry, Rys.RozmiarZnaku(Znak.Powtarzacz), SigName, true, dpi, Mono);
             return;
         }
         if (s.Type == "wjazdowy" && s.NoSignalMark)
         {
             // blokada bez semafora wjazdowego: tylko trójkąt końca przebiegu wyjazdowego (z przerwą w torze), bez symbolu semafora i nazwy
             bool endR = S.Routes.Values.Any(r => r.EndNode == s.Node && r.State != "setting" && r.EndKind is "szlak" or "szlakM" or "gr");
-            bool tgt = Targets.Contains("blk:" + s.Node);
-            dc.DrawRectangle(Bg, null, new Rect(cx + d * 15 - 6, cy - 4, 12, 8));
+            bool tgt = CeleNaObrazie.Contains("blk:" + s.Node);
+            if (Rys.ZnakKoncaWyjazdu) dc.DrawRectangle(Bg, null, new Rect(cx + d * 15 - 6, cy - 4, 12, 8));
             if (tgt) TargetMark(dc, new Rect(cx + d * 15 - 7, cy - 8, 14, 16), "blk:" + s.Node);
             Rys.KoniecWyjazdu(dc, cx, cy, d, endR ? Red : tgt ? TargetSym : Grey);
             if (SelEnd == "blk:" + s.Node) EndFrame(dc, new Rect(cx + d * 15 - 8, cy - 9, 16, 18));
             return;
         }
         Brush c = SigBrush(st);
-        if (c == Grey && Targets.Contains(s.Name) && !Targets.Contains("blk:" + s.Node)) c = TargetSym;      // symbol na turkusowym polu – ciemny
-        double tipX = Rys.Ostrze(cx, d);
-        double x0 = Math.Min(tipX, tipX - d * 22);
-        if (S.Pending?.Targets.Contains(s.Name) == true) dc.DrawRectangle(Orange, null, new Rect(x0 - 3, cy - h - 4, 28, 2 * h + 8));
-        else if (Targets.Contains(s.Name) && !Targets.Contains("blk:" + s.Node)) TargetMark(dc, new Rect(x0 - 3, cy - h - 4, 28, 2 * h + 8), s.Name);
+        if (c == Grey && CeleNaObrazie.Contains(s.Name) && !CeleNaObrazie.Contains("blk:" + s.Node)) c = TargetSym;      // symbol na turkusowym polu – ciemny
+        var pole = Rys.PoleZnaku(cx, cy, d, ZnakSyg(s)); var ramka = Rect.Inflate(pole, 1, 1);
+        if (S.Pending?.Targets.Contains(s.Name) == true) dc.DrawRectangle(Orange, null, pole);
+        else if (CeleNaObrazie.Contains(s.Name) && !CeleNaObrazie.Contains("blk:" + s.Node)) TargetMark(dc, pole, s.Name);
         if (s.Type == "tm")
             Rys.Tarcza(dc, cx, cy, d, c);
         else if (s.Type == "wjazdowy")
@@ -1600,7 +1774,7 @@ public partial class PanelView : FrameworkElement
             // po stronie stacji, za semaforem, skierowany w stronę szlaku (jak na pulpicie); przerwa w torze pod trójkątem
             // możliwy koniec przebiegu na szlak: turkusowe kółko z kwadratem na trójkącie (najazd – kwadrat żółty), wybrany – ramka;
             // semafor bez trójkąta końca przebiegu (zobrazowanie: noEndMark) – trójkąt tylko przy wyborze końca i przy nastawionym przebiegu
-            bool tgt = Targets.Contains("blk:" + s.Node);
+            bool tgt = CeleNaObrazie.Contains("blk:" + s.Node);
             bool znak = !s.NoEndMark || tgt || endR || SelEnd == "blk:" + s.Node;
             Rys.Wjazdowy(dc, cx, cy, d, c, Bg, znak);
             if (tgt) TargetMark(dc, new Rect(cx + d * 15 - 7, cy - 8, 14, 16), "blk:" + s.Node);
@@ -1612,13 +1786,16 @@ public partial class PanelView : FrameworkElement
             // semafor z funkcją tarczy manewrowej (sygnały Ms2): pełny trójkąt na czele i otwarty grot za nim (Ie-104, symbol 52.6)
             Rys.Semafor(dc, cx, cy, d, c, !s.NoShunt);
         }
-        if (SelStart == s.Name || SelObj == s.Name || SelEnd == s.Name) dc.DrawRoundedRectangle(null, new Pen(SelObj == s.Name ? SetFrame : FrameBrush, 2), new Rect(x0 - 4, cy - h - 5, 30, 2 * h + 10), 3, 3);
-        else if (SelVia.Contains(s.Name)) dc.DrawRectangle(null, new Pen(Azure, 1.6), new Rect(x0 - 3, cy - h - 4, 28, 2 * h + 8));
+        if (SelStart == s.Name || SelObj == s.Name || SelEnd == s.Name)
+        {
+            if (SelObj == s.Name || SelStart == s.Name) RamkaOb(dc, ramka, SelObj != s.Name && Prepared); else EndFrame(dc, ramka);
+        }
+        else if (SelVia.Contains(s.Name)) dc.DrawRectangle(null, new Pen(Azure, 1.6), pole);
         // przebieg od tego sygnalizatora w trakcie nastawiania – turkusowa ramka (jak na pulpicie), droga jeszcze nie wyświetlona
-        if (st.Setting) dc.DrawRoundedRectangle(null, new Pen(SetFrame, 1.8), new Rect(x0 - 4, cy - h - 5, 30, 2 * h + 10), 3, 3);
-        RamkaUsterki(dc, st.Uszkodzony || !st.LampFault ? st.Usterka : null, st.Uszkodzony, new Rect(x0 - 3, cy - h - 4, 28, 2 * h + 8));   // żarówka światła zabraniającego – czerwony migający, bez ramki
-        var (sx0, sy0) = OpisSyg(s, cx, cy, d > 0 ? 17 : -16);
-        Text(dc, s.Label, sx0, sy0, 10, s.Type == "tm" ? TmName : SigName, true, dpi, Mono);
+        if (st.Setting && !Rys.DrogaPlanowana) dc.DrawRoundedRectangle(null, new Pen(SetFrame, 1.8), ramka, 3, 3);   // MOR-1: bez ramki, drogę pokazują linie przerywane
+        RamkaUsterki(dc, st.Uszkodzony || !st.LampFault ? st.Usterka : null, st.Uszkodzony, pole);   // żarówka światła zabraniającego – czerwony migający, bez ramki
+        var (sx0, sy0) = OpisSyg(s, cx, cy);
+        if (!(s.Type == "tm" ? BezTm : BezSem)) Text(dc, s.Label, sx0, sy0, Rys.RozmiarZnaku(ZnakSyg(s)), s.Type == "tm" ? TmName : SigName, true, dpi, Mono);
     }
 
 

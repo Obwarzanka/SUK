@@ -20,6 +20,8 @@ public partial class ObrView
     public bool SymbolOdwroc { get; set; }
     /// <summary>Powtórzenie stanu: rodzaj obiektu UT (<see cref="ObrPowtorzenia"/>) i symbol sygnalizatora – podaje okno (zna UT); null – nie wskazano.</summary>
     public Func<string, (string Rodzaj, string Typ, string Styl)?> PowtorzenieInfo { get; set; }
+    /// <summary>Nazwa posterunku UT po id (wskaźnik stacji); null – id.</summary>
+    public Func<string, string> NazwaPosterunku { get; set; }
     /// <summary>Zaznaczone elementy (id).</summary>
     public readonly HashSet<string> SelEl = new();
 
@@ -79,10 +81,7 @@ public partial class ObrView
         if (el.Typ == ObrSymbole.OdstepySbl)
         {
             int i = idx >= 0 ? idx : el.Opisy.IndexOf(d);
-            var pola = ObrSymbole.PolaSbl(o, el);
-            if (i < 0 || i >= pola.Count) return null;
-            var (ax, ay, bx, by, _) = pola[i];
-            return ((ax + bx) / 2 + d.D[0], (ay + by) / 2 + d.D[1]);
+            return ObrSymbole.SrodekPolaSbl(o, el, i) is var (sx, sy) ? (sx + d.D[0], sy + d.D[1]) : null;
         }
         return ObrSymbole.Pozycja(o, el) is var (x, y, _, _) ? (x + d.D[0], y + d.D[1]) : null;
     }
@@ -142,6 +141,15 @@ public partial class ObrView
                 continue;
             }
             if (el.Typ == ObrSymbole.Zwrotnica) continue;             // zwrotnica – przez opis albo węzeł rozjazdu
+            // wskaźnik stacji (A / V, StZal, licznik, nazwa posterunku, wzorzec) – w całym narysowanym polu, nie tylko w punkcie zaczepienia
+            // (środek A / V wypada w przerwie między przyciskami, nazwa zaczyna się przy punkcie i biegnie w prawo)
+            if (el.Typ == ObrSymbole.WskaznikStacji)
+            {
+                if (Obrys(Obraz, el) is Rect wr && wr.Contains(x, y)) return el;
+                continue;
+            }
+            // strzałka blokady nad torem (MOR-1) – w obrysie strzałki z lampką, nie tylko w punkcie na torze
+            if (el.Typ == ObrSymbole.StrzalkaBlokady && Pulpit.StrzalkaNadTorem && Obrys(Obraz, el) is Rect sr && sr.Contains(x, y)) return el;
             if (ObrSymbole.Pozycja(Obraz, el) is not var (ex, ey, _, _)) continue;
             double d = Math.Sqrt((ex - x) * (ex - x) + (ey - y) * (ey - y)) * Zoom;
             if (d <= rMax && d < bd) { bd = d; best = el; }
@@ -472,7 +480,7 @@ public partial class ObrView
                 var ghost = new ObrElement { Typ = SymbolTyp, Na = na, T = t, Kier = kier, P = pt, Styl = SymbolTyp == ObrSymbole.Semafor ? ObrSymbole.SemManewrowy : SymbolTyp == ObrSymbole.Powtarzacz ? ObrSymbole.PowtSemafora : null };
                 if (SymbolTyp == ObrSymbole.IkonaNastawni) { ghost.Typ = ObrSymbole.Napis; ghost.Styl = ZobNapis.Nastawnia; ghost.Opisy.Add(new ObrOpis()); }
                 if (SymbolTyp is ObrSymbole.Peron or ObrSymbole.Przejazd or ObrSymbole.PolePip) ghost.Rozm = ObrSymbole.Rozmiar(new ObrElement { Typ = SymbolTyp });
-                if (SymbolTyp == ObrSymbole.OdstepySbl) { ghost.Pola = 4; ghost.Rozm = new[] { ObrGraf.Wezel(o, na) != null ? 3 : 0, -1 }; }
+                if (SymbolTyp == ObrSymbole.OdstepySbl) { ghost.Pola = 4; ghost.Rozm = new[] { o.Styl.Sbl.Kolumna && ObrGraf.Wezel(o, na) != null ? 3 : 0, -1 }; }
                 g.Elementy.Add(ghost);
                 if (SymbolTyp is ObrSymbole.NumerToru or ObrSymbole.Napis or ObrSymbole.OpisOdcinka) { var q = ObrSymbole.Pozycja(g, ghost).Value; dc.DrawRectangle(null, new Pen(Ghost, 1), new Rect(q.X - 10, q.Y - 6, 20, 12)); }
                 else Symbol(dc, g, ghost, Ghost);
@@ -491,6 +499,8 @@ public partial class ObrView
             return new Rect(x0 - 4, y0 - 18, x1 - x0 + 8, y1 - y0 + 24);
         }
         if (el.Typ == ObrSymbole.Zwrotnica && el.Opisy.Count > 0 && OpisPkt(o, el, el.Opisy[0]) is var (zx, zy)) return new Rect(zx - 12, zy - 8, 24, 16);
+        if (el.Typ == ObrSymbole.WskaznikStacji && el.P != null) return Pulpit.PoleWskaznika(el.Styl, el.P[0], el.P[1], NazwaWskaznika(o, el));
+        if (el.Typ == ObrSymbole.StrzalkaBlokady && Pulpit.StrzalkaNadTorem && ObrSymbole.Pozycja(o, el) is var (sx, sy, _, _)) { var sr = Pulpit.PoleStrzalki(new Point(sx, sy)); sr.Inflate(2, 2); return sr; }
         if (el.Typ == ObrSymbole.Napis && NapisObrys(o, el) is Rect nr) { nr.Inflate(2, 2); return nr; }
         if (el.Typ == ObrSymbole.Linia && ObrSymbole.PunktyLinii(el) is { Count: >= 2 } lp)
         {
@@ -535,9 +545,45 @@ public partial class ObrView
         }
     }
 
+    /// <summary>Nazwa posterunku wskaźnika stacji (bez wpisu – pierwszy posterunek obrazu).</summary>
+    string NazwaWskaznika(ObrObraz o, ObrElement el)
+    {
+        var id = el.Post ?? o.Posterunki.FirstOrDefault();
+        return id == null ? "posterunek?" : NazwaPosterunku?.Invoke(id) ?? id;
+    }
+
+    /// <summary>Rzędne torów poziomych obrazu przecinanych w <paramref name="x"/> między <paramref name="y0"/> a <paramref name="y1"/> (przerwy w linii przejazdu).</summary>
+    static List<double> ToryW(ObrObraz o, double x, double y0, double y1)
+    {
+        var r = new List<double>();
+        foreach (var e in o.Odcinki)
+        {
+            var (a, b) = ObrGraf.Konce(o, e);
+            if (a == null || b == null) continue;
+            var pk = new List<int[]> { a }; pk.AddRange(e.Pkt); pk.Add(b);
+            for (int i = 0; i + 1 < pk.Count; i++)
+                if (pk[i][1] == pk[i + 1][1] && Math.Min(pk[i][0], pk[i + 1][0]) <= x && Math.Max(pk[i][0], pk[i + 1][0]) >= x && pk[i][1] > y0 && pk[i][1] < y1 && !r.Contains(pk[i][1])) r.Add(pk[i][1]);
+        }
+        return r;
+    }
+
     /// <summary>Kształt elementu w barwie stanu zasadniczego (cień – <paramref name="c"/> półprzezroczysty).</summary>
     void Symbol(DrawingContext dc, ObrObraz o, ObrElement el, Brush c)
     {
+        if (el.Typ == ObrSymbole.WskaznikStacji)
+        {
+            // wskaźnik stacji w stanie zasadniczym: kreska życia stoi, napięcie nastawcze załączone, licznik 0 – ten sam kod co na pulpicie
+            if (el.P == null) return;
+            if (c == Ghost) { dc.DrawRectangle(null, new Pen(Ghost, 1), Pulpit.PoleWskaznika(el.Styl, el.P[0], el.P[1], NazwaWskaznika(o, el))); return; }
+            Pulpit.WskaznikStacji(dc, el.Styl, el.P[0], el.P[1], new StanWskaznika(NazwaWskaznika(o, el), 0, true, false, 0), (t, p, h, b, sr) => TekstW(dc, t, p.X, p.Y, h, b, !sr));
+            return;
+        }
+        if (el.Typ == ObrSymbole.StrzalkaBlokady && Pulpit.StrzalkaNadTorem)
+        {
+            // strzałka nad torem (MOR): poza obrotem toru – zawsze pozioma, bez kierunku (szara, dwustronna)
+            if (ObrSymbole.Pozycja(o, el) is var (sx, sy, sux, suy)) Pulpit.StrzalkaBlokady(dc, new Point(sx, sy), new Vector(sux, suy), 0, c, c);
+            return;
+        }
         if (el.Typ == ObrSymbole.PolePip)
         {
             // okno numeru pociągu w stanie zasadniczym (szlak wolny): szare pole z białą ramką (wzór GrM; na pulpicie – PanelView.DrawTrainField)
@@ -553,9 +599,17 @@ public partial class ObrView
             var pola = ObrSymbole.PolaSbl(o, el);
             if (pola.Count == 0 || ObrSymbole.Pozycja(o, el) is not var (ex, ey, eux, euy)) return;
             int n = el.Pola ?? 0;
-            if (n > 0 && c != Ghost) dc.DrawLine(new Pen(Pulpit.Bg, 8), new Point(ex - eux * 2, ey - euy * 2), new Point(ex + eux * (n * ObrSymbole.DlPolaSbl(el) + 2), ey + euy * (n * ObrSymbole.DlPolaSbl(el) + 2)));
+            // wycięcie do końca rzędu i 2 j. dalej; MOR-1: pole najbliżej stacji dochodzi do toru przed semaforem bez przerwy (wzór Będzina)
+            var sbl = o.Styl.Sbl;
+            double dlr = n * ObrSymbole.DlPolaSbl(o, el), pz = sbl.PoleDoSemafora ? 0 : 2;
+            if (n > 0 && c != Ghost) dc.DrawLine(new Pen(Pulpit.Bg, 8), new Point(ex - eux * 2, ey - euy * 2), new Point(ex + eux * (dlr + pz), ey + euy * (dlr + pz)));
             var pen = new Pen(c, Pulpit.Tor) { StartLineCap = PenLineCap.Flat, EndLineCap = PenLineCap.Flat };
-            foreach (var (ax, ay, bx, by, _) in pola) dc.DrawLine(pen, new Point(ax, ay), new Point(bx, by));
+            for (int i = 0; i < pola.Count; i++)
+            {
+                var (ax, ay, bx, by, kol) = pola[i];
+                if (i == 0 && !kol && sbl.PoleDoSemafora && n > 0) { bx = ex + eux * (dlr + 0.5); by = ey + euy * (dlr + 0.5); }
+                dc.DrawLine(pen, new Point(ax, ay), new Point(bx, by));
+            }
             return;
         }
         if (el.Typ == ObrSymbole.Peron)
@@ -563,7 +617,7 @@ public partial class ObrView
             if (el.P == null) return;
             var r = ObrSymbole.Rozmiar(el);
             if (c == Ghost) dc.DrawRectangle(null, new Pen(Ghost, 1.4), new Rect(el.P[0], el.P[1], r[0], r[1]));
-            else Pulpit.Peron(dc, new Rect(el.P[0], el.P[1], r[0], r[1]));
+            else Pulpit.Peron(dc, new Rect(el.P[0], el.P[1], r[0], r[1]), el.Styl);
             return;
         }
         if (JestNastawnia(el))
@@ -601,23 +655,34 @@ public partial class ObrView
                         Pulpit.Wjazdowy(dc, x, y, 1, blady, bg, true); Pulpit.KoniecWyjazdu(dc, x, y, 1, c);
                         break;
                     }
-                    dc.DrawRectangle(bg, null, new Rect(x - 9, y - 4, 18, 8));       // przerwa w torze pod sygnalizatorem (PanelView: 9 j. z każdej strony)
+                    Rys.Wytnij(dc, el, x, y);
                     if (el.Styl == ObrSymbole.SemWjazdowy) { Pulpit.Wjazdowy(dc, x, y, 1, c, bg); Pulpit.KoniecWyjazdu(dc, x, y, 1, c); }
                     else if (el.Styl == ObrSymbole.SemWjazdowyBez) Pulpit.Wjazdowy(dc, x, y, 1, c, bg, false);
                     else Pulpit.Semafor(dc, x, y, 1, c, el.Styl != ObrSymbole.SemPociagowy);
                     break;
-                case ObrSymbole.Tarcza: dc.DrawRectangle(bg, null, new Rect(x - 9, y - 4, 18, 8)); Pulpit.Tarcza(dc, x, y, 1, c); break;
-                case ObrSymbole.Powtarzacz: dc.DrawRectangle(bg, null, new Rect(x - 9, y - 4, 18, 8)); Pulpit.Powtarzacz(dc, x, y, 1, c, el.Styl != ObrSymbole.PowtTarcza); break;
-                case ObrSymbole.Pk: dc.DrawRectangle(bg, null, new Rect(x - 9, y - 4, 18, 8)); Pulpit.Pk(dc, x, y, 1, c == Ghost ? c : Pulpit.SwLabel); break;
+                case ObrSymbole.Tarcza: Rys.Wytnij(dc, el, x, y); Pulpit.Tarcza(dc, x, y, 1, c); break;
+                case ObrSymbole.Powtarzacz: Rys.Wytnij(dc, el, x, y); Pulpit.Powtarzacz(dc, x, y, 1, c, el.Styl != ObrSymbole.PowtTarcza); break;
+                case ObrSymbole.Pk:
+                    {
+                        // strona opisu w układzie obróconym wzdłuż ostrza
+                        var od = (opisDrag is var (oid, _, _, _, dd) && oid == el.Id ? dd : el.Opisy.FirstOrDefault()?.D) ?? ObrSymbole.OpisDomyslny(o, el);
+                        Rys.Wytnij(dc, el, x, y); Pulpit.Pk(dc, x, y, 1, c == Ghost ? c : Pulpit.BarwaPk, od[1] * ux - od[0] * uy < 0 ? -1 : 1); break;
+                    }
                 case ObrSymbole.Przerwa: Pulpit.Przerwa(dc, x, y, c == Ghost ? Ghost : bg); break;
-                case ObrSymbole.Wykolejnica: Pulpit.Wykolejnica(dc, x, y, c); break;
-                case ObrSymbole.Koziol: Pulpit.Koziol(dc, x, y, 1, c); break;
+                case ObrSymbole.Wykolejnica: Rys.Wytnij(dc, el, x, y); Pulpit.Wykolejnica(dc, x, y, c); break;
+                case ObrSymbole.Koziol: Pulpit.Koziol(dc, x, y, 1, c, ObrGraf.Przy(o, el.Na).FirstOrDefault()?.Styl == ObrOdcinek.BezKontroli); break;
                 case ObrSymbole.StrzalkaBlokady: case ObrSymbole.KoniecSzlaku: Pulpit.StrzalkaNeutralna(dc, new Point(x, y), new Vector(1, 0), c, bg); break;
                 case ObrSymbole.Przejazd:
                     {
                         var r = ObrSymbole.Rozmiar(el);
                         if (c == Ghost) dc.DrawLine(new Pen(Ghost, 3), new Point(x, y - r[0]), new Point(x, y + r[1]));
-                        else Pulpit.Przejazd(dc, x, y - r[0], y + r[1]);
+                        else
+                        {
+                            // tory przecinane przez linię (przerwy w stylach, które je mają) – w układzie obróconym; tor ukośny lub pionowy – bez przerw
+                            List<double> tory = null;
+                            if (Math.Abs(uy) < 1e-6) { int sg = ux < 0 ? -1 : 1; tory = ToryW(o, x, Math.Min(y - sg * r[0], y + sg * r[1]), Math.Max(y - sg * r[0], y + sg * r[1])).Select(t => y + sg * (t - y)).ToList(); }
+                            Pulpit.Przejazd(dc, x, y - r[0], y + r[1], el.Styl ?? "Y", null, null, tory);
+                        }
                         break;
                     }
                 // sam opis albo węzeł torów – bez kształtu
@@ -653,10 +718,11 @@ public partial class ObrView
             {
                 // napis dowolnej wysokości; nastawnia – skrót w cudzysłowie 3·k j. pod punktem (jak pulpit)
                 double h = RozmiarOpisu(el);
+                if (JestNastawnia(el) && !Pulpit.SkrotNastawni) { if (!Czysty) TekstW(dc, d.Tekst, x, y + 22 * h / ObrSymbole.NapisWys, h * 0.7, Ghost); continue; }     // skrót bez napisu na pulpicie – w edytorze blado pod ikoną
                 TekstW(dc, TekstNapisu(el, d.Tekst), x, JestNastawnia(el) ? y + 3 * h / ObrSymbole.NapisWys : y, h, BarwaOpisu(el.Typ));
                 continue;
             }
-            TekstW(dc, d.Tekst, x, y, RozmiarOpisu(el.Typ), BarwaOpisu(el.Typ), el.Typ == ObrSymbole.Przejazd);
+            TekstW(dc, d.Tekst, x, y, RozmiarOpisu(el.Typ), BarwaOpisu(el.Typ), el.Typ == ObrSymbole.Przejazd && Rys.OpisPrzejazduOdLewej);
             if (el.Typ == ObrSymbole.Zwrotnica && i == 0 && Pulpit.PlusPrzyNumerze)
             {
                 var plus = ObrSymbole.OdcinekPlus(o, el.Na, el.Styl == ObrSymbole.PlusBok);

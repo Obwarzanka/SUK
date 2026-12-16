@@ -72,7 +72,27 @@ public static partial class Test
                 "pola odstępów SBL – izolacje pól w mapie gry, puste pole w środku, usunięcie ostatniego");
             w.MapaGry.UstawPole(o0.Id, "odst_test", 0, null);
             Ok(w.MapaGry.Pola(o0.Id, "odst_test").Count == 0, "pola odstępów SBL – usunięcie wszystkich");
+            // autonazwa odcinka z ID gry: bez linii i skrótów posterunków
+            var nz = new[] { "l1_lc_itz", "l1_lc_itza", "l1_lc_its1", "l1_it2854", "l1_lc_it3ca", "l154_it_lc_pmi_1", "l154_pmi_itb", "LC_Tbl", "-" }.Select(ObrMapaGry.NazwaOdcinka).ToArray();
+            Ok(nz.SequenceEqual(new[] { "JTZ", "JTZa", "JTS1", "it2854", "JT3ca", "JT1", "JTB", null, null }), "nazwa odcinka z gry: " + string.Join(" ", nz.Select(x => x ?? "∅")));
         }
+        // nazwa odcinka stacyjnego z gry w opisie odcinka: pusty / z poprzedniego przypięcia – zastąpiony, ręczny zostaje, przycisk – zawsze
+        if (w.Obraz.Styl.Zna(ObrSymbole.OpisOdcinka))
+        {
+            var stary = w.MapaGry.Gra(w.Obraz.Id, ObrMapaGry.Odcinki, e0);
+            string opId = null;
+            w.Ch("test opis odcinka", q => opId = ObrSymbole.Nowy(q, ObrSymbole.OpisOdcinka, e0, 0.5, 1).Id);
+            string Op() => w.Obraz.Elementy.First(x => x.Id == opId).Opisy[0].Tekst;
+            w.PrzypnijGra("l1_tt_itz", (ObrMapaGry.Odcinki, new() { e0 })); var t1 = Op();
+            w.PrzypnijGra("l1_tt_ity", (ObrMapaGry.Odcinki, new() { e0 })); var t2 = Op();
+            w.Ch("test", q => q.Elementy.First(x => x.Id == opId).Opisy[0].Tekst = "Moj");
+            w.PrzypnijGra("l1_tt_its1", (ObrMapaGry.Odcinki, new() { e0 })); var t3 = Op();
+            w.NazwyOdcinkowZGryPrzycisk(); var t4 = Op();
+            Ok(t1 == "JTZ" && t2 == "JTY" && t3 == "Moj" && t4 == "JTS1", $"opis odcinka z gry przy przypięciu: {t1}, {t2}, ręczny {t3}, przycisk {t4}");
+            w.Ch("test", q => q.Elementy.RemoveAll(x => x.Id == opId));
+            w.PrzypnijGra(stary, (ObrMapaGry.Odcinki, new() { e0 }));
+        }
+        else Ok(false, "styl testu nie zna opisu odcinka");
         var zw0 =o0.Elementy.FirstOrDefault(x => x.Typ == ObrSymbole.Zwrotnica);
         if (zw0 != null)
         {

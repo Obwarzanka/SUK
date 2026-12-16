@@ -58,7 +58,7 @@ public partial class MainWindow : Window
         station = layout = glowne != null ? glowne.layout : Station.Load(App.StationPath);
         BudujDzienniki();
         Panel.SignalClicked += OnSignal; Panel.SwitchClicked += OnSwitch; Panel.SectionClicked += OnSection;
-        Panel.BlockClicked += OnBlock; Panel.BlokStacyjnyClicked += OnBlokStacyjny; Panel.TrackEndClicked += OnTrackEnd; Panel.DerailerClicked += OnDerailer;
+        Panel.BlockClicked += OnBlock; Panel.BlokStacyjnyClicked += OnBlokStacyjny; Panel.WskaznikClicked += OnWskaznik; Panel.TrackEndClicked += OnTrackEnd; Panel.DerailerClicked += OnDerailer;
         Panel.PostClicked += OnPost; Panel.EmptyClicked += e => ClearSel();
         Panel.CrossingClicked += OnCrossing;
         Pol.Przygotowano += p => { Panel.Prepared = true; Panel.Targets.Clear(); Panel.InvalidateVisual(); };
@@ -105,6 +105,7 @@ public partial class MainWindow : Window
             b.ContextMenu = MenuZakladki(pg.Id);
             PageTabs.Children.Add(b);
         }
+        MorObrazy();
     }
 
     /// <summary>Wczytanie układu z pliku i ponowny start symulacji.</summary>
@@ -165,9 +166,9 @@ public partial class MainWindow : Window
     void ClearSel()
     {
         Panel.SelStart = null; Panel.SelSwitch = null; Panel.SelVia.Clear(); Panel.Targets.Clear();
-        Panel.SelEnd = null; Panel.SelObj = null; Panel.Prepared = false; Panel.HoverTarget = null;
+        Panel.SelEnd = null; Panel.SelObj = null; Panel.Prepared = false; Panel.HoverTarget = null; Panel.Planowana = new();
         selKind = null; selId = null; selAll = new(); selRoutes = new(); selEndKey = null; selDest = null;
-        Pol?.Wyczysc(); Panel.InvalidateVisual();
+        Pol?.Wyczysc(); MorMenu(); Panel.InvalidateVisual();
     }
 
     /// <summary>Początek przebiegu: możliwe końce (z punktami pośrednimi) oznaczone na obrazie.</summary>
@@ -236,6 +237,10 @@ public partial class MainWindow : Window
             if (c.StartsWith("#fault=") && sim != null) { var f = c[7..].Split(':', 2); sim.Instruktor.ApplyFault(f[0], f.Length > 1 ? f[1] : "", false); continue; }
             if (c.StartsWith("#napraw=") && sim != null) { var f = c[8..].Split(':', 2); sim.Instruktor.ApplyFault(f[0], f.Length > 1 ? f[1] : "", true); continue; }
             if (c.StartsWith("#page=")) { ShowPage(int.Parse(c[6..])); continue; }
+            // „#tabliczka=x;y;zwinięta;napis” – tabliczka MOR, x i y jako ułamek szerokości i wysokości obrazu, zwinięta 0/1
+            if (c.StartsWith("#tabliczka=")) { TabliczkaShot(c[11..]); continue; }
+            // „#tabliczki=plik.json” – tabliczki MOR wczytane z pliku zapisanego przez pulpit (sprawdzenie zapisu)
+            if (c.StartsWith("#tabliczki=")) { WczytajTabliczki(c[11..]); continue; }
             if (c.StartsWith("#serwis=")) { var er = StartSerwis(int.Parse(c[8..]), sim); File.AppendAllText(ShotPath + ".txt", $"serwis: {er ?? "OK"}{(char)10}"); continue; }
             if (c.StartsWith("#serve=")) { var er = Serve(int.Parse(c[7..]), true); File.AppendAllText(ShotPath + ".txt", $"serwer: {er ?? "OK"}{(char)10}"); continue; }
             if (c.StartsWith("#hold=")) { ShotHold = double.Parse(c[6..], System.Globalization.CultureInfo.InvariantCulture); continue; }
@@ -299,7 +304,7 @@ public partial class MainWindow : Window
             }
             if (c.StartsWith("#hover=")) { var sg = station.Signals.Values.First(x => x.Label == c[7..] && Panel.Page.Posts.Contains(x.Post)); Panel.HoverTarget = Panel.TargetKey("sig", sg.Name); Panel.HoverFixed = true; continue; }
             if (c.StartsWith("#pol=")) { RefreshPanel(); var bt = Pol.Przyciski.FirstOrDefault(x => x.Label == c[5..]); File.AppendAllText(ShotPath + ".txt", $"{c}: {(bt == null ? "BRAK PRZYCISKU" : bt.Enabled ? "dostępny – " + bt.Line : "NIEDOSTĘPNY")}{(char)10}"); if (bt != null) Pol.Wybierz(bt); continue; }
-            if (c == "#przyciski") { UpdateTop(); RefreshPanel(); File.AppendAllText(ShotPath + ".txt", $"panel „{Pol.Obiekty}”: {string.Join(" ", Pol.Przyciski.Select(x => x.Label + (x.Enabled ? "" : "(ciemny)")))}; T={ses.Receive()?.T:0.0}; zainicjowane: {ses.Receive()?.Pending?.Line ?? "–"}; okno potwierdzenia: {(confirmWin != null ? "tak" : "nie")}{(char)10}"); continue; }
+            if (c == "#przyciski") { UpdateTop(); RefreshPanel(); File.AppendAllText(ShotPath + ".txt", $"panel „{Pol.Obiekty}”: {string.Join(" ", Pol.Przyciski.Select(x => x.Label + (x.Enabled ? "" : "(ciemny)")))}; T={ses.Receive()?.T:0.0}; zainicjowane: {ses.Receive()?.Pending?.Line ?? "–"}; okno potwierdzenia: {(confirmWin != null ? "tak" : "nie")}; przebiegi do końca: {selRoutes.Count}/{selAll.Count} {string.Join(",", selRoutes.Select(r => r.Type + r.Variant))}; menu MOR: {string.Join(" | ", Pol.Przyciski.Select(x => x.Label + (x.Enabled ? "" : "(ciemny: " + x.Tip + ")")))}{(char)10}"); continue; }
             if (c == "#wyslij") { var w = Pol.Wybrane; Send(w); File.AppendAllText(ShotPath + ".txt", $"wysłano: {w?.Line} – {CmdRes.Text}{(char)10}"); continue; }
             if (c == "#historia") { Pol.Pokaz(true); continue; }
             // dzienniki: „#filtr=Kategoria:Polecenie|Odrzucone”, „#strona=2”, „#zakres=HH:mm-HH:mm”, „#online”
@@ -312,6 +317,16 @@ public partial class MainWindow : Window
             if (c == "#simrail") { var er = JoinSimRail(); File.AppendAllText(ShotPath + ".txt", $"pulpit zdalny SimRail: {er ?? "OK"}{(char)10}"); continue; }
             if (c.StartsWith("#przejazd=")) { OnCrossing(c[10..], null); continue; }
             if (c.StartsWith("#obj=")) { var o = c[5..].Split(':', 2); var key = o[0] == "sw" ? station.Switches.Values.First(x => x.Label == o[1] && Panel.Page.Posts.Contains(x.Post)).Num : o[1]; ClearSel(); if (o[0] == "sw") Panel.SelSwitch = key; else Panel.SelObj = key; Select(o[0], key); continue; }
+            // „#klik=E” – klik lewym przyciskiem w sygnalizator (np. wybór celu SZ w MOR-1)
+            // „#kliktor=1” – klik lewym przyciskiem w odcinek (tor stacyjny albo szlaku) – np. koniec przebiegu
+            if (c.StartsWith("#kliktor=")) { var sid = station.Sections.Keys.FirstOrDefault(k => L(k) == c[9..]) ?? station.Blocks.Values.SelectMany(b => b.SecsWE).FirstOrDefault(k => L(k) == c[9..]) ?? c[9..];
+                File.AppendAllText(ShotPath + ".txt", $"początek {Panel.SelStart ?? "brak"}, przebiegi: {string.Join("; ", (ses.RouteTable.GetValueOrDefault(Panel.SelStart ?? "") ?? new()).Select(r => $"{r.Type} {r.End} {r.EndKind} [{string.Join(",", r.Secs)}]"))}{(char)10}");
+                OnSection(sid, new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left)); File.AppendAllText(ShotPath + ".txt", $"{c}: odcinek {sid}, koniec {selEndKey ?? "brak"}, droga planowana {Panel.Planowana.Count} krawędzi{(char)10}"); continue; }
+            if (c.StartsWith("#klik=")) { OnSignal(station.Signals.Values.First(x => x.Label == c[6..] && Panel.Page.Posts.Contains(x.Post)).Name, new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left)); File.AppendAllText(ShotPath + ".txt", $"{c}: droga planowana {Panel.Planowana.Count} krawędzi, tło SZ: {Panel.TloSz}{(char)10}"); continue; }
+            // MOR-1: „#sz_cel=K2” – wskazanie sygnalizatora docelowego jazdy na SZ; „#mor_x” – „x” w oknie potwierdzenia; „#mor_wykonaj” – „Wykonaj”
+            if (c.StartsWith("#sz_cel=")) { MorSzCel(station.Signals.Values.First(x => x.Label == c[8..] && Panel.Page.Posts.Contains(x.Post)).Name); continue; }
+            if (c == "#mor_x") { mor?.KliknijX(); continue; }
+            if (c == "#mor_wykonaj") { mor?.KliknijWykonaj(); continue; }
             if (c.StartsWith("#start=")) { SetStart(station.Signals.Values.First(x => x.Label == c[7..] && Panel.Page.Posts.Contains(x.Post)).Name); continue; }
             // „#potwierdz=adres” – potwierdzenie polecenia specjalnego (jak wpis adresu w oknie potwierdzenia; po 5 s od inicjacji – „@t”)
             if (c.StartsWith("#potwierdz=")) { var r = ses.Confirm(c[11..]); File.AppendAllText(ShotPath + ".txt", $"{c}: {(r.Ok ? "OK" : "ODRZUCONE")} {r.Msg}\n"); continue; }
@@ -480,9 +495,9 @@ public partial class MainWindow : Window
     /// <summary>Tryb zrzutu „#menu”: pulpit z rozwiniętym „☰ Menu” do „zrzut.png.menu.png” (menu to osobne okienko, więc składamy obraz).</summary>
     void ZrzutMenu(System.Windows.Media.Imaging.RenderTargetBitmap tlo)
     {
-        Menu_Click(BtnMenu, null); MenuGlowne.UpdateLayout(); Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+        Menu_Click(PrzyciskMenu, null); MenuGlowne.UpdateLayout(); Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
         var rm = new System.Windows.Media.Imaging.RenderTargetBitmap((int)MenuGlowne.ActualWidth, (int)MenuGlowne.ActualHeight, 96, 96, PixelFormats.Pbgra32); rm.Render(MenuGlowne);
-        var p = BtnMenu.TranslatePoint(new Point(0, BtnMenu.ActualHeight), this);
+        var p = PrzyciskMenu.TranslatePoint(new Point(0, PrzyciskMenu.ActualHeight), this);
         double x = Math.Min(p.X, ActualWidth - rm.Width);
         var dv = new DrawingVisual();
         using (var dc = dv.RenderOpen()) { dc.DrawImage(tlo, new Rect(0, 0, tlo.Width, tlo.Height)); dc.DrawImage(rm, new Rect(x, p.Y, rm.Width, rm.Height)); }
@@ -655,8 +670,8 @@ public partial class MainWindow : Window
         Title = $"Symulator {area} – komputerowe urządzenia srk (Ie-20)" + (glowne != null ? " – okno pomocnicze" : "");
         ctlPrompted.Clear();
         zdarzenia.Zrodlo = () => x.Events; alarmy.Zrodlo = () => x.Alarms; zdarzenia.Reset(); alarmy.Reset();
-        x.EventAdded += e => { if (ses == x) zdarzenia.NowyWpis(e); };
-        x.AlarmAdded += a => { if (ses == x) alarmy.NowyWpis(a); };
+        x.EventAdded += e => { if (ses == x) { zdarzenia.NowyWpis(e); mor?.Dodaj(e); } };
+        x.AlarmAdded += a => { if (ses == x) { alarmy.NowyWpis(a); MorAlarmy(); } };
         x.AlarmsChanged += () => { if (ses == x) SortAlarms(); };
         x.Beep += () => { if (ses == x && glowne == null && ChkMute.IsChecked != true) System.Media.SystemSounds.Asterisk.Play(); };
         x.SpecialExecuted += () => { if (ses == x && glowne == null) Dispatcher.BeginInvoke(() => new BookWindow(ses) { Owner = this }.Show()); };
@@ -664,7 +679,9 @@ public partial class MainWindow : Window
         x.Disconnected += why => { if (ses != x || glowne != null) return; MessageBox.Show(this, why + ".\nStanowisko przechodzi w stan „brak danych”. Połącz ponownie w oknie „Stanowiska / sieć” albo uruchom grę jednoosobową.", "Sieć"); };
         x.Reset += () => { if (ses != x) return; var keep = Panel.Page?.Id; Bind(x); BuildTabs(); var pi = station.Pages.FindIndex(p => p.Id == keep); ShowPage(pi >= 0 ? pi : station.Pages.Count - 1); };
         Panel.Sim = x; ClearSel();
+        UstawObudowe();
         BtnNet.Background = x.IsHost ? (server != null ? new SolidColorBrush(Color.FromRgb(0x2f, 0x5a, 0x2a)) : new SolidColorBrush(Color.FromRgb(0x3a, 0x2a, 0x5a))) : new SolidColorBrush(Color.FromRgb(0x1f, 0x4a, 0x7a));
+        if (mor != null) BtnNet.ClearValue(BackgroundProperty);   // barwa trybu pracy jest z ciemnego menu EbiScreen
         UpdateTop(); netWin?.RefreshSession();
         foreach (var w in pomocnicze) w.Podlacz(x);
     }
@@ -782,7 +799,7 @@ public partial class MainWindow : Window
     public LcsServer Server => server;
 
     /// <summary>Kolejność na liście alarmów: niepotwierdzone, trwające potwierdzone, nietrwające potwierdzone (Ie-104 § 7 ust. 5).</summary>
-    void SortAlarms() => alarmy.Przelicz();
+    void SortAlarms() { alarmy.Przelicz(); MorAlarmy(); }
 
     /// <summary>ZDARZENIA i ALARMY – kolumny, barwy i układ paska jak na stanowisku ISDR (Zrodla/ISDR_zdjecia.md § 4); Czas – data i godzina.</summary>
     void BudujDzienniki()
@@ -878,16 +895,18 @@ public partial class MainWindow : Window
         TxtRole.Text = user == null ? "Brak obsługi" : char.ToUpper(user.Role[0]) + user.Role[1..];
         ChipRole.Background = user == null ? new SolidColorBrush(Color.FromRgb(0x55, 0x55, 0x55)) : new SolidColorBrush(Color.FromRgb(0x2f, 0x7d, 0x32));
         BtnLogin.Content = user == null ? "Logowanie" : "Wyloguj";
-        TxtPaused.Visibility = ses.IsHost && (paused || speed == 0) ? Visibility.Visible : Visibility.Collapsed;
+        TxtPaused.Visibility = mor == null && ses.IsHost && (paused || speed == 0) ? Visibility.Visible : Visibility.Collapsed;
         var mine = I.Control.Where(c => c.Value == ses.DeskId).Select(c => station.Posts.GetValueOrDefault(c.Key) ?? c.Key).ToList();
         TxtNet.Text = (ses is RemoteSession rs ? $"Stanowisko sieciowe „{ses.DeskName}” – serwer {rs.Server}" : server != null ? $"Serwer – port {server.Port}, stanowisk: {server.Count}" : $"{station.Name} ({string.Join(", ", station.Posts.Keys.Select(p => Simulator.PostShort(station, p)))})")
             + (I.Desks.Count > 1 || ses is RemoteSession ? " · steruje: " + (mine.Count > 0 ? string.Join(", ", mine) : "–") : "");
         var n = ses.Alarms.Count(a => !a.Ack);
         Panel.DeskId = ses.DeskId;
         PrzyciskiDziennikow(n);
+        MorStan(I);
         if (I.Pending == null) panelInit = null;
         // polecenie specjalne zainicjowane w panelu (SZI, ZDP) wykonuje się przyciskiem w panelu (SZ / NSZ, ZDPP) – bez okna potwierdzenia
-        if (I.Pending != null && confirmWin == null && I.Pending.Line != panelInit && PokazujePotwierdzenie)
+        if (mor != null) MorPotwierdzenie(I);
+        else if (I.Pending != null && confirmWin == null && I.Pending.Line != panelInit && PokazujePotwierdzenie)
         {
             confirmWin = new SpecialConfirmWindow(ses) { Owner = this };
             confirmWin.Closed += (a, b) => { confirmWin = null; Panel.InvalidateVisual(); };
@@ -978,6 +997,7 @@ public partial class MainWindow : Window
 
     void OnSignal(string name, MouseButtonEventArgs e)
     {
+        if (mor != null && MorSzCel(name)) return;
         if (e.ChangedButton == MouseButton.Right) { ClearSel(); Panel.SelObj = name; Select("sig", name); return; }
         if (Panel.SelStart != null && Ctrl) { ToggleVia(name); return; }
         // klik na możliwym końcu przebiegu (semafor albo trójkąt semafora wjazdowego) – para początek–koniec w panelu
@@ -1048,7 +1068,7 @@ public partial class MainWindow : Window
         bool domino = list.Count == 0 && Domino != null && (station.Signals.ContainsKey(end) || station.Blocks.ContainsKey(end));
         if (list.Count == 0 && !chain && !domino) { Hint.Text = $"Brak przebiegu {L(start)} → {L(end)}{(Panel.SelVia.Count > 0 ? " przez wskazane punkty" : "")}"; return; }
         selAll = all; selRoutes = list; selEndKey = list.FirstOrDefault()?.End ?? end;
-        Panel.SelEnd = frame; Panel.Targets.Clear(); Panel.HoverTarget = null;
+        Panel.SelEnd = frame; Panel.Targets.Clear(); Panel.HoverTarget = null; Panel.Planowana = list.Count > 0 ? list.OrderBy(r => r.Type == "P" ? 0 : 1).ThenBy(r => r.Variant).First().Edges.ToList() : new();
         selKind = "route"; selId = start;
         RefreshPanel();
         Hint.Text = $"Przebieg {L(start)} → {L(selEndKey)}{(domino ? " (pulpit Domino, poza tablicą – drogę wybiera gra)" : "")}: wybierz polecenie w panelu i „Wyślij”. Esc – rezygnacja.";
@@ -1098,13 +1118,59 @@ public partial class MainWindow : Window
     void OnSection(string sec, MouseButtonEventArgs e)
     {
         if (Panel.SelStart != null && Ctrl) { ToggleVia(sec); return; }
-        if (Panel.SelStart != null && e.ChangedButton == MouseButton.Left) return;      // wybór przebiegu trwa – klik obok symbolu go nie przerywa
+        if (Panel.SelStart != null && e.ChangedButton == MouseButton.Left)
+        {
+            // tylko MOR-1, jak w SPE: klik w tor przy wybranym początku wskazuje koniec – tor szlaku (przebieg na szlak) albo tor stacyjny (przebieg do jego końca)
+            if (mor != null && !Panel.Prepared && KoniecZOdcinka(sec) is { } koniec) Dest(koniec);
+            return;                                                                      // wybór przebiegu trwa – klik obok symbolu go nie przerywa
+        }
         ClearSel(); Panel.SelObj = sec; Select("sec", sec);
+    }
+
+    /// <summary>
+    /// Koniec przebiegu wskazany kliknięciem odcinka (od <see cref="PanelView.SelStart"/>): odcinek szlaku – szlak;
+    /// odcinek stacyjny – koniec przebiegu, który kończy się na tym odcinku (pociągowy przed manewrowym, zasadniczy przed wariantowym),
+    /// a gdy żaden się na nim nie kończy – najkrótszy przez niego prowadzący. Pulpit Domino bez tablicy: semafor w grze na końcu odcinka
+    /// w kierunku jazdy. Null – brak przebiegu przez odcinek.
+    /// </summary>
+    string KoniecZOdcinka(string sec)
+    {
+        var start = Panel.SelStart;
+        if (start == null || !station.Signals.TryGetValue(start, out var sd)) return null;
+        var od = (ses.RouteTable.GetValueOrDefault(start) ?? new()).Where(r => Panel.SelVia.All(v => Passes(r, v))).ToList();
+        var blk = station.Blocks.Values.FirstOrDefault(b => b.SecsWE.Contains(sec));
+        if (blk != null)
+        {
+            if (od.Any(r => r.End == blk.Id && r.EndKind is "szlak" or "szlakM")) return blk.Id;
+            // przebieg na szlak kończy się przed nim – na sygnalizatorze przy granicy szlaku (np. PK przy semaforze wjazdowym),
+            // skierowanym na zewnątrz stacji (kierunek przeciwny do semafora wjazdowego szlaku); przebieg kończy się na odcinku,
+            // na którym stoi semafor wjazdowy albo który styka się z torem szlaku, lub sygnalizator stoi przy semaforze wjazdowym
+            var wjazdowe = blk.Ends.Select(x => x.EntrySig).Where(x => x != null && station.Signals.ContainsKey(x)).Select(x => station.Signals[x]).ToList();
+            var wezlySzlaku = station.Edges.Values.Where(x => blk.SecsWE.Contains(x.Sec)).SelectMany(x => new[] { x.A, x.B }).ToHashSet();
+            bool StykaSie(string odc) => station.Edges.Values.Any(x => x.Sec == odc && (wezlySzlaku.Contains(x.A) || wezlySzlaku.Contains(x.B)));
+            bool PrzyGranicy(RouteDef r) => station.Signals.TryGetValue(r.End, out var k) && wjazdowe.Any(w => k.Dir == -w.Dir
+                && (k.Node == w.Node || k.Ahead != null && k.Ahead == w.Ahead
+                    || r.Secs.Count > 0 && (station.Sections.TryGetValue(r.Secs[^1], out var os) && os.Edges.Contains(w.Ahead) || StykaSie(r.Secs[^1]))));
+            var rg = od.Where(r => r.EndKind == "sig" && PrzyGranicy(r)).OrderBy(r => r.Type == "P" ? 0 : 1).ThenBy(r => r.Variant).FirstOrDefault();
+            if (rg != null) return rg.End;
+            return Domino != null ? blk.Id : null;
+        }
+        var r0 = od.Where(r => r.Secs.Count > 0 && r.Secs[^1] == sec).OrderBy(r => r.Type == "P" ? 0 : 1).ThenBy(r => r.Variant).FirstOrDefault()
+              ?? od.Where(r => r.Secs.Contains(sec)).OrderBy(r => r.Secs.Count - r.Secs.IndexOf(sec)).ThenBy(r => r.Type == "P" ? 0 : 1).ThenBy(r => r.Variant).FirstOrDefault();
+        if (r0 != null) return r0.End;
+        if (Domino is SimRailSession d)
+            return station.Signals.Values.FirstOrDefault(s => s.Name != start && s.Approach == sec && s.Dir == sd.Dir && d.SygnalWGrze(s.Name))?.Name;
+        return null;
     }
 
     void OnBlock(string id, MouseButtonEventArgs e)
     {
-        if (e.ChangedButton == MouseButton.Left && Panel.SelStart != null && Panel.SelEnd == null) { Dest(id); return; }
+        if (e.ChangedButton == MouseButton.Left && Panel.SelStart != null && Panel.SelEnd == null)
+        {
+            // MOR-1: przebieg na szlak może kończyć się przed nim (sygnalizator przy granicy) – jak klik w tor szlaku
+            if (mor != null && station.Blocks.TryGetValue(id, out var bk) && bk.SecsWE.Count > 0 && KoniecZOdcinka(bk.SecsWE[0]) is { } kb) { Dest(kb); return; }
+            Dest(id); return;
+        }
         ClearSel(); Panel.SelObj = id; Select("blk", id);
     }
     void OnBlokStacyjny(string id, MouseButtonEventArgs e) { ClearSel(); Panel.SelObj = "bst:" + id; Select("bst", id); }
@@ -1113,7 +1179,7 @@ public partial class MainWindow : Window
     void OnPost(string label, MouseButtonEventArgs e) { ClearSel(); Panel.SelObj = "post:" + label; Select("post", label); }
     void OnCrossing(string name, MouseButtonEventArgs e) { ClearSel(); Panel.SelObj = "prz:" + name; Select("prz", name); }
 
-    void Select(string kind, string id) { selKind = kind; selId = id; RefreshPanel(); Panel.InvalidateVisual(); }
+    void Select(string kind, string id) { selKind = kind; selId = id; punktMenu = Mouse.GetPosition(Panel); RefreshPanel(); Panel.InvalidateVisual(); }
 
     /// <summary>Panel: przyciski dla wybranego obiektu w bieżącym stanie (odświeżane cyklicznie – np. SZ dostępne 5 s po SZI).</summary>
     void RefreshPanel()
@@ -1121,11 +1187,12 @@ public partial class MainWindow : Window
         if (selKind == null || ses == null) { if (Pol.Obiekty != null) Pol.Wyczysc(); return; }
         var (hdr, list, opis) = selKind switch
         {
-            "sig" => SigCmds(selId), "route" => RouteCmds(), "sw" => SwitchCmds(selId), "sec" => SecCmds(selId),
-            "blk" => BlockCmds(selId), "der" => DerCmds(selId), "post" => PostCmds(selId), "prz" => CrossCmds(selId), "bst" => BlokStacyjnyCmds(selId), _ => (null, null, null)
+            "sig" => mor != null ? SigCmdsMor(selId) : SigCmds(selId), "route" => mor != null ? RouteCmdsMor() : RouteCmds(), "sw" => SwitchCmds(selId), "sec" => SecCmds(selId),
+            "blk" => BlockCmds(selId), "der" => DerCmds(selId), "post" => PostCmds(selId), "prz" => CrossCmds(selId), "bst" => BlokStacyjnyCmds(selId), "wsk" => WskaznikCmds(selId), _ => (null, null, null)
         };
         if (list == null) { ClearSel(); return; }
         Pol.Ustaw(hdr, list, opis);
+        MorMenu();
     }
 
     /// <summary>Semafor (zdjęcia ISDR): STOP OSTOP SZ SZI NSZ; SZ i NSZ dostępne dopiero 5 s po SZI (Ie-104 § 11 ust. 13).</summary>
@@ -1157,6 +1224,16 @@ public partial class MainWindow : Window
     /// <summary>Wyjazd z semafora na tor szlaku w kierunku przeciwnym do zasadniczego (warunek NSZ).</summary>
     bool PodPrad(string s) => ses.RouteTable.GetValueOrDefault(s, new()).Any(r => r.Type == "P" && r.EndKind == "szlak" && station.Blocks.TryGetValue(r.End, out var b) && !b.OneWay && b.DefDir != 0 && station.Signals[s].Dir == -b.DefDir);
 
+    /// <summary>Sygnalizator może zacząć przebieg manewrowy (podaje Ms2): tarcza manewrowa albo semafor wyjazdowy z funkcją tarczy.</summary>
+    bool DajeMs2(string s) => station.Signals.TryGetValue(s, out var d) && d.Type is not ("wjazdowy" or "odstepowy") && !(d.Type == "wyjazdowy" && d.NoShunt);
+
+    /// <summary>Początek przebiegu pociągowego: semafor wjazdowy albo wyjazdowy.</summary>
+    bool ZaczynaP(string s) => station.Signals.TryGetValue(s, out var d) && d.IsTrain;
+    /// <summary>Koniec przebiegu pociągowego: szlak, semafor (wjazdowy, wyjazdowy, odstępowy) albo PK dla pociągów.</summary>
+    bool KonczyP(string k) => k != null && (station.Blocks.ContainsKey(k) || station.Signals.TryGetValue(k, out var d) && (d.ForTrains || d.PkTrain));
+    /// <summary>Koniec przebiegu manewrowego: szlak, tarcza, semafor wjazdowy / wyjazdowy albo PK dla manewrów (nie powtarzacz, nie odstępowy).</summary>
+    bool KonczyM(string k) => k != null && (station.Blocks.ContainsKey(k) || station.Signals.TryGetValue(k, out var d) && (d.Type is "tm" or "wjazdowy" or "wyjazdowy" || d.PkShunt));
+
     /// <summary>Para początek–koniec (zdjęcia ISDR): POCIĄG MANEWR ZD ZDP OPS ZDPP.</summary>
     (string, List<PolecenieBtn>, string) RouteCmds()
     {
@@ -1179,9 +1256,11 @@ public partial class MainWindow : Window
         const string DominoOpis = "Pulpit Domino: przycisk początku i końca przebiegu, drogę i zależności wybiera gra (przebiegu spoza tablicy SUK – bez podglądu drogi)";
         var list = new List<PolecenieBtn>
         {
-            new("POCIĄG", rp != null ? Line(rp, "Pociąg") : domino ? $"{Oz(start)} {e} Pociąg" : "", (rp != null || domino) && cur == null, false,
+            // przebieg pociągowy spoza tablicy (Domino) tylko od semafora wjazdowego / wyjazdowego do semafora, PK pociągowego albo na szlak – nie do tarczy manewrowej
+            new("POCIĄG", rp != null ? Line(rp, "Pociąg") : domino ? $"{Oz(start)} {e} Pociąg" : "", (rp != null || domino && ZaczynaP(start) && KonczyP(selEndKey)) && cur == null, false,
                 rp != null ? $"Przebieg pociągowy {(rp.Variant == 0 ? "zasadniczy" : "wariantowy " + rp.Variant)} [{rp.SwText}]" : domino ? DominoOpis : null),
-            new("MANEWR", rm != null ? Line(rm, "Manewr") : $"{Oz(start)} {e} Manewr", cur == null && (rm != null || domino || (selAll.Count == 0 && station.Signals.ContainsKey(selEndKey))), false,
+            // przebieg manewrowy spoza tablicy (Domino, złożony) tylko od sygnalizatora, który podaje Ms2 – nie od semafora wjazdowego, odstępowego ani wyjazdowego bez funkcji tarczy
+            new("MANEWR", rm != null ? Line(rm, "Manewr") : $"{Oz(start)} {e} Manewr", cur == null && (rm != null || DajeMs2(start) && KonczyM(selEndKey) && (domino || (selAll.Count == 0 && station.Signals.ContainsKey(selEndKey)))), false,
                 rm != null ? $"Przebieg manewrowy {(rm.Variant == 0 ? "zasadniczy" : "wariantowy " + rm.Variant)} [{rm.SwText}]" : domino ? DominoOpis : "Przebieg manewrowy złożony"),
             new("ZD", $"{Oz(start)} {e} ZD", cur != null && !cur.TimeRel, false, "Zwolnienie doraźne – przy pociągu w strefie zbliżania ze zwłoką 90 s"),
             new("ZDP", $"{Oz(start)} ZDP", cur?.Type == "P" && !cur.TimeRel && p == null, false, "Inicjalizacja zwolnienia doraźnego przebiegu pociągowego (1. etap), wykonanie – ZDPP po 5 s (zwolnienie natychmiastowe)"),
@@ -1348,20 +1427,56 @@ public partial class MainWindow : Window
         return 0;
     }
 
+    /// <summary>
+    /// Menu szlaku; na pulpicie Domino (SimRail) dodatkowo NO / NP – jazda po torze lewym szlaku dwutorowego: NO – wyjazd na tor,
+    /// którego kierunek zasadniczy to przyjazd, NP – przyjazd po torze, którego kierunek zasadniczy to wyjazd (bez kierunku – oba).
+    /// </summary>
     (string, List<PolecenieBtn>, string) BlockCmds(string id)
+    {
+        var w = BlockCmdsLcs(id);
+        if (Domino == null || w.Item2 == null) return w;
+        var b = station.Blocks[id];
+        if (b.OneWay || b.Ends.Count == 0) return w;
+        int outw = b.Ends[EndIdxHere(b)].Outward;
+        string side = b.Internal ? $" {(outw > 0 ? "E" : "W")}" : "";
+        if (b.DefDir != outw)
+        {
+            Add(w.Item2, "Wyjazd po torze lewym (NO)", $"{id} NO{side}");
+            Add(w.Item2, "Odwołanie wyjazdu po torze lewym (oNO)", $"{id} oNO{side}");
+        }
+        if (b.DefDir != -outw)
+        {
+            Add(w.Item2, "Przyjazd po torze lewym (NP)", $"{id} NP{side}");
+            Add(w.Item2, "Odwołanie przyjazdu po torze lewym (oNP)", $"{id} oNP{side}");
+        }
+        return w;
+    }
+
+    (string, List<PolecenieBtn>, string) BlockCmdsLcs(string id)
     {
         var b = station.Blocks[id]; if (!Ind.Blocks.TryGetValue(id, out var bs)) return (null, null, null); int ei = EndIdxHere(b);
         string PN(string p) => station.Posts.GetValueOrDefault(p ?? "") ?? p;
         if (b.TypC)
         {
-            // typ C (Ie-104 zał. pkt 7): Po, Ko, Pzk (blok pozwolenia), dPo, dKo – bez Wbl, Zwbl, AZK, Stop
+            // typ C (Ie-104 zał. pkt 7, BSK): Poz, Po, Ko, dPo, dKo – bez Wbl, Zwbl, AZK, Stop (żądanie pozwolenia telefonicznie)
             var mc = NewMenu($"Szlak {id} – {b.TypeShort}" + (b.OneWay ? $", kierunek stały: {(b.DefDir == b.Ends[ei].Outward ? "WYJAZD" : "PRZYJAZD")}"
                                                                          : $", {(bs.Dir == 0 ? "stan neutralny" : bs.Dir == b.Ends[ei].Outward ? "pozwolenie u nas (WYJAZD)" : "pozwolenie u sąsiada (PRZYJAZD)")}"));
             var konce = b.Internal ? b.Ends.Select((x, i) => i) : new[] { ei };
             foreach (var i in konce) SemiItems(mc, id, b, bs, i, b.Internal ? $" {(b.Ends[i].Outward > 0 ? "E" : "W")}" : "", b.Internal ? " – " + PN(b.Ends[i].Post) : "");
-            if (!b.OneWay && !b.Internal)
-                Add(mc, $"Prośba o blok pozwolenia do {b.Nbr} (zamiast rozmowy telefonicznej)", $"{id} Wbl", enabled: bs.Req == null && bs.Dir != b.Ends[ei].Outward);
             return (id, mc, menuTitle);
+        }
+        if (b.Eap)
+        {
+            // Eap (BSK „Przekaźnikowe blokady liniowe”): Wbl, oWbl, Poz, Ko, dKo, dPo – blok początkowy samoczynny, po Ko stan neutralny
+            var I2 = Ind;
+            bool obaMoje = b.Internal && b.Ends.All(en => I2.Control.GetValueOrDefault(en.Post ?? "") == ses.DeskId);
+            string stan = bs.ReleaseUntil != null ? "zwalnianie kierunku" : bs.AwaitEnd != null ? "szlak zablokowany (pociąg w drodze)"
+                        : bs.Dir == 0 ? (bs.Req != null ? "żądanie pozwolenia" : "stan neutralny")
+                        : bs.Dir == b.Ends[ei].Outward ? "kierunek WYJAZD" : "kierunek PRZYJAZD";
+            var me = NewMenu($"Szlak {id} – {b.TypeShort}, {stan}");
+            var konce = obaMoje ? b.Ends.Select((x, i) => i) : new[] { ei };
+            foreach (var i in konce) EapItems(me, id, b, bs, i, b.Internal ? $" {(b.Ends[i].Outward > 0 ? "E" : "W")}" : "", obaMoje ? " – " + PN(b.Ends[i].Post) : "");
+            return (id, me, menuTitle);
         }
         if (!b.Permission)
         {
@@ -1416,10 +1531,25 @@ public partial class MainWindow : Window
         bool gra = ses is SimRailSession;
         Add(m, "Blok początkowy (Po)" + where, $"{id} Po{side}", enabled: gra || bs.AwaitEnd == null && bs.Dir == outw);
         Add(m, "Blok końcowy (Ko)" + where + (bs.KoReady.Length > i && bs.KoReady[i] ? " – wjazd stwierdzony" : ""), $"{id} Ko{side}", enabled: gra || bs.AwaitEnd == i);
-        if (b.TypC) { if (!b.OneWay) Add(m, "Blok pozwolenia – oddanie kierunku sąsiadowi (Pzk)" + where, $"{id} Pzk{side}", enabled: bs.AwaitEnd == null && bs.Dir == outw); }
+        if (b.TypC) { if (!b.OneWay) Add(m, "Blok pozwolenia – oddanie pozwolenia sąsiadowi (Poz)" + where, $"{id} Poz{side}", enabled: gra || bs.AwaitEnd == null && bs.Dir == outw && !bs.Pwl[i]); }
         else Add(m, "Blok pozwolenia – oddanie pozwolenia (Poz)" + where, $"{id} Poz{side}", enabled: bs.AwaitEnd == null && b.Permission);
         Add(m, "Doraźny blok początkowy (dPo) – wyjazd na Sz / rozkaz" + where, $"{id} dPo{side}", special: true, enabled: gra || bs.AwaitEnd == null);
         Add(m, "Doraźny blok końcowy (dKo) – wjazd na Sz / rozkaz" + where, $"{id} dKo{side}", special: true, enabled: gra || bs.AwaitEnd == i);
+    }
+
+    /// <summary>Przyciski blokady półsamoczynnej Eap (BSK, Ie-20 zał. pkt 16): Wbl, oWbl, Poz, Ko, dKo, dPo – bez Po (blok początkowy samoczynny).</summary>
+    void EapItems(List<PolecenieBtn> m, string id, BlockDef b, BlockInd bs, int i, string side, string where)
+    {
+        int outw = b.Ends[i].Outward;
+        bool gra = ses is SimRailSession, wolna = bs.AwaitEnd == null && bs.ReleaseUntil == null;
+        bool reqMine = bs.Req != null && bs.Req.EndIdx == i, reqOther = bs.Req != null && bs.Req.EndIdx != i;
+        bool niewykorzystany = wolna && bs.Dir != 0 && !bs.Pwl.Any(x => x);
+        Add(m, "Włączenie blokady – żądanie kierunku WYJAZD (Wbl)" + where, $"{id} Wbl{side}", enabled: gra || wolna && !reqMine && bs.Dir != outw);
+        Add(m, "Odwołanie żądania / rezygnacja z niewykorzystanego kierunku (oWbl)" + where, $"{id} oWbl{side}", enabled: gra || reqMine || niewykorzystany && (bs.Dir == outw || b.Internal));
+        Add(m, "Blok pozwolenia – pozwolenie na żądanie sąsiada (Poz)" + where, $"{id} Poz{side}", enabled: gra || wolna && reqOther);
+        Add(m, "Blok końcowy (Ko)" + where + (bs.KoReady.Length > i && bs.KoReady[i] ? " – wjazd stwierdzony" : ""), $"{id} Ko{side}", enabled: gra || bs.AwaitEnd == i);
+        Add(m, "Doraźny blok końcowy (dKo) – wjazd na Sz / rozkaz" + where, $"{id} dKo{side}", special: true, enabled: gra || bs.AwaitEnd == i);
+        Add(m, "Doraźny blok początkowy (dPo) – wyjazd na Sz / rozkaz" + where, $"{id} dPo{side}", special: true, enabled: gra || wolna && bs.Dir == outw && !bs.Pwl[i]);
     }
 
     /// <summary>„Wyślij” w panelu: polecenie do systemu nadrzędnego, wpis w Historii; ramki znikają.</summary>
@@ -1428,15 +1558,22 @@ public partial class MainWindow : Window
         if (p == null || string.IsNullOrEmpty(p.Line)) return;
         var tl = p.Line.Split(' ', StringSplitOptions.RemoveEmptyEntries); var ik = SystemNadrzedny.IndeksKodu(tl, station);
         var kod = ik < 0 ? null : SystemNadrzedny.KodPolecenia(tl[ik]);
-        bool init = kod is "SZI" or "ZDP";
+        // MOR-1: oStop – najpierw okno „Potwierdź”; SZ / NSZ – najpierw wskazanie sygnalizatora docelowego (MainWindow.Obudowa.cs)
+        if (mor != null && MorPrzechwyc(p, kod)) return;
+        // MOR-1: SZ, NSZ i ZD z menu – od razu okno potwierdzenia przy obiekcie (wzór SPE), a nie drugi przycisk w menu
+        bool init = mor == null && kod is "SZI" or "ZDP";
+        if (mor != null) morNsz = kod == "SZI" && p.Label == "NSZ" ? p.Line : null;
         if (init) panelInit = p.Line;
         var hdr = $"{p.Label} {Pol.Obiekty}";
         string start = kod is "POCIAG" or "MANEWR" ? Panel.SelStart : null;
         var r = Run(p.Line, hdr, start, kod == "POCIAG" ? "P" : kod == "MANEWR" ? "M" : null);
         if (!r.Ok && init) panelInit = null;
+        MorOdrzucone(r);
+        // MOR-1 (wzór SPE): planowana droga zostaje do ułożenia przebiegu (PanelView.Wyslane)
+        if (r.Ok && mor != null && start != null && Panel.Planowana.Count > 0 && ses?.Receive() is { } wi) Panel.Wyslane.Add((Panel.Planowana.ToList(), start, wi.T, DateTime.UtcNow));
         ClearSel();
         if (r.Ok && kod == "OSZ") Odswiez();
-        Pol.Potwierdz(hdr, r.Ok, r.Msg);
+        if (mor == null) Pol.Potwierdz(hdr, r.Ok, r.Msg);   // MOR-1: odpowiedź jest w oknie „Komunikaty”
     }
 
     /// <summary>OSZ na nastawni: odświeżenie stanu komputera zobrazowania – nowy telegram stanu, dzienniki i obraz od nowa.</summary>
@@ -1481,7 +1618,7 @@ public partial class MainWindow : Window
     // „☰ Menu” – lista okien programu rozwijana pod przyciskiem
     void Menu_Click(object s, RoutedEventArgs e)
     {
-        MenuGlowne.PlacementTarget = BtnMenu;
+        MenuGlowne.PlacementTarget = PrzyciskMenu;
         MenuGlowne.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
         MenuGlowne.IsOpen = true;
     }
@@ -1546,7 +1683,7 @@ public partial class MainWindow : Window
         netWin.Show();
     }
     void Ack_Click(object s, RoutedEventArgs e) { Run("KW"); SortAlarms(); }
-    void GridAlarms_DoubleClick(object s, MouseButtonEventArgs e) { if (alarmy.Grid.SelectedItem is EventRecord a) { a.Ack = true; ses.AckAlarm(a.Id); SortAlarms(); } }
+    void GridAlarms_DoubleClick(object s, MouseButtonEventArgs e) { if (alarmy.Grid.SelectedItem is EventRecord a) PotwierdzAlarm(a); }
 
     void Export_Click(object s, RoutedEventArgs e)
     {

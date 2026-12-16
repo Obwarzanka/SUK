@@ -89,7 +89,7 @@ public partial class MainWindow
         MenuSkalaObrazu.Items.Add(new Separator());
         foreach (var k in StopnieObrazu)
             MenuSkalaObrazu.Items.Add(Poz($"{k * 100:0} %", k, k == 1 ? "Wielkość z projektu: 1 jednostka obrazu = 1 piksel monitora" : $"{k * 100:0} % wielkości z projektu"));
-        MenuSkalaObrazu.PlacementTarget = BtnSkalaObrazu;
+        MenuSkalaObrazu.PlacementTarget = mor?.Menu ?? BtnSkalaObrazu;
         MenuSkalaObrazu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
         MenuSkalaObrazu.IsOpen = true;
     }

@@ -41,6 +41,9 @@ public class SystemNadrzedny
     /// <summary>PIP – numery pociągów na pulpicie.</summary>
     public readonly Pip Pip;
 
+    /// <summary>Licznik wykonanych poleceń specjalnych (po potwierdzeniu) – wskaźnik licznika na obrazie MOR-1.</summary>
+    public int LicznikSpecjalnych;
+    CmdResult Policz(CmdResult r) { if (r.Ok) LicznikSpecjalnych++; return r; }
     public SystemNadrzedny(Simulator s) { S = s; Page = s.L.Pages[^1].Id; Pip = new Pip(s); }
 
     /// <summary>Jawna migawka operatora, pobierana raz przed pierwszym callbackiem operacji.</summary>
@@ -107,6 +110,11 @@ public class SystemNadrzedny
         ["ZKB"] = new("ZKB", "zmiana kierunku blokady", false),
         ["OZKB"] = new("oZKB", "odwołanie zmiany kierunku blokady", false),
         ["PZM"] = new("PZM", "pozwolenie na zmianę kierunku blokady", false),
+        // pulpit Domino (SimRail): jazda po torze lewym szlaku dwutorowego – NO wyjazd, NP przyjazd (OppositeDirectionDeparture / OppositeDirRide)
+        ["NO"] = new("NO", "zezwolenie na wyjazd po torze lewym (w kierunku przeciwnym do zasadniczego)", false),
+        ["ONO"] = new("oNO", "odwołanie zezwolenia na wyjazd po torze lewym", false),
+        ["NP"] = new("NP", "zezwolenie na przyjazd po torze lewym (w kierunku przeciwnym do zasadniczego)", false),
+        ["ONP"] = new("oNP", "odwołanie zezwolenia na przyjazd po torze lewym", false),
         // blokada stacyjna (Ie-104 zał. – polecenia pkt 8; aDn / aZZ – doraźne cofnięcie, Ie-20 § 19 ust. 5, skróty uzgodnione z właścicielem)
         ["DN"] = new("Dn", "blokada stacyjna: danie nakazu (nastawnia dysponująca)", false),
         ["ODN"] = new("oDn", "blokada stacyjna: odwołanie dania nakazu (niewykorzystanego)", false),
@@ -134,7 +142,7 @@ public class SystemNadrzedny
         ["Z+"] = "PLUS", ["Z-"] = "MINUS", ["ZS"] = "STOP", ["ZO"] = "OSTOP", ["SZM"] = "STOP", ["SOM"] = "OSTOP", ["OZ"] = "OSZ",
         ["ZP"] = "ZCZ", ["DZ"] = "ZDP", ["RK"] = "KSR", ["ZER"] = "ZEROLO", ["ZLO"] = "ZEROLO", ["ZT"] = "ZMK", ["OT"] = "OZMK",
         ["WZ"] = "PLUS", ["WD"] = "MINUS", ["MINUSBZ"] = "MINBZ", ["BKA"] = "AZK", ["NN1"] = "NN", ["NN0"] = "ONN",
-        ["POCIAG"] = "POCIAG", ["MANEWR"] = "MANEWR", ["KO"] = "BKON", ["BKON"] = "BKON"
+        ["POCIAG"] = "POCIAG", ["MANEWR"] = "MANEWR", ["KO"] = "BKON", ["BKON"] = "BKON", ["STW"] = "STOJ"
     };
 
     /// <summary>Polecenia blokady stacyjnej i strona, która je wydaje (true – nastawnia dysponująca, false – wykonawcza).</summary>
@@ -144,7 +152,7 @@ public class SystemNadrzedny
         ["ZZ"] = false, ["OZZ"] = false, ["AZZ"] = false,
     };
 
-    static readonly HashSet<string> BlockCodes = new() { "WBL", "BKON", "PO", "POZ", "DPO", "DKO", "OWBL", "PZK", "ZWBL", "AZK", "ZKB", "OZKB", "PZM" };
+    static readonly HashSet<string> BlockCodes = new() { "WBL", "BKON", "PO", "POZ", "DPO", "DKO", "OWBL", "PZK", "ZWBL", "AZK", "ZKB", "OZKB", "PZM", "NO", "ONO", "NP", "ONP" };
 
     public static string Fold(string s)
     {
@@ -491,7 +499,7 @@ public class SystemNadrzedny
         if (tf != Fold(lbl) && tf != Fold(p.Arg ?? "") && tf != Fold(L.Signals.TryGetValue(p.Arg ?? "", out var sg) ? sg.Label : "#"))
             return new(false, $"Wpisany adres nie zgadza się z adresem polecenia ({lbl})");
         Pending = null;
-        return Exec(c, p.Line, true);
+        return Policz(Exec(c, p.Line, true));
     }
 
     /// <summary>
@@ -519,7 +527,7 @@ public class SystemNadrzedny
         if (T < Pending.NotBefore) return Reject(c, line, $"Wykonanie możliwe po upływie 5 s od inicjalizacji (Ie-104 § 11 ust. 13) – jeszcze {Pending.NotBefore - T:0} s");
         Log(c, "Polecenie", $"Wykonanie polecenia specjalnego {line} (zainicjowano: {Pending.Line})", "Polecenie", key, "PC");
         Pending = null;
-        return Exec(c, line, true);
+        return Policz(Exec(c, line, true));
     }
 
     /// <summary>Posterunek wskazany skrótem z ikony nastawni, kodem albo nazwą; jeden posterunek na obrazie – ten.</summary>

@@ -38,7 +38,7 @@ public partial class KomputerZaleznosci
         foreach (var s in L.Switches.Keys) Sws[s] = new SwState { Num = s };
         foreach (var s in L.Signals.Keys) Sigs[s] = new SigState { Name = s };
         foreach (var s in L.Derailers.Keys) Ders[s] = new DerState { Name = s };
-        foreach (var b in L.Blocks.Values) Blocks[b.Id] = new BlockState { Id = b.Id, Dir = b.DefDir };
+        foreach (var b in L.Blocks.Values) Blocks[b.Id] = new BlockState { Id = b.Id, Dir = b.Eap ? 0 : b.DefDir };   // Eap: stan zasadniczy neutralny
         InitBlokadaStacyjna();
     }
 

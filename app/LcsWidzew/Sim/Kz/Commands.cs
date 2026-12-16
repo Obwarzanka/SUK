@@ -105,7 +105,11 @@ public partial class KomputerZaleznosci
     CmdResult WszystkieStojCore()
     {
         foreach (var (n, x) in Sigs)
-            if (L.Signals[n].Type != "odstepowy" && x.Aspect is Aspect.Train or Aspect.Shunt) { x.Aspect = Aspect.Stop; if (x.Route != null && Routes.TryGetValue(x.Route, out var q)) q.State = "stopped"; }
+        {
+            if (L.Signals[n].Type == "odstepowy") continue;
+            if (x.Aspect == Aspect.Sz) { x.Aspect = Aspect.Stop; x.SzUntil = 0; }      // sygnał zastępczy też gaśnie (jak STOJ na jednym semaforze)
+            else if (x.Aspect is Aspect.Train or Aspect.Shunt) { x.Aspect = Aspect.Stop; if (x.Route != null && Routes.TryGetValue(x.Route, out var q)) q.State = "stopped"; }
+        }
         return new(true, "wszystkie semafory – „Stój”");
     }
 

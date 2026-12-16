@@ -161,7 +161,9 @@ public class SignalDef
     }
 }
 
-public class DerailerDef { public string Name, Node, Sec, Label, Post; }
+public class DerailerDef { public string Name, Node, Sec, Label, Post;
+    /// <summary>Przesunięcie opisu od węzła [dx, dy] – z edytora zobrazowania (JSON "lbl"); null – położenie domyślne pulpitu.</summary>
+    public double[] Lbl; }
 /// <summary>Koniec szlaku przy posterunku; Label – oznaczenie szlaku na obrazie tego posterunku (szlak wewnętrzny: np. 1A przy Gałkówku, 1G przy Andrzejowie).</summary>
 public class BlockEnd { public string Boundary, EntrySig, Post, Label; public int Outward; /// <summary>Zwrot „na zewnątrz” na rysunku (±1 w poziomie) – tylko do rysowania.</summary>
     public int VOut;
@@ -186,10 +188,11 @@ public class BlockDef
     {
         ("sbl", "SBL dwukierunkowa – samoczynna blokada liniowa (wielo- lub jednoodstępowa), zmiana kierunku: Wbl / Pzk"),
         ("sbl1", "SBL jednokierunkowa – samoczynna blokada liniowa bez bloku pozwolenia, kierunek stały"),
-        ("pol", "PBL dwukierunkowa – półsamoczynna blokada liniowa: blok pozwolenia, blok początkowy i końcowy"),
+        // Eap (BSK „Przekaźnikowe blokady liniowe”, Ie-20 zał. pkt 16): Wbl, oWbl, Poz, Ko, dPo, dKo; blok początkowy samoczynny, po Ko stan neutralny
+        ("pol", "PBL dwukierunkowa (Eap) – półsamoczynna blokada liniowa: Wbl, oWbl, Poz, Ko, dKo, dPo; blok początkowy samoczynny"),
         ("pol1", "PBL jednokierunkowa – półsamoczynna blokada liniowa bez bloku pozwolenia: blok początkowy i końcowy"),
         // Ie-104 § 8 pkt 19 i zał. (polecenia) pkt 7, Ie-20 zał. pkt 17: blokada trzyokienkowa – Poz, Ko, Po; bez Wbl / oWbl / Zwbl / AZK
-        ("c", "PBL typu C dwukierunkowa (trzyokienkowa) – bloki pozwolenia, początkowy i końcowy; kierunek oddaje Pzk (Poz)"),
+        ("c", "PBL typu C dwukierunkowa (trzyokienkowa) – bloki pozwolenia, początkowy i końcowy; kierunek oddaje Poz"),
         ("c1", "PBL typu C jednokierunkowa – blok początkowy i końcowy, kierunek stały"),
         ("tel", "brak blokady liniowej – telefoniczne zapowiadanie pociągów")
     };
@@ -197,13 +200,18 @@ public class BlockDef
     public int Aspects = 3;
     public bool OneWay => Type is "sbl1" or "pol1" or "c1";
     public bool SemiAuto => Type is "pol" or "pol1" or "c" or "c1";
-    /// <summary>Półsamoczynna blokada liniowa typu C (trzyokienkowa): polecenia Po, Ko, Pzk, dPo, dKo (Ie-104 zał. pkt 7), bez Wbl.</summary>
+    /// <summary>Półsamoczynna blokada liniowa typu C (trzyokienkowa): polecenia Poz, Po, Ko, dPo, dKo (Ie-104 zał. pkt 7), bez Wbl.</summary>
     public bool TypC => Type is "c" or "c1";
+    /// <summary>
+    /// Półsamoczynna dwukierunkowa typu Eap: stan zasadniczy neutralny, Wbl → Poz sąsiada → sygnał (Pwl) → po „Stój” szlak zablokowany
+    /// samoczynnie (bez Po) → Ko zwalnia kierunek. Przyciski Wbl, oWbl, Poz, Ko, dKo, dPo (BSK „Przekaźnikowe blokady liniowe”).
+    /// </summary>
+    public bool Eap => Type == "pol";
     public bool NoBlock => Type == "tel";
     /// <summary>Kierunek zmieniany żądaniem i pozwoleniem (blok pozwolenia).</summary>
     public bool Permission => !OneWay && !NoBlock;
     public string TypeName => Types.FirstOrDefault(t => t.Code == Type).Name ?? Type;
-    public string TypeShort => (Type switch { "sbl" => "SBL dwukierunkowa", "sbl1" => "SBL jednokierunkowa", "pol" => "PBL dwukierunkowa", "pol1" => "PBL jednokierunkowa",
+    public string TypeShort => (Type switch { "sbl" => "SBL dwukierunkowa", "sbl1" => "SBL jednokierunkowa", "pol" => "PBL dwukierunkowa (Eap)", "pol1" => "PBL jednokierunkowa",
                                               "c" => "PBL typu C dwukierunkowa", "c1" => "PBL typu C jednokierunkowa", "tel" => "telefoniczne zapowiadanie", _ => Type })
         + (NoBlock ? "" : SecsWE.Count == 1 ? ", jednoodstępowa" : $", {SecsWE.Count} odstępy");
 
@@ -235,6 +243,8 @@ public class SectionDef
 public class PlatformDef
 {
     public string Name; public double X, Y, W, H, Rot;
+    /// <summary>Odmiana peronu na obrazie (krawędź u dołu, z obu stron – <c>PulpitStyl.Peron</c>); null – zwykły.</summary>
+    public string Odmiana;
     /// <summary>Narożniki (po obrocie).</summary>
     public Point2[] Corners()
     {
@@ -256,10 +266,16 @@ public class LabelDef { public double X, Y; public string Text, Anchor;
 public class LineDef { public List<(double X, double Y)> Pts = new(); public bool Dashed; }
 /// <summary>Chlebek z edytora zobrazowania: półkole w punkcie (Dir +1 – nad, −1 – pod) i turkusowy opis.</summary>
 public class DomeDef { public double X, Y, Tx, Ty; public int Dir = 1; public string Text = ""; }
+/// <summary>Wskaźnik stacji z edytora zobrazowania: odmiana (nazwa, napiecie, stzal, licznik, rgb), posterunek (null – pierwszy posterunek obrazu), środek.</summary>
+public class IndicatorDef { public string Kind = "nazwa", Post; public double X, Y;
+    /// <summary>A / V: najwięcej zwrotnic przestawianych naraz (osiągnięte – „A max”); 0 – bez granicy.</summary>
+    public int Max; }
 /// <summary>Przejazd kolejowo-drogowy: Kind „Y” albo „T” – oznaczenie na końcach linii.</summary>
 public class CrossingDef
 {
     public string Name, Kind = "Y"; public double X, Y0, Y1;
+    /// <summary>Kilometr nad linią przejazdu (style z odmianami przejazdów, np. „129,029”); pusty – bez napisu.</summary>
+    public string Km = "";
     // plan przejazdów P1 (wszystko opcjonalne – stary układ czyta się bez zmian):
     /// <summary>Kategoria A–F (pusta – nieznana; przy grze z nazwy obiektu „L1_102.026_B”).</summary>
     public string Cat = "";
@@ -323,6 +339,7 @@ public class Station
     /// <summary>Linie i chlebki z edytora zobrazowania (pola „lines”, „domes”).</summary>
     public List<LineDef> Lines = new();
     public List<DomeDef> Domes = new();
+    public List<IndicatorDef> Indicators = new();
     public List<CrossingDef> Crossings = new();
     public Dictionary<string, GantryDef> Gantries = new();
     public List<DashedDef> Dashed = new();
@@ -465,7 +482,11 @@ public class Station
             st.Wyglad = d.Wyglad = disp["wyglad"]?.GetValue<string>();
             foreach (var pv in d.PageViews.Values) pv.Wyglad = d.Wyglad;
         }
-        if (root != null && st.Display == null) RysunekBezDisplay(root, st);
+        if (root != null && st.Display == null)
+        {
+            RysunekBezDisplay(root, st);
+            st.Wyglad = root["wyglad"]?.GetValue<string>();      // układ z zob_do_suk.py (SimRail) – styl na najwyższym poziomie pliku
+        }
         st.Visual(st.Display ?? st);
         if (st.Display != null)
         {
@@ -482,6 +503,11 @@ public class Station
     static void RysunekBezDisplay(System.Text.Json.Nodes.JsonObject root, Station st)
     {
         Powtorzenia(root["repeaters"] as System.Text.Json.Nodes.JsonArray, st, st);
+        // opisy odcinków z edytora (zob_do_suk.py, MOR-1): napis „text” w miejscu z rysunku, widoczność wg „secLabelsMode”
+        if (root["secLabels"] is System.Text.Json.Nodes.JsonArray sla)
+            foreach (var x in sla.OfType<System.Text.Json.Nodes.JsonObject>())
+                if (((string)x["text"] ?? (string)x["sec"]) is string tx) st.SecLabels.Add((tx, x["x"].GetValue<double>(), x["y"].GetValue<double>()));
+        if (root["secLabelsMode"]?.GetValue<string>() is string slm) st.SecLabelsMode = slm;
         if (root["gaps"] is System.Text.Json.Nodes.JsonArray ga) st.Gaps = new(ga.Select(x => x?.GetValue<string>()).Where(x => x != null));
         if (root["noEndMark"] is System.Text.Json.Nodes.JsonArray nem)
             foreach (var x in nem) if (x?.GetValue<string>() is string sn && st.Signals.TryGetValue(sn, out var sd)) sd.NoEndMark = true;
@@ -523,7 +549,7 @@ public class Station
         // geometria zobrazowania: węzły i tory z sekcji „display”, pozostałe – poza obrazami
         var dn = disp["nodes"] as System.Text.Json.Nodes.JsonObject; var de = disp["edges"] as System.Text.Json.Nodes.JsonObject;
         // napisy, perony i przejazdy pulpitu – własna kopia zobrazowania (brak – te same co na planie)
-        foreach (var k in new[] { "labels", "platforms", "crossings", "lines", "domes" }) if (disp[k] is System.Text.Json.Nodes.JsonArray da) root[k] = da.DeepClone();
+        foreach (var k in new[] { "labels", "platforms", "crossings", "lines", "domes", "indicators" }) if (disp[k] is System.Text.Json.Nodes.JsonArray da) root[k] = da.DeepClone();
         foreach (var (id, n) in (System.Text.Json.Nodes.JsonObject)root["nodes"])
         {
             var p = dn?[id] as System.Text.Json.Nodes.JsonArray;
@@ -669,7 +695,7 @@ public class Station
             st.Signals[s.Name] = s; st.Nodes[s.Node].Signals.Add(s.Name);
         }
         foreach (var p in r.GetProperty("derailers").EnumerateObject())
-            st.Derailers[p.Name] = new DerailerDef { Name = p.Name, Node = S(p.Value, "node"), Sec = S(p.Value, "sec"), Label = S(p.Value, "label", Lbl(p.Name)), Post = S(p.Value, "post", PostOf(p.Name)) };
+            st.Derailers[p.Name] = new DerailerDef { Name = p.Name, Node = S(p.Value, "node"), Sec = S(p.Value, "sec"), Label = S(p.Value, "label", Lbl(p.Name)), Post = S(p.Value, "post", PostOf(p.Name)), Lbl = Przesuniecie(p.Value) };
         foreach (var p in r.GetProperty("blocks").EnumerateObject())
         {
             var v = p.Value;
@@ -709,7 +735,7 @@ public class Station
         if (r.TryGetProperty("planScale", out var psc) && psc.ValueKind == JsonValueKind.Object && psc.TryGetProperty("along", out var pal) && psc.TryGetProperty("across", out var pac) && pal.ValueKind == JsonValueKind.Number && pac.ValueKind == JsonValueKind.Number && pac.GetDouble() > 0)
             st.SymbolScale = Math.Clamp(pal.GetDouble() / pac.GetDouble() / 4, 0.25, 1);
         foreach (var p in r.GetProperty("platforms").EnumerateArray())
-            st.Platforms.Add(new PlatformDef { Name = S(p, "name"), X = p.GetProperty("x").GetDouble(), Y = p.GetProperty("y").GetDouble(), W = p.GetProperty("w").GetDouble(), H = p.GetProperty("h").GetDouble(), Rot = p.TryGetProperty("rot", out var prt) && prt.ValueKind == JsonValueKind.Number ? prt.GetDouble() : 0 });
+            st.Platforms.Add(new PlatformDef { Name = S(p, "name"), X = p.GetProperty("x").GetDouble(), Y = p.GetProperty("y").GetDouble(), W = p.GetProperty("w").GetDouble(), H = p.GetProperty("h").GetDouble(), Rot = p.TryGetProperty("rot", out var prt) && prt.ValueKind == JsonValueKind.Number ? prt.GetDouble() : 0, Odmiana = S(p, "edges") });
         foreach (var p in r.GetProperty("labels").EnumerateArray())
             st.Labels.Add(new LabelDef { X = p.GetProperty("x").GetDouble(), Y = p.GetProperty("y").GetDouble(), Text = S(p, "text"), Anchor = S(p, "anchor", "start"),
                 Size = p.TryGetProperty("size", out var lsz) && lsz.ValueKind == JsonValueKind.Number && lsz.GetDouble() > 0 ? lsz.GetDouble() : 10 });
@@ -720,6 +746,10 @@ public class Station
                 if (p.TryGetProperty("pts", out var lpt)) foreach (var q in lpt.EnumerateArray()) ld.Pts.Add((q[0].GetDouble(), q[1].GetDouble()));
                 if (ld.Pts.Count >= 2) st.Lines.Add(ld);
             }
+        if (r.TryGetProperty("indicators", out var inds) && inds.ValueKind == JsonValueKind.Array)
+            foreach (var p in inds.EnumerateArray())
+                st.Indicators.Add(new IndicatorDef { Kind = S(p, "kind", "nazwa"), Post = S(p, "post"), X = p.GetProperty("x").GetDouble(), Y = p.GetProperty("y").GetDouble(),
+                    Max = p.TryGetProperty("max", out var mx) && mx.ValueKind == JsonValueKind.Number ? mx.GetInt32() : 0 });
         if (r.TryGetProperty("domes", out var dms) && dms.ValueKind == JsonValueKind.Array)
             foreach (var p in dms.EnumerateArray())
             {
@@ -729,7 +759,7 @@ public class Station
             }
         if (r.TryGetProperty("crossings", out var cr))
             foreach (var p in cr.EnumerateArray()) st.Crossings.Add(new CrossingDef { Name = S(p, "name"), Kind = S(p, "kind", "Y"), X = p.GetProperty("x").GetDouble(), Y0 = p.GetProperty("y0").GetDouble(), Y1 = p.GetProperty("y1").GetDouble(),
-                Cat = S(p, "cat", ""), Game = S(p, "game", null) });
+                Cat = S(p, "cat", ""), Game = S(p, "game", null), Km = S(p, "km", "") });
         if (r.TryGetProperty("gantries", out var gn) && gn.ValueKind == JsonValueKind.Object)
             foreach (var p in gn.EnumerateObject())
                 st.Gantries[p.Name] = new GantryDef { Id = p.Name, Label = S(p.Value, "label", Lbl(p.Name)), Post = S(p.Value, "post", PostOf(p.Name)), X = p.Value.GetProperty("x").GetDouble(), Y0 = p.Value.GetProperty("y0").GetDouble(), Y1 = p.Value.GetProperty("y1").GetDouble() };

@@ -226,6 +226,27 @@ public sealed class ObrMapaGry
     public List<string> Pola(string obraz, string el) =>
         Grupa(obraz, PolaSbl, false)?[el] is JsonArray a ? a.Select(x => x is JsonValue v && v.TryGetValue<string>(out var s) ? s : "").ToList() : new();
 
+    /// <summary>
+    /// Nazwa odcinka izolowanego na obrazie z ID gry, bez numeru linii i skrótów posterunków (polecenie właściciela 2026-12-15:
+    /// „bez skrótów typu Lc_Itz”), pisownia wg wzoru Będzina i Sosnowca Głównego (KOMPUTERY.pdf): odstęp SBL z numerem (km) zostaje
+    /// jak w grze – „l1_it2854” → „it2854”; odcinek stacyjny – „JT” + reszta z pierwszą literą wielką: „l1_lc_itz” → „JTZ”,
+    /// „l1_lc_itza” → „JTZa”, „l1_lc_its1” → „JTS1”, „l1_lc_it3ca” → „JT3ca”, odcinek między posterunkami „l154_it_lc_pmi_1” → „JT1”.
+    /// ID bez części „it…” – null.
+    /// </summary>
+    public static string NazwaOdcinka(string gra)
+    {
+        if (string.IsNullOrWhiteSpace(gra) || gra.Trim() == Bez) return null;
+        var cz = gra.Trim().Split('_', StringSplitOptions.RemoveEmptyEntries);
+        int k = Array.FindLastIndex(cz, c => c.StartsWith("it", StringComparison.OrdinalIgnoreCase));
+        if (k < 0) return null;
+        // „it” osobno („l154_it_lc_pmi_1”): po nim skróty posterunków, nazwa to ostatnia część
+        var r = cz[k].Length > 2 ? cz[k][2..] : k < cz.Length - 1 ? cz[^1] : "";
+        if (r.Length == 0) return null;
+        // „it2854” – odstęp SBL (numer km): na wzorze tak samo jak w grze
+        if (cz[k].Length > 2 && r.All(char.IsDigit)) return "it" + r;
+        return "JT" + char.ToUpperInvariant(r[0]) + r[1..].ToLowerInvariant();
+    }
+
     /// <summary>Przypięcie pola <paramref name="i"/> odstępów SBL (null / "" – usunięcie). Bez zapisu – <see cref="Zapisz"/>.</summary>
     public void UstawPole(string obraz, string el, int i, string gra)
     {

@@ -12,7 +12,7 @@ namespace Lcs.Powtarzacz;
 public sealed class PrzejazdView : FrameworkElement
 {
     static Brush B(byte r, byte g, byte b) { var x = new SolidColorBrush(Color.FromRgb(r, g, b)); x.Freeze(); return x; }
-    // barwy pulpitu LCS (LcsWidzew/UI/PulpitStyl*.cs, PanelView.cs)
+    // barwy pulpitu LCS (LcsWidzew/UI/Style/**/PulpitStyl*.cs, PanelView.cs)
     public static readonly Brush Tlo = B(0, 0, 0), Szary = B(0x9a, 0x9a, 0x9a), Rozowy = B(0xf0, 0x80, 0xf0), Zolty = B(0xff, 0xf0, 0x00),
         Czerwony = B(0xff, 0x10, 0x10), Bialy = B(0xff, 0xff, 0xff), Ciemny = B(0x30, 0x30, 0x30), Napis = B(0xd0, 0xd0, 0xd0), Ramka = B(0x40, 0x40, 0x40);
     static readonly Typeface Mono = new(new FontFamily("Consolas"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);

@@ -62,7 +62,7 @@ public static partial class Test
                 await Settle(w); Save(w, Path.ChangeExtension(shot, null) + "_dlugosc_pola_sbl.png"); w.View.SetView(z0, o0);
             }
             w.SkalujRozmiar(odP.Id, 1 / 1.1);
-            int d54 = ObrSymbole.DlPolaSbl(w.Obraz.Elementy.First(e => e.Id == odP.Id));
+            int d54 = ObrSymbole.DlPolaSbl(w.Obraz, w.Obraz.Elementy.First(e => e.Id == odP.Id));
             w.UstawPolaSbl(odP.Id, null, null, null, ObrSymbole.PoleSbl);
             var od40 = w.Obraz.Elementy.First(e => e.Id == odP.Id);
             Ok(Dlug(p60) == 54 && d54 == 54 && od40.Rozm.Length == 2 && Dlug(ObrSymbole.PolaSbl(w.Obraz, od40)) == 34,

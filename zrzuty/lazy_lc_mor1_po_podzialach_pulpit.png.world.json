@@ -1,0 +1,31 @@
+{
+  "local": true,
+  "status": {
+    "State": 2,
+    "Ready": true,
+    "WorldId": "local",
+    "WorldRunId": "328b8cb5-9018-4f6c-b8f6-5d48fa8f7a49",
+    "ServerTick": 30,
+    "SimulationTimeMs": 3000,
+    "Publications": 16,
+    "Queued": 0,
+    "QueuedBytes": 0,
+    "Accepted": 0,
+    "Rejected": 0,
+    "Expired": 0,
+    "Completed": 0,
+    "Cancelled": 0,
+    "MaxTickUs": 30120,
+    "MaxLatenessUs": 0,
+    "BudgetStops": 0,
+    "Observation": {
+      "SimulationSeconds": 3.0000000000000013,
+      "Trains": 0,
+      "Routes": 0,
+      "Events": 2
+    },
+    "FailureCode": null,
+    "LastStepTimestamp": 532033594553
+  },
+  "remote": false
+}

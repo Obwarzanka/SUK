@@ -127,7 +127,9 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         // symbol kontroli łączności (Ie-104 § 4 ust. 16): element odświeżania zmienia się tylko przy nowych danych z nastawnicy
         if (odb.OstatniPakiet != ostatniPakiet && (DateTime.Now - zmianaZycia).TotalSeconds >= 1) { ostatniPakiet = odb.OstatniPakiet; zycie++; zmianaZycia = DateTime.Now; }
         I.Zycie = zycie;
-        I.T = TimeSpan.TryParse(I.Clock, out var ts) ? ts.TotalSeconds : 0;
+        // zasilanie: gra nie podaje napięcia nastawczego ani zasilań, a zwrotnice przestawia zawsze – załączone (wskaźnik V w MOR-1 zielony)
+        I.Power = new PowerInd { Mains = true, Ups = true, NN = true };
+        I.T =TimeSpan.TryParse(I.Clock, out var ts) ? ts.TotalSeconds : 0;
         foreach (var k in L.Sections.Keys) I.Secs[k] = new SecInd();
         foreach (var k in L.Switches.Keys) I.Sws[k] = new SwInd { Pos = Last?.Sws.GetValueOrDefault(k)?.Pos ?? "+" };
         foreach (var k in L.Signals.Keys) I.Sigs[k] = new SigInd { Aspect = Aspect.Stop };
@@ -202,8 +204,9 @@ public sealed class SimRailSession : ILcsSession, IDisposable
                 // pulpit rysuje przekładanie (iglica odcięta od obu odgałęzień), początek z poprzedniego meldunku
                 // serwer SRK bezpośrednio (SrkKlient): położenie jako polecenie gry – „+” SUK = Plus gry (jak w WyslijPrzebieg)
                 else if (o.Zwrotnica is "Plus" or "Minus") { w.Pos = o.Zwrotnica == "Plus" ? "+" : "-"; zwrZPolozeniem.Add(o.Nazwa); }
-                // pulpit Domino: switchDirection zawsze „NoDir” (położenie z serwera – Plus / Minus), więc NoDir nie znaczy przekładania
-                else if (o.Zwrotnica is "NoDir" && !posterunkiUkladu.Domino && zwrZPolozeniem.Contains(o.Nazwa))
+                // pulpit Domino: mod podaje położenie z serwera (Plus / Minus), a „NoDir” tylko wtedy, gdy serwer go nie ma – w trakcie
+                // przekładania (diag_droga Będzina 15.12.2026: 36ab, 37 Plus → NoDir → Minus), więc NoDir znaczy przekładanie jak w EBI
+                else if (o.Zwrotnica is "NoDir" && zwrZPolozeniem.Contains(o.Nazwa))
                     w.Moving = Last?.Sws.GetValueOrDefault(id)?.Moving ?? new MoveInd { Target = w.Pos == "+" ? "-" : "+", Started = I.T };
                 w.Rozpr = o.Zwrotnica is "Rozprucie" or "Broken";
                 if (srk) ZwrotnicaZSrk(I, id, w, o, nieznany, lokalny);
@@ -811,6 +814,8 @@ public sealed class SimRailSession : ILcsSession, IDisposable
     PendingInd pending;
     /// <summary>Semafor SUK → koniec (id SUK) i rodzaj ostatniego przebiegu nastawionego z pulpitu SUK.</summary>
     readonly Dictionary<string, (string Koniec, string Typ, double Od, RouteDef Rd)> nastawioneZSuk = new(StringComparer.Ordinal);
+    /// <summary>Semafory, których przebieg wysłany z SUK gra już utwierdziła – po jego zwolnieniu droga nie jest znowu zaznaczana jako ustawiana.</summary>
+    readonly HashSet<string> utwierdzoneZSuk = new(StringComparer.Ordinal);
     double Teraz => Last?.T ?? 0;
 
     /// <summary>Barwa „rrggbb” z pulpitu gry jest zielona (zieleń przeważa, np. 00cc7f).</summary>
@@ -1142,7 +1147,11 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         var wpisy = new List<(string Sg, RouteDef Rd, string Typ)>();
         if (dominoCzeka is { Rd: not null } cz) wpisy.Add((cz.Start.Name, cz.Rd, cz.Rodzaj));
         foreach (var (sg, z) in nastawioneZSuk)
-            if (z.Rd != null && !wPrzebiegu.ContainsKey(sg) && I.T - z.Od < 30 && !wpisy.Any(w => w.Sg == sg)) wpisy.Add((sg, z.Rd, z.Typ));
+        {
+            // utwierdzony w grze – zaznaczanie skończone; po przejeździe i zwolnieniu nie wraca (uwaga właściciela 2026-12-15: „zostaje”)
+            if (wPrzebiegu.ContainsKey(sg)) { utwierdzoneZSuk.Add(sg); continue; }
+            if (z.Rd != null && !utwierdzoneZSuk.Contains(sg) && I.T - z.Od < 30 && !wpisy.Any(w => w.Sg == sg)) wpisy.Add((sg, z.Rd, z.Typ));
+        }
         if (wpisy.Count == 0) return;
         var tory = I.Routes.TryGetValue(ZnaczenieKlucz, out var r0) ? r0.Edges.ToHashSet(StringComparer.Ordinal) : new HashSet<string>(StringComparer.Ordinal);
         foreach (var (sg, rd, typ) in wpisy)
@@ -1472,6 +1481,11 @@ public sealed class SimRailSession : ILcsSession, IDisposable
 
     /// <summary>Gra przyjmuje potwierdzenie polecenia specjalnego nie wcześniej niż 5 s po inicjacji (podsłuch pulpitu gry: SZ → SZP po 6–11 s).</summary>
     const double ZwlokaSpecjalnego = 6;
+    /// <summary>
+    /// Czas od SZI / ZDP do czynnego wykonania na pulpicie: 5 s z Ie-104 § 11 ust. 13 i 1 s zapasu, bo zegar gry ma pełne sekundy
+    /// (przy „+ 5” wykonanie szło po 4–5 s, gra je odrzucała i kasowała inicjację – potem już tylko „polecenie specjalne bez inicjacji”).
+    /// </summary>
+    const double ZwlokaWykonania = 6;
 
     /// <summary>Polecenia przejazdu (spoza słownika poleceń LCS – tylko pulpit zdalny SimRail): ZAMK – zamknięcie, OTW – otwarcie.</summary>
     static readonly Dictionary<string, string> PrzejazdNaGre = new() { ["ZAMK"] = "CloseCrossing", ["OTW"] = "OpenCrossing", ["AZAMK"] = "EmergencyCloseCrossing" };
@@ -1540,9 +1554,10 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         if (ik < 0) return new CmdResult(false, "Nieznane polecenie");
         var kod = SystemNadrzedny.KodPolecenia(t[ik]);
         var obiekty = t.Where((x, i) => i != ik).ToList();
+        if (SystemNadrzedny.Fold(t[ik]) == "STW") return WszystkieStoj();
         if (kod is "POCIAG" or "MANEWR") return Przebieg(obiekty, kod == "POCIAG" ? "P" : "M");
         if (kod is "SSS" or "OSSS" or "ZSS" or "OZSS") return Stacyjne(kod);
-        if (kod is "WBL" or "OWBL" or "PZK" or "POZ" or "ZWBL" or "AZK" or "ZKB" or "OZKB" or "PZM" or "BKON" or "PO" or "DKO" or "DPO" || (kod is "STOP" or "OSTOP" && obiekty.Any(o => L.Blocks.ContainsKey(o))))
+        if (kod is "WBL" or "OWBL" or "PZK" or "POZ" or "ZWBL" or "AZK" or "ZKB" or "OZKB" or "PZM" or "BKON" or "PO" or "DKO" or "DPO" or "NO" or "ONO" or "NP" or "ONP" || (kod is "STOP" or "OSTOP" && obiekty.Any(o => L.Blocks.ContainsKey(o))))
             return Blokada(obiekty, kod);
         if (kod is "SZ" or "SZI" or "NSZ" or "OSZ") return SygnalZastepczy(obiekty, kod, line);
         // nakładka na pulpit Domino (edytor zobrazowania, zakładka Gra): Domino nie ma tych poleceń – odmowa od razu, bez wysyłania do moda
@@ -1567,6 +1582,27 @@ public sealed class SimRailSession : ILcsSession, IDisposable
             Zdarz("Polecenie", ob, $"{kod} → gra: {(ok ? "wysłano" : "odrzucono")} ({msg})");
         }
         return new CmdResult(wszystkieOk, string.Join("; ", wyniki));
+    }
+
+    /// <summary>
+    /// STW (StZal → Stój): „Stój” na każdym sygnalizatorze stacji (bez odstępowych) bieżącej strony, który w grze wyświetla
+    /// sygnał zezwalający (StopSignal) albo zastępczy (RevokeSubsidiarySignal). Bez strony – na całym układzie.
+    /// </summary>
+    CmdResult WszystkieStoj()
+    {
+        var wyniki = new List<string>(); bool wszystkieOk = true; int ile = 0;
+        foreach (var s in L.Signals.Values)
+        {
+            if (s.Type == "odstepowy" || postyStrony.Count > 0 && !postyStrony.Contains(s.Post ?? "")) continue;
+            var a = Last?.Sigs.GetValueOrDefault(s.Name)?.Aspect;
+            if (a is not (Aspect.Train or Aspect.Shunt or Aspect.Sz)) continue;
+            var ng = NazwaGry(s.Name, "sygnalizator"); if (ng == null) continue;
+            var (ok, msg) = odb.WyslijPolecenie(ng, a == Aspect.Sz ? "RevokeSubsidiarySignal" : "StopSignal");
+            ile++; wszystkieOk &= ok; if (!ok) wyniki.Add($"{s.Label}: {msg}");
+            Zdarz("Polecenie", s.Label, $"STW ({(a == Aspect.Sz ? "oSZ" : "Stój")}) → gra: {(ok ? "wysłano" : "odrzucono")} ({msg})");
+        }
+        if (ile == 0) return new CmdResult(false, "Żaden sygnalizator stacji nie wyświetla sygnału zezwalającego ani zastępczego");
+        return new CmdResult(wszystkieOk, wszystkieOk ? $"„Stój” wysłano do {ile} sygnalizatorów" : string.Join("; ", wyniki));
     }
 
     /// <summary>
@@ -1595,8 +1631,8 @@ public sealed class SimRailSession : ILcsSession, IDisposable
                 "SZI" => odb.WyslijPolecenie(ng, "SubsidiarySignalInit"),
                 _ => odb.WyslijPolecenie(ng, "RevokeSubsidiarySignal"),
             };
-            if (ok && kod == "SZI") pending = new PendingInd { Code = "SZI", Arg = sg.Name, Line = line, Desc = "sygnał zastępczy – inicjalizacja", Targets = { ng }, NotBefore = Teraz + 5, Until = Teraz + 60 };
-            else if (ok && poSzi && kod is "SZ" or "NSZ") pending = null;
+            if (ok && kod == "SZI") pending = new PendingInd { Code = "SZI", Arg = sg.Name, Line = line, Desc = "sygnał zastępczy – inicjalizacja", Targets = { ng }, NotBefore = Teraz + ZwlokaWykonania, Until = Teraz + 60 };
+            else if (poSzi && kod is "SZ" or "NSZ") pending = null;   // odrzucone potwierdzenie gra kasuje razem z inicjacją – SZ trzeba podać od nowa
             wszystkieOk &= ok; wyniki.Add($"{ob}: {msg}");
             Zdarz("Polecenie", ob, $"{kod} → gra: {(ok ? "wysłano" : "odrzucono")} ({msg})");
         }
@@ -1670,7 +1706,7 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         };
         if (ok && kod == "ZDP")
             pending = new PendingInd { Code = "ZDP", Arg = start.Name, Line = line, Desc = "zwolnienie doraźne przebiegu – inicjalizacja",
-                                       Targets = { sStart, koniecGry, rodzaj }, NotBefore = Teraz + 5, Until = Teraz + 60 };
+                                       Targets = { sStart, koniecGry, rodzaj }, NotBefore = Teraz + ZwlokaWykonania, Until = Teraz + 60 };
         else if (ok && kod is "ZDPP" or "OPS" && mojePending) pending = null;
         Zdarz("Polecenie", start.Label, $"{kod} {start.Label}{(koniecSuk != null ? " → " + Station.Lbl(koniecSuk) : "")} → gra: {(ok ? "wysłano" : "odrzucono")} ({msg})");
         return new CmdResult(ok, msg);
@@ -1746,6 +1782,11 @@ public sealed class SimRailSession : ILcsSession, IDisposable
             "ZKB" => new[] { "ChangeBlockDirection" },
             "OZKB" => new[] { "RevokeChangeBlockDirection" },
             "PZM" => new[] { "BlockDirectionChangePermission" },
+            // pulpit Domino: jazda po torze lewym – NO (wyjazd), NP (przyjazd); obiekt w grze przyjęty jak przy kierunku blokady – nie sprawdzono w grze
+            "NO" => new[] { "OppositeDirectionDeparture" },
+            "ONO" => new[] { "RevokeOppositeDirectionDeparture" },
+            "NP" => new[] { "OppositeDirRide" },
+            "ONP" => new[] { "RevokeOppositeDirRide" },
             "STOP" => new[] { "Stop" },
             "OSTOP" => new[] { "RevokeStop" },
             // blokada półsamoczynna (PBL, np. typ C / Eap): blok końcowy i początkowy; doraźne – polecenie specjalne gry (inicjacja + potwierdzenie)
@@ -1815,7 +1856,7 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         {
             // przebieg z katalogu gry (brak go w tablicy odtworzonej z zobrazowania) – do gry dokładnie jej nazwy i zwrotnice
             var (ok1, msg1) = odb.WyslijPrzebieg(pg.Start, pg.Koniec, rodzaj, pg.Zw, wariant: pg.Wariant);
-            if (ok1) nastawioneZSuk[start.Name] = (rd.End, rodzaj, Teraz, rd);
+            if (ok1) { nastawioneZSuk[start.Name] = (rd.End, rodzaj, Teraz, rd); utwierdzoneZSuk.Remove(start.Name); }
             Zdarz("Polecenie", start.Label, $"{(rodzaj == "P" ? "POCIĄG" : "MANEWR")} {obiekty[0]} → {obiekty[^1]} (z katalogu gry) → gra: {(ok1 ? "wysłano" : "odrzucono")} ({msg1})");
             return new CmdResult(ok1, msg1);
         }
@@ -1832,7 +1873,7 @@ public sealed class SimRailSession : ILcsSession, IDisposable
             zw.Add($"{sn}={(pos == "+" ? "Plus" : "Minus")}");
         }
         var (ok, msg) = odb.WyslijPrzebieg(sStart, koniecSr, rodzaj, zw);
-        if (ok) nastawioneZSuk[start.Name] = (rd.End, rodzaj, Teraz, rd);
+        if (ok) { nastawioneZSuk[start.Name] = (rd.End, rodzaj, Teraz, rd); utwierdzoneZSuk.Remove(start.Name); }
         Zdarz("Polecenie", start.Label, $"{(rodzaj == "P" ? "POCIĄG" : "MANEWR")} {obiekty[0]} → {obiekty[^1]} → gra: {(ok ? "wysłano" : "odrzucono")} ({msg})");
         return new CmdResult(ok, msg);
     }
@@ -1898,7 +1939,7 @@ public sealed class SimRailSession : ILcsSession, IDisposable
     CmdResult WyslijDomino(DominoCzeka cz, string uwaga)
     {
         var (ok, msg) = odb.WyslijPrzebieg(cz.SStart, cz.SKoniec, cz.Rodzaj, new List<string>());
-        if (ok) nastawioneZSuk[cz.Start.Name] = (cz.Rd.End, cz.Rodzaj, Teraz, cz.Rd);
+        if (ok) { nastawioneZSuk[cz.Start.Name] = (cz.Rd.End, cz.Rodzaj, Teraz, cz.Rd); utwierdzoneZSuk.Remove(cz.Start.Name); }
         Zdarz("Polecenie", cz.Start.Label, $"{cz.Opis} (Domino, {uwaga}) → gra: {(ok ? "wysłano" : "odrzucono")} ({msg})");
         return new CmdResult(ok, msg);
     }
@@ -1951,7 +1992,7 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         }
         else return new CmdResult(false, $"Przebieg: {ko} – nie ma takiego semafora ani szlaku");
         var (ok, msg) = odb.WyslijPrzebieg(sStart, koniecSr, rodzaj, new List<string>());
-        if (ok) nastawioneZSuk[start.Name] = (koniecSuk, rodzaj, Teraz, null);
+        if (ok) { nastawioneZSuk[start.Name] = (koniecSuk, rodzaj, Teraz, null); utwierdzoneZSuk.Remove(start.Name); }
         var przez = obiekty.Count > 2 ? " (punkty pośrednie pominięte – na Domino drogę wybiera gra)" : "";
         Zdarz("Polecenie", start.Label, $"{(rodzaj == "P" ? "POCIĄG" : "MANEWR")} {obiekty[0]} → {ko} (Domino, poza tablicą przebiegów){przez} → gra: {(ok ? "wysłano" : "odrzucono")} ({msg})");
         return new CmdResult(ok, msg + przez);

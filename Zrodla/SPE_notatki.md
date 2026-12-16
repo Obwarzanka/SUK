@@ -1,6 +1,6 @@
 # SPE – z czego się składa i jak działa (notatki do wyglądu MOR-1)
 
-SPE – Symulator Pulpitów Elektronicznych do Train Driver 2, autor Dawid Muszyński, wersja 0.3.8986. Odczyt 2026-12-14 z pliku programu u właściciela (budowa, nazwy, reguły barw); programu nie zmieniano ani nie klikano.
+SPE – Symulator Pulpitów Elektronicznych do Train Driver 2, autor Dawid Muszyński, wersja 0.3.8986. Odczyt 2026-12-14 z pliku programu u właściciela (budowa, nazwy, reguły barw); programu nie zmieniano. Tego samego dnia właściciel uruchomił LCS Ozorków (MOR-3) i kazał go przeklikać – wynik w § 8.
 
 **Zasady korzystania:** to fakty opisane własnymi słowami. Nie kopiować kodu, grafik ani plików stacji SPE. To program hobbystyczny, a nie dokument Kombudu – o zależnościach i poleceniach decydują Ie-20, Ie-104 i właściciel.
 
@@ -167,3 +167,36 @@ Rodzaj: **z** – zwykłe, **p** – z potwierdzeniem, **s** – specjalne (osob
 - wyglądu MOR-2zs i osobnego wyglądu MOR-3;
 - znaczenia `01` w rogu ekranu;
 - stanów `StZal` przy awarii.
+
+## 8. Przeklikane na żywo (LCS Ozorków, 2026-12-14)
+
+**Pasek**
+- Wysokość 28, przyciski: `Menu` 44, `Sem`…`Odc` po 36, `Komunikaty` i `Alarmy` po 70, obraz 75 punktów. Wklęsłe są tylko w chwili kliknięcia – po niczym nie widać, które opisy są schowane ani które okno jest otwarte.
+- `Tm` chowa także opisy końców przebiegów manewrowych (`1k`), `Zwr` także wykolejnic (`Wk11`). Numerów torów i km przejazdów nic nie chowa.
+- `Menu`: `Plik`, `Widok`, `Połączenie` (z podmenu), `Usterki`, `Ustawienia`; tło jak pasek.
+
+**Menu obiektu**
+- Otwiera się ok. 14 punktów w prawo i w dół od obiektu, na torze – od miejsca kliknięcia. Kolumna szerokości ok. 62, wiersze po 23, nagłówek 29 z czerwonym `x`. **Nazwy obiektu w nagłówku nie ma**; obiekt wskazuje różowa ramka 255/0/255 grubości 1: przy zwrotnicy pionowa 17 × 25 od punktu rozjazdu w stronę odgałęzienia (16 nad torem po stronie skosu, 8 pod), menu przylega do jej prawego dolnego rogu (8 w prawo, 2 w dół), na torze pozioma 33 × 17 na osi toru (zrzuty właściciela 2026-12-15).
+- Esc i klik w puste miejsce menu nie zamykają; zamyka `x`, polecenie albo klik w inny obiekt.
+- Wykolejnica sprzężona z rozjazdem otwiera jego menu; ramki są na obu.
+- Przy poleceniu niedostępnym napis jest szary, niepogrubiony. Dostępne specjalne – czerwone 255/0/0.
+- `A`/`V`: menu `NN`, `oNN` otwiera się prawym przyciskiem; lewy nic nie robi.
+- Licznik (niebieskie pole, żółte cyfry, np. `00312`) liczy polecenia specjalne (właściciel 2026-12-15). Menu blokady: `Wbl`, `oWbl`, `Poz`, `Ko`, `dKo`, `dPo`, `A…` (dalej ucięte na zrzucie).
+
+**Przebieg**
+- Początek: ramka i menu sygnalizatora. Klik w koniec: to menu znika, przy końcu pojawia się `Pociąg` / `Manewr` (tylko rodzaje możliwe dla tej pary) i `oKOOP`, a drogę pokazują turkusowe linie przerywane po obu stronach toru.
+- **Przeklikane 2026-12-15 (A → N, Ozorków):**
+  - Menu semafora wjazdowego bez przebiegu: `Stój`, `Stop` czynne; `oStop`, `ZCZ`, `oZCZ`, `ZD` szare; `SZ` czerwone. (Na Chociszewie kolejność inna: `Stój`, `Stop`, `oStop`, `SZ`, `ZCZ`, `oZCZ`, bez `ZD`.)
+  - Gdy menu sygnalizatora jest otwarte, **każdy następny klik** (sygnalizator, odcinek) jest traktowany jako wskazanie końca. Para bez zdefiniowanego przebiegu (np. A → D1 Chociszew) – menu po prostu przeskakuje na kliknięty sygnalizator jako nowy początek, bez komunikatu.
+  - Przy otwartych przejazdach na drodze `Pociąg` jest widoczny, ale szary; klik w niego nic nie robi, alarmu brak. Po zamknięciu przejazdów `Pociąg` czarny, pogrubiony.
+  - Po `Pociąg`: brak okna potwierdzenia, licznik się nie zmienia, komunikatów brak. Turkusowa przerywana droga zostaje do ułożenia, potem: tory w przebiegu ciągła zieleń (bez osobnej barwy „ustawiania”), semafor początkowy zielony, końcowy czerwony, semafory przeciwne na drodze i w ochronie (E, F, D) jednolicie ciemnoczerwone ok. 128/0/0 (zmierzone na pikselach; „jaśniejszy środek” był złudzeniem zmniejszonego zrzutu), stale (nie migają). Tarcza `Tm1` wewnątrz drogi bez zmian.
+  - Z ułożonym przebiegiem: menu A – `Stój`, `ZCZ` czynne, `Stop` szare. Menu odcinka w przebiegu – `Zmk` czynne, `oZmk`, `ZeroLO` szare (zwolnienia z odcinka nie ma). Menu zwrotnicy w przebiegu – `Plus`/`Minus` szare, czynne `Stop` i `Zmk`; dalej `oStop`, `oZmk`, `KSR`, `KSUK`, `PlusBZ`, `MinBZ`… szare.
+  - `Stój` na A: semafor czerwony, droga dalej zielona (utwierdzona); w menu A `Stop` znowu czynny (czarny – czerwień na pierwszym zrzucie to złudzenie zmniejszenia). `Stop` wykonuje się od razu, bez okna i bez zmiany licznika; semafor różowy. **`oStop` jest fioletowy i wymaga potwierdzenia**: okno „Oz_A : oStop” z przyciskiem `Potwierdź`.
+  - `ZCZ` (bez okna potwierdzenia, licznik bez zmian): **cała droga różowa 255/0/255** na czas odliczania, potem tory szare, semafory przeciwne wracają do zwykłego wyglądu. Zwolnienie po ok. 2 min (między 100 a 142 s – pewnie 120 s).
+
+**Potwierdzenia**
+- Małe okno w miejscu menu z tytułem „stacja_obiekt : polecenie”. Przy `oStop` przycisk `Potwierdź` czynny od razu, przy `ZD` – `Wykonaj`, nieczynny tuż po otwarciu (jak długo, nie zmierzono). Adresu nie wpisuje się ponownie. Przy `SZ` pod symbolem sygnalizatora jest małe pomarańczowe pole; przy `ZD` sygnalizator ma tylko barwę swojego stanu. Torów nic nie podświetla.
+- `SZ`: tło szarzeje, prośba „Wskaż sygnalizator docelowy”, potem okno z listą przeszkód z polami do zaznaczenia i `Wykonaj`.
+- Rezygnacja z `SZ` daje alarm „Polecenie odrzucone – SS: polecenie anulowane przez operatora” i wpis `ALRO` (czerwony) w komunikatach.
+
+**Alarmy:** wiersz pogrubiony, czerwone tło tylko pod tekstem; obsługowy żółty. Potwierdzony alarm bez trwającej przyczyny **znika** z okna.

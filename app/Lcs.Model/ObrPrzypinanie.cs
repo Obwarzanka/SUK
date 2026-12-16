@@ -462,6 +462,7 @@ public static class ObrPrzypinanie
             switch (el.Typ)
             {
                 case ObrSymbole.Napis: Set(el.Id, ObrPrzypiecie.Brak, powod: "napis – bez znaczenia ruchowego"); continue;
+                case ObrSymbole.WskaznikStacji: Set(el.Id, ObrPrzypiecie.Brak, powod: "wskaźnik stacji – posterunek we Właściwościach"); continue;
                 case ObrSymbole.Linia: case ObrSymbole.Chlebek: Set(el.Id, ObrPrzypiecie.Brak, powod: $"{ObrSymbole.NazwaTypu(el.Typ)} – bez znaczenia ruchowego"); continue;
                 case ObrSymbole.StrzalkaBlokady: case ObrSymbole.OdstepySbl:
                     {

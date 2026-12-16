@@ -15,6 +15,8 @@ namespace LcsWidzew.UI;
 public partial class PanelView
 {
     public event Action<string, MouseButtonEventArgs> BlokStacyjnyClicked;
+    /// <summary>Wskaźnik stacji z menu (indeks w <c>Station.Indicators</c>).</summary>
+    public event Action<string, MouseButtonEventArgs> WskaznikClicked;
     /// <summary>Prostokąty nazw bloków z ostatniego rysowania (współrzędne obrazu) – do trafiania myszą.</summary>
     readonly List<(Rect R, string Id)> bsTrafienia = new();
     Typeface BsFont => Rys.BlokadaFont;

@@ -1,6 +1,6 @@
 # Edytor zobrazowania dla MOR – plan
 
-Stan: **EM1 i EM2 zrobione 2026-12-14** (§ 7); EM2 do obejrzenia przez właściciela, EM3 czeka na jego zgodę. Właściciel: „plan edytora zobrazowania dla MOR” (z pięcioma zrzutami SPE, stacja LCS Ozorków). Wygląd i obsługę pulpitu opisuje `PLAN_ZOBRAZOWANIE_MOR.md`, stany i barwy – `Zrodla/SPE_notatki.md`. Ten plan dotyczy tylko **rysowania obrazu**. Pytania – § 9.
+Stan: **EM1 i EM2 zrobione 2026-12-14** (§ 7); **EM3 zrobiony 2026-12-14**, symbole do zatwierdzenia przez właściciela (`zrzuty/em3_mor1_wzor_i_wynik.png`); **EM4 zrobiony 2026-12-15** (przejazdy w trzech odmianach, strzałka blokady nad torem, wskaźniki stacji, ikona nastawni, klocki: głowica trzytorowa i komplet wskaźników), **zatwierdzony przez właściciela 2026-12-15** (`zrzuty/em4_mor1_wzor_i_wynik.png`); **odstępy SBL w MOR-1 zrobione 2026-12-15** (§ 7, do oceny właściciela, `zrzuty/mor1_odstepy_sbl_wzor_i_ez.png`); EM5 czeka na zgodę. Właściciel: „plan edytora zobrazowania dla MOR” (z pięcioma zrzutami SPE, stacja LCS Ozorków). Wygląd i obsługę pulpitu opisuje `PLAN_ZOBRAZOWANIE_MOR.md`, stany i barwy – `Zrodla/SPE_notatki.md`. Ten plan dotyczy tylko **rysowania obrazu**. Pytania – § 9.
 
 ## 0. Propozycja w skrócie
 
@@ -171,7 +171,7 @@ Po EM2 można już próbować rysowania. Symbole próbne pokazuje sztuczny ukła
 
 **EM1 zrobiony 2026-12-14** (zgoda właściciela „Tak, zacznij”). EbiScreen jest pierwszym i jedynym stylem; w edytorze i na pulpicie nic się nie zmieniło.
 
-- **Trzy pary plików, po jednym na styl:** `Lcs.Model/ObrStyl*.cs` (kierunki, siatka, paleta, klocki, opisy, strefy), `LcsWidzew/UI/PulpitStyl*.cs` (barwy, czcionki, symbole – pulpit i edytor), `Lcs.EdytorZobrazowania2/StylRysunku*.cs` (różnice edytora: odcień toru, rozmiary opisów, ikony). `PulpitSymbole` już nie ma; geometria bez wyglądu – `PulpitGeometria`. Nowy styl = trzy nowe pliki i wpis na listach `wszystkie`.
+- **Trzy pary plików, po jednym na styl:** `Lcs.Model/Style/**/ObrStyl*.cs` (kierunki, siatka, paleta, klocki, opisy, strefy), `LcsWidzew/UI/Style/**/PulpitStyl*.cs` (barwy, czcionki, symbole – pulpit i edytor), `Lcs.EdytorZobrazowania2/Style/**/StylRysunku*.cs` (różnice edytora: odcień toru, rozmiary opisów, ikony). `PulpitSymbole` już nie ma; geometria bez wyglądu – `PulpitGeometria`. Wspólna klasa leży w `Style/`, każdy styl w swoim podfolderze (`Style/EbiScreen/`, `Style/Mor1/`, tam też obudowa `ObudowaMor1`). Nowy styl = nowy podfolder w każdym z trzech projektów, trzy nowe pliki i wpis na listach `wszystkie`.
 - **Plik:** `wyglad` + wersja 3; EbiScreen zostaje w wersji 2 bez wpisu. Nieznany styl – odmowa w edytorze, na pulpicie i w `zob_do_suk.py` / `zob_strony.py`.
 - **Dowody:** PNG 8 stacji i 47 zrzutów testu edytora – te same piksele co przed zmianą, poza miejscami, w których dwa uruchomienia starej wersji też się różnią; 4 zrzuty pulpitu – różni się tylko miganie symbolu kontrolnego; 91 plików z `projekty_ut` zapisuje się bajt w bajt jak w starej wersji; 2 mln losowych prób kierunków – bez różnic; test edytora `błędów: 0` (nowy `Test.Style.cs`), selftest 25 z 26, zależności 5 z 5.
 - **Zostało na EM2:** `ObrSkala` (przeskalowanie), `ObrSzkic` i wybór punktu dzielenia toru w `ObrPrzypinanie` nadal liczą tylko 45°; w `PanelView` są jeszcze grubości i kształty rysowane wprost (strzałka blokady, zamknięcia, ramki) – etap pulpitu M2. Dowodu 3 (MOR → EbiScreen → MOR) nie da się sprawdzić przed drugim stylem. Nazwa stylu na pasku i w palecie pokaże się, gdy style będą dwa.
@@ -182,8 +182,21 @@ Po EM2 można już próbować rysowania. Symbole próbne pokazuje sztuczny ukła
 - „Nowy…” pyta o styl. MOR-1 ma osobny plik `<układ>.mor1.zob.json`, zobrazowanie EbiScreen tej samej stacji zostaje.
 - Porównanie ze wzorem: `zrzuty/em2_mor1_wzor_i_wynik.png`; okno edytora `em2_mor1_edytor.png`, pulpit `em2_mor1_pulpit.png`.
 - Dowody: 8 stacji EbiScreen co do piksela jak przed zmianą, pliki `.zob.json` bez zmian, pulpit różni się tylko migającą kropką, MOR → EbiScreen → MOR te same piksele (`Test.Mor1.cs`).
-- Czego nie ma: rozjazd krzyżowy i skrzyżowanie w rysunku MOR; sygnalizatory, kozły, perony, przejazdy i blokady (EM3, EM4) – nie ma ich na palecie, na pulpicie w ich miejscu jest czerwony znak. Okno pulpitu (pasek, komunikaty) jest nadal z EbiScreen – etap pulpitu. Litery to Consolas, a nie krój z SPE.
+- Czego nie ma: rozjazd krzyżowy i skrzyżowanie w rysunku MOR; sygnalizatory, kozły, perony, przejazdy i blokady (EM3, EM4) – nie ma ich na palecie, na pulpicie w ich miejscu jest czerwony znak. Okno pulpitu (pasek, komunikaty, menu obiektu) ma własną obudowę MOR-1 od 2026-12-14 – `PLAN_ZOBRAZOWANIE_MOR.md` § 5. Litery to Consolas, a nie krój z SPE.
 - Niepewne, do sprawdzenia przez właściciela: wygląd rozprucia i braku kontroli zwrotnicy (u nas miga 16 j. toru przy rozjeździe) – na zrzutach SPE tego stanu nie ma.
+
+**EM3 zrobiony 2026-12-14** (zgoda właściciela „Tak, zacznij EM3”). Symbole zmierzone na zrzutach SPE.
+
+- **Paleta:** semafor (1), tarcza (2), chlebek (4), wykolejnica (6), koniec toru (7), peron (9). Odmiany: semafor z sygnałem manewrowym, tylko pociągowy, wjazdowy; peron z krawędzią u góry, u dołu albo z obu stron (PPM lub Właściwości).
+- **Chlebek** to PK z układu torowego – koniec przebiegu manewrowego. Stoi po tej stronie toru, po której jest jego opis; przeciągnięcie opisu przenosi go na drugą stronę.
+- **Koniec toru** przy torze bez kontroli jest cienki i kropkowany. Poprawiony też sam tor bez kontroli z EM2 – rysował się ciągły.
+- **Opisy:** w MOR-1 położenie opisów zwrotnic, sygnalizatorów i wykolejnic z edytora przechodzi na pulpit (`ObrStyl.OpisyNaPulpit`, klucz `lbl`). W EbiScreen pulpit nadal ustawia je sam, jak dotąd.
+- **Kod:** nowe składowe `PulpitStyl` (przerwa w torze pod symbolem, pole ramki, opisy, peron, koniec toru) mają w EbiScreen dotychczasowe wartości; odmiany elementów daje `ObrStyl.Odmiany`.
+- **Dowody:** 8 stacji EbiScreen co do piksela jak przed zmianą, pulpit różni się tylko miganiem, pliki `.zob.json` bez zmian, testy edytorów `błędów: 0`, selftest 25 z 26, zależności 5 z 5. Zrzuty: `em3_mor1_wzor_i_wynik.png`, `em3_mor1_edytor.png`, `em3_mor1_pulpit.png`.
+- **Powtarzacz i tarcza ostrzegawcza** (2026-12-15, wzór ze zrzutu SPE): „·><·” – dwa groty ostrzami do siebie z kropkami, opis żółty; To jak Sp (osobnego wzoru brak).
+- **Czego nie ma:** blokady, przejazdy i okna pociągów (EM4). Semafor wjazdowy nie ma znaku końca przebiegu na szlak; pokaże go strzałka blokady (EM4).
+- **Przyjęte, do sprawdzenia:** wykolejnica zdjęta z toru jest ciemnoszara jak w EbiScreen – na wzorze tego stanu nie ma.
+- **Odstępy SBL (2026-12-15, właściciel: „Szlaki SBL muszę mieć w EZ”, wzór: Będzin i Sosnowiec Główny z KOMPUTERY.pdf):** ten sam element „odstępy SBL” co w EbiScreen, kształt ze stylu (`ObrStyl.Sbl`): pola 80 j. w osi toru, przerwa 2 j., bez kolumny przy krawędzi, nad polem opis 16 j. (nazwa odcinka, np. it3037). Pole najbliżej stacji ciągnie się bez przerwy do semafora wjazdowego; klocek „koniec szlaku” przy odstępach stawia strzałkę 20 j. za polami i semafor 24 j. dalej. Nazwa pola najbliżej stacji stoi nad jego częścią za strzałką blokady (`ObrSymbole.SrodekPolaSbl`, poprawka po zrzucie właściciela). Na obrazie Będzina od B / A do krawędzi jest tylko ok. 180 j. (wzór: ok. 280 j.), więc trzy pola wymagają przesunięcia głowicy albo krótszych pól. Na pulpicie MOR-1 opisy pól są napisami nad polami, numerów semaforów odstępowych nie ma (`PulpitStyl.NumeryOdstepowych`). EbiScreen bez zmian. **Domysł:** przerwa 2 j. (na wzorze ok. 1–2 px) i długość 80 j. dalszych pól – do oceny. Nie sprawdzono na pulpicie z przypiętym szlakiem (zrzut tylko z EZ na kopii Będzina).
 
 ## 8. Ryzyka
 

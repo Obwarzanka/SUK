@@ -52,8 +52,9 @@ public partial class MainWindow
     /// <summary>Pokazanie / schowanie tabel; wysokość tabeli (także po przeciągnięciu dzielnika) wraca po ponownym pokazaniu.</summary>
     public void UstawDzienniki(bool zdarzeniaWidoczne, bool alarmyWidoczne, bool zapisz)
     {
+        if (mor != null) { mor.Pokaz(alarmyWidoczne); return; }   // MOR-1: jedno okno, zawsze widoczne (MainWindow.Obudowa.cs)
         var rd = Korzen.RowDefinitions;
-        if (widacZdarzenia && rd[4].ActualHeight >= 60) wysZdarzen = new GridLength(rd[4].ActualHeight);
+        if (widacZdarzenia && rd[3].Height.Value > 0 && rd[4].ActualHeight >= 60) wysZdarzen = new GridLength(rd[4].ActualHeight);
         widacZdarzenia = zdarzeniaWidoczne; widacAlarmy = alarmyWidoczne;
         rd[3].Height = new GridLength(widacZdarzenia ? 5 : 0);
         rd[4].Height = widacZdarzenia ? wysZdarzen : new GridLength(0);

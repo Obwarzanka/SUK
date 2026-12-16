@@ -13,7 +13,8 @@ public static class ObrKompilacja
     public static Wynik Kompiluj(UtProject ut, ObrProject p)
     {
         var uw = new List<string>();
-        var z = new ZobProject { Ut = p.Ut, UtZapis = p.UtZapis, Siatka = p.Siatka, Wyglad = p.Wyglad };
+        var z = new ZobProject { Ut = p.Ut, UtZapis = p.UtZapis, Siatka = p.Siatka, Wyglad = p.Wyglad, OpisyNaPulpit = p.Obrazy.Any(x => x.Styl.OpisyNaPulpit),
+            RodzajePrzejazdow = p.Obrazy.Any(x => x.Styl.RodzajePrzejazdow) };
         var len = ut.Tracks.ToDictionary(t => t.Id, t => Trasa.Compute(t).Length);
         foreach (var o in p.Obrazy)
         {
@@ -64,7 +65,7 @@ public static class ObrKompilacja
             if (pominiete > 0) uw.Add($"{o.Nazwa}: {pominiete} odcinków toru bez przypięcia – na pulpicie ich nie ma");
             if (ObrPrzypinanie.KmNieaktualne(ut, o).Count is int nk && nk > 0) uw.Add($"{o.Nazwa}: {nk} odcinków toru z km nieaktualnym (UT zmieniony po F8) – na pulpicie tory w złym miejscu; „Przypnij do UT” (F8)");
             // ---------- symbole
-            int[] Opis(int[] p0, ObrElement el) => el.Opisy.FirstOrDefault() is ObrOpis d && !d.D.SequenceEqual(ObrSymbole.OpisDomyslny(o, el)) ? new[] { p0[0] + d.D[0], p0[1] + d.D[1] } : null;
+            int[] Opis(int[] p0, ObrElement el) => el.Opisy.FirstOrDefault() is ObrOpis d && (o.Styl.OpisyNaPulpit || !d.D.SequenceEqual(ObrSymbole.OpisDomyslny(o, el))) ? new[] { p0[0] + d.D[0], p0[1] + d.D[1] } : null;
             foreach (var w in o.Wezly.Where(w => pr.TryGetValue(w.Id, out var q) && q.Ut != null))
             {
                 var zel = ObrSymbole.ZwrotnicaW(o, w.Id);
@@ -97,11 +98,17 @@ public static class ObrKompilacja
                         Op = new[] { el.P[0] + (cd?.D?.ElementAtOrDefault(0) ?? 0), el.P[1] + (cd?.D?.ElementAtOrDefault(1) ?? 12) } });
                     continue;
                 }
+                if (el.Typ == ObrSymbole.WskaznikStacji)
+                {
+                    // wskaźnik stacji – bez przypięcia, posterunek z Właściwości (brak – pierwszy posterunek obrazu)
+                    if (el.P != null) (zo.Wskazniki ??= new()).Add(new ZobSymbol { Ut = el.Post ?? o.Posterunki.FirstOrDefault(), P = el.P.ToArray(), Tekst = el.Styl, Naraz = el.Naraz > 0 ? el.Naraz : null });
+                    continue;
+                }
                 if (q?.Ut == null) { pominiete++; continue; }
                 if (el.Typ == ObrSymbole.Peron)
                 {
                     var r = ObrSymbole.Rozmiar(el);
-                    if (el.P != null) zo.Perony.Add(new ZobPeron { Ut = q.Ut, Prost = new[] { el.P[0], el.P[1], r[0], r[1] } });
+                    if (el.P != null) zo.Perony.Add(new ZobPeron { Ut = q.Ut, Prost = new[] { el.P[0], el.P[1], r[0], r[1] }, Odmiana = el.Styl });
                     continue;
                 }
                 if (ObrSymbole.Pozycja(o, el) is not var (x, y, _, _)) continue;
@@ -116,7 +123,7 @@ public static class ObrKompilacja
                     case ObrSymbole.Przejazd:
                         {
                             var r = ObrSymbole.Rozmiar(el);
-                            zo.Przejazdy.Add(new ZobSymbol { Ut = q.Ut, P = pt, Zasieg = r[0] == 28 && r[1] == 28 ? null : r.ToArray(), Opis = Opis(pt, el) });
+                            zo.Przejazdy.Add(new ZobSymbol { Ut = q.Ut, P = pt, Zasieg = r[0] == 28 && r[1] == 28 ? null : r.ToArray(), Opis = Opis(pt, el), Tekst = o.Styl.RodzajePrzejazdow ? el.Styl : null });
                             break;
                         }
                     case ObrSymbole.NumerToru:
@@ -156,7 +163,7 @@ public static class ObrKompilacja
                 zo.RamkiBs = o.RamkiBs.Select(r => new ObrRamkaBs { Id = r.Id, P = r.P.ToArray(), Kier = r.Kier, H = r.H, Post = r.Post, Wiersze = r.Wiersze.Select(w => w.ToList()).ToList() }).ToList();
             // „bez przypięcia” wybrane przez człowieka – świadomie poza symulatorem, bez uwagi
             var brak = o.Przypiecia.Where(x => x.Stan == ObrPrzypiecie.Brak).Select(x => x.El).ToHashSet();
-            int bezEl = o.Elementy.Count(el => el.Typ is not (ObrSymbole.Zwrotnica or ObrSymbole.Napis or ObrSymbole.Linia or ObrSymbole.Chlebek or ObrSymbole.PowtorzenieStanu or ObrGraf.Skrzyzowanie or ObrGraf.RozjazdKrzyzowy) && pr.GetValueOrDefault(el.Id)?.Ut == null && !brak.Contains(el.Id));
+            int bezEl = o.Elementy.Count(el => el.Typ is not (ObrSymbole.Zwrotnica or ObrSymbole.Napis or ObrSymbole.Linia or ObrSymbole.Chlebek or ObrSymbole.WskaznikStacji or ObrSymbole.PowtorzenieStanu or ObrGraf.Skrzyzowanie or ObrGraf.RozjazdKrzyzowy) && pr.GetValueOrDefault(el.Id)?.Ut == null && !brak.Contains(el.Id));
             if (bezEl > 0) uw.Add($"{o.Nazwa}: {bezEl} symboli bez przypięcia – na pulpicie ich nie ma (F8, lista „do wyjaśnienia”)");
         }
         if (p.BlokiStacyjne is { Count: > 0 })
@@ -219,6 +226,9 @@ public static class ObrKompilacja
             var (ox, oy, ix, iy, kol) = pola[i];
             if (i == 0 && !kol && wjP != null) { ix = wjP[0]; iy = wjP[1]; }
             var opis = i < el.Opisy.Count ? el.Opisy[i] : null;
+            // MOR: nad każdym polem napis z obrazu (nazwa odcinka), pulpit nie pisze numerów semaforów odstępowych
+            if (o.Styl.Sbl.NazwyPol && opis != null && opis.Tekst.Length > 0 && ObrSymbole.SrodekPolaSbl(o, el, i) is var (nx, ny))
+                zo.Napisy.Add(new ZobNapis { Tekst = opis.Tekst, P = R(nx + opis.D[0], ny + opis.D[1]), Rodzaj = ZobNapis.Dowolny, Wys = o.Styl.WysNapisu });
             if (i < gr.Count - 1)
             {
                 // ostatnie pole bierze resztę szlaku
@@ -228,7 +238,7 @@ public static class ObrKompilacja
                 if (i + 1 < gr.Count - 1 && i != pola.Count - 1)
                     foreach (var d in gr[i + 1].Sem) zo.Sygnalizatory.Add(new ZobSymbol { Ut = d.Id, P = R(ox, oy) });
             }
-            else if (opis != null && opis.Tekst.Length > 0)
+            else if (!o.Styl.Sbl.NazwyPol && opis != null && opis.Tekst.Length > 0)
                 zo.Napisy.Add(new ZobNapis { Tekst = opis.Tekst, P = R((ix + ox) / 2 + opis.D[0], (iy + oy) / 2 + opis.D[1]), Rodzaj = ZobNapis.Dowolny });
         }
         if (pola.Count > gr.Count - 1) uw.Add($"{o.Nazwa}: szlak {ln.Numer} – pól odstępów {pola.Count}, odstępów w UT {gr.Count - 1}; pola bez odstępu tylko z napisem");

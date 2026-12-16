@@ -350,6 +350,7 @@ public static class DoSymulatora
 
         // ---------- sygnalizatory, wykolejnice, kozły ----------
         var signals = new JsonObject(); var derailers = new JsonObject(); var bumpers = new JsonObject(); var w5 = new JsonObject();
+        var derKey = new Dictionary<string, string>();      // id wykolejnicy UT → wykolejnica symulatora
         var sigKey = new Dictionary<string, string>();      // id urządzenia UT → nazwa sygnalizatora w symulatorze (do „repeats”)
         foreach (var d in ut.Devices.Where(d => devNode.ContainsKey(d.Id)))
         {
@@ -360,7 +361,7 @@ public static class DoSymulatora
             if (d.Kind == UtDevice.W5) { if (d.Dir != 0) w5[node] = new JsonObject { ["dir"] = d.Dir, ["label"] = d.Name, ["post"] = post }; continue; }
             if (d.Kind == UtDevice.Wykolejnica)
             {
-                var wk = $"{post}:{d.Name}";
+                var wk = $"{post}:{d.Name}"; derKey[d.Id] = wk;
                 derailers[wk] = new JsonObject { ["name"] = wk, ["node"] = node, ["label"] = d.Name, ["post"] = post, ["sec"] = SecName(d.Track, d.S, out _, out _) };
                 continue;
             }
@@ -636,12 +637,23 @@ public static class DoSymulatora
                     var pl = ut.Platforms.FirstOrDefault(x => x.Id == pr.Ut); if (pl == null) continue;
                     var name = pl.Name.StartsWith("Peron", StringComparison.OrdinalIgnoreCase) ? pl.Name : $"Peron {pl.Name}".Trim();
                     pg["platforms"].AsArray().Add(new JsonObject { ["name"] = name, ["x"] = pr.Prost[0] + x0, ["y"] = pr.Prost[1], ["w"] = pr.Prost[2], ["h"] = pr.Prost[3] });
+                    if (pr.Odmiana != null) pg["platforms"].AsArray()[^1]["edges"] = pr.Odmiana;
                 }
                 foreach (var s in ob.Przejazdy.Where(s => s.P != null))
                 {
                     var lc = ut.LevelCrossings.FirstOrDefault(x => x.Id == s.Ut); if (lc == null) continue;
                     int up = s.Zasieg?[0] ?? 28, down = s.Zasieg?[1] ?? 28;
-                    pg["crossings"].AsArray().Add(new JsonObject { ["name"] = lc.Name.Length > 0 ? lc.Name : UtLevelCrossing.CatName(lc.Cat), ["kind"] = "Y", ["x"] = s.P[0] + x0, ["y0"] = s.P[1] - up, ["y1"] = s.P[1] + down });
+                    var cj = new JsonObject { ["name"] = lc.Name.Length > 0 ? lc.Name : UtLevelCrossing.CatName(lc.Cat), ["kind"] = s.Tekst ?? "Y", ["x"] = s.P[0] + x0, ["y0"] = s.P[1] - up, ["y1"] = s.P[1] + down };
+                    if (zob.RodzajePrzejazdow && KmPrzejazdu(ut, lc) is string km) cj["km"] = km;      // kilometr nad linią przejazdu (style z odmianami przejazdów)
+                    pg["crossings"].AsArray().Add(cj);
+                }
+                // wskaźniki stacji (nazwa z kreską życia, A / V, StZal, licznik, wzorzec barw) – klucz tylko, gdy są
+                foreach (var s in ob.Wskazniki?.Where(s => s.P != null) ?? Enumerable.Empty<ZobSymbol>())
+                {
+                    var wj = new JsonObject { ["kind"] = s.Tekst ?? "nazwa", ["x"] = s.P[0] + x0, ["y"] = s.P[1] };
+                    if (ut.Posts.FirstOrDefault(p => p.Id == s.Ut)?.Kod is string kod) wj["post"] = kod;
+                    if (s.Naraz > 0) wj["max"] = s.Naraz;       // A / V: granica zwrotnic przestawianych naraz („A max”)
+                    (pg["indicators"] as JsonArray ?? (JsonArray)(pg["indicators"] = new JsonArray())).Add(wj);
                 }
                 foreach (var s in ob.NumeryTorow.Where(s => s.P != null))
                     if (ut.Tracks.FirstOrDefault(t => t.Id == s.Ut) is UtTrack t && t.Number.Length > 0)
@@ -693,7 +705,7 @@ public static class DoSymulatora
                         (pg["blokadaStacyjnaRamki"] as JsonArray ?? (JsonArray)(pg["blokadaStacyjnaRamki"] = new JsonArray())).Add(rj);
                         (main["blokadaStacyjnaRamki"] as JsonArray ?? (JsonArray)(main["blokadaStacyjnaRamki"] = new JsonArray())).Add(rj.DeepClone());
                     }
-                foreach (var key in new[] { "lines", "domes" })
+                foreach (var key in new[] { "lines", "domes", "indicators" })
                     if (pg[key] is JsonArray la) foreach (var v in la) (main[key] as JsonArray ?? (JsonArray)(main[key] = new JsonArray())).Add(v.DeepClone());
                 if (pg["trainFields"] is JsonArray tfa)
                     foreach (var v in tfa) (main["trainFields"] as JsonArray ?? (JsonArray)(main["trainFields"] = new JsonArray())).Add(v.DeepClone());
@@ -741,6 +753,13 @@ public static class DoSymulatora
         };
         if (noPass.Count > 0) root["noPass"] = noPass;
         if (bsSekcja != null) root["blokadaStacyjna"] = bsSekcja;
+        // położenie opisów z edytora (style, które tego chcą – ObrStyl.OpisyNaPulpit); urządzenie na kilku obrazach – z ostatniego
+        if (display != null && zob.OpisyNaPulpit)
+            foreach (var s in zob.Obrazy.SelectMany(ob => ob.Zwrotnice.Concat(ob.Sygnalizatory).Concat(ob.Wykolejnice)).Where(s => s.Ut != null && s.P != null && s.Opis is { Length: 2 }))
+            {
+                var cel = swKey.TryGetValue(s.Ut, out var k1) ? switches[k1] : sigKey.TryGetValue(s.Ut, out var k2) ? signals[k2] : derKey.TryGetValue(s.Ut, out var k3) ? derailers[k3] : null;
+                if (cel != null) cel["lbl"] = new JsonArray(s.Opis[0] - s.P[0], s.Opis[1] - s.P[1]);
+            }
         if (display != null && zob.Wyglad != null) display["wyglad"] = zob.Wyglad;   // pulpit wybiera po tym styl rysowania
         if (display != null) root["display"] = display;
         if (przebiegi != null) root["przebiegi"] = PrzebiegiJson(przebiegi);
@@ -748,6 +767,15 @@ public static class DoSymulatora
     }
 
     /// <summary>Pusta geometria pulpitu (główna albo jednej strony).</summary>
+    /// <summary>Kilometr linii w miejscu przejazdu, z przecinkiem („129,029”); null – tor bez kilometrażu.</summary>
+    static string KmPrzejazdu(UtProject ut, UtLevelCrossing lc)
+    {
+        var t = ut.Tracks.FirstOrDefault(x => x.Id == lc.Track); if (t == null) return null;
+        var rt = Trasa.Compute(t); if (rt.Elements.Count == 0) return null;
+        var a = Kilometraz.At(ut, rt.At(Math.Clamp(lc.S, 0, rt.Length)).P, lc.Track, lc.S);
+        return a.Count == 0 ? null : (a[0].Km / 1000).ToString("0.000", System.Globalization.CultureInfo.GetCultureInfo("pl-PL"));
+    }
+
     static JsonObject PustaGeometria() => new()
     {
         ["nodes"] = new JsonObject(), ["edges"] = new JsonObject(), ["labels"] = new JsonArray(), ["platforms"] = new JsonArray(), ["crossings"] = new JsonArray(),

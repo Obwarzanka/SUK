@@ -16,6 +16,12 @@ public class ZobProject
     public int Siatka { get; set; } = 8;
     /// <summary>Nazwa stylu z edytora wersji 2 (<see cref="ObrProject.Wyglad"/>) – do sekcji „display” symulatora; null – bez wpisu.</summary>
     public string Wyglad { get; set; }
+    /// <summary>Położenie opisów urządzeń idzie do symulatora (<see cref="ObrStyl.OpisyNaPulpit"/>); tylko w pamięci.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool OpisyNaPulpit { get; set; }
+    /// <summary>Rodzaj i km przejazdów idą do symulatora (<see cref="ObrStyl.RodzajePrzejazdow"/>); tylko w pamięci.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool RodzajePrzejazdow { get; set; }
     public List<ZobObraz> Obrazy { get; set; } = new();
     /// <summary>Blokada stacyjna (nowy edytor, z <see cref="ObrProject.BlokiStacyjne"/>); null – brak.</summary>
     public List<ObrBlokStacyjny> BlokiStacyjne { get; set; }
@@ -78,6 +84,8 @@ public class ZobObraz
     /// <see cref="ZobSymbol.Opis"/> – środek napisu, <see cref="ZobSymbol.Tekst"/> – napis; null – brak.
     /// </summary>
     public List<ZobSymbol> Powtorzenia { get; set; }
+    /// <summary>Wskaźniki stacji (<see cref="ObrSymbole.WskaznikStacji"/>): <see cref="ZobSymbol.Ut"/> – posterunek UT, <see cref="ZobSymbol.Tekst"/> – odmiana; null – brak.</summary>
+    public List<ZobSymbol> Wskazniki { get; set; }
 
     /// <summary>
     /// Kopia obrazu z całą treścią (narysowaną przez człowieka) – nowe <c>Id</c> obrazu, torów obrazu i napisów; przypięcia do UT bez zmian.
@@ -137,6 +145,8 @@ public class ZobSymbol
     public bool? BezSymbolu { get; set; }
     /// <summary>Powtórzenie stanu: napis pod symbolem; <see cref="Strona"/> – zwrot symbolu sygnalizatora (−1 w lewo); null – inne symbole.</summary>
     public string Tekst { get; set; }
+    /// <summary>Wskaźnik A / V: najwięcej zwrotnic przestawianych naraz (stan „A max”); null – bez granicy.</summary>
+    public int? Naraz { get; set; }
 }
 
 /// <summary>Peron – prostokąt [x, y, szer, wys] w j. (jak na pulpicie: podwójna ramka z numerem).</summary>
@@ -144,6 +154,9 @@ public class ZobPeron
 {
     public string Ut { get; set; }
     public int[] Prost { get; set; }
+    /// <summary>Odmiana peronu (<see cref="ObrSymbole.PeronDol"/>, <see cref="ObrSymbole.PeronObie"/>); null – zwykły.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string Odmiana { get; set; }
 }
 
 /// <summary>Linia bez znaczenia ruchowego: łamana [j.], przerywana albo ciągła.</summary>

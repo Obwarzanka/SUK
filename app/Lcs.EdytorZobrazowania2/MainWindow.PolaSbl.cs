@@ -63,12 +63,50 @@ public partial class MainWindow
     public bool PrzypnijPole(ObrElement el, int i, string gra)
     {
         if (MapaGry == null || Obraz == null || el == null || i < 0 || i >= LiczbaPol(Obraz, el)) return false;
+        var l0 = MapaGry.Pola(Obraz.Id, el.Id);
+        var stara = i < l0.Count ? l0[i] : "";
         MapaGry.UstawPole(Obraz.Id, el.Id, i, gra);
+        // autonazwa pola z ID gry (JTZ, it2854) – gdy opis pusty albo był nazwą z poprzedniego przypięcia; własny opis zostaje
+        var nowa = ObrMapaGry.NazwaOdcinka(gra);
+        if (nowa != null && i < el.Opisy.Count && el.Opisy[i].Tekst != nowa && OpisZGry(el.Opisy[i].Tekst, stara, gra))
+            Ch("Nazwa pola z gry", q => { var e = q.Elementy.FirstOrDefault(x => x.Id == el.Id); if (e != null && i < e.Opisy.Count) e.Opisy[i].Tekst = nowa; });
         try { ZapiszMape(); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Message("Nie można zapisać mapy gry: " + ex.Message); return false; }
         Message($"Odstępy SBL, {OpisPola(el, i)} → {(string.IsNullOrWhiteSpace(gra) ? "przypięcie usunięte" : gra.Trim())} (zapisane w {Path.GetFileName(MapaGry.Plik)})");
         if (Side.SelectedItem == TabGra || graZbudowana) RefreshGra();
         return true;
+    }
+
+    /// <summary>Opis pola można zastąpić nazwą z gry: pusty, albo nazwa / ostatnia część ID poprzedniego lub nowego przypięcia („it2854”).</summary>
+    static bool OpisZGry(string opis, params string[] gry)
+    {
+        var t = (opis ?? "").Trim();
+        if (t.Length == 0) return true;
+        foreach (var g in gry)
+        {
+            if (string.IsNullOrWhiteSpace(g)) continue;
+            if (t == ObrMapaGry.NazwaOdcinka(g)) return true;
+            var cz = g.Trim().Split('_', StringSplitOptions.RemoveEmptyEntries);
+            if (cz.Length > 0 && string.Equals(t, cz[^1], StringComparison.OrdinalIgnoreCase)) return true;
+            // dawna pisownia autonazwy („Jt2852”, „JtZ” – przed wzorem Będzina)
+            if (ObrMapaGry.NazwaOdcinka(g) is { } n && t.StartsWith("Jt", StringComparison.Ordinal)
+                && string.Equals(t[2..], n[2..],StringComparison.OrdinalIgnoreCase)) return true;
+        }
+        return false;
+    }
+
+    /// <summary>„Nazwy pól z gry”: opis każdego przypiętego pola = nazwa z ID gry (JTZ, it2854), także zamiast wpisanego ręcznie. Zwraca liczbę zmienionych.</summary>
+    public int NazwyPolZGry(ObrElement el)
+    {
+        if (MapaGry == null || Obraz == null || el == null) return 0;
+        var l = MapaGry.Pola(Obraz.Id, el.Id);
+        var zm = Enumerable.Range(0, Math.Min(l.Count, el.Opisy.Count))
+            .Select(i => (i, n: ObrMapaGry.NazwaOdcinka(l[i]))).Where(x => x.n != null && el.Opisy[x.i].Tekst != x.n).ToList();
+        if (zm.Count > 0)
+            Ch("Nazwy pól z gry", q => { var e = q.Elementy.FirstOrDefault(x => x.Id == el.Id); if (e != null) foreach (var (i, n) in zm) if (i < e.Opisy.Count) e.Opisy[i].Tekst = n; });
+        Message(zm.Count > 0 ? $"Nazwy pól z gry: zmienione {zm.Count}" : "Nazwy pól z gry: bez zmian");
+        if (Side.SelectedItem == TabGra || graZbudowana) RefreshGra();
+        return zm.Count;
     }
 
     /// <summary>Sekcja zakładki Gra: pola zaznaczonych odstępów SBL – izolacja gry każdego pola.</summary>
@@ -100,5 +138,7 @@ public partial class MainWindow
             row.Children.Add(Btn("Usuń", (s, e) => PrzypnijPole(el, k, null), "Usuń przypięcie pola"));
             GraPanel.Children.Add(row);
         }
+        GraPanel.Children.Add(Btn("Nazwy pól z gry", (s, e) => NazwyPolZGry(el),
+            "Opis każdego przypiętego pola z ID gry, bez linii i skrótów posterunków: l1_lc_itz → JTZ, l1_it2854 → it2854. Zastępuje też opisy wpisane ręcznie."));
     }
 }

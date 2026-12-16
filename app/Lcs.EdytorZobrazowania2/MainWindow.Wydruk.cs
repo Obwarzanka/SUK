@@ -19,7 +19,7 @@ public partial class MainWindow
     /// <summary>Obraz jak na pulpicie w skali <paramref name="k"/> pikseli na 1 j.</summary>
     public BitmapSource RenderObraz(ObrObraz o, double k = 1)
     {
-        var v = new ObrView { Obraz = o, Siatka = Doc.P.Siatka, ShowGrid = false, ShowRzedy = false, Czysty = true };
+        var v = new ObrView { Obraz = o, Siatka = Doc.P.Siatka, ShowGrid = false, ShowRzedy = false, Czysty = true, NazwaPosterunku = View.NazwaPosterunku };
         int w = (int)Math.Ceiling(o.Szer * k), h = (int)Math.Ceiling(o.Wys * k);
         v.Measure(new Size(w, h)); v.Arrange(new Rect(0, 0, w, h)); v.SetView(k, new Point(0, 0)); v.UpdateLayout();
         var rtb = new RenderTargetBitmap(w, h, 96, 96, PixelFormats.Pbgra32);

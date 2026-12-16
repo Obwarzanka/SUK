@@ -719,7 +719,7 @@ public partial class MainWindow : Window
         if (IsLoaded) { d.Owner = this; d.WindowStartupLocation = WindowStartupLocation.CenterOwner; }
         var sp = new StackPanel { Margin = new Thickness(14), Width = 360 };
         sp.Children.Add(new TextBlock { Text = "W jakim stylu rysować obraz? Stylu pliku nie da się potem zmienić.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) });
-        var rb = ObrStyl.Wszystkie.Select((s, i) => (s, b: new RadioButton { Content = s.Nazwa + (StylRysunku.Dla(s.Wyglad).Pulpit.Urzadzenia ? "" : " (w budowie: na razie tory, rozjazdy i opisy)"), IsChecked = i == 0, Margin = new Thickness(0, 3, 0, 3) })).ToList();
+        var rb = ObrStyl.Wszystkie.Select((s, i) => (s, b: new RadioButton { Content = s.Nazwa + (StylRysunku.Dla(s.Wyglad).Pulpit.OknaPociagow ? "" : " (w budowie: bez okien pociągu i powtórzeń stanu)"), IsChecked = i == 0, Margin = new Thickness(0, 3, 0, 3) })).ToList();
         foreach (var (_, b) in rb) sp.Children.Add(b);
         var ok = new Button { Content = "Utwórz", IsDefault = true, Padding = new Thickness(14, 3, 14, 3) }; ok.Click += (s, e) => d.DialogResult = true;
         var an = new Button { Content = "Anuluj", IsCancel = true, Padding = new Thickness(14, 3, 14, 3), Margin = new Thickness(8, 0, 0, 0) };

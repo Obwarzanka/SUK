@@ -105,6 +105,36 @@ public partial class MainWindow
     /// semafor wjazdowy 40 j. dalej w stronę stacji (gdy na tym odcinku nie ma jeszcze semafora wjazdowego), nazwa sąsiedniej stacji pod torem (pusta – F8
     /// wpisze ją z UT). Wynik – zwykłe elementy do edycji.
     /// </summary>
+    /// <summary>Wskaźnik stacji: posterunek UT (bez wpisu – pierwszy posterunek obrazu).</summary>
+    void WskaznikWlasciwosci(ObrElement el)
+    {
+        var posty = Doc?.Ut?.Posts.Where(p => Obraz.Posterunki.Contains(p.Id)).ToList() ?? new();
+        if (posty.Count == 0) posty = Doc?.Ut?.Posts.ToList() ?? new();
+        var cb = new ComboBox { Margin = new Thickness(0, 2, 0, 8) };
+        cb.Items.Add("pierwszy posterunek obrazu");
+        foreach (var p in posty) cb.Items.Add($"{p.Kod} – {p.Nazwa}");
+        cb.SelectedIndex = el.Post == null ? 0 : Math.Max(0, posty.FindIndex(p => p.Id == el.Post) + 1);
+        cb.SelectionChanged += (s, e) =>
+        {
+            var id = cb.SelectedIndex <= 0 ? null : posty[cb.SelectedIndex - 1].Id;
+            if (Obraz.Elementy.FirstOrDefault(x => x.Id == el.Id) is ObrElement w && w.Post != id) Ch("Wskaźnik stacji: posterunek", q => q.Elementy.First(x => x.Id == el.Id).Post = id);
+        };
+        PropPanel.Children.Add(Label("Posterunek (kreska życia, napięcie, przestawianie zwrotnic)")); PropPanel.Children.Add(cb);
+        if (el.Styl != ObrSymbole.WskNapiecie) return;
+        // A / V: granica zwrotnic przestawianych naraz – po jej osiągnięciu „A max” (A jasnoczerwone, wzór SPE)
+        var box = new TextBox { Text = el.Naraz > 0 ? el.Naraz.ToString() : "", Margin = new Thickness(0, 2, 0, 8), ToolTip = "Puste – bez stanu „A max”" };
+        void Commit()
+        {
+            var t = box.Text.Trim();
+            int? n = t.Length == 0 ? null : int.TryParse(t, out var v) && v >= 1 && v <= 99 ? v : -1;
+            if (n == -1) { Message("Zwrotnic naraz: liczba 1–99 albo puste pole"); return; }
+            if (Obraz.Elementy.FirstOrDefault(x => x.Id == el.Id) is ObrElement w && w.Naraz != n) Ch("Wskaźnik A / V: zwrotnic naraz", q => q.Elementy.First(x => x.Id == el.Id).Naraz = n);
+        }
+        box.LostFocus += (s, e) => Commit();
+        box.KeyDown += (s, e) => { if (e.Key == Key.Enter) Commit(); };
+        PropPanel.Children.Add(Label("Zwrotnic przestawianych naraz („A max”; puste – bez granicy)")); PropPanel.Children.Add(box);
+    }
+
     public ObrElement KlocekKoniecSzlaku(string wezel, double tNa = 0, int kNa = 1)
     {
         var o = Obraz;
@@ -119,18 +149,22 @@ public partial class MainWindow
             var (a, b) = ObrGraf.Konce(q, qe);
             double len = Math.Sqrt(Math.Pow(b[0] - a[0], 2) + Math.Pow(b[1] - a[1], 2));
             var od = q.Elementy.FirstOrDefault(x => x.Typ == ObrSymbole.OdstepySbl && x.Na == wezel);
-            double d0 = od != null ? (od.Pola ?? 0) * ObrSymbole.DlPolaSbl(od) + 18 : 60;     // strzałka wycina tor od 18 j. przed środkiem – zaraz za polami
+            var odl = q.Styl.KoniecSzlakuOdl;
+            var przyOd = od != null ? q.Styl.KoniecPrzyOdstepach((od.Pola ?? 0) * ObrSymbole.DlPolaSbl(q, od)) : ((double, double)?)null;
+            double d0 = przyOd?.Item1 ?? odl.Strzalka;
             // położenie T na odcinku w odległości d od końca toru (węzła)
             double T(double d) { double f = Math.Clamp(d / Math.Max(1, len), 0.02, 0.95); return qe.A == wezel ? f : 1 - f; }
             int kierDoStacji = qe.A == wezel ? 1 : -1;
             q.Elementy.Add(new ObrElement { Typ = ObrSymbole.StrzalkaBlokady, Na = qe.Id, T = T(d0), Kier = kierDoStacji });
             if (!q.Elementy.Any(x => x.Typ == ObrSymbole.Semafor && x.Na == qe.Id && ObrSymbole.Wjazdowy(x.Styl)))
             {
-                var sem = ObrSymbole.Nowy(q, ObrSymbole.Semafor, qe.Id, T(d0 + 40), kierDoStacji);
+                var sem = ObrSymbole.Nowy(q, ObrSymbole.Semafor, qe.Id, T(przyOd?.Item2 ?? d0 + odl.Semafor), kierDoStacji);
                 sem.Styl = ObrSymbole.SemWjazdowy;
                 sem.Opisy[0].D = ObrSymbole.OpisDomyslny(q, sem);
                 semId = sem.Id;
             }
+            if (odl.OpisOdcinka > 0 && !q.Elementy.Any(x => x.Typ == ObrSymbole.OpisOdcinka && x.Na == qe.Id))
+                ObrSymbole.Nowy(q, ObrSymbole.OpisOdcinka, qe.Id, T(odl.OpisOdcinka), kierDoStacji);      // opis odcinka szlaku (np. it1F) – nazwę wpisuje człowiek
             int ux = Math.Sign(qe.A == wezel ? b[0] - a[0] : a[0] - b[0]);
             var nap = ObrSymbole.Nowy(q, ObrSymbole.Napis, null, 0, 1, new[] { ZobTory.Grid(qw.P[0] + ux * 40, 8), ZobTory.Grid(qw.P[1] + 40, 8) });
             nap.Styl = ZobNapis.Sasiad;
@@ -155,7 +189,7 @@ public partial class MainWindow
             q.Elementy.Add(new ObrElement { Typ = ObrSymbole.StrzalkaBlokady, Na = qe.Id, T = t, Kier = k });
             if (!ObrSymbole.WjazdowyDalej(q, qe, t, k))
             {
-                var sem = ObrSymbole.Nowy(q, ObrSymbole.Semafor, qe.Id, Math.Clamp(t + k * 40 / len, 0.02, 0.98), k);
+                var sem = ObrSymbole.Nowy(q, ObrSymbole.Semafor, qe.Id, Math.Clamp(t + k * q.Styl.KoniecSzlakuOdl.Semafor / len, 0.02, 0.98), k);
                 sem.Styl = ObrSymbole.SemWjazdowy;
                 sem.Opisy[0].D = ObrSymbole.OpisDomyslny(q, sem);
                 semId = sem.Id;
@@ -201,6 +235,7 @@ public partial class MainWindow
     void InitSymbole()
     {
         ObrSymbole.PowtorzenieZGry = (ob, el) => MapaGry?.Gra(ob, ObrMapaGry.Elementy, el) is string g && g.Length > 0 && g != ObrMapaGry.Bez;
+        View.NazwaPosterunku = id => Doc?.Ut?.Posts.FirstOrDefault(p => p.Id == id) is UtPost up ? (up.Nazwa.Length > 0 ? up.Nazwa : up.Kod) : null;
         View.PowtorzenieInfo = id => ObrPowtorzenia.Rodzaj(Doc?.Ut, id) is string r ? (r, ObrPowtorzenia.Sygnal(Doc.Ut, id)?.Typ, ObrPowtorzenia.Sygnal(Doc.Ut, id)?.Styl) : null;
         View.SymbolPlaced += (typ, na, t, kier, p) =>
         {
@@ -418,6 +453,15 @@ public partial class MainWindow
             var s = styl;
             m.Items.Add(Item(nazwa, () => UstawStylEl(id, s), (el.Styl ?? Odmiany(el.Typ)[0].Styl) == s));
         }
+        // podział toru w miejscu symbolu (np. izolacja przy semaforze) – PPM na symbolu trafia w symbol, nie w tor, więc „Podziel tor tutaj” nie było jak wybrać
+        if (el.Na != null && ObrGraf.Odcinek(Obraz, el.Na) is ObrOdcinek pod)
+        {
+            var (a, b) = ObrGraf.Konce(Obraz, pod);
+            double x = a[0] + (b[0] - a[0]) * el.T, y = a[1] + (b[1] - a[1]) * el.T;
+            var q = Styl.NaOdcinku(a, b, x, y, Doc.P.Siatka);
+            m.Items.Add(new Separator());
+            m.Items.Add(Item("Podziel tor przy symbolu", () => PodzielTor(pod.Id, q)));
+        }
         m.Items.Add(new Separator());
         m.Items.Add(Item("Usuń (Del)", DeleteSel));
         return m;
@@ -427,26 +471,35 @@ public partial class MainWindow
     void OdstepyWlasciwosci(ObrElement el)
     {
         var r = ObrSymbole.Rozmiar(el);
-        PropPanel.Children.Add(Label("Pól w rzędzie, w kolumnie"));
-        var box = new TextBox { Text = $"{el.Pola ?? 0}, {r[0]}", Margin = new Thickness(0, 2, 0, 4) };
+        var sbl = Styl.Sbl;
+        PropPanel.Children.Add(Label(sbl.Kolumna ? "Pól w rzędzie, w kolumnie" : "Pól w rzędzie"));
+        var box = new TextBox { Text = sbl.Kolumna ? $"{el.Pola ?? 0}, {r[0]}" : $"{el.Pola ?? 0}", Margin = new Thickness(0, 2, 0, 4) };
         void Commit()
         {
             var v = box.Text.Split(new[] { ',', ' ', ';' }, StringSplitOptions.RemoveEmptyEntries).Select(x => int.TryParse(x, out var n) ? n : -1).ToArray();
+            if (!sbl.Kolumna)
+            {
+                if (v.Length != 1 || v[0] < 1 || v[0] > 12) { Message("Odstępy SBL: pól w rzędzie 1–12"); return; }
+                UstawPolaSbl(el.Id, v[0], null, null); return;
+            }
             if (v.Length != 2 || v[0] < 1 || v[0] > 12 || v[1] < 0 || v[1] > 12) { Message("Odstępy SBL: pól w rzędzie 1–12, w kolumnie 0–12"); return; }
             UstawPolaSbl(el.Id, v[0], v[1], null);
         }
         box.LostFocus += (s, e) => Commit();
         box.KeyDown += (s, e) => { if (e.Key == Key.Enter) Commit(); };
         PropPanel.Children.Add(box);
-        var cb = new ComboBox { Margin = new Thickness(0, 2, 0, 8) };
-        cb.Items.Add("kolumna w górę"); cb.Items.Add("kolumna w dół");
-        cb.SelectedIndex = r[1] < 0 ? 0 : 1;
-        cb.SelectionChanged += (s, e) => UstawPolaSbl(el.Id, null, null, cb.SelectedIndex == 0 ? -1 : 1);
-        PropPanel.Children.Add(cb);
-        PropPanel.Children.Add(Label($"Długość pola [j.] (domyślnie {ObrSymbole.PoleSbl})"));
-        int Dl() => ObrSymbole.DlPolaSbl(Obraz?.Elementy.FirstOrDefault(x => x.Id == el.Id) ?? el);
+        if (sbl.Kolumna)
+        {
+            var cb = new ComboBox { Margin = new Thickness(0, 2, 0, 8) };
+            cb.Items.Add("kolumna w górę"); cb.Items.Add("kolumna w dół");
+            cb.SelectedIndex = r[1] < 0 ? 0 : 1;
+            cb.SelectionChanged += (s, e) => UstawPolaSbl(el.Id, null, null, cb.SelectedIndex == 0 ? -1 : 1);
+            PropPanel.Children.Add(cb);
+        }
+        PropPanel.Children.Add(Label($"Długość pola [j.] (domyślnie {sbl.Pole})"));
+        int Dl() => Obraz is { } ob ? ObrSymbole.DlPolaSbl(ob, ob.Elementy.FirstOrDefault(x => x.Id == el.Id) ?? el) : sbl.Pole;
         var dlBox = new TextBox { Text = Dl().ToString(), Margin = new Thickness(0, 2, 0, 4),
-            ToolTip = "Długość każdego pola odstępu w rzędzie i w kolumnie (z przerwą 6 j.); Enter – zatwierdź" };
+            ToolTip = $"Długość każdego pola odstępu{(sbl.Kolumna ? " w rzędzie i w kolumnie" : "")} (z przerwą {sbl.Przerwa} j.); Enter – zatwierdź" };
         void CommitDl()
         {
             if (!int.TryParse(dlBox.Text.Trim(), out var d) || d < ObrSymbole.PoleSblMin || d > ObrSymbole.PoleSblMax)
@@ -459,7 +512,7 @@ public partial class MainWindow
         var dr = new WrapPanel { Margin = new Thickness(0, 0, 0, 8) };
         dr.Children.Add(Btn("Krótsze", (s, e) => UstawPolaSbl(el.Id, null, null, null, Math.Max(ObrSymbole.PoleSblMin, Dl() - 4)), "Pola krótsze o 4 j."));
         dr.Children.Add(Btn("Dłuższe", (s, e) => UstawPolaSbl(el.Id, null, null, null, Math.Min(ObrSymbole.PoleSblMax, Dl() + 4)), "Pola dłuższe o 4 j."));
-        dr.Children.Add(Btn("Domyślne", (s, e) => UstawPolaSbl(el.Id, null, null, null, ObrSymbole.PoleSbl), $"Długość pola {ObrSymbole.PoleSbl} j."));
+        dr.Children.Add(Btn("Domyślne", (s, e) => UstawPolaSbl(el.Id, null, null, null, sbl.Pole), $"Długość pola {sbl.Pole} j."));
         PropPanel.Children.Add(dr);
     }
 
@@ -472,27 +525,24 @@ public partial class MainWindow
             if (rzad is int n) e.Pola = n;
             if (kolumna is int m) r[0] = m;
             if (kierunek is int k) r[1] = k;
-            if (dlugosc is int d) r = d == ObrSymbole.PoleSbl ? r.Take(2).ToArray() : new[] { r[0], r[1], d };
+            if (dlugosc is int d) r = d == q.Styl.Sbl.Pole ? r.Take(2).ToArray() : new[] { r[0], r[1], d };
+            if (!q.Styl.Sbl.Kolumna) r[0] = 0;
             e.Rozm = r;
             int ile = (e.Pola ?? 0) + r[0];
-            while (e.Opisy.Count < ile) e.Opisy.Add(new ObrOpis { Rola = ObrSymbole.Numer, Tekst = "", D = new[] { 0, -12 } });
+            while (e.Opisy.Count < ile) e.Opisy.Add(new ObrOpis { Rola = ObrSymbole.Numer, Tekst = "", D = ObrSymbole.OpisDomyslny(q, e) });
             if (e.Opisy.Count > ile) e.Opisy.RemoveRange(ile, e.Opisy.Count - ile);
         });
 
-    /// <summary>Odmiany elementu (styl): semafor, powtarzacz, zwrotnica.</summary>
-    (string Styl, string Nazwa)[] Odmiany(string typ) => OdmianyTypu(typ).Where(x => x.Styl != ZobNapis.Nastawnia || Styl.Zna(ObrSymbole.IkonaNastawni)).ToArray();
-    static (string Styl, string Nazwa)[] OdmianyTypu(string typ) => typ switch
-    {
-        ObrSymbole.Semafor => new[] { (ObrSymbole.SemManewrowy, "semafor z funkcją tarczy manewrowej"), (ObrSymbole.SemPociagowy, "semafor tylko pociągowy"), (ObrSymbole.SemWjazdowy, "semafor wjazdowy z końcem przebiegu wyjazdowego (trójkąt)"), (ObrSymbole.SemWjazdowyBez, "semafor wjazdowy bez końca przebiegu (bez trójkąta)"), (ObrSymbole.SemWjazdowyUkryty, "blokada bez semafora wjazdowego (tylko trójkąt)") },
-        ObrSymbole.Powtarzacz => new[] { (ObrSymbole.PowtSemafora, "powtarzacz semafora"), (ObrSymbole.PowtTarcza, "tarcza ostrzegawcza") },
-        ObrSymbole.Zwrotnica => new[] { ((string)null, "„+” na wprost"), (ObrSymbole.PlusBok, "„+” na bok") },
-        ObrSymbole.NumerToru => new[] { ((string)null, "numer toru widoczny na pulpicie"), (ObrSymbole.NumerUkryty, "numer toru niewidoczny – tylko do przypięcia toru") },
-        ObrSymbole.Linia => new[] { ((string)null, "przerywana"), (ObrSymbole.LiniaCiagla, "ciągła") },
-        ObrSymbole.Napis => new[] { ((string)null, "napis dowolny (szary)"), (ZobNapis.Nastawnia, "nastawnia – ikona i skrót w cudzysłowie"), (ZobNapis.Sasiad, "nazwa posterunku sąsiedniego") },
-        _ => Array.Empty<(string, string)>(),
-    };
+    /// <summary>Odmiany elementu wg stylu zobrazowania.</summary>
+    (string Styl, string Nazwa)[] Odmiany(string typ) => Styl.Odmiany(typ).ToArray();
 
-    public void UstawStylEl(string id, string styl) => Ch("Odmiana symbolu", o => { var el = o.Elementy.FirstOrDefault(x => x.Id == id); if (el != null) el.Styl = styl; });
+    public void UstawStylEl(string id, string styl) => Ch("Odmiana symbolu", o => { 
+        var el = o.Elementy.FirstOrDefault(x => x.Id == id); if (el == null) return;
+        // opis w miejscu domyślnym przechodzi na miejsce domyślne nowej odmiany
+        bool dom = el.Opisy.Count == 1 && el.Opisy[0].D.SequenceEqual(ObrSymbole.OpisDomyslny(o, el));
+        el.Styl = styl;
+        if (dom) el.Opisy[0].D = ObrSymbole.OpisDomyslny(o, el);
+    });
 
     /// <summary>Dodatkowe pozycje menu PPM węzła / toru (etap E3): numer zwrotnicy, „+”, wstaw przerwę.</summary>
     void MenuSymbole(ContextMenu m, int[] p, string wezel, string odcinek)
@@ -521,7 +571,13 @@ public partial class MainWindow
 
     /// <summary>Nowy rozmiar okna PIP / peronu / zasięgu przejazdu [j.] (peron – opisy wracają na środek).</summary>
     public void UstawRozmiar(string id, int[] v) =>
-        Ch("Rozmiar", q => { var e = q.Elementy.First(x => x.Id == id); e.Rozm = v; if (e.Typ == ObrSymbole.Peron) foreach (var d in e.Opisy) d.D = ObrSymbole.OpisDomyslny(q, e); });
+        Ch("Rozmiar", q =>
+        {
+            var e = q.Elementy.First(x => x.Id == id); var stary = ObrSymbole.OpisDomyslny(q, e); e.Rozm = v;
+            if (e.Typ == ObrSymbole.Peron) foreach (var d in e.Opisy) d.D = ObrSymbole.OpisDomyslny(q, e);
+            // przejazd: opis w położeniu domyślnym idzie za końcem linii (styl, w którym położenie zależy od zasięgu)
+            if (e.Typ == ObrSymbole.Przejazd) foreach (var d in e.Opisy.Where(d => d.D != null && d.D.SequenceEqual(stary))) d.D = ObrSymbole.OpisDomyslny(q, e);
+        });
 
     /// <summary>Okno PIP / peron mniejsze albo większe o współczynnik (krok co najmniej 2 j., w granicach <see cref="ObrView.MinRozm"/>…<see cref="ObrView.MaxRozm"/>).</summary>
     public void SkalujRozmiar(string id, double k)
@@ -530,7 +586,7 @@ public partial class MainWindow
         if (Obraz?.Elementy.FirstOrDefault(x => x.Id == id) is ObrElement od && od.Typ == ObrSymbole.OdstepySbl)
         {
             // odstępy SBL: dłuższe / krótsze pola (krok co najmniej 2 j.)
-            int d0 = ObrSymbole.DlPolaSbl(od), d1 = (int)Math.Round(d0 * k / 2) * 2; if (d1 == d0) d1 += k > 1 ? 2 : -2;
+            int d0 = ObrSymbole.DlPolaSbl(Obraz, od), d1 = (int)Math.Round(d0 * k / 2) * 2; if (d1 == d0) d1 += k > 1 ? 2 : -2;
             d1 = Math.Clamp(d1, ObrSymbole.PoleSblMin, ObrSymbole.PoleSblMax);
             if (d1 == d0) { Message(k > 1 ? "Najdłuższe pola" : "Najkrótsze pola"); return; }
             UstawPolaSbl(id, null, null, null, d1); return;
@@ -588,6 +644,7 @@ public partial class MainWindow
             PropPanel.Children.Add(Label("Odmiana")); PropPanel.Children.Add(cb);
         }
         if (el.Typ == ObrSymbole.OdstepySbl) OdstepyWlasciwosci(el);
+        if (el.Typ == ObrSymbole.WskaznikStacji && el.Styl != ObrSymbole.WskWzorzec) WskaznikWlasciwosci(el);
         if (el.Typ == ObrSymbole.PowtorzenieStanu) PowtorzenieWlasciwosci(el);
         if (el.Typ == ObrSymbole.Napis)
         {

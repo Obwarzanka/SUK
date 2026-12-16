@@ -76,6 +76,9 @@ public partial class MainWindow
         bp.Children.Add(Btn("Uruchom pulpit", (s, e) => UruchomPulpit(), "Buduj pulpit SUK i uruchom go jako pulpit zdalny SimRail (LcsWidzew --simrail)"));
         bp.Children.Add(Btn("Mapa torów gry", (s, e) => OtworzMapeTorow(), "Mapa torów i izolacji SimRail (mapa.json) w przeglądarce, połączona z edytorem: kliknij na mapie izolację, tor albo semafor i „Przypnij” – do zaznaczonego tutaj (np. obiekty sąsiedniego posterunku, jak Łazy Łc)"));
         bp.Children.Add(Btn("Plik mapy torów…", (s, e) => OtworzMapeTorow(wybierz: true), "Wybierz inny plik mapa.json (zapamiętany na następny raz)"));
+        bp.Children.Add(Btn("Nazwy odcinków z gry", (s, e) => NazwyOdcinkowZGryPrzycisk(),
+            "Opisy odcinków z ID gry, bez linii i skrótów posterunków (l1_lc_itz → JTZ, l1_lc_its1 → JTS1) – wszystkie odcinki tego obrazu z obiektem gry, także zamiast opisów wpisanych ręcznie. " +
+            "W stylu MOR-1 brakujący opis odcinka powstaje na najdłuższym kawałku odcinka. Pola odstępów SBL – osobno, przy zaznaczonych odstępach."));
         GraPanel.Children.Add(bp);
         if (MapaTorowUrl != null) GraPanel.Children.Add(Note($"Mapa torów działa: {MapaTorowUrl}"));
         PulpitGryWybor();
@@ -514,9 +517,12 @@ public partial class MainWindow
         var o = Obraz; var (rodzaj, ids) = sel;
         if (MapaGry == null || o == null || ids.Count == 0) return false;
         if (gra != null && string.IsNullOrWhiteSpace(gra)) { Message("Gra: wpisz albo wybierz ID obiektu gry"); return false; }
+        var stare = rodzaj == ObrMapaGry.Odcinki ? ids.ToDictionary(id => id, id => GraOdcinka(o, id)) : null;
         foreach (var id in ids) { MapaGry.Ustaw(o.Id, rodzaj, id, gra); StanGry?.Ustaw(o.Id, rodzaj, id, gra); }
         try { ZapiszMape(); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Message("Nie można zapisać mapy gry: " + ex.Message); return false; }
+        // nazwa odcinka z gry (JTZ) w opisie odcinka – MainWindow.NazwyGry.cs
+        if (stare != null && ObrMapaGry.NazwaOdcinka(gra) != null) NazwyOdcinkowZGry(ids, stare);
         Message($"Gra: {(ids.Count == 1 ? OpisGra(rodzaj, ids[0]) : $"{ids.Count} odcinków")} → {(gra == null ? "przypięcie usunięte" : gra == ObrMapaGry.Bez ? "bez obiektu gry" : gra)} (zapisane w {Path.GetFileName(MapaGry.Plik)})");
         ZnacznikiGry(); RefreshWlasciwosci();
         if (Side.SelectedItem == TabGra || graZbudowana) RefreshGra();

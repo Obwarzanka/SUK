@@ -305,6 +305,8 @@ public partial class MainWindow
         if (string.IsNullOrWhiteSpace(post)) return;
         var kod = Zapytaj("Kod posterunku SUK (np. B, LW)", "");
         if (string.IsNullOrWhiteSpace(kod)) return;
+        var styl = WybierzStyl();
+        if (styl == null) return;
         var nazwa = NazwaPliku(post);
         var stacje = KatalogStacji();
         var sd = new SaveFileDialog { Title = $"Puste zobrazowanie stacji {post} – folder i nazwa", FileName = nazwa + ".zob.json", OverwritePrompt = false,
@@ -314,7 +316,7 @@ public partial class MainWindow
         // zapis wprost w folderze stacje → stacje\<nazwa>\edytor\<nazwa>.zob.json (jak nowa_stacja.cmd)
         if (stacje != null && TenSamFolder(Path.GetDirectoryName(zob), stacje))
             zob = Path.Combine(stacje, nazwa, "edytor", Path.GetFileName(zob));
-        NowaPustaStacja(zob, post, kod);
+        NowaPustaStacja(zob, post, kod, styl);
     }
 
     static bool TenSamFolder(string a, string b) =>
@@ -326,7 +328,8 @@ public partial class MainWindow
     /// Puste zobrazowanie stacji SimRail (bez pliku .ebis): pusty UT (jak pusty_ut.py), zobrazowanie z jednym obrazem i pusta mapa obiektów gry
     /// (posterunek, kod). Rysujesz od zera, ID gry wpisujesz w zakładce Gra / Właściwościach. Istniejącego zobrazowania nie nadpisuje. null – OK.
     /// </summary>
-    public string NowaPustaStacja(string zob, string posterunek, string kod)
+    /// <param name="styl">styl zobrazowania; null – styl nowego zobrazowania (EbiScreen)</param>
+    public string NowaPustaStacja(string zob, string posterunek, string kod, ObrStyl styl = null)
     {
         zob = NazwaZob(zob);
         if (File.Exists(zob)) { var m = $"Zobrazowanie {Path.GetFileName(zob)} już jest – otwórz je (Otwórz…) albo wybierz inną nazwę."; Message(m); if (!NoPrompt) MessageBox.Show(this, m, "Pusta stacja SimRail"); return "już jest"; }
@@ -345,7 +348,7 @@ public partial class MainWindow
                     pusty[k] = new System.Text.Json.Nodes.JsonArray();
                 File.WriteAllText(ut, pusty.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
             }
-            SetDoc(ObrDocument.New(ut));
+            SetDoc(ObrDocument.New(ut, styl));
             if (!SaveDoc(false, zob)) return "nie zapisano";
             if (!UtworzMapeGry(posterunek.Trim(), kod.Trim())) return "brak mapy gry";
             Side.SelectedItem = TabGra;

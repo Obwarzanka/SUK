@@ -173,8 +173,14 @@ public partial class KomputerZaleznosci
                 {
                     int outw = b.Ends[e].Outward;
                     bool exitOpen = Routes.Values.Any(r => r.End == id && r.EndKind == "szlak" && L.Signals[r.Start].Dir == outw && Sigs[r.Start].Aspect == Aspect.Train);
-                    if (exitOpen && !bs.Pwl[e]) { bs.Pwl[e] = true; bs.PoReady[e] = false; Log("Zdarzenie", $"Szlak {id}: przeciwwtórność liniowa (Pwl) – po wyprawieniu pociągu daj blok początkowy ({id} Po)", "Blokada liniowa", id); }
-                    if (bs.Pwl[e] && !exitOpen && !bs.PoReady[e]) bs.PoReady[e] = true;
+                    if (exitOpen && !bs.Pwl[e]) { bs.Pwl[e] = true; bs.PoReady[e] = false; Log("Zdarzenie", $"Szlak {id}: przeciwwtórność liniowa (Pwl) – " + (b.Eap ? "po „Stój” na semaforze wyjazdowym szlak zablokuje się samoczynnie" : $"po wyprawieniu pociągu daj blok początkowy ({id} Po)"), "Blokada liniowa", id); }
+                    if (bs.Pwl[e] && !exitOpen && !bs.PoReady[e])
+                    {
+                        bs.PoReady[e] = true;
+                        // Eap: po wyświetleniu „Stój” na semaforze wyjazdowym obwód liniowy przerwany – strzałki czerwone, szlak zablokowany
+                        // samoczynnie, bez przycisku Po (BSK „Przekaźnikowe blokady liniowe”, Eap)
+                        if (b.Eap && bs.AwaitEnd == null) BlokPoczatkowy(id, b, bs, e, "sygnał wyjazdowy wygaszony – szlak zablokowany (blok początkowy samoczynny)");
+                    }
                     // semafor wjazdowy wyświetlił sygnał zezwalający dla pociągu przyjmowanego z tego szlaku
                     if (bs.AwaitEnd == e && Sigs.TryGetValue(b.Ends[e].EntrySig ?? "", out var es) && es.Aspect == Aspect.Train) bs.EntryOk[e] = true;
                 }
@@ -187,7 +193,7 @@ public partial class KomputerZaleznosci
                     else
                     {
                         if (bs.FreeSince == 0) { bs.FreeSince = T; if (ae >= 0) Log("Zdarzenie", $"Szlak {id} wolny – pociąg przybył; daj blok końcowy ({id} Ko)", "Blokada liniowa", id); }
-                        if (ae < 0) BlokKoncowySasiada(id, b, bs);
+                        if (ae < 0) { BlokKoncowySasiada(id, b, bs); if (b.Eap && bs.AwaitEnd == null) ZwolnijKierunekEap(id, bs); }
                         else if (!bs.EndAlarmed && T - bs.FreeSince > Cfg.ReqAlarmAfter)
                         { bs.EndAlarmed = true; var b2 = bs; Alarm($"Blokada {id}: pociąg przybył, brak bloku końcowego – szlak zablokowany ({id} Ko)", "Blokada liniowa", id, "bk" + id, warunek: WarunekAlarmu.BrakBlokuKoncowego); }
                     }
@@ -212,11 +218,13 @@ public partial class KomputerZaleznosci
     {
         if (e < 0) { var bb = L.Blocks[id]; return new(false, $"Szlak {id} wewnętrzny – podaj, z którego posterunku wyjazd: " + string.Join(" albo ", bb.Ends.Select(x => $"„{id} {SystemNadrzedny.Codes[code].Code} {x.Post}”")) + " (albo E / W – w prawo / w lewo na obrazie)"); }
         var b = L.Blocks[id]; var bs = Blocks[id]; var my = b.Ends[e];
-        // typ C (Ie-104 zał. pkt 7): Po, Ko, Pzk, dPo, dKo, dSKP – bez włączania, odwołania i zwalniania kierunku ani AZK
-        if (b.TypC && code is "OWBL" or "ZWBL" or "AZK" or "STOP" or "OSTOP")
-            return new(false, $"Szlak {id}: {b.TypeShort} – brak polecenia {SystemNadrzedny.Codes[code].Code} (typ C: Po, Ko, Pzk, dPo, dKo)");
-        if (b.TypC && code == "WBL" && !b.OneWay && b.Internal)
-            return new(false, $"Szlak {id}: {b.TypeShort} – bez Wbl; kierunek oddaje blokiem pozwolenia (Pzk) posterunek, który ma pozwolenie");
+        // typ C (Ie-104 zał. pkt 7, BSK): Poz, Po, Ko, dPo, dKo – bez włączania, odwołania i zwalniania kierunku ani AZK; żądanie pozwolenia telefonicznie
+        if (b.TypC && code is "WBL" or "OWBL" or "ZWBL" or "AZK" or "STOP" or "OSTOP")
+            return new(false, $"Szlak {id}: {b.TypeShort} – brak polecenia {SystemNadrzedny.Codes[code].Code} (typ C: Poz, Po, Ko, dPo, dKo; pozwolenie oddaje blokiem Poz posterunek, który je ma)");
+        // Eap (BSK, Ie-20 zał. pkt 16): Wbl, oWbl, Poz, Ko, dKo, dPo – bez Po (blok początkowy samoczynny), Pzk, Zwbl, AZK i Stop
+        if (b.Eap && code is "PO" or "PZK" or "ZWBL" or "AZK" or "STOP" or "OSTOP")
+            return new(false, $"Szlak {id}: {b.TypeShort} – brak polecenia {SystemNadrzedny.Codes[code].Code} (Eap: Wbl, oWbl, Poz, Ko, dKo, dPo{(code == "PO" ? "; blok początkowy samoczynny po „Stój” na semaforze wyjazdowym" : "")})");
+        if (b.Eap && code is "POZ" or "OWBL" or "DPO") return EapCmd(code, id, b, bs, e);
         if (code == "POZ" && b.OneWay)
             return new(false, $"Szlak {id}: {b.TypeShort} – bez bloku pozwolenia, kierunek stały ({DirText(b, b.DefDir)})");
         if (code is "WBL" or "OWBL" or "PZK" or "ZWBL" or "AZK" && !b.Permission)
@@ -236,6 +244,7 @@ public partial class KomputerZaleznosci
                 return new(false, $"Semafor wjazdowy {Station.Lbl(my.EntrySig)} nie wskazuje „Stój” – Ko po zmianie obrazu na „Stój” (Ie-20 § 20 ust. 7 pkt 3)");
             if (!bs.EntryOk[e] && !bs.DKo[e]) return new(false, "Nie stwierdzono wjazdu na sygnał zezwalający – przy wjeździe na sygnał zastępczy lub rozkaz pisemny użyj dKo przed wjazdem pociągu");
             bs.AwaitEnd = null; bs.EntryOk[e] = false; bs.DKo[e] = false;
+            if (b.Eap) { ZwolnijKierunekEap(id, bs); return new(true, "blok końcowy (Ko) – szlak wolny, zwalnianie kierunku (stan neutralny)"); }
             return new(true, "blok końcowy (Ko) – szlak wolny, blok początkowy sąsiada odblokowany");
         }
         if (code == "PO")
@@ -244,9 +253,7 @@ public partial class KomputerZaleznosci
             if (bs.Dir != my.Outward) return new(false, "Brak pozwolenia (kierunku) na wyprawienie pociągu z tej strony");
             if (!bs.PoReady[e])
                 return new(false, bs.Pwl[e] ? "Sygnał zezwalający na wyjazd jeszcze wyświetlony – Po po jego wygaszeniu" : "Nie wyprawiono pociągu na sygnał zezwalający – przy wyjeździe na sygnał zastępczy lub rozkaz pisemny użyj dPo");
-            int recv = b.Ends.Count > 1 ? 1 - e : -1;
-            bs.Pwl[e] = false; bs.PoReady[e] = false; bs.AwaitEnd = recv; bs.FreeSince = 0; bs.EndAlarmed = false;
-            if (recv >= 0) { bs.EntryOk[recv] = false; bs.DKo[recv] = false; }
+            int recv = BlokPoczatkowy(id, b, bs, e, null);
             return new(true, "blok początkowy (Po) – szlak zablokowany do bloku końcowego (Ko) " + (recv < 0 ? b.Nbr : "na drugim końcu"));
         }
         if (code == "DPO")
@@ -292,8 +299,6 @@ public partial class KomputerZaleznosci
                 if (bs.Busy) return new(false, "Trwa zmiana stanu blokady");
                 { var why = BlockConds(b); if (why.Count > 0) return new(false, why[0] + " (§20 ust. 4)"); }
                 bs.Req = new BlockReq { Numer = ++numerZadania, EndIdx = e, At = T };
-                // typ C nie ma Wbl – prośba do sąsiada spoza LCS zastępuje rozmowę telefoniczną (UPROSZCZENIE, do potwierdzenia)
-                if (b.TypC) return new(true, $"prośba o blok pozwolenia do {b.Nbr} (typ C: telefonicznie – sąsiad zablokuje blok pozwolenia)");
                 return new(true, b.Internal ? $"żądanie kierunku WYJAZD – oczekuje na pozwolenie (Pzk) od strony {Station.Lbl(b.Ends[1 - e].EntrySig)}" : "żądanie pozwolenia wysłane do " + b.Nbr);
             case "OWBL":
                 if (bs.Req == null || bs.Req.EndIdx != e) return new(false, "Brak własnego żądania");
@@ -312,6 +317,61 @@ public partial class KomputerZaleznosci
             case "AZK":
                 bs.AzkUntil = T + Cfg.AzkTime; bs.AzkDir = -my.Outward; bs.Req = null;
                 return new(true, "awaryjna zmiana kierunku na PRZYJAZD");
+        }
+        return new(false, "Nieobsługiwane polecenie blokady");
+    }
+
+    /// <summary>Blok początkowy od końca e: szlak zablokowany do bloku końcowego drugiego końca (-1 – sąsiad spoza LCS). Zwraca koniec przyjmujący.</summary>
+    int BlokPoczatkowy(string id, BlockDef b, BlockState bs, int e, string log)
+    {
+        int recv = b.Ends.Count > 1 ? 1 - e : -1;
+        bs.Pwl[e] = false; bs.PoReady[e] = false; bs.AwaitEnd = recv; bs.FreeSince = 0; bs.EndAlarmed = false;
+        if (recv >= 0) { bs.EntryOk[recv] = false; bs.DKo[recv] = false; }
+        if (log != null) Log("Zdarzenie", $"Szlak {id}: {log}", "Blokada liniowa", id);
+        return recv;
+    }
+
+    /// <summary>Eap: po bloku końcowym (albo rezygnacji z kierunku) proces zwalniania – strzałki migają, potem stan neutralny (BSK, Eap).</summary>
+    void ZwolnijKierunekEap(string id, BlockState bs)
+    {
+        if (bs.ReleaseUntil != null) return;
+        bs.ReleaseUntil = T + Cfg.BlockRelease; bs.Req = null;
+        Log("Zdarzenie", $"Szlak {id}: zwalnianie kierunku blokady – stan neutralny", "Blokada liniowa", id);
+    }
+
+    /// <summary>
+    /// Eap (BSK „Przekaźnikowe blokady liniowe”): Poz – pozwolenie na żądanie (Wbl) drugiej strony; oWbl – odwołanie żądania przed Poz
+    /// albo rezygnacja z niewykorzystanego kierunku; dPo – po wyjeździe na sygnał zastępczy / rozkaz pisemny szlak zablokowany od razu.
+    /// </summary>
+    CmdResult EapCmd(string code, string id, BlockDef b, BlockState bs, int e)
+    {
+        var my = b.Ends[e];
+        switch (code)
+        {
+            case "POZ":
+                if (bs.AwaitEnd != null) return new(false, "Szlak zablokowany – pociąg w drodze");
+                if (bs.Busy) return new(false, "Trwa zwalnianie kierunku blokady");
+                if (bs.Req == null || bs.Req.EndIdx == e) return new(false, "Brak żądania pozwolenia (Wbl) ze strony przeciwnej – w Eap pozwolenie (Poz) daje się na żądanie");
+                { var why = BlockConds(b); if (why.Count > 0) return new(false, why[0] + " (§20 ust. 4)"); }
+                bs.Dir = -my.Outward; bs.Req = null;
+                return new(true, "blok pozwolenia (Poz) – pozwolenie dane, kierunek PRZYJAZD");
+            case "OWBL":
+                if (bs.Req != null && bs.Req.EndIdx == e) { bs.Req = null; return new(true, "żądanie pozwolenia odwołane (oWbl)"); }
+                if (bs.Busy) return new(false, "Trwa zwalnianie kierunku blokady");
+                if (bs.Dir == 0) return new(false, "Brak żądania i włączonego kierunku");
+                if (bs.AwaitEnd != null || bs.Pwl.Any(x => x)) return new(false, "Kierunek wykorzystany (sygnał na szlak był podany) – zwolni go blok końcowy (Ko)");
+                if (bs.Dir != my.Outward && !b.Internal) return new(false, $"Kierunek zwalnia najpierw stacja, która żądała pozwolenia ({b.Nbr})");
+                { var why = BlockConds(b); if (why.Count > 0) return new(false, why[0]); }
+                ZwolnijKierunekEap(id, bs);
+                // w Eap Wbl wyciąga się kolejno na obu stacjach; sąsiad spoza LCS potwierdza samoczynnie (UPROSZCZENIE)
+                return new(true, "oWbl – rezygnacja z niewykorzystanego kierunku, zwalnianie kierunku" + (b.Internal ? "" : $" (potwierdzenie {b.Nbr})"));
+            case "DPO":
+                if (bs.AwaitEnd != null) return new(false, "Szlak już zablokowany");
+                if (bs.Busy || bs.Dir != my.Outward) return new(false, "dPo tylko przy ustalonym kierunku na wyjazd (po Wbl i Poz sąsiada)");
+                if (bs.Pwl[e]) return new(false, "dPo zbędne – sygnał zezwalający podany, szlak zablokuje się po „Stój”");
+                bs.DPoCount++;
+                BlokPoczatkowy(id, b, bs, e, null);
+                return new(true, $"dPo – wyjazd na sygnał zastępczy / rozkaz pisemny, szlak zablokowany do bloku końcowego (licznik dPo: {bs.DPoCount})");
         }
         return new(false, "Nieobsługiwane polecenie blokady");
     }

@@ -17,6 +17,8 @@ public static class ObrKlocki
         (Krzyzowy, "rozjazd krzyżowy", "Rozjazd krzyżowy: tor ukośny przez tor w punkcie kliknięcia – węzeł rozjazdu krzyżowego; spacja – odbicie"),
         (KoniecToru, "koniec toru", "Koniec toru: krótki tor z kozłem od punktu kliknięcia (końca toru); spacja – w drugą stronę"),
     };
+    /// <summary>Klocki stylów (<see cref="ObrStyl.Klocki"/>): głowica trzytorowa, komplet wskaźników stacji.</summary>
+    public const string Glowica = "glowica", Wskazniki = "wskazniki";
     public static string Nazwa(string typ) => Wbudowane.FirstOrDefault(w => w.Typ == typ).Nazwa ?? typ;
 
     static Fragment Z(params int[][] pts)

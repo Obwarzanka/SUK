@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "ut": "Łc.ut.json",
+  "utZapis": "2026-12-15T15:50:22.9909532+01:00",
+  "siatka": 8,
+  "obrazy": [
+    {
+      "id": "a4d3bc84",
+      "nazwa": "Łc",
+      "rodzaj": "szczegolowy",
+      "posterunki": [],
+      "szer": 1920,
+      "wys": 1080,
+      "autoRozmiar": false,
+      "napisStacjiP": {},
+      "opisyOdcinkow": "nazadanie",
+      "rzedy": [],
+      "strefy": [
+        {
+          "rodzaj": "polecenia",
+          "prost": [
+            1440,
+            0,
+            480,
+            160
+          ]
+        }
+      ],
+      "wezly": [],
+      "odcinki": [],
+      "elementy": [],
+      "przypiecia": []
+    }
+  ]
+}

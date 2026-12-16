@@ -3,7 +3,7 @@ namespace Lcs.Model;
 /// <summary>
 /// Symbole i opisy obrazu w wersji 2 (PLAN_EDYTOR_ZOBRAZOWANIA_V2.md § 2, § 5, etap E3): rodzaje elementów, położenie na torze, kierunek,
 /// domyślne miejsca opisów wg pulpitu (Ie-104 § 8: opis sygnalizatora z prawej strony patrząc w kierunku wskazanym). Bez WPF.
-/// Kształty rysuje wspólny kod pulpitu (<c>LcsWidzew/UI/PulpitStyl*.cs</c>).
+/// Kształty rysuje wspólny kod pulpitu (<c>LcsWidzew/UI/Style/**/PulpitStyl*.cs</c>).
 /// </summary>
 public static class ObrSymbole
 {
@@ -41,7 +41,17 @@ public static class ObrSymbole
         /// Chlebek (prośba właściciela 2026-12-11, wzór: „300k” przy semaforze 300): półkole nad torem (<see cref="ObrElement.Kier"/> −1 – pod torem)
         /// w punkcie <see cref="ObrElement.P"/> z turkusowym opisem; bez znaczenia ruchowego.
         /// </summary>
-        Chlebek = "chlebek";
+        Chlebek = "chlebek",
+        /// <summary>
+        /// Wskaźnik stacji (PLAN_EDYTOR_MOR.md § 4): w punkcie <see cref="ObrElement.P"/> (środek), posterunek UT – <see cref="ObrElement.Post"/>
+        /// (bez wpisu – pierwszy posterunek obrazu); odmiana <see cref="ObrElement.Styl"/>: nazwa stacji z kreską życia (bez wpisu),
+        /// <see cref="WskNapiecie"/>, <see cref="WskStZal"/>, <see cref="WskLicznik"/>, <see cref="WskWzorzec"/>. Bez przypięcia F8.
+        /// </summary>
+        WskaznikStacji = "wskaznikStacji";
+    /// <summary>Odmiany wskaźnika stacji (bez wpisu – nazwa stacji z kreską życia).</summary>
+    public const string WskNapiecie = "napiecie", WskStZal = "stzal", WskLicznik = "licznik", WskWzorzec = "rgb";
+    /// <summary>Odmiany przejazdu w stylach, które je rozróżniają (<see cref="ObrStyl.RodzajePrzejazdow"/>; bez wpisu – przejazd obsługiwany).</summary>
+    public const string PrzejazdSsp = "ssp", PrzejazdBezZal = "bz";
     /// <summary>Linia ciągła (bez wpisu – przerywana).</summary>
     public const string LiniaCiagla = "ciagla";
     /// <summary>Punkty linii [j.] bezwzględnie (co najmniej dwa; brak – pusta lista).</summary>
@@ -66,8 +76,8 @@ public static class ObrSymbole
     public const int PoleSbl = 40, KrokKolumny = 42;
     /// <summary>Granice długości pola odstępu SBL [j.] we Właściwościach.</summary>
     public const int PoleSblMin = 12, PoleSblMax = 400;
-    /// <summary>Długość pola odstępów SBL [j.] (z przerwą 6 j.): <c>Rozm[2]</c>, bez wpisu – <see cref="PoleSbl"/> (prośba właściciela 2026-12-11).</summary>
-    public static int DlPolaSbl(ObrElement el) => el.Rozm is { Length: >= 3 } r && r[2] > 0 ? r[2] : PoleSbl;
+    /// <summary>Długość pola odstępów SBL [j.] (z przerwą): <c>Rozm[2]</c>, bez wpisu – ze stylu (<see cref="ObrStyl.Sbl"/>; prośba właściciela 2026-12-11).</summary>
+    public static int DlPolaSbl(ObrObraz o, ObrElement el) => el.Rozm is { Length: >= 3 } r && r[2] > 0 ? r[2] : o.Styl.Sbl.Pole;
     // style (ObrElement.Styl)
     /// <summary>Semafor: wjazdowy (z trójkątem końca przebiegu wyjazdowego), z funkcją tarczy manewrowej (domyślny), tylko pociągowy.</summary>
     public const string SemWjazdowy = "wjazdowy", SemManewrowy = "manewrowy", SemPociagowy = "pociagowy",
@@ -86,6 +96,8 @@ public static class ObrSymbole
     /// <summary>Numer toru niewidoczny: tylko kotwica przypięcia toru (F8), bez pola numeru na pulpicie, w PNG i na wydruku (pytanie właściciela 2026-10-24).</summary>
     public const string NumerUkryty = "ukryty";
     public static bool Ukryty(ObrElement el) => el.Typ == NumerToru && el.Styl == NumerUkryty;
+    /// <summary>Peron: krawędź u dołu, z obu stron (bez wpisu – u góry); tylko style, które je mają na liście odmian. Te same nazwy w <c>PulpitStyl</c>.</summary>
+    public const string PeronDol = "dol", PeronObie = "obie";
     // role opisów
     public const string Nazwa = "nazwa", Numer = "numer";
 
@@ -95,7 +107,7 @@ public static class ObrSymbole
         Semafor => "semafor", Tarcza => "tarcza manewrowa", Powtarzacz => "powtarzacz", Pk => "PK", Przerwa => "przerwa izolacyjna", Wykolejnica => "wykolejnica",
         Koziol => "kozioł", Przejazd => "przejazd", Peron => "peron", PowtorzenieStanu => "powtórzenie stanu", NumerToru => "numer toru", OpisOdcinka => "opis odcinka",
         Napis => "napis", IkonaNastawni => "ikona nastawni", Chlebek => "chlebek", Linia => "linia", Zwrotnica => "zwrotnica", StrzalkaBlokady => "strzałka blokady",
-        OdstepySbl => "odstępy SBL", PolePip => "okno numeru pociągu", KoniecSzlaku => "koniec szlaku",
+        OdstepySbl => "odstępy SBL", PolePip => "okno numeru pociągu", KoniecSzlaku => "koniec szlaku", WskaznikStacji => "wskaźnik stacji",
         ObrGraf.Skrzyzowanie => "skrzyżowanie", ObrGraf.RozjazdKrzyzowy => "rozjazd krzyżowy", _ => t,
     };
 
@@ -114,7 +126,7 @@ public static class ObrSymbole
     /// <summary>Element stoi na odcinku toru (pozostałe: w węźle – kozioł, zwrotnica; wolne – peron, napis).</summary>
     public static bool NaTorze(string t) => t is Semafor or Tarcza or Powtarzacz or Pk or Przerwa or Wykolejnica or Przejazd or NumerToru or OpisOdcinka or StrzalkaBlokady;
     public static bool WWezle(string t) => t is Koziol or Zwrotnica or OdstepySbl;
-    public static bool Wolny(string t) => t is Peron or Napis or PolePip or IkonaNastawni or PowtorzenieStanu or Linia or Chlebek;
+    public static bool Wolny(string t) => t is Peron or Napis or PolePip or IkonaNastawni or PowtorzenieStanu or Linia or Chlebek or WskaznikStacji;
     /// <summary>
     /// Element w punkcie <see cref="ObrElement.P"/> bez toru: wolny z natury albo symbol toru bez odcinka (np. przejazd z obrazu z gry – tylko punkt).
     /// Przeciąga się go swobodnie (siatka), nie wzdłuż toru.
@@ -217,15 +229,45 @@ public static class ObrSymbole
     {
         var res = new List<(double, double, double, double, bool)>();
         if (el.Typ != OdstepySbl || Pozycja(o, el) is not var (x, y, ux, uy)) return res;
-        int n = Math.Max(0, el.Pola ?? 0); var r = Rozmiar(el); int m = Math.Max(0, r[0]), cd = r[1] < 0 ? -1 : 1, dl = DlPolaSbl(el);
+        var sbl = o.Styl.Sbl;
+        int n = Math.Max(0, el.Pola ?? 0); var r = Rozmiar(el); int m = sbl.Kolumna ? Math.Max(0, r[0]) : 0, cd = r[1] < 0 ? -1 : 1, dl = DlPolaSbl(o, el);
+        double g = sbl.Przerwa / 2.0;
         // rząd: j = 0 przy końcu toru; na zewnątrz – od j = n − 1 do 0
         for (int j = n - 1; j >= 0; j--)
-            res.Add((x + ux * (j * dl + 3), y + uy * (j * dl + 3), x + ux * ((j + 1) * dl - 3), y + uy * ((j + 1) * dl - 3), false));
+            res.Add((x + ux * (j * dl + g), y + uy * (j * dl + g), x + ux * ((j + 1) * dl - g), y + uy * ((j + 1) * dl - g), false));
         // kolumna nad / pod polem przy końcu toru (wektor prostopadły w stronę cd)
         double px = Math.Abs(uy) > 0.5 ? cd : 0, py = Math.Abs(uy) > 0.5 ? 0 : cd;
         for (int c = 1; c <= m; c++)
-            res.Add((x + ux * 3 + px * KrokKolumny * c, y + uy * 3 + py * KrokKolumny * c, x + ux * (dl - 3) + px * KrokKolumny * c, y + uy * (dl - 3) + py * KrokKolumny * c, true));
+            res.Add((x + ux * g + px * KrokKolumny * c, y + uy * g + py * KrokKolumny * c, x + ux * (dl - g) + px * KrokKolumny * c, y + uy * (dl - g) + py * KrokKolumny * c, true));
         return res;
+    }
+
+    /// <summary>
+    /// Punkt, od którego liczy się opis pola <paramref name="i"/> odstępów SBL [j.] – środek pola. W stylu z polem do semafora (MOR, wzór Będzina) pole
+    /// najbliżej stacji sięga do semafora wjazdowego, a jego nazwa stoi nad częścią dalej od stacji, za strzałką blokady (strzałka 24 j. szeroka).
+    /// </summary>
+    public static (double X, double Y)? SrodekPolaSbl(ObrObraz o, ObrElement el, int i)
+    {
+        var pola = PolaSbl(o, el);
+        if (i < 0 || i >= pola.Count) return null;
+        var (ax, ay, bx, by, kol) = pola[i];
+        var mid = ((ax + bx) / 2, (ay + by) / 2);
+        if (i != 0 || kol || !o.Styl.Sbl.PoleDoSemafora) return mid;
+        double L = Math.Sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay));
+        if (L < 1e-6) return mid;
+        double ux = (bx - ax) / L, uy = (by - ay) / L;
+        // położenie elementu wzdłuż pola od jego końca od strony krawędzi; null – nie leży na osi pola
+        double? S(ObrElement e)
+        {
+            if (Pozycja(o, e) is not var (px, py, _, _)) return null;
+            double dx = px - ax, dy = py - ay;
+            return Math.Abs(dx * uy - dy * ux) <= 4 ? dx * ux + dy * uy : null;
+        }
+        double kon = o.Elementy.Where(e => e.Typ == Semafor && Wjazdowy(e.Styl)).Select(S).Where(s => s is double v && v >= L - 4 && v <= L + 200)
+            .Select(s => s.Value).DefaultIfEmpty(L).Min();
+        foreach (var s in o.Elementy.Where(e => e.Typ == StrzalkaBlokady).Select(S))
+            if (s is double v && v > 0 && v - 16 < kon) kon = Math.Max(8, v - 16);
+        return (ax + ux * kon / 2, ay + uy * kon / 2);
     }
 
     /// <summary>
@@ -314,15 +356,16 @@ public static class ObrSymbole
         if (typ == Semafor) el.Styl = SemManewrowy;
         if (typ == Powtarzacz) el.Styl = PowtSemafora;
         if (typ == Peron) el.Rozm = new[] { 160, 24 };
+        if (typ == Napis) el.Wys = o.Styl.WysNapisu;
         if (typ == PolePip) el.Rozm = new[] { 88, 68 };
         if (typ == OdstepySbl)
         {
-            el.Pola = 4; el.Rozm = new[] { 3, -1 };
+            el.Pola = 4; el.Rozm = new[] { o.Styl.Sbl.Kolumna ? 3 : 0, -1 };
             o.Elementy.Add(el);
-            for (int i = 0; i < 7; i++) el.Opisy.Add(new ObrOpis { Rola = Numer, Tekst = "", D = new[] { 0, -12 } });
+            for (int i = 0; i < el.Pola + el.Rozm[0]; i++) el.Opisy.Add(new ObrOpis { Rola = Numer, Tekst = "", D = OpisDomyslny(o, el) });
             return el;
         }
-        if (typ == Przejazd) el.Rozm = new[] { 28, 28 };
+        if (typ == Przejazd) el.Rozm = new[] { o.Styl.ZasiegPrzejazdu, o.Styl.ZasiegPrzejazdu };
         o.Elementy.Add(el);
         if (RolaOpisu(typ) is string rola) el.Opisy.Add(new ObrOpis { Rola = rola, Tekst = "", D = OpisDomyslny(o, el) });
         return el;

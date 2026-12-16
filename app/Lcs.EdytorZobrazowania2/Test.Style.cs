@@ -14,6 +14,14 @@ public static partial class Test
     /// <summary>Obcy styl do prób odmowy – tylko w teście, nie ma go na liście stylów.</summary>
     sealed class StylProbny : ObrStyl
     {
+        public override IReadOnlyList<(string Styl, string Nazwa)> Odmiany(string typ) => Array.Empty<(string, string)>();
+        public override double? WysNapisu => null;
+        public override bool OpisyNaPulpit => false;
+        public override bool RodzajePrzejazdow => false;
+        public override int ZasiegPrzejazdu => 28;
+        public override (int Strzalka, int Semafor, int OpisOdcinka) KoniecSzlakuOdl => (60, 40, 0);
+        public override (int Pole, int Przerwa, bool Kolumna, bool NazwyPol, bool PoleDoSemafora) Sbl => (40, 6, false, false, false);
+        public override (double Strzalka, double Semafor) KoniecPrzyOdstepach(double dl) => (dl + 18, dl + 58);
         public override string Wyglad => "proba";
         public override string Nazwa => "Próbny";
         public override int Siatka => 8;

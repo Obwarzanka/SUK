@@ -71,8 +71,8 @@ public static class SelfTest
             {
                 if (bs.Req == null) continue;
                 var b = st.Blocks[id];
-                if (bs.Req.EndIdx == -1) Ex(PageOf(b.Ends[0].Post + ":"), id + " Pzk");
-                else if (b.Internal) Ex(PageOf(b.Ends[1 - bs.Req.EndIdx].Post + ":"), id + " Pzk");
+                if (bs.Req.EndIdx == -1) Ex(PageOf(b.Ends[0].Post + ":"), id + (b.Eap ? " Poz" : " Pzk"));
+                else if (b.Internal) Ex(PageOf(b.Ends[1 - bs.Req.EndIdx].Post + ":"), id + (b.Eap ? " Poz" : " Pzk"));
             }
             // przebieg nastawiony (sygnał zezwalający) – sprawdzony, zwolnij go, żeby zrobić miejsce kolejnym
             foreach (var ru in sim.Routes.Values.Where(x => x.State == "set" && todo.Any(r => r.Id == x.Id) && !ok.Contains(x.Id)).ToList())
@@ -254,6 +254,49 @@ public static class SelfTest
                 }
                 finally { b.Type = typ0; b.DefDir = dir0; }
                 sb.AppendLine($"BLOKADA TYPU C: kontrola {cOk} z {cTot}");
+                // blokada półsamoczynna Eap (BSK „Przekaźnikowe blokady liniowe”): ten sam szlak na próbę jako „pol”
+                int eOk = 0, eTot = 0;
+                void E(bool c, string m) { eTot++; if (c) eOk++; sb.AppendLine($"Eap: {(c ? "OK  " : "BŁĄD")} {m}"); }
+                try
+                {
+                    var e1 = Nowy("pol", outw); var k1 = e1.Blocks[id];
+                    E(k1.Dir == 0, "stan zasadniczy neutralny");
+                    E(!X(e1, $"{id} Po").Ok & !X(e1, $"{id} Pzk").Ok & !X(e1, $"{id} Zwbl").Ok & !X(e1, $"{id} AZK", true).Ok & !X(e1, $"{id} Stop").Ok, "Po, Pzk, Zwbl, AZK, Stop odrzucone");
+                    E(!X(e1, $"{id} dPo", true).Ok & !X(e1, $"{id} Poz").Ok, "bez kierunku: dPo i Poz (bez żądania) odrzucone");
+                    E(X(e1, $"{id} Wbl").Ok && k1.Req != null, "Wbl – żądanie pozwolenia");
+                    E(X(e1, $"{id} oWbl").Ok && k1.Req == null, "oWbl przed Poz – żądanie odwołane");
+                    X(e1, $"{id} Wbl"); Czekaj(e1, Simulator.Cfg.NbrDelay + 1);
+                    E(k1.Dir == outw, "Poz sąsiada – kierunek WYJAZD");
+                    E(X(e1, $"{id} oWbl").Ok, "oWbl – rezygnacja z niewykorzystanego kierunku");
+                    Czekaj(e1, Simulator.Cfg.BlockRelease + 1);
+                    E(k1.Dir == 0, "po rezygnacji stan neutralny");
+                    X(e1, $"{id} Wbl"); Czekaj(e1, Simulator.Cfg.NbrDelay + 1);
+                    E(Nastaw(e1, kand.Wy), $"wyjazd {kand.Wy.Id}: sygnał zezwalający");
+                    Czekaj(e1, 0.5);
+                    E(k1.Pwl[0] && k1.AwaitEnd == null, "Pwl przy sygnale, szlak jeszcze niezablokowany");
+                    Zwolnij(e1, kand.Wy);
+                    E(k1.AwaitEnd == -1 && !k1.Pwl[0], "po „Stój” szlak zablokowany samoczynnie (bez Po)");
+                    E(!X(e1, $"{id} oWbl").Ok, "oWbl po wykorzystaniu kierunku odrzucone");
+                    Czekaj(e1, Simulator.Cfg.NbrDelay + Simulator.Cfg.BlockRelease + 2);
+                    E(k1.AwaitEnd == null && k1.Dir == 0, "Ko sąsiada – stan neutralny");
+                    // przyjazd od sąsiada: żądanie → Poz → pociąg na szlaku → wjazd → Ko → stan neutralny
+                    var e2 = Nowy("pol", outw); var k2 = e2.Blocks[id];
+                    k2.Req = new BlockReq { EndIdx = -1, At = e2.T };
+                    E(X(e2, $"{id} Poz").Ok && k2.Dir == -outw, "Poz na żądanie sąsiada – kierunek PRZYJAZD");
+                    Zajmij(e2, true);
+                    E(k2.AwaitEnd == 0, "pociąg sąsiada na szlaku – czeka na Ko");
+                    E(Nastaw(e2, kand.Wj), $"wjazd {kand.Wj.Id}: sygnał zezwalający");
+                    Zajmij(e2, false); Zwolnij(e2, kand.Wj);
+                    E(X(e2, $"{id} Ko").Ok && k2.AwaitEnd == null, "Ko – szlak wolny");
+                    Czekaj(e2, Simulator.Cfg.BlockRelease + 1);
+                    E(k2.Dir == 0, "po Ko stan neutralny");
+                    // dPo – wyjazd na sygnał zastępczy / rozkaz pisemny: szlak zablokowany od razu
+                    var e3 = Nowy("pol", outw); var k3 = e3.Blocks[id];
+                    X(e3, $"{id} Wbl"); Czekaj(e3, Simulator.Cfg.NbrDelay + 1);
+                    E(X(e3, $"{id} dPo", true).Ok && k3.AwaitEnd == -1 && k3.DPoCount == 1, "dPo przy ustalonym kierunku – szlak zablokowany, licznik 1");
+                }
+                finally { b.Type = typ0; b.DefDir = dir0; }
+                sb.AppendLine($"BLOKADA EAP: kontrola {eOk} z {eTot}");
             }
             else sb.AppendLine("BLOKADA TYPU C: brak szlaku zewnętrznego z wyjazdem i wjazdem – pominięto");
         }
@@ -881,8 +924,8 @@ public static class SelfTest
             {
                 if (bs.Req == null) continue;
                 var b = st.Blocks[id];
-                if (bs.Req.EndIdx == -1) Ex(PageOf(b.Ends[0].Post + ":"), id + " Pzk");
-                else if (b.Internal) Ex(PageOf(b.Ends[1 - bs.Req.EndIdx].Post + ":"), id + " Pzk");
+                if (bs.Req.EndIdx == -1) Ex(PageOf(b.Ends[0].Post + ":"), id + (b.Eap ? " Poz" : " Pzk"));
+                else if (b.Internal) Ex(PageOf(b.Ends[1 - bs.Req.EndIdx].Post + ":"), id + (b.Eap ? " Poz" : " Pzk"));
             }
             foreach (var t in tr.List.ToList())
             {

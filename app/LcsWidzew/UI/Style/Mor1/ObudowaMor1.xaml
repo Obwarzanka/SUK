@@ -1,0 +1,116 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Obudowa ekranu MOR-1 (PLAN_ZOBRAZOWANIE_MOR.md § 3.2): style bez związku z obudową EbiScreen -->
+    <SolidColorBrush x:Key="Mor1.Pasek" Color="#bfbfbf"/>
+
+    <!-- przycisk paska: wypukły, wklęsły tylko w chwili kliknięcia (jak na wzorze) -->
+    <Style x:Key="Mor1.Przycisk" TargetType="Button">
+        <Setter Property="Foreground" Value="Black"/>
+        <Setter Property="FontFamily" Value="Microsoft Sans Serif, Segoe UI"/>
+        <Setter Property="FontSize" Value="11"/>
+        <Setter Property="Background" Value="{StaticResource Mor1.Pasek}"/>
+        <Setter Property="Padding" Value="6,0"/>
+        <Setter Property="Margin" Value="0"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="R1" BorderBrush="White" BorderThickness="1,1,0,0" Background="{TemplateBinding Background}" SnapsToDevicePixels="True">
+                        <Border x:Name="R2" BorderBrush="#202020" BorderThickness="0,0,1.5,1.5">
+                            <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="R1" Property="BorderBrush" Value="#202020"/>
+                            <Setter TargetName="R2" Property="BorderBrush" Value="White"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- przycisk polecenia w menu obiektu -->
+    <Style x:Key="Mor1.Polecenie" TargetType="Button">
+        <Setter Property="FontFamily" Value="Microsoft Sans Serif, Segoe UI"/>
+        <Setter Property="FontSize" Value="11"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="Foreground" Value="Black"/>
+        <Setter Property="Background" Value="#f0f0f0"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Margin" Value="0"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="R" Background="{TemplateBinding Background}" BorderBrush="#8a8a8a" BorderThickness="0,0,1,1" MinHeight="18" Padding="6,0">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="R" Property="Background" Value="#d4e4f4"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Foreground" Value="#a0a0a0"/>
+                            <Setter Property="FontWeight" Value="Normal"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- wiersz komunikatu albo alarmu: bez własnego tła zaznaczenia -->
+    <Style x:Key="Mor1.Wiersz" TargetType="ListBoxItem">
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBoxItem">
+                    <ContentPresenter/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- rozwijane menu programu -->
+    <Style x:Key="Mor1.Menu" TargetType="ContextMenu">
+        <Setter Property="OverridesDefaultStyle" Value="True"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContextMenu">
+                    <Border Background="{StaticResource Mor1.Pasek}" BorderBrush="#606060" BorderThickness="1" Padding="1">
+                        <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="Mor1.PozycjaMenu" TargetType="MenuItem">
+        <Setter Property="Foreground" Value="Black"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="FontFamily" Value="Microsoft Sans Serif, Segoe UI"/>
+        <Setter Property="FontSize" Value="11"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="MenuItem">
+                    <Border x:Name="Tlo" Background="{TemplateBinding Background}" Padding="6,4,12,4" MinWidth="160">
+                        <DockPanel>
+                            <TextBlock x:Name="Znak" DockPanel.Dock="Left" Width="28" Text=""/>
+                            <TextBlock DockPanel.Dock="Right" Text="{TemplateBinding InputGestureText}" Foreground="#606060"/>
+                            <ContentPresenter ContentSource="Header" RecognizesAccessKey="True"/>
+                        </DockPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Znak" Property="Text" Value="✓"/>
+                        </Trigger>
+                        <Trigger Property="IsHighlighted" Value="True">
+                            <Setter TargetName="Tlo" Property="Background" Value="#000080"/>
+                            <Setter Property="Foreground" Value="White"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>
