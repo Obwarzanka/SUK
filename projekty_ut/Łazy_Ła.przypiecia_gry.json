@@ -1,0 +1,3059 @@
+{
+ "opis": "Stan przypięć elementów i odcinków zobrazowania do obiektów SimRail (zob_do_suk.py). Stan: mapa – z mapy, numer – po numerze z opisu, polozenie – leży na odcinku z gry, topologia – droga w grze między zwrotnicami (podzial – propozycja podziału odcinka: punkty i obwody części, topologia – inny obwód niż w mapie), sasiedzi – obwód sąsiadów, bez – świadomie bez obiektu gry, brak / niejednoznaczny – do przypięcia. Plik tylko do odczytu – przypięcia zapisuje się w mapie.",
+ "utworzono": "2026-12-17T22:41:41",
+ "kod": "ŁA",
+ "posterunek": "Łazy Ła",
+ "liczby": {
+  "brak": 289,
+  "numer": 36,
+  "semafor": 2,
+  "topologia": 144
+ },
+ "obrazy": {
+  "686afdd5": {
+   "elementy": {
+    "410ee659": {
+     "gra": "z_LA_51",
+     "stan": "numer"
+    },
+    "bed0d1e8": {
+     "gra": "z_LA_52ab",
+     "stan": "topologia"
+    },
+    "20582f31": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "fc3da2e0": {
+     "gra": "z_LA_53cd",
+     "stan": "numer"
+    },
+    "63771c79": {
+     "gra": "z_LA_53ab",
+     "stan": "numer"
+    },
+    "9c9a709a": {
+     "gra": "z_LA_57",
+     "stan": "numer"
+    },
+    "0f1bed07": {
+     "gra": "z_LA_56",
+     "stan": "topologia"
+    },
+    "109902fe": {
+     "gra": "z_LA_55",
+     "stan": "topologia"
+    },
+    "ff073867": {
+     "gra": "z_LA_54",
+     "stan": "topologia"
+    },
+    "d59ec63e": {
+     "gra": "z_LA_61",
+     "stan": "topologia"
+    },
+    "375d9067": {
+     "gra": "z_LA_60ab",
+     "stan": "numer"
+    },
+    "c46d77a0": {
+     "gra": "z_LA_60cd",
+     "stan": "numer"
+    },
+    "a541942b": {
+     "gra": "z_LA_59ab",
+     "stan": "numer"
+    },
+    "9b0b5189": {
+     "gra": "z_LA_59cd",
+     "stan": "numer"
+    },
+    "23f16a19": {
+     "gra": "z_LA_58",
+     "stan": "topologia"
+    },
+    "a3346024": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "e41cc0ba": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "6c52a1b6": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "688815b3": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "41661c66": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "d5e5a072": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "5f3142c9": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "b534a588": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "35fafdf1": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "af8b9da4": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "79a10dde": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "e6ff11c6": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "a022c75f": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "df1ad768": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "2269ca65": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "db0dc311": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "eb558d79": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "6ab4f3d6": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "927a62a9": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "bae84aac": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "cdf7f789": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "3a6137e2": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "3fd2e637": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "a8baa479": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "d65e281e": {
+     "gra": "z_LA_78",
+     "stan": "numer"
+    },
+    "867ca57e": {
+     "gra": "z_LA_79",
+     "stan": "numer"
+    },
+    "c6e2d90c": {
+     "gra": "z_LA_82",
+     "stan": "numer"
+    },
+    "b693f5a1": {
+     "gra": "z_LA_81ab",
+     "stan": "numer"
+    },
+    "869a81b1": {
+     "gra": "z_LA_81cd",
+     "stan": "numer"
+    },
+    "97366eed": {
+     "gra": "z_LA_80ab",
+     "stan": "numer"
+    },
+    "50483535": {
+     "gra": "z_LA_80cd",
+     "stan": "numer"
+    },
+    "47bf96aa": {
+     "gra": "z_LA_73",
+     "stan": "numer"
+    },
+    "4cd5c2e1": {
+     "gra": "z_LA_71",
+     "stan": "numer"
+    },
+    "6813cdcd": {
+     "gra": "z_LA_72",
+     "stan": "topologia"
+    },
+    "50b9246a": {
+     "gra": "z_LA_77",
+     "stan": "numer"
+    },
+    "efe9ce95": {
+     "gra": "z_LA_76",
+     "stan": "topologia"
+    },
+    "f7175853": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "f22264dc": {
+     "gra": "z_LA_75",
+     "stan": "topologia"
+    },
+    "dbc12af1": {
+     "gra": "z_LA_74ab",
+     "stan": "topologia"
+    },
+    "38c93864": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "e0fd6dc1": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "2ab6e707": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "be2ec151": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "e58ef220": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "829b1c33": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "2427d866": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "f9a392bf": {
+     "gra": "z1010",
+     "stan": "topologia"
+    },
+    "ca2da242": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "647eb626": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "c60b338c": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "f96145b9": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "f3431b9b": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "fc137b2d": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "d6731902": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "1ffb5212": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "f79b776e": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "fe7c9a59": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "8c18a8ee": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "b0f76e7f": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "8354b75b": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "64c7b65f": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "5b06f807": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "ba201a37": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "50e5ae82": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "2ce8d383": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "3676a3e0": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "369eb40f": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "569da845": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "14862f33": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "e000ad3f": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "f1d5ebd1": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "0fb71214": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "48dd0255": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "400d538f": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "6b639012": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "ba6ad91d": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "d74f6520": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "182d0c6c": {
+     "gra": "z_LA_3",
+     "stan": "numer"
+    },
+    "f0479ac3": {
+     "gra": "z_LA_5",
+     "stan": "numer"
+    },
+    "d6f99321": {
+     "gra": "z_LA_4",
+     "stan": "numer"
+    },
+    "17eeae29": {
+     "gra": "z_LA_2",
+     "stan": "numer"
+    },
+    "5ad144a6": {
+     "gra": "z_LA_7ab",
+     "stan": "numer"
+    },
+    "0f339e7c": {
+     "gra": "z_LA_7cd",
+     "stan": "numer"
+    },
+    "b25c7cee": {
+     "gra": "z_LA_6",
+     "stan": "numer"
+    },
+    "109bfc2b": {
+     "gra": "z_LA_31",
+     "stan": "numer"
+    },
+    "9c0f886e": {
+     "gra": "z_LA_32",
+     "stan": "numer"
+    },
+    "a10e8b0b": {
+     "gra": "z_LA_33",
+     "stan": "numer"
+    },
+    "a5936a97": {
+     "gra": "z_LA_34",
+     "stan": "numer"
+    },
+    "4d9cf24f": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "f5e6bb5b": {
+     "gra": "z_LA_36ab",
+     "stan": "numer"
+    },
+    "a2e2658a": {
+     "gra": "z_LA_35",
+     "stan": "numer"
+    },
+    "4f4094ff": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "3f8a6d95": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "cea77cbc": {
+     "gra": "z_LA_8",
+     "stan": "numer"
+    },
+    "b4030f14": {
+     "gra": "z_LA_10",
+     "stan": "numer"
+    },
+    "8c29cdd9": {
+     "gra": "z_LA_11cd",
+     "stan": "numer"
+    },
+    "71a2e90c": {
+     "gra": "z_LA_12cd",
+     "stan": "numer"
+    },
+    "32256a6d": {
+     "gra": "z_LA_9",
+     "stan": "numer"
+    },
+    "92ed101f": {
+     "gra": "LA_E2bl",
+     "stan": "semafor"
+    },
+    "d8ccc411": {
+     "gra": "LA_E1bl",
+     "stan": "semafor"
+    },
+    "c1b0d329": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "LA_Bbl",
+      "LA_C1bl",
+      "LA_C2bl",
+      "LA_D3bl",
+      "LA_H324bl",
+      "t11609bl",
+      "t27867bl"
+     ]
+    },
+    "a618262c": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "LA_Bbl",
+      "LA_C1bl",
+      "LA_C2bl",
+      "LA_D3bl",
+      "LA_H324bl",
+      "t11609bl",
+      "t27867bl"
+     ]
+    },
+    "3e089307": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "LA_Bbl",
+      "LA_C1bl",
+      "LA_C2bl",
+      "LA_D3bl",
+      "LA_H324bl",
+      "t11609bl",
+      "t27867bl"
+     ]
+    },
+    "c59182ef": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "LA_Bbl",
+      "LA_C1bl",
+      "LA_C2bl",
+      "LA_D3bl",
+      "LA_H324bl",
+      "t11609bl",
+      "t27867bl"
+     ]
+    },
+    "0c37264c": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "LA_Bbl",
+      "LA_C1bl",
+      "LA_C2bl",
+      "LA_D3bl",
+      "LA_H324bl",
+      "t11609bl",
+      "t27867bl"
+     ]
+    },
+    "3a654435": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "LA_Bbl",
+      "LA_C1bl",
+      "LA_C2bl",
+      "LA_D3bl",
+      "LA_H324bl",
+      "t11609bl",
+      "t27867bl"
+     ]
+    }
+   },
+   "odcinki": {
+    "55c53fd2": {
+     "gra": "l1_la_iz7/8",
+     "stan": "topologia"
+    },
+    "4402acf4": {
+     "gra": "l1_la_iz7/8",
+     "stan": "topologia"
+    },
+    "ecbfd32a": {
+     "gra": "l1_la_iz6",
+     "stan": "topologia"
+    },
+    "9925ce12": {
+     "gra": "l1_la_iz50/51",
+     "stan": "topologia"
+    },
+    "f8117298": {
+     "gra": "l1_la_iz50/51",
+     "stan": "topologia"
+    },
+    "e9d5a37d": {
+     "gra": "l1_la_iz50/51",
+     "stan": "topologia"
+    },
+    "403b59d7": {
+     "gra": "l1_la_iz52",
+     "stan": "topologia"
+    },
+    "3bb5a32a": {
+     "gra": "l1_la_iz53",
+     "stan": "topologia"
+    },
+    "148a0123": {
+     "gra": "l1_la_iz53",
+     "stan": "topologia"
+    },
+    "6e5548ef": {
+     "gra": "l1_la_it111",
+     "stan": "topologia"
+    },
+    "131ee628": {
+     "gra": "l1_la_it111",
+     "stan": "topologia"
+    },
+    "dda5b8f9": {
+     "gra": "l1_la_it111",
+     "stan": "topologia"
+    },
+    "7e85f0e3": {
+     "gra": "l1_la_it111",
+     "stan": "topologia"
+    },
+    "2a81abc7": {
+     "gra": "l1_la_it111",
+     "stan": "topologia"
+    },
+    "299de8c0": {
+     "gra": "l1_la_iz79/.80",
+     "stan": "topologia"
+    },
+    "5733e2e5": {
+     "gra": "l1_la_iz79/.80",
+     "stan": "topologia"
+    },
+    "86836b9d": {
+     "gra": "l1_la_it117a",
+     "stan": "topologia"
+    },
+    "1d59204e": {
+     "gra": "l1_la_iz83",
+     "stan": "topologia"
+    },
+    "e3517130": {
+     "gra": "l1_la_iz83",
+     "stan": "topologia"
+    },
+    "d805fcfe": {
+     "gra": "l1_la_iz59",
+     "stan": "topologia"
+    },
+    "9f242d31": {
+     "gra": "l1_la_iz59",
+     "stan": "topologia"
+    },
+    "bfaaac84": {
+     "gra": "l1_la_iz58",
+     "stan": "topologia"
+    },
+    "a8e66f0e": {
+     "gra": "l1_la_iz59",
+     "stan": "topologia"
+    },
+    "8bcce986": {
+     "gra": "l1_la_iz60",
+     "stan": "topologia"
+    },
+    "6eb4e84c": {
+     "gra": "l1_la_iz60",
+     "stan": "topologia"
+    },
+    "3380926e": {
+     "gra": "l1_la_iz60",
+     "stan": "topologia"
+    },
+    "a6608652": {
+     "gra": "l1_la_iz60",
+     "stan": "topologia"
+    },
+    "779b7cd5": {
+     "gra": "l1_la_iz61",
+     "stan": "topologia"
+    },
+    "609a1910": {
+     "gra": "l1_la_iz61",
+     "stan": "topologia"
+    },
+    "a560b627": {
+     "gra": "l1_la_iz55/57",
+     "stan": "topologia"
+    },
+    "4359b653": {
+     "gra": "l1_la_iz55/57",
+     "stan": "topologia"
+    },
+    "ea9b2a13": {
+     "gra": "l1_la_iz55/57",
+     "stan": "topologia"
+    },
+    "1e67b498": {
+     "gra": "l1_la_iz55/57",
+     "stan": "topologia"
+    },
+    "ca5b0bd6": {
+     "gra": "l1_la_iz55/57",
+     "stan": "topologia"
+    },
+    "a771561a": {
+     "gra": "l1_la_iz78",
+     "stan": "topologia"
+    },
+    "4a97d63e": {
+     "gra": "l1_la_iz55/57",
+     "stan": "topologia"
+    },
+    "4314a55f": {
+     "gra": "l1_la_it115",
+     "stan": "topologia"
+    },
+    "e8ad2a53": {
+     "gra": "l1_la_it115",
+     "stan": "topologia"
+    },
+    "b7deb611": {
+     "gra": "l1_la_it115",
+     "stan": "topologia"
+    },
+    "3d962ddc": {
+     "gra": "l1_la_it115",
+     "stan": "topologia"
+    },
+    "134fc62a": {
+     "gra": "l1_la_it115",
+     "stan": "topologia"
+    },
+    "00052099": {
+     "gra": "l1_la_iz78",
+     "stan": "topologia"
+    },
+    "de8f9243": {
+     "gra": "l1_la_iz78",
+     "stan": "topologia"
+    },
+    "9da95545": {
+     "gra": "l1_la_iz78",
+     "stan": "topologia"
+    },
+    "3c15be38": {
+     "gra": "l1_la_iz78",
+     "stan": "topologia"
+    },
+    "76d0dee8": {
+     "gra": "l1_la_iz79/.80",
+     "stan": "topologia"
+    },
+    "dcb1a2df": {
+     "gra": "l1_la_iz79/.80",
+     "stan": "topologia"
+    },
+    "bb753d4e": {
+     "gra": "l1_la_iz79/.80",
+     "stan": "topologia"
+    },
+    "44b050e5": {
+     "gra": "l1_la_it113",
+     "stan": "topologia"
+    },
+    "01058c24": {
+     "gra": "l1_la_it113",
+     "stan": "topologia"
+    },
+    "7f366ef9": {
+     "gra": "l1_la_it113",
+     "stan": "topologia"
+    },
+    "d7825be7": {
+     "gra": "l1_la_it113",
+     "stan": "topologia"
+    },
+    "39e6eda6": {
+     "gra": "l1_la_iz56",
+     "stan": "topologia"
+    },
+    "93c860ba": {
+     "gra": "l1_la_iz79/.80",
+     "stan": "topologia"
+    },
+    "c9c8968a": {
+     "gra": "l1_la_iz79/.80",
+     "stan": "topologia"
+    },
+    "a1f02e6f": {
+     "gra": "l1_la_iz79/.80",
+     "stan": "topologia"
+    },
+    "444dd84c": {
+     "gra": "l1_la_iz79/.80",
+     "stan": "topologia"
+    },
+    "2825994a": {
+     "gra": "l1_la_iz79/.80",
+     "stan": "topologia"
+    },
+    "f768b8bd": {
+     "gra": "l1_la_iz79/.80",
+     "stan": "topologia"
+    },
+    "2e2e95ae": {
+     "gra": "l1_la_iz79/.80",
+     "stan": "topologia"
+    },
+    "843e5259": {
+     "gra": "l1_la_iz73",
+     "stan": "topologia"
+    },
+    "9dc8c1a8": {
+     "gra": "l1_la_iz73",
+     "stan": "topologia"
+    },
+    "7b5e8f07": {
+     "gra": "l1_la_it107",
+     "stan": "topologia"
+    },
+    "7f880df8": {
+     "gra": "l1_la_it107",
+     "stan": "topologia"
+    },
+    "5be550e0": {
+     "gra": "l1_la_it107",
+     "stan": "topologia"
+    },
+    "89853f52": {
+     "gra": "l1_la_it107",
+     "stan": "topologia"
+    },
+    "a96de995": {
+     "gra": "l1_la_it107",
+     "stan": "topologia"
+    },
+    "7f1aad94": {
+     "gra": "l1_la_iz61",
+     "stan": "topologia"
+    },
+    "15541936": {
+     "gra": "l1_la_iz73",
+     "stan": "topologia"
+    },
+    "9c8bf946": {
+     "gra": "l1_la_iz61",
+     "stan": "topologia"
+    },
+    "47b37583": {
+     "gra": "l1_la_iz73",
+     "stan": "topologia"
+    },
+    "b3682801": {
+     "gra": "l1_la_iz73",
+     "stan": "topologia"
+    },
+    "e1b5c796": {
+     "gra": "l1_la_iz74",
+     "stan": "topologia"
+    },
+    "5f136697": {
+     "gra": "l1_la_iz79/.80",
+     "stan": "topologia"
+    },
+    "c471904d": {
+     "gra": "l1_la_iz77/81",
+     "stan": "topologia"
+    },
+    "5fac2b91": {
+     "gra": "l1_la_iz77/81",
+     "stan": "topologia"
+    },
+    "828a3ec7": {
+     "gra": "l1_la_iz77/81",
+     "stan": "topologia"
+    },
+    "dfc298b3": {
+     "gra": "l1_la_iz77/81",
+     "stan": "topologia"
+    },
+    "5e2c1fd4": {
+     "gra": "l1_la_iz77/81",
+     "stan": "topologia"
+    },
+    "5ba52500": {
+     "gra": "l1_la_iz82",
+     "stan": "topologia"
+    },
+    "db102655": {
+     "gra": "l1_la_iz82",
+     "stan": "topologia"
+    },
+    "f5d57dfb": {
+     "gra": "l1_la_iz75",
+     "stan": "topologia"
+    },
+    "afd16554": {
+     "gra": "l1_la_iz71",
+     "stan": "topologia"
+    },
+    "8355a95f": {
+     "gra": "l1_la_iz72",
+     "stan": "topologia"
+    },
+    "5f5867c4": {
+     "gra": "l1_la_iz77/81",
+     "stan": "topologia"
+    },
+    "1f175b33": {
+     "gra": "l1_la_iz76",
+     "stan": "topologia"
+    },
+    "5322fb81": {
+     "gra": "l1_la_it103a",
+     "stan": "topologia"
+    },
+    "95b146b6": {
+     "gra": "l1_la_iz31",
+     "stan": "topologia"
+    },
+    "651e3afd": {
+     "gra": "l1_la_iz32/33",
+     "stan": "topologia"
+    },
+    "7472986d": {
+     "gra": "l1_la_iz32/33",
+     "stan": "topologia"
+    },
+    "2c261dbd": {
+     "gra": "l1_la_iz32/33",
+     "stan": "topologia"
+    },
+    "1fa0a23d": {
+     "gra": "l1_la_iz34/35",
+     "stan": "topologia"
+    },
+    "1ecf0875": {
+     "gra": "l1_la_iz34/35",
+     "stan": "topologia"
+    },
+    "28dc3bc2": {
+     "gra": "l1_la_iz6",
+     "stan": "topologia"
+    },
+    "1e8041fb": {
+     "gra": "l1_la_iz3/5",
+     "stan": "topologia"
+    },
+    "c6fd873a": {
+     "gra": "l1_la_iz2/4",
+     "stan": "topologia"
+    },
+    "7d649119": {
+     "gra": "l1_la_iz2/4",
+     "stan": "topologia"
+    },
+    "d02e4bcd": {
+     "gra": "l1_la_iz2/4",
+     "stan": "topologia"
+    },
+    "c64a930e": {
+     "gra": "l1_la_iz2/4",
+     "stan": "topologia"
+    },
+    "a1e64163": {
+     "gra": "l1_la_iz2/4",
+     "stan": "topologia"
+    },
+    "87deb87d": {
+     "gra": "l1_la_it172a",
+     "stan": "topologia"
+    },
+    "7caadf35": {
+     "gra": "l1_la_it172a",
+     "stan": "topologia"
+    },
+    "4aa55b2b": {
+     "gra": "l1_la_iz7/8",
+     "stan": "topologia"
+    },
+    "5126ed1f": {
+     "gra": "l1_la_iz7/8",
+     "stan": "topologia"
+    },
+    "9c46ab03": {
+     "gra": "l1_la_iz7/8",
+     "stan": "topologia"
+    },
+    "364b0e7e": {
+     "gra": "l1_la_iz7/8",
+     "stan": "topologia"
+    },
+    "51170554": {
+     "gra": "l1_la_iz9/11",
+     "stan": "topologia"
+    },
+    "4e2f191a": {
+     "gra": "l1_la_iz10/12",
+     "stan": "topologia"
+    },
+    "9590a6a9": {
+     "gra": "l1_la_iz55/57",
+     "stan": "topologia"
+    },
+    "9fde45d7": {
+     "gra": "l1_la_iz55/57",
+     "stan": "topologia"
+    },
+    "2bb36ccc": {
+     "gra": "l1_la_iz55/57",
+     "stan": "topologia"
+    },
+    "5a534754": {
+     "gra": "l1_la_iz55/57",
+     "stan": "topologia"
+    },
+    "5235cfa5": {
+     "gra": "l1_la_iz54",
+     "stan": "topologia"
+    },
+    "5ef23749": {
+     "gra": "l1_la_iz54",
+     "stan": "topologia"
+    },
+    "3f9700b0": {
+     "gra": "l1_la_iz56",
+     "stan": "topologia"
+    },
+    "7c101fec": {
+     "gra": "l1_la_it111",
+     "stan": "topologia"
+    },
+    "c4ff7e5c": {
+     "gra": "l1_la_it111",
+     "stan": "topologia"
+    },
+    "3ab2dbfa": {
+     "gra": "l1_la_it111",
+     "stan": "topologia"
+    },
+    "fcc921f8": {
+     "gra": "l1_la_it111",
+     "stan": "topologia"
+    },
+    "47244492": {
+     "gra": "l1_la_it111",
+     "stan": "topologia"
+    },
+    "6bfa2c41": {
+     "gra": "l1_la_iz76",
+     "stan": "topologia"
+    },
+    "3089d692": {
+     "gra": "l1_la_itd3",
+     "stan": "topologia"
+    },
+    "7adf1c27": {
+     "gra": "l1_la_itc1",
+     "stan": "topologia"
+    },
+    "1aba791f": {
+     "gra": "l1_la_iz47/49",
+     "stan": "topologia"
+    },
+    "0e6c4557": {
+     "gra": "l1_la_iz47/49",
+     "stan": "topologia"
+    },
+    "57a0fcff": {
+     "gra": "l1_la_iz47/49",
+     "stan": "topologia"
+    },
+    "c2c46bcd": {
+     "gra": "l1_la_iz47/49",
+     "stan": "topologia"
+    },
+    "90921445": {
+     "gra": "l1_la_iz2/4",
+     "stan": "topologia"
+    },
+    "8c60aae6": {
+     "gra": "l1_la_iz7/8",
+     "stan": "topologia"
+    },
+    "3177aa21": {
+     "gra": "l1_la_iz7/8",
+     "stan": "topologia"
+    },
+    "b0cacaf7": {
+     "gra": "l1_la_iz7/8",
+     "stan": "topologia"
+    },
+    "5bd52245": {
+     "gra": "l1_la_iz7/8",
+     "stan": "topologia"
+    },
+    "cbded2e3": {
+     "gra": "l1_la_ite1",
+     "stan": "topologia"
+    },
+    "5501f0d5": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_itd3"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        2243,
+        592
+       ]
+      ],
+      "obwody": [
+       "l1_zw_la_it3",
+       "l1_la_itd3"
+      ]
+     }
+    },
+    "103ff64c": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_itc1"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        2243,
+        656
+       ]
+      ],
+      "obwody": [
+       "l1_zw_la_it1",
+       "l1_la_itc1"
+      ]
+     }
+    },
+    "38150a51": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz6"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        2248,
+        728
+       ]
+      ],
+      "obwody": [
+       "l1_la_itc2",
+       "l1_zw_la_it2"
+      ]
+     }
+    },
+    "850ac462": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz3/5",
+      "l1_la_iz7/8"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        2000,
+        800
+       ]
+      ],
+      "obwody": [
+       "l1_la_iz7/8",
+       "l1_la_iz3/5"
+      ]
+     }
+    },
+    "03359513": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz3/5"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        2251,
+        800
+       ]
+      ],
+      "obwody": [
+       "l1_la_itb",
+       "l1_zw_la_it4"
+      ]
+     }
+    },
+    "d653b6e4": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz82"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        152,
+        592
+       ]
+      ],
+      "obwody": [
+       "l1_la_lb_it123",
+       "l1_la_it123a"
+      ]
+     }
+    },
+    "162824a3": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_ite1"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        128,
+        656
+       ],
+       [
+        320,
+        656
+       ]
+      ],
+      "obwody": [
+       "l1_it2781",
+       "l1_it2799",
+       "l1_la_ite1"
+      ]
+     }
+    },
+    "c73e37d2": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_ite1",
+      "l1_la_iz50/51",
+      "l1_la_iz58"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        1232,
+        656
+       ]
+      ],
+      "obwody": [
+       "l1_la_iz58",
+       "l1_la_iz50/51"
+      ]
+     }
+    },
+    "b3b2b358": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz32/33",
+      "l1_la_iz50/51"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        1320,
+        656
+       ],
+       [
+        1704,
+        656
+       ]
+      ],
+      "obwody": [
+       "l1_la_iz50/51",
+       "l1_la_it1a",
+       "l1_la_iz32/33"
+      ]
+     }
+    },
+    "bb3c840c": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz34/35",
+      "l1_la_iz6"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        1888,
+        728
+       ]
+      ],
+      "obwody": [
+       "l1_la_iz34/35",
+       "l1_la_iz6"
+      ]
+     }
+    },
+    "9421dce1": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz71",
+      "l1_la_iz75"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        560,
+        592
+       ]
+      ],
+      "obwody": [
+       "l1_la_iz75",
+       "l1_la_iz71"
+      ]
+     }
+    },
+    "94f4dc1a": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz59",
+      "l1_la_iz71"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        650,
+        592
+       ],
+       [
+        1088,
+        592
+       ]
+      ],
+      "obwody": [
+       "l1_la_iz71",
+       "l1_la_it103",
+       "l1_la_iz59"
+      ]
+     }
+    },
+    "daa5be2b": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz59"
+     ]
+    },
+    "93118119": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz52"
+     ]
+    },
+    "6bdb200a": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_it103a",
+      "l1_la_iz52"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        1328,
+        592
+       ]
+      ],
+      "obwody": [
+       "l1_la_iz52",
+       "l1_la_it103a"
+      ]
+     }
+    },
+    "7b6c07a9": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_it103a",
+      "l1_la_itd3",
+      "l1_la_iz31"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        1824,
+        592
+       ]
+      ],
+      "obwody": [
+       "l1_la_it103a",
+       "l1_la_iz31"
+      ]
+     }
+    },
+    "a23f2868": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz77/81"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        336,
+        512
+       ]
+      ],
+      "obwody": [
+       "l1_la_it133",
+       "l1_la_iz77/81"
+      ]
+     }
+    },
+    "300f0227": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "2ad824d5": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz74"
+     ]
+    },
+    "8e5c0aa9": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz72",
+      "l1_la_iz74"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        560,
+        512
+       ]
+      ],
+      "obwody": [
+       "l1_la_iz74",
+       "l1_la_iz72"
+      ]
+     }
+    },
+    "483e3778": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz60",
+      "l1_la_iz72"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        648,
+        512
+       ],
+       [
+        974,
+        512
+       ]
+      ],
+      "obwody": [
+       "l1_la_iz72",
+       "l1_la_it105",
+       "l1_la_iz60"
+      ]
+     }
+    },
+    "021e494b": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz54",
+      "l1_la_iz60"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        1112,
+        512
+       ]
+      ],
+      "obwody": [
+       "l1_la_iz60",
+       "l1_la_iz54"
+      ]
+     }
+    },
+    "88de14a7": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz53",
+      "l1_la_iz54"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        1152,
+        512
+       ]
+      ],
+      "obwody": [
+       "l1_la_iz54",
+       "l1_la_iz53"
+      ]
+     }
+    },
+    "deaa6609": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz53"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        1280,
+        512
+       ]
+      ],
+      "obwody": [
+       "l1_la_iz53",
+       "l1_la_it101"
+      ]
+     }
+    },
+    "b137a341": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz50/51",
+      "l1_la_iz52"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        1288,
+        616
+       ]
+      ],
+      "obwody": [
+       "l1_la_iz52",
+       "l1_la_iz50/51"
+      ]
+     }
+    },
+    "44d6f75c": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "88f4f4e3": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "2fd006cc": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz53"
+     ]
+    },
+    "77bcd03f": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz61",
+      "l1_la_iz73"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        633,
+        456
+       ]
+      ],
+      "obwody": [
+       "l1_la_iz73",
+       "l1_la_it107"
+      ]
+     }
+    },
+    "6a7787df": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_it111",
+      "l1_la_iz56"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        960,
+        352
+       ]
+      ],
+      "obwody": [
+       "l1_la_it111",
+       "l1_la_iz56"
+      ]
+     }
+    },
+    "f4d72ddd": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz55/57",
+      "l1_la_iz78"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        672,
+        256
+       ],
+       [
+        976,
+        256
+       ]
+      ],
+      "obwody": [
+       "l1_la_iz78",
+       "l1_la_it115",
+       "l1_la_iz55/57"
+      ]
+     }
+    },
+    "0788dbef": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_it111",
+      "l1_la_iz53"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        1168,
+        480
+       ],
+       [
+        1168,
+        440
+       ],
+       [
+        1168,
+        392
+       ],
+       [
+        1168,
+        320
+       ]
+      ],
+      "obwody": [
+       "l1_la_iz53",
+       "l1_la_iz54",
+       "l1_la_iz55/57",
+       "l1_la_iz56",
+       "l1_la_it111"
+      ]
+     }
+    },
+    "dfd64bc1": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_it111",
+      "l1_la_iz79/.80"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        432,
+        256
+       ]
+      ],
+      "obwody": [
+       "l1_la_it111",
+       "l1_la_iz76"
+      ]
+     }
+    },
+    "e0fbd1b6": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz58",
+      "l1_la_iz59"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        1152,
+        632
+       ]
+      ],
+      "obwody": [
+       "l1_la_iz58",
+       "l1_la_iz59"
+      ]
+     }
+    },
+    "be43451a": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz59",
+      "l1_la_iz60"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        1104,
+        552
+       ]
+      ],
+      "obwody": [
+       "l1_la_iz59",
+       "l1_la_iz60"
+      ]
+     }
+    },
+    "ccbbed29": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_it107",
+      "l1_la_iz61"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        1016,
+        432
+       ]
+      ],
+      "obwody": [
+       "l1_la_iz61",
+       "l1_la_it107"
+      ]
+     }
+    },
+    "d008b26f": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz55/57",
+      "l1_la_iz56"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        1048,
+        352
+       ]
+      ],
+      "obwody": [
+       "l1_la_iz55/57",
+       "l1_la_iz56"
+      ]
+     }
+    },
+    "93f0c7f0": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_it115",
+      "l1_la_iz55/57"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        1016,
+        232
+       ]
+      ],
+      "obwody": [
+       "l1_la_iz55/57",
+       "l1_la_it115"
+      ]
+     }
+    },
+    "2ae57a8a": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz83"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        143,
+        408
+       ]
+      ],
+      "obwody": [
+       "l1_la_lb_it125",
+       "l1_la_ita125"
+      ]
+     }
+    },
+    "cf32b27e": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz79/.80",
+      "l1_la_iz83"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        336,
+        408
+       ],
+       [
+        384,
+        408
+       ]
+      ],
+      "obwody": [
+       "l1_la_iz83",
+       "l1_la_it117a",
+       "l1_la_iz79/.80"
+      ]
+     }
+    },
+    "3fc297f8": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_it117a",
+      "l1_la_iz79/.80"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        352,
+        352
+       ]
+      ],
+      "obwody": [
+       "l1_la_iz79/.80",
+       "l1_la_it117a"
+      ]
+     }
+    },
+    "565c6701": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_it115",
+      "l1_la_iz78"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        624,
+        232
+       ]
+      ],
+      "obwody": [
+       "l1_la_iz78",
+       "l1_la_it115"
+      ]
+     }
+    },
+    "3f79c559": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz76",
+      "l1_la_iz79/.80"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        480,
+        408
+       ]
+      ],
+      "obwody": [
+       "l1_la_iz79/.80",
+       "l1_la_iz76"
+      ]
+     }
+    },
+    "277b6186": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz77/81",
+      "l1_la_iz79/.80"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        408,
+        464
+       ]
+      ],
+      "obwody": [
+       "l1_la_iz79/.80",
+       "l1_la_iz77/81"
+      ]
+     }
+    },
+    "cc3dce9e": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz77/81",
+      "l1_la_iz82"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        344,
+        560
+       ]
+      ],
+      "obwody": [
+       "l1_la_iz77/81",
+       "l1_la_iz82"
+      ]
+     }
+    },
+    "e8600fde": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz71",
+      "l1_la_iz72"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        584,
+        552
+       ]
+      ],
+      "obwody": [
+       "l1_la_iz71",
+       "l1_la_iz72"
+      ]
+     }
+    },
+    "690be8d5": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz77/81"
+     ]
+    },
+    "759531ea": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz76",
+      "l1_la_iz77/81"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        488,
+        456
+       ]
+      ],
+      "obwody": [
+       "l1_la_iz77/81",
+       "l1_la_iz76"
+      ]
+     }
+    },
+    "fda8271c": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz73",
+      "l1_la_iz74"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        552,
+        480
+       ]
+      ],
+      "obwody": [
+       "l1_la_iz73",
+       "l1_la_iz74"
+      ]
+     }
+    },
+    "ac2bab38": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "8a6eaf7b": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "0ffc851c": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz75"
+     ]
+    },
+    "2ab88eae": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz31",
+      "l1_la_iz32/33"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        1896,
+        624
+       ]
+      ],
+      "obwody": [
+       "l1_la_iz31",
+       "l1_la_iz32/33"
+      ]
+     }
+    },
+    "2b69c8e3": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz32/33",
+      "l1_la_iz34/35"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        1840,
+        696
+       ]
+      ],
+      "obwody": [
+       "l1_la_iz32/33",
+       "l1_la_iz34/35"
+      ]
+     }
+    },
+    "30b521b5": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz7/8"
+     ]
+    },
+    "45a90ded": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "49faf7d0": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "a40edc61": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "7a35f3fd": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "b3315721": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz34/35",
+      "l1_la_iz47/49"
+     ]
+    },
+    "8f140eb9": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "0a7e39e7": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "274be691": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "743c22eb": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "99b94b39": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "2100a87d": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "34901765": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "d7df0ffc": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "3746c140": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "f64eb7ac": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "c5909bf2": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "c65f1207": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "d4fc7962": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "50ba25d0": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "bfe55bfe": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "654b2935": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "3d422ffc": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "fe269ef6": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "eaaa904f": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "4e452281": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "6df288b4": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "1c7230ad": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "03ab648e": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "5ede428d": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "2e8dafc7": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "963e6a6d": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "c78944ba": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "e7834689": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "e20760be": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "edcb6125": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "2f706b91": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "9800e358": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "43929d76": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz2/4",
+      "l1_la_iz3/5"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        2088,
+        840
+       ]
+      ],
+      "obwody": [
+       "l1_la_iz3/5",
+       "l1_la_iz2/4"
+      ]
+     }
+    },
+    "0688fa52": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz2/4",
+      "l1_la_iz3/5"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        2096,
+        840
+       ]
+      ],
+      "obwody": [
+       "l1_la_iz2/4",
+       "l1_la_iz3/5"
+      ]
+     }
+    },
+    "2493309f": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_it172a",
+      "l1_la_iz2/4"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        1944,
+        1216
+       ]
+      ],
+      "obwody": [
+       "l1_la_iz2/4",
+       "l1_la_it172a"
+      ]
+     }
+    },
+    "3e7bacdc": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz6",
+      "l1_la_iz7/8"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        1936,
+        760
+       ]
+      ],
+      "obwody": [
+       "l1_la_iz7/8",
+       "l1_la_iz6"
+      ]
+     }
+    },
+    "9b51aacd": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "93c01d72": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "24deb02a": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "30446816": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "a19cec71": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "7b859989": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "48f67f8b": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "ffc4d278": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "14e11085": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "8f3755c1": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "cfa12995": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "94915a76": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "b89ebe02": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "077d741f": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "ea3e031e": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "7f485de2": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "6b385e83": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "6ea3bd5a": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "fadbbed7": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "b6da17af": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "198022c2": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "be1f1182": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "5bb64660": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "ddd19605": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "b4c9d079": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "befd66f4": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "ca48b086": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "bf368ed5": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz7/8"
+     ]
+    },
+    "9e5691d5": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz10/12",
+      "l1_la_iz7/8"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        1488,
+        1320
+       ]
+      ],
+      "obwody": [
+       "l1_la_iz7/8",
+       "l1_la_iz10/12"
+      ]
+     }
+    },
+    "d92b73a0": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz10/12",
+      "l1_la_iz7/8"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        1792,
+        1320
+       ]
+      ],
+      "obwody": [
+       "l1_la_iz10/12",
+       "l1_la_iz7/8"
+      ]
+     }
+    },
+    "dfafc4d5": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "3c94766f": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "0cc021bb": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "54b745f2": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz9/11"
+     ]
+    },
+    "e28f3db3": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_it172a",
+      "l1_la_iz9/11"
+     ],
+     "podzial": {
+      "punkty": [
+       [
+        1920,
+        1376
+       ]
+      ],
+      "obwody": [
+       "l1_la_iz9/11",
+       "l1_la_it172a"
+      ]
+     }
+    },
+    "bd98fe71": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "e5e557fa": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "9caa0fba": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "b2458fcd": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "f5ac930a": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "0ebbcee9": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "22fe3182": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "1b85bc7c": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "3bee9808": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "0c7a7b1c": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "1dfe9a36": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "e2f74ded": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "b671d10c": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "b758d0e7": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "189e2e0c": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "9f51adc1": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "91416bed": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "04434c97": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "74a640ef": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "da690928": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "781d3100": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "d4d16397": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "84f2da19": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "7723084e": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "c6794508": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "6eb07c53": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "a21f21d8": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "645987c8": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "b23883d0": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "3ef52a1b": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "86101157": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "2686a830": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "a5a01d35": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "699f057b": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "26a138f6": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "8a9e5b2e": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "9c1ebaaa": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "1d64308f": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "0310731c": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "7a2b3bb8": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "68ddbd91": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "87fcfc7b": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "a58a1743": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "468d3585": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "59783c54": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "397d1ac8": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "dbe23a4e": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "4178739c": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "99c099c6": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "a841002c": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "de3467ca": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "de0d7ba0": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "a8010f05": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "16ae3563": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "c8f4a33f": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "ae34ea3e": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "09191a8f": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "5d189d00": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "ba6810cb": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "d39faefa": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "4b50363f": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "db056efb": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "c0e07a9e": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "8f755a8b": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "f7674075": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "575d1915": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "d0307eb0": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "32743df2": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "424de087": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "1d03c4e4": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "da9d5726": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "2e097572": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "6590942e": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "d0f392ba": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "a37676c3": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "44ee6d57": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "40480a37": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "895c8012": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "ad1958a1": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "e83a1d1a": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "92537294": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "b79c6c16": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": []
+    },
+    "863ed1a3": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz9/11"
+     ]
+    },
+    "5595075a": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz10/12"
+     ]
+    },
+    "8c744113": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz10/12"
+     ]
+    },
+    "03878058": {
+     "gra": null,
+     "stan": "brak",
+     "kandydaci": [
+      "l1_la_iz9/11"
+     ]
+    }
+   }
+  }
+ },
+ "nieumieszczone": []
+}

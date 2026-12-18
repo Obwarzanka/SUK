@@ -158,11 +158,14 @@ public static class ObrSkala
         var w = SkalujGraf(o.Styl, o.Wezly, o.Odcinki, fx, fy, siatka);
         SkalujElementy(o.Elementy, fx, fy, sy, siatka);
         o.Rzedy = o.Rzedy.Select(y => fy[y]).Distinct().OrderBy(y => y).ToList();
-        foreach (var st in o.Strefy.Where(x => x.Prost is { Length: 4 }))
+        // przy krawędzi – ObrStrefa.Dopasuj (od krawędzi do krawędzi rozciąga się, przy prawej / dolnej idzie za nią); wewnątrz – położenie po skali
+        var wewn = o.Strefy.Where(x => x.Prost is { Length: 4 })
+            .Select(x => (P: x.Prost, X: x.Prost[0] > 0 && x.Prost[0] + x.Prost[2] < szer0, Y: x.Prost[1] > 0 && x.Prost[1] + x.Prost[3] < wys0)).ToList();
+        ObrStrefa.Dopasuj(o, szer0, wys0);
+        foreach (var (p, wx, wy) in wewn)
         {
-            var p = st.Prost;
-            p[0] = p[0] + p[2] >= szer0 ? Math.Max(0, o.Szer - p[2]) : fx[p[0]];
-            p[1] = p[1] + p[3] >= wys0 ? Math.Max(0, o.Wys - p[3]) : fy[p[1]];
+            if (wx) p[0] = Math.Max(0, Math.Min(fx[p[0]], o.Szer - p[2]));
+            if (wy) p[1] = Math.Max(0, Math.Min(fy[p[1]], o.Wys - p[3]));
         }
         foreach (var r in o.RamkiBs ?? new()) if (r.P is { Length: 2 }) r.P = new[] { fx[r.P[0]], fy[r.P[1]] };
         if (o.NapisStacji is { Length: 2 } ns) o.NapisStacji = new[] { fx[ns[0]], fy[ns[1]] };

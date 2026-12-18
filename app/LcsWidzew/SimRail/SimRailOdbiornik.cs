@@ -246,6 +246,32 @@ public sealed class SimRailOdbiornik : IDisposable
     (bool Ok, string Msg) Wyslij(Dictionary<string, object> pola, int port)
     {
         if (Srk != null) return Srk.Polecenie(pola);
+        var opis = string.Join(" ", pola.Where(kv => kv.Key != "zwrotnice").Select(kv => $"{kv.Key}={kv.Value}"))
+                 + (pola.TryGetValue("zwrotnice", out var zw) && zw is IEnumerable<string> lz ? " zwrotnice=" + string.Join(",", lz) : "");
+        var wynik = WyslijDoModa(pola, port);
+        LogModa($"{opis} → {(wynik.Ok ? "przyjęte" : "odrzucone")}: {wynik.Msg}");
+        return wynik;
+    }
+
+    static readonly object logModaBlokada = new();
+    /// <summary>Dziennik poleceń do moda SimRailMost: %LocalAppData%\SUK\LcsWidzew\mod_polecenia_&lt;układ&gt;.log (jak dziennik SRK).</summary>
+    internal static void LogModa(string s)
+    {
+        try
+        {
+            lock (logModaBlokada)
+            {
+                var p = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SUK", "LcsWidzew", $"mod_polecenia_{SrkPolaczenie.ZnakUkladu}.log");
+                Directory.CreateDirectory(Path.GetDirectoryName(p));
+                if (File.Exists(p) && new FileInfo(p).Length > 3_000_000) File.Move(p, p + ".stary", true);
+                File.AppendAllText(p, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff} {s}{Environment.NewLine}");
+            }
+        }
+        catch { }
+    }
+
+    (bool Ok, string Msg) WyslijDoModa(Dictionary<string, object> pola, int port)
+    {
         var id = Interlocked.Increment(ref _nrPolecenia);
         var tcs = new TaskCompletionSource<(bool, string)>();
         lock (_blokada) _odpowiedzi[id] = tcs;

@@ -454,7 +454,7 @@ public partial class MainWindow
     /// <summary>Kolejność poleceń w menu wzoru (Zrodla/SPE_notatki.md § 5); pozostałe na końcu, w dotychczasowej kolejności.</summary>
     static readonly string[] PorzadekMor = { "Pociąg", "Manewr", "Plus", "Minus", "Stój", "Stop", "oStop", "Zmk", "oZmk", "KSR", "PlusBZ", "MinBZ", "ZeroLO", "ZCZ", "oZCZ", "SZI", "SZ", "NSZ", "ZDP", "ZDPP", "ZD", "NN", "oNN" };
     /// <summary>Menu blokady liniowej we wzorze (zrzut SPE właściciela 2026-12-15): Wbl, oWbl, Poz, Ko, dKo, dPo, A…; dalej pozostałe.</summary>
-    static readonly string[] PorzadekBlokady = { "Wbl", "oWbl", "Poz", "Po", "Ko", "dKo", "dPo", "AZK", "Pzk", "Zwbl", "Stop", "oStop" };
+    static readonly string[] PorzadekBlokady = { "Wbl", "oWbl", "Poz", "Po", "Ko", "dKo", "dPo", "AZK", "Pzk", "PZM", "Zwbl", "Stop", "oStop" };
     int KolejnoscMor(PolecenieBtn p)
     {
         var kod = NapisMor(p).Split(' ')[0];

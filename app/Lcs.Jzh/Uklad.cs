@@ -124,6 +124,14 @@ public sealed class Uklad
             if (k.Typ == TypKostki.Zwrotnica)
             {
                 if (new[] { k.Wsp, k.Plus, k.Minus }.Distinct().Count() != 3) B(k, "zwrotnica musi mieć trzy różne końce (wspólny, plus, minus)");
+                if (!string.IsNullOrWhiteSpace(k.Sprzezona))
+                {
+                    var q = P.Kostki.FirstOrDefault(o => o.Typ == TypKostki.Zwrotnica && string.Equals(o.Nazwa, k.Sprzezona, StringComparison.OrdinalIgnoreCase));
+                    if (q == null) B(k, $"zwrotnica sprzężona „{k.Sprzezona}” nie istnieje");
+                    else if (q == k) B(k, "zwrotnica sprzężona sama ze sobą");
+                    else if (!string.Equals(q.Sprzezona, k.Nazwa, StringComparison.OrdinalIgnoreCase)) B(k, $"sprzężenie niewzajemne: {q.Nazwa} nie jest sprzężona z {k.Nazwa}");
+                    else if (q.SprzezonaOdwrotnie != k.SprzezonaOdwrotnie) B(k, $"sprzężenie z {q.Nazwa}: położenia przeciwne ustawione tylko przy jednej zwrotnicy");
+                }
             }
             else if (!k.ParyK().Any()) B(k, "kostka bez toru");
 

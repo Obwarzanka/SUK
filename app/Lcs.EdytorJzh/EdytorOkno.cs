@@ -445,7 +445,11 @@ public sealed class EdytorOkno : Window
         bool Ta(string n) => string.Equals(n, stara, StringComparison.OrdinalIgnoreCase);
         if (k.JestSemaforem) foreach (var x in P.Kostki.Where(x => x.Typ == TypKostki.Licznik && x.Rozkaz == Rozkazy.Sz && Ta(x.Nazwa))) x.Nazwa = nowa;
         if (k.JestSemaforem) foreach (var b in (P.Blokady ?? new()).Where(b => Ta(b.SemaforWjazdowy))) b.SemaforWjazdowy = nowa;
-        if (k.Typ == TypKostki.Zwrotnica) P.ZmienZwrotniceWariantow(stara, nowa, false);
+        if (k.Typ == TypKostki.Zwrotnica)
+        {
+            P.ZmienZwrotniceWariantow(stara, nowa, false);
+            foreach (var x in P.Kostki.Where(x => x.Typ == TypKostki.Zwrotnica && x != k && Ta(x.Sprzezona))) x.Sprzezona = nowa;
+        }
         else foreach (var w in P.WariantyZasadnicze ?? new())
         {
             if (Ta(w.Pocz)) w.Pocz = nowa;
@@ -981,6 +985,20 @@ public sealed class EdytorOkno : Window
                 var b = new Button { Content = "Zamień plus ↔ minus", Margin = new Thickness(0, 8, 0, 0), HorizontalAlignment = HorizontalAlignment.Left, Padding = new Thickness(6, 2, 6, 2) };
                 b.Click += (s, e) => { Zapamietaj(); (k.Plus, k.Minus) = (k.Minus, k.Plus); if (k.Nazwa != null) P.ZmienZwrotniceWariantow(k.Nazwa, k.Nazwa, true); Zmiana(); };
                 wlasciwosci.Children.Add(b);
+                Pole("Sprzężona ze zwrotnicą (numer; wpis także u drugiej)", k.Sprzezona, v =>
+                {
+                    var stara = P.Kostki.FirstOrDefault(o => o.Typ == TypKostki.Zwrotnica && o != k && string.Equals(o.Nazwa, k.Sprzezona, StringComparison.OrdinalIgnoreCase));
+                    if (stara != null && string.Equals(stara.Sprzezona, k.Nazwa, StringComparison.OrdinalIgnoreCase)) { stara.Sprzezona = null; stara.SprzezonaOdwrotnie = false; }
+                    k.Sprzezona = string.IsNullOrWhiteSpace(v) ? null : v.Trim();
+                    var q = P.Kostki.FirstOrDefault(o => o.Typ == TypKostki.Zwrotnica && o != k && string.Equals(o.Nazwa, k.Sprzezona, StringComparison.OrdinalIgnoreCase));
+                    if (q != null) { q.Sprzezona = k.Nazwa; q.SprzezonaOdwrotnie = k.SprzezonaOdwrotnie; }
+                });
+                if (!string.IsNullOrWhiteSpace(k.Sprzezona))
+                    Flaga("sprzężona w położeniu przeciwnym (ta „+” – tamta „−”)", k.SprzezonaOdwrotnie, v =>
+                    {
+                        k.SprzezonaOdwrotnie = v;
+                        if (P.Kostki.FirstOrDefault(o => o.Typ == TypKostki.Zwrotnica && o != k && string.Equals(o.Nazwa, k.Sprzezona, StringComparison.OrdinalIgnoreCase)) is { } q) q.SprzezonaOdwrotnie = v;
+                    });
                 Opis($"Ostrze: {k.Wsp.Opis()}, plus: {k.Plus.Opis()}, minus: {k.Minus.Opis()}. Wariant zasadniczy wybierany jest, gdy przebieg może prowadzić przez obie nogi; inny wariant – zwrotnicą zamkniętą rozkazem STOP.");
                 break;
             case TypKostki.Szlak:

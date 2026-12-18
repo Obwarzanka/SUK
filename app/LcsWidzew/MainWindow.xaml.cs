@@ -1505,7 +1505,7 @@ public partial class MainWindow : Window
             return (id, mj, menuTitle);
         }
         var I = Ind;
-        bool bothMine = b.Internal && b.Ends.All(en => I.Control.GetValueOrDefault(en.Post ?? "") == ses.DeskId);
+        bool bothMine = b.Internal && (ses is SimRailSession || b.Ends.All(en => I.Control.GetValueOrDefault(en.Post ?? "") == ses.DeskId));     // pulpit zdalny steruje wszystkimi posterunkami układu
         if (b.Internal && bothMine)
         {
             // szlak wewnętrzny LCS – oba końce u tego dyżurnego: kierunek wybierany wprost
@@ -1515,7 +1515,16 @@ public partial class MainWindow : Window
             foreach (var en in b.Ends)
                 Add(mi, $"Kierunek {(en.Outward > 0 ? "→ na wschód" : "← na zachód")} – wyjazd z {KN(en)}", $"{id} Wbl {(en.Outward > 0 ? "E" : "W")}", enabled: bs.Dir != en.Outward);
             // żądanie kierunku czeka na pozwolenie drugiego końca (pulpit zdalny SimRail: w grze każda stacja ma swoją blokadę szlaku)
-            foreach (var (en, i) in b.Ends.Select((x, i) => (x, i)))
+            // Z grą oba pozwolenia są zawsze: Pzk – na włączenie kierunku, PZM – na zmianę kierunku ustawionego (sama Pzk jej nie kończy);
+            // SUK zna stan tylko z jednego końca i nie zawsze widzi żądanie drugiego, więc decyduje serwer gry. Przycisk nosi napis końca szlaku.
+            if (ses is SimRailSession)
+                foreach (var (kod, opis) in new[] { ("Pzk", "Pozwolenie na włączenie kierunku"), ("PZM", "Pozwolenie na zmianę kierunku") })
+                    foreach (var en in b.Ends)
+                    {
+                        var cmd = $"{id} {kod} {(en.Outward > 0 ? "E" : "W")}";
+                        mi.Add(new(string.IsNullOrEmpty(en.Label) ? CodeLabel(cmd) : $"{kod.ToUpperInvariant()} {en.Label}", cmd, true, false, $"{opis} – daje {KN(en)} ({kod})"));
+                    }
+            else foreach (var (en, i) in b.Ends.Select((x, i) => (x, i)))
                 if (bs.Req != null && bs.Req.EndIdx != i)
                     Add(mi, $"Pozwolenie – kierunek PRZYJAZD do {KN(en)} (Pzk {(en.Outward > 0 ? "E" : "W")})", $"{id} Pzk {(en.Outward > 0 ? "E" : "W")}");
             Add(mi, "Zwolnienie kierunku (Zwbl)", $"{id} Zwbl", enabled: bs.Dir != 0);

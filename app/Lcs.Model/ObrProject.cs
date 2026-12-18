@@ -139,6 +139,30 @@ public class ObrStrefa
     public const string Polecenia = "polecenia", Zegar = "zegar", Inna = "inna";
     public static readonly (string Key, string Name)[] Rodzaje = { (Polecenia, "panel Polecenia / Historia"), (Zegar, "zegar i serwery"), (Inna, "inna") };
     public static string RodzajName(string r) => Rodzaje.FirstOrDefault(x => x.Key == r).Name ?? r;
+
+    /// <summary>
+    /// Strefy za zmienionymi wymiarami obrazu (prośba właściciela 2026-12-16: „pola aby automatycznie się dostosowywało”): strefa od krawędzi
+    /// do krawędzi (np. pasy MOR-1 na całą szerokość) rozciąga się razem z obrazem, przyklejona do prawej / dolnej krawędzi – przesuwa się za nią.
+    /// <paramref name="szer0"/>, <paramref name="wys0"/> – wymiary przed zmianą.
+    /// </summary>
+    public static void Dopasuj(ObrObraz o, int szer0, int wys0)
+    {
+        if (o.Szer == szer0 && o.Wys == wys0) return;
+        foreach (var s in o.Strefy.Where(x => x.Prost is { Length: 4 }))
+        {
+            var p = s.Prost;
+            Os(ref p[0], ref p[2], szer0, o.Szer);
+            Os(ref p[1], ref p[3], wys0, o.Wys);
+        }
+        static void Os(ref int a, ref int d, int stary, int nowy)
+        {
+            if (stary == nowy) return;
+            bool pocz = a <= 0, kon = a + d >= stary;
+            if (pocz && kon) { a = 0; d = nowy; }
+            else if (kon) a = Math.Max(0, nowy - d);
+            if (a + d > nowy) d = Math.Max(0, nowy - a);
+        }
+    }
 }
 
 /// <summary>Węzeł grafu rysunku – punkt siatki [j.]; rozjazd = węzeł z trzema odcinkami (§ 3 wariant A).</summary>

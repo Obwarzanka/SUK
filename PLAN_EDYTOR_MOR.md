@@ -7,7 +7,7 @@ Stan: **EM1 i EM2 zrobione 2026-12-14** (§ 7); **EM3 zrobiony 2026-12-14**, sym
 1. **W obecnym edytorze, `EdytorZobrazowania2`** (decyzja właściciela 2026-12-14: „w obecnym edytorze, ale musisz dobrze przemyśleć, aby nie mieszały się style”). Styl wybiera się przy tworzeniu pliku; jeden plik ma jeden styl – § 2a.
 2. **Dlaczego:** przypinanie do UT, tablica przebiegów, blokady, obiekty SimRail i eksport do symulatora nie zależą od wyglądu. Osobny edytor powieliłby ok. 10 tys. wierszy. JZH dostał własny, bo tam rysuje się kostki, a nie tory.
 3. **Największa zmiana: skosy.** Nasz edytor zna tylko 45°, a MOR rysuje rozjazdy stromo, 1 : 2 (8 j. w poziomie na 16 j. w pionie).
-4. Zaczynamy od **MOR-1**. MOR-2zs i MOR-3 dostaną własne zestawy symboli, gdy będą wzory.
+4. Zaczynamy od **MOR-1**. MOR-2zs dostanie własny zestaw symboli, gdy będzie wzór. MOR-3 nie ma osobnego stylu (decyzja właściciela 2026-12-16) – rysuje się stylem MOR-1.
 5. Obraz rysuje człowiek. Edytor niczego sam nie generuje.
 
 ## 1. Wzór ze zrzutów
@@ -72,7 +72,7 @@ Miejsca sprawdzone w dzisiejszym kodzie:
 ### Budowa
 
 - **`Styl`** ma dwie części: zasady bez rysowania (kierunki, siatka, paleta, opisy, strefy, kontrole F7) w `Lcs.Model` oraz rysowanie (symbole, barwy, czcionki) wspólne dla edytora i pulpitu.
-- **Każdy styl w osobnym pliku**: EbiScreen, MOR-1, później MOR-2zs i MOR-3. Wspólna jest tylko geometria bez wyglądu. MOR-3 nie dziedziczy po MOR-1; jeśli coś ma być takie samo, oba wołają wspólną funkcję.
+- **Każdy styl w osobnym pliku**: EbiScreen, MOR-1, później MOR-2zs. Wspólna jest tylko geometria bez wyglądu. MOR-2zs nie dziedziczy po MOR-1; jeśli coś ma być takie samo, oba wołają wspólną funkcję. MOR-3 to system pod MOR-1, nie styl (2026-12-16).
 - **Brak domyślnego stylu w rysowaniu.** Symbol, którego styl nie zna, daje widoczny znak błędu i uwagę F7, a nie kształt z innego stylu.
 - **Styl wybiera jedno miejsce** – przy otwarciu pliku. Reszta programu nie pyta „czy to MOR”, tylko prosi styl o kształt albo zasadę.
 - **Na pasku tytułu i w palecie** stale widać nazwę stylu, np. `MOR-1`.
@@ -148,7 +148,7 @@ Na zrzutach Chociszew nie ma `StZal`, a Ozorków ma. Każda stacja może więc m
 
 ## 6. Okno, Sprawdź, podgląd
 
-- **Nowe zobrazowanie** pyta o styl: EbiScreen albo MOR-1. Pozycje MOR-2zs i MOR-3 dojdą z wzorami. Kolejne obrazy w pliku mają ten sam styl.
+- **Nowe zobrazowanie** pyta o styl: EbiScreen albo MOR-1. Pozycja MOR-2zs dojdzie z wzorem; MOR-3 to nie styl, tylko system pod MOR-1. Kolejne obrazy w pliku mają ten sam styl.
 - **Inny styl dla istniejącej stacji:** kopia pliku – § 2a.
 - **Sprawdź (F7)**, dodatkowo w MOR: skos inny niż 1 : 2 lub 45°, rząd poza wielokrotnością 16, rozjazdy za blisko siebie, nachodzące opisy, posterunek bez kompletu wskaźników, chlebek bez PK.
 - **Podgląd (F9)** z przełącznikiem stanu: zasadniczy, przestawianie zwrotnicy, planowana droga, przebieg pociągowy, manewrowy, ochrona boczna, zajętość, tło przy `SZ`, brak danych. Podgląd i pulpit rysuje **ten sam kod**.

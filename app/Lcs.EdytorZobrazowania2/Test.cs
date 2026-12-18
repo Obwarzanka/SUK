@@ -250,6 +250,20 @@ public static partial class Test
         Ok(w.Obraz.Strefy.Count == 1, "✕ – strefa usunięta");
         w.DoUndo();
         Ok(w.Obraz.Strefy.Count == 2, "Ctrl+Z – strefa wróciła");
+        {
+            // strefy za wymiarami obrazu: od krawędzi do krawędzi – rozciąga się, przy prawej / dolnej – idzie za nią, wewnątrz – zostaje
+            var so = new ObrObraz { Szer = 1200, Wys = 800 };
+            so.Strefy.Add(new ObrStrefa { Rodzaj = ObrStrefa.Inna, Prost = new[] { 0, 0, 1200, 40 } });
+            so.Strefy.Add(new ObrStrefa { Rodzaj = ObrStrefa.Inna, Prost = new[] { 0, 584, 1200, 216 } });
+            so.Strefy.Add(new ObrStrefa { Rodzaj = ObrStrefa.Polecenia, Prost = new[] { 720, 0, 480, 160 } });
+            so.Strefy.Add(new ObrStrefa { Rodzaj = ObrStrefa.Inna, Prost = new[] { 200, 200, 80, 80 } });
+            so.Szer = 1600; so.Wys = 960; ObrStrefa.Dopasuj(so, 1200, 800);
+            Ok(so.Strefy[0].Prost.SequenceEqual(new[] { 0, 0, 1600, 40 }) && so.Strefy[1].Prost.SequenceEqual(new[] { 0, 744, 1600, 216 })
+               && so.Strefy[2].Prost.SequenceEqual(new[] { 1120, 0, 480, 160 }) && so.Strefy[3].Prost.SequenceEqual(new[] { 200, 200, 80, 80 }),
+               "strefy za większym obrazem: pasy na całą szerokość, panel przy prawej krawędzi");
+            so.Szer = 1000; ObrStrefa.Dopasuj(so, 1600, 960);
+            Ok(so.Strefy[0].Prost[2] == 1000 && so.Strefy[2].Prost[0] == 520, "strefy za mniejszym obrazem");
+        }
 
         // --- zakładki obrazów
         Click(Btn(w.Tabs, "+ obraz poglądowy"));

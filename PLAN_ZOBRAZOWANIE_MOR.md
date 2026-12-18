@@ -1,11 +1,11 @@
 # Nowe rodzaje zobrazowania – najpierw MOR (Kombud)
 
-Stan: **propozycja, 2026-12-14. Kod nieruszany.** Właściciel: „przygotuj plan dla SUK dla nowych rodzajów zobrazowań (`Zrodla/KOMPUTERY.pdf`), najpierw MOR 1, 2, 3”. **Decyzja właściciela 2026-12-14: MOR-1, MOR-2zs i MOR-3 to trzy osobne wyglądy.** Pytania – § 7.
+Stan: **propozycja, 2026-12-14. Kod nieruszany.** Właściciel: „przygotuj plan dla SUK dla nowych rodzajów zobrazowań (`Zrodla/KOMPUTERY.pdf`), najpierw MOR 1, 2, 3”. Decyzja właściciela 2026-12-14: MOR-1, MOR-2zs i MOR-3 to trzy osobne wyglądy – **zmieniona 2026-12-16**. **Decyzja właściciela 2026-12-16: MOR-3 nie ma osobnego wyglądu** – to komputer zależności pod pulpitem MOR-1 (lub MOR-2zs); w MOR-1 wybiera się system pod spodem: MOR-3 / MOR-3E / E. Pytania – § 7.
 
 ## 0. Propozycja w skrócie
 
 1. **Wyglądy MOR działają w tym samym pulpicie, nie w nowym programie.** Znaczenie barw na zrzutach zgadza się z Ie-104, a stany (utwierdzenie, ochrona boczna, zajętość, blokada) SUK już liczy. Inne są kształty, rozmieszczenie, pasek, okna i sposób wydawania poleceń. Osobna gałąź, jak przy JZH-111, powieliłaby 1600 wierszy `PanelView` i całą obsługę SimRail.
-2. **Trzy osobne wyglądy: MOR-1, MOR-2zs, MOR-3** (decyzja właściciela). Każdy ma własne symbole, obudowę ekranu, stację próbną i zatwierdzenie. Kod, który okaże się taki sam, jest wspólny, ale zmiana jednego wyglądu nie może zmienić pozostałych.
+2. **Dwa osobne wyglądy: MOR-1 i MOR-2zs** (decyzja właściciela 2026-12-16; wcześniej trzy, z MOR-3). MOR-3 to system pod pulpitem MOR-1, wybierany w ustawieniach stacji (MOR-3 / MOR-3E / E). Każdy wygląd ma własne symbole, obudowę ekranu, stację próbną i zatwierdzenie. Kod, który okaże się taki sam, jest wspólny, ale zmiana jednego wyglądu nie może zmienić pozostałych.
 3. **Wybór wyglądu zapisuje się w pliku zobrazowania** (`*.zob.json`), domyślnie dzisiejszy EbiScreen. Istniejące stacje nie zmieniają się o piksel.
 4. **Stacja wzorcowa: Będzin** – jest na dwóch zrzutach MOR i jest już w SUK (nakładka na Domino w SimRail; pliku Będzina nie ma w `projekty_ut`, leży przy stacjach gry – `ROZWOJ.md`, 2026-12-07). Obraz MOR rysuje właściciel w edytorze; program go nie generuje.
 5. Następne w kolejce: Thales L90 5 / Command 900 (§ 6). Po etapie M1 to kolejny zestaw symboli, nie kolejna przebudowa.
@@ -28,19 +28,19 @@ SPE to program hobbystyczny, nie dokument Kombudu: jest wzorem wyglądu i obsłu
 
 Instrukcji Kombudu nie znaleziono. Nie otworzyły się m.in. artykuły Szczygielskiego (MOR-1) i Czubaka (MOR-3 a ZSB 2000) oraz karty MOR w katalogkolejowy.pl.
 
-## 2. Trzy wyglądy
+## 2. Wyglądy i systemy pod spodem
 
 | Wygląd | W rzeczywistości | W SUK | Wzór obrazu |
 |---|---|---|---|
 | **MOR-1** | komputerowy pulpit; pod nim urządzenia przekaźnikowe albo MOR-3 | nakładka na Domino w SimRail albo komputer zależności SUK | **jest**: SPE, podręcznik, Wieliczka |
 | **MOR-2zs** | zdalne sterowanie odcinkiem, jeden obszar obsługi na stację | wiele stacji, przejmowanie obszarów, numery pociągów, podgląd planowanej drogi | **brak** |
-| **MOR-3** | komputerowe urządzenia zależnościowe | komputer zależności SUK | **brak osobnego** – patrz niżej |
+| **MOR-3** | komputerowe urządzenia zależnościowe | komputer zależności SUK | **nie ma osobnego wyglądu** (decyzja 2026-12-16) – system pod MOR-1 |
 
 **Nowe ustalenie (SPE, 2026-12-14):** SPE pokazuje **jeden pulpit MOR-1 nad trzema systemami zależności**: MOR-3 (komputerowy), MOR-3E (komputerowy dla stacji mało obciążonych) i E (przekaźnikowy z nakładką). Zgadza się to z podręcznikiem i artykułem o MOR-3. Rysowanie obrazu jest wspólne. Różnią się: wskaźnik `StZal` (nie ma go w E), dostępne polecenia i przebiegi (MOR-3E nie ma manewrowych ani `SZ`; `NSZ` tylko w MOR-3) oraz odróżnianie rozprucia od braku kontroli. Tabela: `Zrodla/SPE_notatki.md` § 2.
 
 Wszystkie zrzuty „MOR” z podręcznika i Wieliczka mają ten sam wygląd co SPE i mają `StZal`, więc według SPE pod spodem jest MOR-3 albo MOR-3E (wniosek, nie podpis źródła).
 
-Decyzja o trzech osobnych wyglądach na razie obowiązuje, ale zapadła przed tym ustaleniem. Do potwierdzenia – § 7 pyt. 1.
+**Decyzja właściciela 2026-12-16** (po tym ustaleniu): MOR-3 nie dostaje osobnego wyglądu. Pulpit MOR-1 ma przełącznik „system pod spodem” (MOR-3 / MOR-3E / E), który włącza `StZal` i wybiera dostępne polecenia i przebiegi według tabeli w `Zrodla/SPE_notatki.md` § 2. W wyglądzie MOR-3 różni się od E tylko wskaźnikiem `StZal`. Zdjęcia osobnego pulpitu MOR-3 nie znaleziono (szukano też w sieci 2026-12-16).
 
 Zależności są wspólne. Logika typu E pod MOR-1 to osobny temat, poza tym planem.
 
@@ -121,9 +121,9 @@ Pełna lista z rodzajem każdego polecenia: `Zrodla/SPE_notatki.md` § 5. W kodz
 ## 4. Zmiany w programie
 
 1. **`StylPulpitu`** (nowy, obok `PulpitSymbole`): barwy opisów, grubość toru, czcionka, rysowanie symboli, miejsce strzałki blokady i opisów. Implementacje: `StylEbiScreen` (dzisiejszy kod przeniesiony bez zmian) oraz `StylMor1`, `StylMor2zs`, `StylMor3`; części takie same we wzorach – we wspólnej klasie bazowej. Znaczenie stanów zostaje w `PanelView` (`SecBrush`, `SigBrush`).
-2. **Plik:** pole `Wyglad` (`ebiscreen` / `mor1` / `mor2zs` / `mor3`) w `ObrProject`; przechodzi do sekcji `display` w `station.json`. Brak pola w pliku wersji 2 – EbiScreen; pliki MOR mają wersję 3, a nieznany wygląd jest błędem. Jeden plik = jeden styl (`PLAN_EDYTOR_MOR.md` § 2a). Nie mylić z polem `pulpit` mapy gry (`domino`), które mówi, na co nakładamy SUK.
+2. **Plik:** pole `Wyglad` (`ebiscreen` / `mor1` / `mor2zs`; system pod MOR-1 – osobne pole `SystemZal`: `mor3` / `mor3e` / `e`) w `ObrProject`; przechodzi do sekcji `display` w `station.json`. Brak pola w pliku wersji 2 – EbiScreen; pliki MOR mają wersję 3, a nieznany wygląd jest błędem. Jeden plik = jeden styl (`PLAN_EDYTOR_MOR.md` § 2a). Nie mylić z polem `pulpit` mapy gry (`domino`), które mówi, na co nakładamy SUK.
 3. **Edytor zobrazowania 2** (osobny plan: `PLAN_EDYTOR_MOR.md`): wybór wyglądu w zakładce Obraz; te same symbole co na pulpicie. Nowe elementy: wskaźniki ekranu (licznik, RGB, `A` / `V`, `StZal`), tarcza zaporowa i koniec manewrowy jako chlebek **przypięty do PK** z UT.
-4. **Okno pulpitu:** dzisiejszy pasek, panel poleceń i dzienniki wydzielone jako „obudowa EbiScreen”, obok po jednej obudowie dla MOR-1, MOR-2zs i MOR-3. Wszystkie wołają te same polecenia (`Run(...)`) i czytają te same zdarzenia. W MOR-1 zamiast panelu „Polecenia / Historia” jest menu obiektu (§ 3.3).
+4. **Okno pulpitu:** dzisiejszy pasek, panel poleceń i dzienniki wydzielone jako „obudowa EbiScreen”, obok po jednej obudowie dla MOR-1 i MOR-2zs (MOR-3 korzysta z obudowy MOR-1). Wszystkie wołają te same polecenia (`Run(...)`) i czytają te same zdarzenia. W MOR-1 zamiast panelu „Polecenia / Historia” jest menu obiektu (§ 3.3).
 5. **Komunikaty MOR:** osobny słownik treści dla istniejących zdarzeń, bez zmian w rejestratorze.
 
 Bez zmian: zależności, UT, tablica przebiegów, łącze z SimRail.
@@ -137,9 +137,9 @@ Bez zmian: zależności, UT, tablica przebiegów, łącze z SimRail.
 | **M2** (w toku: tory i rozjazdy zrobione 2026-12-14, `PLAN_EDYTOR_MOR.md` § 7 EM2) | **MOR-1**: symbole i wybór w edytorze, potem pasek, komunikaty, alarmy i wskaźniki, na końcu polecenia | zrzut zgodny ze wzorem MOR-1, zatwierdza właściciel |
 | **M3** (w toku: Będzin narysowany 2026-12-15 na polecenie właściciela – `SUKdriver/stacje/B/B.mor1.zob.json`, pulpit `B.mor1_zob.json`, nakładka na Domino; czeka na próbę w grze. 2026-12-15 także Sosnowiec Główny wg podręcznika s. 128 – nakładka na EBI, `SimRailMost\suk\stacje\Sosnowiec_Glowny\edytor\Sosnowiec_Glowny.mor1.zob.json`, pulpit `Sosnowiec_Glowny.mor1_zob.json`; czeka na próbę w grze) | Próba MOR-1: Będzin, nakładka na Domino w SimRail | właściciel prowadzi ruch na pulpicie MOR-1 |
 | **M4** | **MOR-2zs**: własne symbole i obudowa, kilka stacji, numery pociągów, podgląd planowanej drogi | zgodny ze wzorem MOR-2zs; dwie stacje z jednego stanowiska |
-| **M5** | **MOR-3**: własne symbole i obudowa, na komputerze zależności SUK | zgodny ze wzorem MOR-3, zatwierdza właściciel |
+| **M5** | ~~MOR-3: własne symbole i obudowa~~ **skreślony 2026-12-16** – zamiast tego w MOR-1 wybór systemu MOR-3 / MOR-3E / E (`StZal`, dostępne polecenia) | MOR-1 na każdym z trzech systemów zgodny z tabelą SPE § 2 |
 
-Każdy etap osobno do obejrzenia i zatwierdzenia. M1 nie zależy od odpowiedzi. M2 też można zrobić – wzór i opis obsługi są. M4 i M5 czekają na wzory, a M5 także na odpowiedź na § 7 pyt. 1.
+Każdy etap osobno do obejrzenia i zatwierdzenia. M1 nie zależy od odpowiedzi. M2 też można zrobić – wzór i opis obsługi są. M4 czeka na wzór. M5 skreślony; wybór systemu pod MOR-1 można zrobić razem z M2/M3.
 
 **Obudowa MOR-1 zrobiona 2026-12-14** (część M2, polecenie właściciela). Układ z `wyglad: mor1` dostaje własny ekran, EbiScreen zostaje przy swoim.
 
@@ -163,7 +163,7 @@ Każdy etap osobno do obejrzenia i zatwierdzenia. M1 nie zależy od odpowiedzi. 
 
 **Ryzyka**
 - M1 dotyka `PanelView` – pulpitu używanego na co dzień. Stąd porównanie zrzutów i osobny commit, dopiero po zapisaniu obecnych niezatwierdzonych zmian.
-- Istniejące obrazy mają pionowe łączniki. Samo przełączenie wyglądu nie da obrazu jak w MOR – stację trzeba narysować od nowa ze skosami.
+- Istniejące obrazy mają pionowe łączniki. Samo przełączenie wyglądu nie da obrazu jak w MOR – stację trzeba narysować od nowa ze skosami. **2026-12-16:** EZ ma przycisk „Z innego stylu…” (`ObrPrzestyl`), który zamienia łączniki na skosy 1 : 2 i układa tory na prowadnicach; zostaje poprawka ręczna (Łódź Kaliska: 8 miejsc z 50 łączników).
 - Zrzuty są z symulatorów, a prawdziwe stacje mogą się różnić (Wieliczka: data w zegarze, `Ośw`).
 
 ## 6. Co po MOR
@@ -172,7 +172,7 @@ Thales **L90 5 / Command 900** (podręcznik str. 129 Poznań, str. 134 Skierniew
 
 ## 7. Pytania do właściciela
 
-1. Czy po ustaleniu z § 2 MOR-3 ma mieć **osobny wygląd**? Propozycja: wygląd MOR-1 z wyborem systemu pod spodem (MOR-3 / MOR-3E / E), a MOR-2zs osobno, gdy będzie wzór. Jeśli MOR-3 ma wyglądać inaczej – potrzebne zdjęcie.
+1. ~~Czy po ustaleniu z § 2 MOR-3 ma mieć **osobny wygląd**?~~ **Odpowiedź 2026-12-16: nie** – wybór systemu pod MOR-1. Propozycja: wygląd MOR-1 z wyborem systemu pod spodem (MOR-3 / MOR-3E / E), a MOR-2zs osobno, gdy będzie wzór. Jeśli MOR-3 ma wyglądać inaczej – potrzebne zdjęcie.
 2. Czy prostokąt zamiast trójkąta (K2, E4 w Będzinie, H7, H13 w Sosnowcu) rysować dla tarczy zaporowej? W SPE zachowuje się właśnie tak.
 3. Czy masz zdjęcie pulpitu MOR-2zs?
 4. Co oznacza `01` w rogu i jak w prawdziwym MOR wygląda `StZal` przy awarii? SPE tego nie pokazuje. (nie blokuje)

@@ -212,6 +212,7 @@ public static class TestLogiki
         TestNormy(p, Spr);
         TestPradu(p, Spr);
         TestPlanu(Spr);
+        TestSprzezen(Spr);
         TestPowtarzaczy(Spr);
         TestWariantow(Spr);
         TestModulow(p, Spr);
@@ -642,6 +643,74 @@ public static class TestLogiki
             Stan(136); gra.PrzedKrokiem();
         }
         spr(z.SygnalySasiada.Count == 0, "gra: rozłączenie gasi powtarzacz");
+    }
+
+    /// <summary>Zwrotnice sprzężone (połączenie torów): przestawiają się razem, przebieg utwierdza obie, kontrola wzajemności.</summary>
+    static void TestSprzezen(Action<bool, string> spr)
+    {
+        var p = new JzhProjekt { Kolumny = 5, Wiersze = 3 };
+        p.Kostki.AddRange(new[]
+        {
+            new Kostka { X = 0, Y = 0, Typ = TypKostki.Sygnalizator, Nazwa = "A", Rodzaj = RodzajSyg.SemaforWyjazdowy, Pary = { "W-E" }, Kierunek = Kier.E, Odcinek = "t1" },
+            new Kostka { X = 1, Y = 0, Typ = TypKostki.Zwrotnica, Nazwa = "1", Wsp = Kier.W, Plus = Kier.E, Minus = Kier.SE, Odcinek = "z1", Sprzezona = "2" },
+            new Kostka { X = 2, Y = 0, Pary = { "W-E" }, Odcinek = "t2" },
+            new Kostka { X = 3, Y = 0, Typ = TypKostki.Szlak, Nazwa = "Sz1", Pary = { "W-E" }, Kierunek = Kier.E, Odcinek = "s1" },
+            new Kostka { X = 1, Y = 1, Pary = { "W-E" }, Odcinek = "t3" },
+            new Kostka { X = 2, Y = 1, Typ = TypKostki.Zwrotnica, Nazwa = "2", Wsp = Kier.E, Plus = Kier.W, Minus = Kier.NW, Odcinek = "z2", Sprzezona = "1" },
+            new Kostka { X = 3, Y = 1, Pary = { "W-E" }, Odcinek = "t4" },
+        });
+        var bl = new Uklad(p).Sprawdz().Where(t => t.Contains("sprzę")).ToList();
+        spr(bl.Count == 0, "zwrotnice sprzężone – kontrola bez błędów sprzężenia" + (bl.Count > 0 ? ": " + bl[0] : ""));
+        p.At(2, 1).Sprzezona = null;
+        spr(new Uklad(p).Sprawdz().Any(t => t.StartsWith("błąd") && t.Contains("niewzajemne")), "sprzężenie niewzajemne – błąd kontroli");
+        p.At(2, 1).Sprzezona = "1";
+        spr(JzhProjekt.ZJson(p.DoJson()).At(1, 0).Sprzezona == "2", "zapis i odczyt sprzężenia");
+
+        var z = new Zaleznosci(p);
+        var z1 = z.Zwrotnice[z.Obiekt("1")];
+        var z2 = z.Zwrotnice[z.Obiekt("2")];
+        z.Wykonaj("-", z.Obiekt("1"));
+        for (int i = 0; i < 80; i++) z.Tick(0.1);
+        spr(z1.Pol == Pol.Minus && z2.Pol == Pol.Minus, "przestawienie jednej zwrotnicy przestawia sprzężoną");
+        z.Wykonaj("P", z.Obiekt("A"), z.Obiekt("Sz1"));
+        for (int i = 0; i < 80; i++) z.Tick(0.1);
+        var r = z.Przebiegi.FirstOrDefault();
+        spr(r?.Otwarty == true && z1.Pol == Pol.Plus && z2.Pol == Pol.Plus, "przebieg przez zwrotnicę ustawia też sprzężoną");
+        spr(r != null && z2.Ochrona.Contains(r) && z2.Przebieg == null, "przebieg utwierdza zwrotnicę sprzężoną spoza drogi (jak ochronną, bez drogi)");
+        z.Wykonaj("-", z.Obiekt("2"));
+        for (int i = 0; i < 10; i++) z.Tick(0.1);
+        spr(z1.Pol == Pol.Plus && z2.Pol == Pol.Plus && z1.Cel == null && z2.Cel == null, "utwierdzona sprzężona – przestawienie pary niemożliwe");
+        z.Wykonaj("Zcz", z.Obiekt("Sz1"));
+        for (int i = 0; i < 2000 && z.Przebiegi.Count > 0; i++) z.Tick(0.1);
+        spr(z.Przebiegi.Count == 0 && !z2.Utwierdzona, "zwolnienie przebiegu zwalnia zwrotnicę sprzężoną");
+
+        // ochrona boczna: zwrotnica q chroni przebieg B – Sz2 w „−”; przebieg A – Sz1 chciałby jej w „+” – ochrona dalej, za jej ostrzem
+        var o = new JzhProjekt { Kolumny = 5, Wiersze = 3 };
+        o.Kostki.AddRange(new[]
+        {
+            new Kostka { X = 0, Y = 0, Typ = TypKostki.Sygnalizator, Nazwa = "A", Rodzaj = RodzajSyg.SemaforWyjazdowy, Pary = { "W-E" }, Kierunek = Kier.E, Odcinek = "a" },
+            new Kostka { X = 1, Y = 0, Pary = { "W-E" }, Odcinek = "a" },
+            new Kostka { X = 2, Y = 0, Typ = TypKostki.Zwrotnica, Nazwa = "p", Wsp = Kier.W, Plus = Kier.E, Minus = Kier.SE, Odcinek = "zp" },
+            new Kostka { X = 3, Y = 0, Pary = { "W-E" }, Odcinek = "b" },
+            new Kostka { X = 4, Y = 0, Typ = TypKostki.Szlak, Nazwa = "Sz1", Pary = { "W-E" }, Kierunek = Kier.E, Odcinek = "s1" },
+            new Kostka { X = 2, Y = 1, Pary = { "SW-E" }, Odcinek = "c" },
+            new Kostka { X = 3, Y = 1, Typ = TypKostki.Zwrotnica, Nazwa = "q", Wsp = Kier.E, Plus = Kier.W, Minus = Kier.NW, Odcinek = "zq" },
+            new Kostka { X = 4, Y = 1, Pary = { "W-E" }, Odcinek = "c2", KoniecToru = Kier.E },
+            new Kostka { X = 0, Y = 2, Typ = TypKostki.Sygnalizator, Nazwa = "B", Rodzaj = RodzajSyg.SemaforWyjazdowy, Pary = { "W-E" }, Kierunek = Kier.E, Odcinek = "d" },
+            new Kostka { X = 1, Y = 2, Typ = TypKostki.Zwrotnica, Nazwa = "r", Wsp = Kier.W, Plus = Kier.E, Minus = Kier.NE, Odcinek = "zr" },
+            new Kostka { X = 2, Y = 2, Pary = { "W-E" }, Odcinek = "e" },
+            new Kostka { X = 3, Y = 2, Pary = { "W-E" }, Odcinek = "e" },
+            new Kostka { X = 4, Y = 2, Typ = TypKostki.Szlak, Nazwa = "Sz2", Pary = { "W-E" }, Kierunek = Kier.E, Odcinek = "s2" },
+        });
+        var zo = new Zaleznosci(o);
+        zo.Wykonaj("P", zo.Obiekt("B"), zo.Obiekt("Sz2"));
+        for (int i = 0; i < 100; i++) zo.Tick(0.1);
+        var q = zo.Zwrotnice[zo.Obiekt("q")];
+        spr(zo.Przebiegi.Count == 1 && zo.Przebiegi[0].Otwarty && q.Pol == Pol.Minus && q.Utwierdzona, "ochrona boczna: q w „−” utwierdzona dla przebiegu B – Sz2");
+        zo.Wykonaj("P", zo.Obiekt("A"), zo.Obiekt("Sz1"));
+        for (int i = 0; i < 100; i++) zo.Tick(0.1);
+        spr(zo.Przebiegi.Count == 2 && zo.Przebiegi.All(x => x.Otwarty) && q.Pol == Pol.Minus,
+            "zwrotnica ochronna utwierdzona przez inny przebieg w innym położeniu – ochrona dalej, oba przebiegi" + (zo.Przebiegi.Count < 2 ? ": " + zo.Dziennik[^1].Tekst : ""));
     }
 
     /// <summary>Dwa równoległe tory w jednej kostce (osobne odcinki), wolny koniec wykolejnicy, licznik semafora, ZwS – potrzebne dla planu Zawiercia.</summary>

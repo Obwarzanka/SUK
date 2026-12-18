@@ -148,8 +148,9 @@ public sealed class SimRailSession : ILcsSession, IDisposable
         var wPrzebiegu = new Dictionary<string, (string Typ, bool Czasowe)>(StringComparer.Ordinal);
         // serwer SRK: obiekt przypięty w mapie bierze się bez względu na stację gry – A, G, H Andrzejowa (2422_LA_…) mają w SRK stację
         // „Łódź Andrzejów”, powtarzacze Żabieńca na obrazie ŁK – „Łódź Żabieniec”; spoza posterunków układu zostawały białe
+        // mod tak samo (Łazy Łc MOR 16.12.2026: 611, 613…, 656, 657 bez stanu, ich pary ze stanem – „nie pojawiał się stan przełożonych rozjazdów”)
         var obiekty = odb.Obiekty().Where(o => o.Stacja.Length == 0 || posterunkiUkladu.Posterunki.Count == 0 || posterunkiUkladu.Obejmuje(o.Stacja)
-                                               || odb.Srk != null && doSuk.ContainsKey(o.Nazwa)).ToList();
+                                               || doSuk.ContainsKey(o.Nazwa)).ToList();
         var zeStanem = new HashSet<string>(StringComparer.Ordinal);
         foreach (var o in obiekty)
         foreach (var id in SukWszystkie(o.Nazwa))
@@ -594,7 +595,11 @@ public sealed class SimRailSession : ILcsSession, IDisposable
             {
                 if (!new[] { sw.Tip, sw.Plus, sw.Minus }.Any(e => e != null && zbior.Contains(e))) continue;
                 var w = I.Sws.GetValueOrDefault(sw.Num);
-                sb.AppendLine($"zwr {sw.Label} ({sw.Num}) gra={zwrSurowe.GetValueOrDefault(sw.Num) ?? "brak"} suk={w?.Pos} ruch={(w?.Moving != null)} bezKontr={w?.NoCtrl} zas-={sw.BasicMinus}");
+                var surowe = zwrSurowe.GetValueOrDefault(sw.Num);
+                if (surowe == null && NazwaGry(sw.Num, "zwrotnica") is string ngd)
+                    surowe = odb.Obiekty().FirstOrDefault(o => string.Equals(o.Nazwa, ngd, StringComparison.OrdinalIgnoreCase)) is { } od
+                        ? $"brak(odrzucony: {od.Nazwa}={od.Zwrotnica} st={od.Stacja})" : $"brak(gra nie podała {ngd})";
+                sb.AppendLine($"zwr {sw.Label} ({sw.Num}) gra={surowe ?? "brak"} suk={w?.Pos} ruch={(w?.Moving != null)} bezKontr={w?.NoCtrl} zas-={sw.BasicMinus}");
                 sb.AppendLine($"    iglica {Tor(sw.Tip)}");
                 sb.AppendLine($"    plus   {Tor(sw.Plus)}");
                 sb.AppendLine($"    minus  {Tor(sw.Minus)}");
@@ -858,6 +863,7 @@ public sealed class SimRailSession : ILcsSession, IDisposable
     readonly Dictionary<string, string> blokadaGry = new(StringComparer.Ordinal);
     readonly Dictionary<string, string> przejazdGry = new(StringComparer.Ordinal);
     readonly Dictionary<string, int> stanBlokady = new(StringComparer.Ordinal);
+    readonly Dictionary<string, string> dzBlokady = new(StringComparer.Ordinal);
 
     /// <summary>
     /// Nazwa blokady w grze dla szlaku SUK: wpis mapy wprost na szlak albo nazwa semafora wyjazdowego na szlak z przyrostkiem „bl”
@@ -941,12 +947,18 @@ public sealed class SimRailSession : ILcsSession, IDisposable
                 bi.GrotGry = g != "-" ? g : bi.Dir != 0 ? grotBlokady.GetValueOrDefault(b.Id) : null;
                 bi.TrzonGry = t != "-" ? t : null;
             }
+            // pulpit Domino (i serwer SRK): gra nie podaje barw strzałki, tylko bity stanu. Pociąg na szlaku – strzałka czerwona,
+            // jak na pulpicie gry (Łazy Łc 3CB 16.12.2026: lb ArrivalApproved + TrainOnRoute, w grze grot czerwony, w SUK był żółty)
+            else if (bi.Dir != 0 && (lb & LbTrainOnRoute) != 0) bi.GrotGry = bi.TrzonGry = "e50000";
             if ((lb & LbReleasing) != 0) bi.ReleaseUntil = I.T + 1;
             if (b.TypC) PolsamoczynnaZGry(b, bi, lb, outw, e);      // tylko typ C – Eap (pol) bez zmian, barwy jak w grze
             bi.Info = $"gra {ng}: {OpisBlokady(lb)}{(o.WidokBlokady.Length > 0 ? $", strzałka w grze {o.WidokBlokady}" : "")}";
             if (odb.Srk != null) { bi.Usterka = UsterkiSrk.Opis(o.Dev); bi.BezStanu = o.Dev > 0 && (o.Dev & UsterkiSrk.BlokadaBezStanu) != 0; }
             if (stanBlokady.TryGetValue(b.Id, out var poprz) && poprz != lb) Zdarz("Zdarzenie", b.Label ?? b.Id, $"blokada liniowa (gra): {OpisBlokady(lb)}");
             stanBlokady[b.Id] = lb;
+            // dziennik moda: każda zmiana stanu blokady z gry z tym, co pokazuje SUK (porównanie z pulpitem gry)
+            var opisDz = $"{ng} lb={lb} [{OpisBlokady(lb)}] widok=„{o.WidokBlokady}” grot={o.GrotBlokady?.ToString() ?? "-"} miga={o.MigaBlokada} → SUK dir={bi.Dir} req={bi.Req?.EndIdx.ToString() ?? "-"} pwl={bi.Pwl[e]} ko={bi.KoReady[e]} czeka={bi.AwaitEnd?.ToString() ?? "-"} typ={b.Type}";
+            if (odb.Srk == null && dzBlokady.GetValueOrDefault(b.Id) != opisDz) { dzBlokady[b.Id] = opisDz; SimRailOdbiornik.LogModa("blokada " + opisDz); }
         }
     }
 

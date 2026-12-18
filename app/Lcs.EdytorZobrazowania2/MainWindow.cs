@@ -116,6 +116,7 @@ public partial class MainWindow : Window
         tb.Items.Add(Btn("Pusta stacja SimRail…", (s, e) => NowaPustaStacjaDialog(), "Nowe puste zobrazowanie stacji SimRail (bez .ebis): posterunek gry i kod SUK, pusty UT i pusta mapa obiektów gry – rysujesz od zera"));
         tb.Items.Add(Btn("Z .ebis…", (s, e) => NowaStacjaZEbisDialog(), "Nowa stacja SimRail z pliku pulpitu gry (.ebis, pulpit komputerowy): zobrazowanie, pusty UT, mapa obiektów gry i przypięcia (Przelicz)"));
         tb.Items.Add(Btn("Dołącz zob…", (s, e) => DolaczZobDialog(), "Dołącz inne zobrazowania (*.zob.json, można kilka): ich obrazy dojdą jako kolejne obrazy (zakładki pulpitu), z mapą obiektów gry i posterunkami – np. kilka stacji w jeden pulpit LCS"));
+        tb.Items.Add(Btn("Z innego stylu…", (s, e) => PrzeniesZeStyluDialog(), "Przenieś obraz zobrazowania w innym stylu (np. EbiScreen → MOR-1): symbole, opisy i mapa gry zostają, łączniki stają się skosami stylu, tory wskakują na prowadnice. Pusty bieżący obraz – zastąpiony, inaczej nowy obraz"));
         SaveBtn.Click += (s, e) => SaveDoc(false); SaveBtn.ToolTip = "Zapisz zobrazowanie; poprzednia wersja zostaje w .bak (Ctrl+S)"; tb.Items.Add(SaveBtn);
         SaveAsBtn.Click += (s, e) => SaveDoc(true); SaveAsBtn.ToolTip = "Zapisz jako inny plik (Ctrl+Shift+S)"; tb.Items.Add(SaveAsBtn);
         tb.Items.Add(new Separator());
@@ -505,7 +506,7 @@ public partial class MainWindow : Window
     {
         var id = Current;
         ObrObraz zm = null;
-        Doc.Change(what, p => { var o = p.Obrazy.FirstOrDefault(x => x.Id == id); if (o != null) { o.Podzialy.Clear(); o.Polaczenia.Clear(); act(o); if (o.AutoRozmiar) RozszerzObraz(o); zm = o; } });
+        Doc.Change(what, p => { var o = p.Obrazy.FirstOrDefault(x => x.Id == id); if (o != null) { o.Podzialy.Clear(); o.Polaczenia.Clear(); int sz0 = o.Szer, wy0 = o.Wys; act(o); if (o.AutoRozmiar) RozszerzObraz(o); ObrStrefa.Dopasuj(o, sz0, wy0); zm = o; } });
         if (zm != null) { PodzialyDoMapyGry(zm); zm.Podzialy.Clear(); zm.Polaczenia.Clear(); }
     }
 

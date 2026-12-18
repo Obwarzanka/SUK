@@ -256,6 +256,7 @@ public static partial class Test
 
         await SymboleMor1(w, dir, ut, mor, Shot, shot != null);
         await SymboleMor4(w, dir, ut, mor, Shot, shot != null);
+        await PrzeniesZEbi(w, dir, ut, mor);
         Ok(w.OpenPath(mp), "z powrotem głowica MOR-1");
 
         // --- przeskalowanie: skosy zostają 1 : 2
@@ -329,5 +330,41 @@ public static partial class Test
             Ok(nast.Ok && Barwne(0, 255, 0) > 500, $"przebieg {pw.RouteBox.Items[ri]} nastawiony – zielona droga i sygnał ({nast.Msg})");
             pw.Close();
         }
+    }
+    /// <summary>„Z innego stylu…” (prośba właściciela 2026-12-16): obraz EbiScreen do pustego obrazu MOR-1 – łącznik fazka–pion–fazka staje się skosem 1 : 2.</summary>
+    static async Task PrzeniesZEbi(MainWindow w, string dir, string ut, ObrStyl mor)
+    {
+        var d = Path.Combine(dir, "przenies"); Directory.CreateDirectory(d); var utp = Path.Combine(d, "mijanka.ut.json"); File.Copy(ut, utp);
+        // EbiScreen: tory w rzędach 208 i 272, łącznik z rozjazdu (400, 272) fazką 45° do (392, 264), pionem do (392, 216), fazką do (384, 208)
+        var ebi = new ObrProject { Ut = utp };
+        var o = new ObrObraz { Styl = ObrStyl.Nowego, Nazwa = "Mijanka EBI" };
+        ObrWezel W(int x, int y) { var n = new ObrWezel { P = new[] { x, y } }; o.Wezly.Add(n); return n; }
+        ObrOdcinek E(ObrWezel a, ObrWezel b) { var e = new ObrOdcinek { A = a.Id, B = b.Id }; o.Odcinki.Add(e); return e; }
+        var a0 = W(96, 272); var r = W(400, 272); var a1 = W(1000, 272);
+        var b0 = W(96, 208); var r2 = W(384, 208); var b1 = W(1000, 208);
+        var f1 = W(392, 264); var f2 = W(392, 216);
+        E(a0, r); E(r, a1); E(b0, r2); E(r2, b1);
+        var e1 = E(r, f1); var e2 = E(f1, f2); var e3 = E(f2, r2);
+        var zw = new ObrElement { Typ = ObrSymbole.Zwrotnica, Na = e1.Id, T = 0, Opisy = { new ObrOpis { Rola = ObrSymbole.Numer, Tekst = "1" } } };
+        var pip = new ObrElement { Typ = ObrSymbole.PolePip, P = new[] { 600, 400 } };
+        o.Elementy.Add(zw); o.Elementy.Add(pip);
+        ebi.Obrazy.Add(o);
+        var ebiPath = Path.Combine(d, "mijanka.zob.json"); File.WriteAllText(ebiPath, ObrDocument.Serialize(ebi));
+        Ok(w.NewFromUt(utp, mor) && w.SaveDoc(false), "nowe puste zobrazowanie MOR-1 do przeniesienia"); await Settle(w);
+        var celId = w.Obraz.Id; int r0 = w.Obraz.Rzedy[0];
+        Ok(w.PrzeniesZeStylu(ebiPath) == null, $"Z innego stylu: przeniesiono ({w.LastMessage})");
+        var m = w.Obraz;
+        var P = m.Wezly.ToDictionary(x => x.Id, x => x.P);
+        Ok(m.Id == celId && w.Doc.P.Obrazy.Count == 1 && m.Styl == mor, "pusty obraz MOR-1 zastąpiony, jeden obraz");
+        Ok(m.Elementy.Any(x => x.Id == zw.Id) && !m.Elementy.Any(x => x.Typ == ObrSymbole.PolePip) && w.LastMessage.Contains("pominięto"), "zwrotnica z tym samym id, pole PIP (bez odpowiednika w MOR-1) pominięte z uwagą");
+        Ok(P[b0.Id][1] == r0 && P[a0.Id][1] == r0 + 64 && m.Rzedy.Contains(r0) && m.Rzedy.Contains(r0 + 64), $"tory na prowadnicach MOR-1 ({r0}, {r0 + 64})");
+        var lacz = new[] { e1, e2, e3 }.Select(e => m.Odcinki.FirstOrDefault(x => x.Id == e.Id)).Where(x => x != null).ToList();
+        bool skos = lacz.All(e => { var (pa, pb) = (P[e.A], P[e.B]); var pts = new List<int[]> { pa }; pts.AddRange(e.Pkt); pts.Add(pb);
+            return pts.Zip(pts.Skip(1)).All(z => Math.Abs(z.Second[1] - z.First[1]) == 2 * Math.Abs(z.Second[0] - z.First[0]) && z.Second[0] != z.First[0]); });
+        Ok(skos && Math.Abs(P[r.Id][0] - P[r2.Id][0]) == 32 && P[a0.Id][0] == 96 && P[b1.Id][0] == 1000, $"łącznik – skos 1 : 2 (32 na 64), bez pionu ({lacz.Count} odcinki, rozjazdy {P[r.Id][0]} / {P[r2.Id][0]})");
+        Ok(w.DoPoprawyPoPrzeniesieniu.Count == 0 && File.ReadAllText(ebiPath).Contains("392"), "nic do poprawy, plik EbiScreen bez zmian");
+        Ok(w.SaveDoc(false) && ObrDocument.Load(w.Doc.Path).P.Styl == mor, "zapis w stylu MOR-1");
+        w.DoUndo(); await Settle(w);
+        Ok(w.Obraz.Odcinki.Count == 0, "Ctrl+Z – obraz znów pusty");
     }
 }

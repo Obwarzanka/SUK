@@ -414,6 +414,7 @@ public sealed class MainWindow : Window
         if (zmiana || zmianaStacji || nowiSasiedzi) { ZbudujPlan(); OdswiezSchemat(); OdswiezEzp(); }
         bool zGry = ZajetosciZGry();   // przed automatami – odjazd bierze kierunek i tor z szlaku, na który wjechał pociąg
         Automaty();
+        OdjazdyCzekajace();
         zGry |= ZjechalyZeSzlaku();
         if (zGry) { OdswiezSchemat(); OdswiezEzp(); }
     }
@@ -444,7 +445,10 @@ public sealed class MainWindow : Window
         return j == skrot.Length;
     }
 
-    /// <summary>Sąsiad o skrócie z nazwy odcinka: „lc” → „Łazy Łc”, „pm” → „Puszcza Mariańska”, „zw” → „Zawiercie”. Tylko jednoznacznie.</summary>
+    /// <summary>
+    /// Sąsiad o skrócie z nazwy odcinka: „lc” → „Łazy Łc”, „pm” → „Puszcza Mariańska”, „zw” → „Zawiercie”, „pmi” → „Przemiarki”.
+    /// Gdy litery nie pasują („lb” – Łazy), jedyny sąsiad na tę samą pierwszą literę. Tylko jednoznacznie.
+    /// </summary>
     string SasiadZeSkrotu(string skrot)
     {
         bool Pasuje(string nazwa)
@@ -454,8 +458,16 @@ public sealed class MainWindow : Window
             if (string.Concat(slowa.Select(w => w[0])) == skrot) return true;
             return Podciag(skrot, slowa[^1]) || (slowa.Length == 1 && Podciag(skrot, slowa[0]));
         }
-        var k = Sasiedzi().Where(Pasuje).ToList();
-        return k.Count == 1 ? k[0] : null;
+        var sasiedzi = Sasiedzi();
+        var k = sasiedzi.Where(Pasuje).ToList();
+        if (k.Count == 1) return k[0];
+        if (k.Count > 1 || string.IsNullOrEmpty(skrot)) return null;
+        // skrót gry nie pochodzi z liter nazwy („lb” – Łazy, widziane z Łazów Łc): jedyny sąsiad na tę samą literę,
+        // o ile skrót nie jest skrótem własnego posterunku („lc” na Łazach Łc)
+        var naLitere = sasiedzi.Where(n => BezOgonkow(n).TrimStart().FirstOrDefault() == skrot[0]).ToList();
+        if (naLitere.Count != 1) return null;
+        var wlasny = BezOgonkow(Stacja ?? "");
+        return wlasny.Length > 0 && wlasny[0] == skrot[0] && Podciag(skrot, wlasny.Split(' ', StringSplitOptions.RemoveEmptyEntries)[^1]) ? null : naLitere[0];
     }
 
     /// <summary>
@@ -501,7 +513,7 @@ public sealed class MainWindow : Window
                 foreach (var o in g)
                 {
                     bool odNas = gd == 3 || (gd == 2 && !(ogonWj?.Contains(o) ?? false)) || (gd == 0 && wSt);
-                    string sasiad = null; int? tor = null;
+                    string sasiad = null; int? tor = null, torNazwy = null;
                     if (SzlakZeSkrotami(o) is { } sz)
                     {
                         var obcy = sz.A == wlasny ? sz.B : sz.B == wlasny ? sz.A : null;
@@ -517,8 +529,9 @@ public sealed class MainWindow : Window
                                 if (tor == null && TorZCzatu(sasiad, nr) is int tc && tory.Contains(tc)) { Ucz(o, sasiad, tc); tor = tc; }
                             }
                         }
+                        else { torNazwy = sz.Nr; tor = null; }   // skrót nieznany – uczy się jak odcinek bez skrótów
                     }
-                    else if (ObiektSzlaku(o))
+                    if (sasiad == null && ObiektSzlaku(o))
                     {
                         // odcinek bez skrótów („l1_it2790”, „t…”): zapamiętany sąsiad albo poznany teraz z komunikatu / rozkładu
                         var zKom = _szlaki.Wszystkie.Where(s => s.Pociagi.Any(p => p.Nr == nr && p.OdNas == odNas && p.Stan != StanOkna.Odmowa)).ToList();
@@ -542,7 +555,7 @@ public sealed class MainWindow : Window
                             if (blisko.Count == 1) sasiad = blisko[0];
                         }
                         if (sasiad == null) nieznane.Add((o, odNas));
-                        else tor ??= TorOdcinka(o, sasiad);
+                        else tor ??= torNazwy ?? TorOdcinka(o, sasiad);
                     }
                     if (sasiad == null) continue;
                     if (odNas) _dokad[nr] = sasiad; else _skad[nr] = sasiad;
@@ -1221,27 +1234,51 @@ public sealed class MainWindow : Window
         Nadaj(y, "TrainRequestMessage", nr, TorDla(y, nr), null, null, null, auto: true);
     }
 
-    void Odjazd(string nr)
+    /// <summary>Odjazdy bez znanego kierunku: pociąg → chwila odjazdu. Ponawiane co odczyt przez 3 min (kierunek może dojść z gry, czatu albo rozkładu).</summary>
+    readonly Dictionary<string, DateTime> _odjazdCzeka = new(StringComparer.OrdinalIgnoreCase);
+
+    void OdjazdyCzekajace()
+    {
+        foreach (var (nr, t) in _odjazdCzeka.ToList())
+        {
+            if (_gdzie.GetValueOrDefault(nr) == 2) { _odjazdCzeka.Remove(nr); continue; }   // wrócił do stacji (manewry)
+            if ((DateTime.Now - t).TotalMinutes > 3)
+            {
+                _odjazdCzeka.Remove(nr);
+                Zdarzenie($"{Teraz():HH:mm}  {nr} – po 3 min dalej nie wiem dokąd odjechał (brak zgody, rozkładu i poznanego odcinka szlaku), „odjechał” nie wysłany");
+                continue;
+            }
+            if (Odjazd(nr, ponownie: true)) { _odjazdCzeka.Remove(nr); OdswiezSchemat(); }
+        }
+    }
+
+    /// <summary>Pociąg opuścił stację. Zwraca false, gdy kierunek jeszcze nieznany (odjazd czeka i jest ponawiany).</summary>
+    bool Odjazd(string nr, bool ponownie = false)
     {
         // kierunek: szlak, na który pociąg wjechał w grze; dalej zgoda / zapytanie z czatu; na końcu rozkład
         var (yGry, torGry) = SzlakZGry(nr, odNas: true);
         var zgoda = _szlaki.Wszystkie.SelectMany(s => s.Pociagi.Where(p => p.Nr == nr && p.OdNas && p.Stan is StanOkna.Zgoda or StanOkna.Zapytanie).Select(p => (s.Sasiad, p))).FirstOrDefault();
-        var y = yGry ?? zgoda.Sasiad ?? _plan.FirstOrDefault(x => x.Pociag == nr)?.SasiadDokad;
+        var y = yGry ?? zgoda.Sasiad ?? _plan.FirstOrDefault(x => x.Pociag == nr)?.SasiadDokad
+                ?? (_dokad.TryGetValue(nr, out var dk) ? dk : null);
         if (y == null || !Sasiedzi().Contains(y))
         {
-            Zdarzenie($"{Teraz():HH:mm}  {nr} opuścił stację – nie wiem dokąd (brak zgody, rozkładu i poznanego odcinka szlaku), „odjechał” nie wysłany"
-                      + $"  [odcinki: {string.Join(" ", _wStacji.GetValueOrDefault(nr) ?? new())}]");
-            return;
+            if (!ponownie && _odjazdCzeka.TryAdd(nr, DateTime.Now))
+                Zdarzenie($"{Teraz():HH:mm}  {nr} opuścił stację – jeszcze nie wiem dokąd, czekam na kierunek (gra, czat, rozkład)"
+                          + $"  [odcinki: {string.Join(" ", _wStacji.GetValueOrDefault(nr) ?? new())}]");
+            return false;
         }
-        if (_szlaki.Znajdz(y, nr) is { OdNas: true, Stan: StanOkna.NaSzlaku }) return;
+        if (_szlaki.Znajdz(y, nr) is { OdNas: true, Stan: StanOkna.NaSzlaku }) return true;
         // ten sam „odjechał” tego pociągu do tego sąsiada najwyżej raz na 10 min (ręcznie albo automatem)
         if (_wpisy.Any(w => w.Wychodzacy && w.Klasa == "TrainDepartedMessage" && w.Pociag == nr && w.Do == y && (DateTime.Now - w.Utworzony).TotalMinutes < 10))
-            return;
+            return true;
         // tor: z gry, z czatu; domyślny tor szlaku tylko gdy kierunek nie pochodzi z gry (inaczej lepiej bez toru niż zły)
         var tor = torGry ?? (yGry != null ? TorZCzatu(y, nr) : TorDla(y, nr));
-        Zdarzenie($"{Teraz():HH:mm}  {nr} opuścił stację w stronę {y} (z gry)");
-        if (_ust.AutoOdjazd && _ust.Automat(y)) Nadaj(y, "TrainDepartedMessage", nr, tor, Teraz().ToString("HH:mm"), null, null, auto: true);
+        // godzina odjazdu: chwila opuszczenia stacji, także gdy kierunek doszedł później
+        var kiedy = Teraz() - (ponownie && _odjazdCzeka.TryGetValue(nr, out var t0) ? DateTime.Now - t0 : TimeSpan.Zero);
+        Zdarzenie($"{Teraz():HH:mm}  {nr} opuścił stację w stronę {y}{(ponownie ? $" o {kiedy:HH:mm}" : "")} (z gry)");
+        if (_ust.AutoOdjazd && _ust.Automat(y)) Nadaj(y, "TrainDepartedMessage", nr, tor, kiedy.ToString("HH:mm"), null, null, auto: true);
         else _szlaki.Ustaw(_szlaki.Daj(y), nr, true, StanOkna.NaSzlaku, tor);
+        return true;
     }
 
     void Przyjazd(string nr)

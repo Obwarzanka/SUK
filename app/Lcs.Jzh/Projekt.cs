@@ -239,6 +239,10 @@ public sealed class Kostka
     public string ObiektGry { get; set; }
     /// <summary>Zwrotnica: w grze plus i minus zamienione względem rysunku (gdy nie zgadza się położenie zasadnicze).</summary>
     public bool GraOdwrotnie { get; set; }
+    /// <summary>Zwrotnica sprzężona: numer drugiej zwrotnicy pary – przestawiają się razem (jeden napęd albo jeden przycisk). Para musi być wzajemna.</summary>
+    public string Sprzezona { get; set; }
+    /// <summary>Zwrotnica sprzężona: druga stoi w położeniu przeciwnym (ta „+” – tamta „−”).</summary>
+    public bool SprzezonaOdwrotnie { get; set; }
     /// <summary>Przycisk, lampka i strzałki blokady: nazwa szlaku, którego blokady dotyczą. Funkcja przycisku i lampki – <see cref="Rozkaz"/>.</summary>
     public string Szlak { get; set; }
     /// <summary>Przycisk blokady: obok przycisku jest lampka.</summary>

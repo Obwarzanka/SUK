@@ -1,0 +1,290 @@
+Elementy zobrazowania bez obiektu gry (nie będą sterowane/pokazywane z SimRail):
+Łazy Ła: zwrotnica „52ab” (id 20582f31) – brak obiektu gry o tym numerze
+Łazy Ła: semafor „F117” (id a3346024) – brak obiektu gry o tym numerze
+Łazy Ła: semafor „F115” (id e41cc0ba) – brak obiektu gry o tym numerze
+Łazy Ła: semafor „F113” (id 6c52a1b6) – brak obiektu gry o tym numerze
+Łazy Ła: semafor „F111” (id 688815b3) – brak obiektu gry o tym numerze
+Łazy Ła: semafor „F109” (id 41661c66) – brak obiektu gry o tym numerze
+Łazy Ła: semafor „F107” (id d5e5a072) – brak obiektu gry o tym numerze
+Łazy Ła: semafor „F105” (id 5f3142c9) – brak obiektu gry o tym numerze
+Łazy Ła: semafor „F103” (id b534a588) – brak obiektu gry o tym numerze
+Łazy Ła: semafor „F119” (id 35fafdf1) – brak obiektu gry o tym numerze
+Łazy Ła: tarcza „Tm23” (id af8b9da4) – brak obiektu gry o tym numerze
+Łazy Ła: tarcza „Tm24” (id 79a10dde) – brak obiektu gry o tym numerze
+Łazy Ła: tarcza „Tm25” (id e6ff11c6) – brak obiektu gry o tym numerze
+Łazy Ła: tarcza „Tm26” (id a022c75f) – brak obiektu gry o tym numerze
+Łazy Ła: tarcza „Tm27” (id df1ad768) – brak obiektu gry o tym numerze
+Łazy Ła: tarcza „Tm28” (id 2269ca65) – brak obiektu gry o tym numerze
+Łazy Ła: tarcza „Tm29” (id db0dc311) – brak obiektu gry o tym numerze
+Łazy Ła: tarcza „Tm30” (id eb558d79) – brak obiektu gry o tym numerze
+Łazy Ła: tarcza „Tm31” (id 6ab4f3d6) – brak obiektu gry o tym numerze
+Łazy Ła: tarcza „Tm22” (id 927a62a9) – brak obiektu gry o tym numerze
+Łazy Ła: tarcza „Tm38” (id bae84aac) – brak obiektu gry o tym numerze
+Łazy Ła: tarcza „Tm37” (id cdf7f789) – brak obiektu gry o tym numerze
+Łazy Ła: tarcza „Tm40” (id 3a6137e2) – brak obiektu gry o tym numerze
+Łazy Ła: tarcza „Tm39” (id 3fd2e637) – brak obiektu gry o tym numerze
+Łazy Ła: tarcza „Tm36” (id a8baa479) – brak obiektu gry o tym numerze
+Łazy Ła: zwrotnica „74ab” (id f7175853) – brak obiektu gry o tym numerze
+Łazy Ła: semafor „E2” (id 38c93864) – brak obiektu gry o tym numerze
+Łazy Ła: semafor „E1” (id e0fd6dc1) – brak obiektu gry o tym numerze
+Łazy Ła: semafor „(bez numeru)” (id 2ab6e707) – brak obiektu gry o tym numerze
+Łazy Ła: semafor „(bez numeru)” (id be2ec151) – brak obiektu gry o tym numerze
+Łazy Ła: semafor „(bez numeru)” (id e58ef220) – brak obiektu gry o tym numerze
+Łazy Ła: semafor „(bez numeru)” (id 829b1c33) – brak obiektu gry o tym numerze
+Łazy Ła: semafor „(bez numeru)” (id 2427d866) – brak obiektu gry o tym numerze
+Łazy Ła: tarcza „Tm2” (id ca2da242) – brak obiektu gry o tym numerze
+Łazy Ła: tarcza „Tm3” (id 647eb626) – brak obiektu gry o tym numerze
+Łazy Ła: tarcza „Tm15” (id c60b338c) – brak obiektu gry o tym numerze
+Łazy Ła: tarcza „Tm7” (id f96145b9) – brak obiektu gry o tym numerze
+Łazy Ła: tarcza „Tm8” (id f3431b9b) – brak obiektu gry o tym numerze
+Łazy Ła: tarcza „(bez numeru)” (id fc137b2d) – brak obiektu gry o tym numerze
+Łazy Ła: tarcza „(bez numeru)” (id d6731902) – brak obiektu gry o tym numerze
+Łazy Ła: semafor „E4” (id 1ffb5212) – brak obiektu gry o tym numerze
+Łazy Ła: semafor „E106” (id f79b776e) – brak obiektu gry o tym numerze
+Łazy Ła: semafor „E108” (id fe7c9a59) – brak obiektu gry o tym numerze
+Łazy Ła: semafor „E110” (id 8c18a8ee) – brak obiektu gry o tym numerze
+Łazy Ła: semafor „E112” (id b0f76e7f) – brak obiektu gry o tym numerze
+Łazy Ła: semafor „E114” (id 8354b75b) – brak obiektu gry o tym numerze
+Łazy Ła: semafor „E116” (id 64c7b65f) – brak obiektu gry o tym numerze
+Łazy Ła: semafor „E118” (id 5b06f807) – brak obiektu gry o tym numerze
+Łazy Ła: semafor „E120” (id ba201a37) – brak obiektu gry o tym numerze
+Łazy Ła: semafor „E122” (id 50e5ae82) – brak obiektu gry o tym numerze
+Łazy Ła: tarcza „(bez numeru)” (id 2ce8d383) – brak obiektu gry o tym numerze
+Łazy Ła: tarcza „(bez numeru)” (id 3676a3e0) – brak obiektu gry o tym numerze
+Łazy Ła: tarcza „(bez numeru)” (id 369eb40f) – brak obiektu gry o tym numerze
+Łazy Ła: semafor „(bez numeru)” (id 569da845) – brak obiektu gry o tym numerze
+Łazy Ła: semafor „(bez numeru)” (id 14862f33) – brak obiektu gry o tym numerze
+Łazy Ła: semafor „(bez numeru)” (id e000ad3f) – brak obiektu gry o tym numerze
+Łazy Ła: semafor „(bez numeru)” (id f1d5ebd1) – brak obiektu gry o tym numerze
+Łazy Ła: semafor „(bez numeru)” (id 0fb71214) – brak obiektu gry o tym numerze
+Łazy Ła: semafor „(bez numeru)” (id 48dd0255) – brak obiektu gry o tym numerze
+Łazy Ła: semafor „(bez numeru)” (id 400d538f) – brak obiektu gry o tym numerze
+Łazy Ła: tarcza „(bez numeru)” (id 6b639012) – brak obiektu gry o tym numerze
+Łazy Ła: tarcza „(bez numeru)” (id ba6ad91d) – brak obiektu gry o tym numerze
+Łazy Ła: semafor „(bez numeru)” (id d74f6520) – brak obiektu gry o tym numerze
+Łazy Ła: zwrotnica „36cf” (id 4d9cf24f) – brak obiektu gry o tym numerze
+Łazy Ła: zwrotnica „45” (id 4f4094ff) – brak obiektu gry o tym numerze
+Łazy Ła: zwrotnica „48” (id 3f8a6d95) – brak obiektu gry o tym numerze
+Łazy Ła: strzałka blokady „(bez nazwy)” (id c1b0d329) – brak blokady gry od semafora przy strzałce (semafor bez ID gry i bez nazwy?), wolne blokady posterunku: LA_Bbl, LA_C1bl, LA_C2bl, LA_D3bl, LA_H324bl, t11609bl, t27867bl
+Łazy Ła: strzałka blokady „(bez nazwy)” (id a618262c) – brak blokady gry od semafora przy strzałce (semafor bez ID gry i bez nazwy?), wolne blokady posterunku: LA_Bbl, LA_C1bl, LA_C2bl, LA_D3bl, LA_H324bl, t11609bl, t27867bl
+Łazy Ła: strzałka blokady „(bez nazwy)” (id 3e089307) – brak blokady gry od semafora przy strzałce (semafor bez ID gry i bez nazwy?), wolne blokady posterunku: LA_Bbl, LA_C1bl, LA_C2bl, LA_D3bl, LA_H324bl, t11609bl, t27867bl
+Łazy Ła: strzałka blokady „(bez nazwy)” (id c59182ef) – brak blokady gry od semafora przy strzałce (semafor bez ID gry i bez nazwy?), wolne blokady posterunku: LA_Bbl, LA_C1bl, LA_C2bl, LA_D3bl, LA_H324bl, t11609bl, t27867bl
+Łazy Ła: strzałka blokady „(bez nazwy)” (id 0c37264c) – brak blokady gry od semafora przy strzałce (semafor bez ID gry i bez nazwy?), wolne blokady posterunku: LA_Bbl, LA_C1bl, LA_C2bl, LA_D3bl, LA_H324bl, t11609bl, t27867bl
+Łazy Ła: strzałka blokady „(bez nazwy)” (id 3a654435) – brak blokady gry od semafora przy strzałce (semafor bez ID gry i bez nazwy?), wolne blokady posterunku: LA_Bbl, LA_C1bl, LA_C2bl, LA_D3bl, LA_H324bl, t11609bl, t27867bl
+Łazy Ła: odcinek toru 5501f0d5 [2400, 592]–[1928, 592] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 103ff64c [2400, 656]–[1928, 656] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 38150a51 [1944, 728]–[2400, 728] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 850ac462 [1928, 800]–[2048, 800] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 03359513 [2144, 800]–[2400, 800] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru d653b6e4 [8, 592]–[336, 592] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 162824a3 [8, 656]–[456, 656] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru c73e37d2 [1160, 656]–[1296, 656] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru b3b2b358 [1280, 656]–[1848, 656] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru bb3c840c [1832, 728]–[1928, 728] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 9421dce1 [504, 592]–[592, 592] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 94f4dc1a [592, 592]–[1112, 592] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru daa5be2b [1144, 592]–[1240, 592] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 93118119 [1240, 592]–[1280, 592] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 6bdb200a [1280, 592]–[1344, 592] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 7b6c07a9 [1288, 592]–[1904, 592] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru a23f2868 [232, 512]–[352, 512] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 300f0227 [496, 512]–[520, 512] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 2ad824d5 [520, 512]–[544, 512] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 8e5c0aa9 [544, 512]–[576, 512] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 483e3778 [576, 512]–[1056, 512] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 021e494b [1096, 512]–[1128, 512] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 88de14a7 [1128, 512]–[1184, 512] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru deaa6609 [1224, 512]–[1328, 512] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru b137a341 [1288, 600]–[1288, 648] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 44d6f75c [1240, 592]–[1232, 584] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 88f4f4e3 [1232, 584]–[1232, 520] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 2fd006cc [1232, 520]–[1224, 512] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 77bcd03f [608, 456]–[960, 456] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 6a7787df [584, 352]–[984, 352] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru f4d72ddd [640, 256]–[984, 256] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 0788dbef [1168, 496]–[1168, 168] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru dfd64bc1 [432, 168]–[432, 336] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru e0fbd1b6 [1152, 648]–[1152, 600] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru be43451a [1104, 584]–[1104, 520] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru ccbbed29 [1016, 448]–[1016, 416] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru d008b26f [1072, 352]–[1024, 352] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 93f0c7f0 [1016, 248]–[1016, 208] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 2ae57a8a [8, 408]–[288, 408] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru cf32b27e [288, 408]–[416, 408] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 3fc297f8 [376, 352]–[304, 352] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 565c6701 [624, 248]–[624, 208] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 3f79c559 [464, 408]–[496, 408] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 277b6186 [408, 416]–[408, 504] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru cc3dce9e [344, 520]–[344, 584] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru e8600fde [584, 584]–[584, 520] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 690be8d5 [496, 512]–[480, 512] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 759531ea [488, 504]–[488, 416] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru fda8271c [552, 464]–[552, 504] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru ac2bab38 [520, 512]–[512, 520] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 8a6eaf7b [512, 520]–[512, 584] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 0ffc851c [512, 584]–[504, 592] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 2ab88eae [1896, 600]–[1896, 648] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 2b69c8e3 [1840, 664]–[1840, 720] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 30b521b5 [1896, 800]–[1768, 800] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 45a90ded [1768, 800]–[1728, 800] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 49faf7d0 [1728, 800]–[1664, 800] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru a40edc61 [1664, 800]–[1520, 800] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 7a35f3fd [1520, 800]–[1240, 800] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru b3315721 [1792, 728]–[1784, 736] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 8f140eb9 [1784, 736]–[1784, 784] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 0a7e39e7 [1784, 784]–[1768, 800] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 274be691 [1728, 800]–[1720, 808] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 743c22eb [1720, 808]–[1720, 912] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 99b94b39 [1720, 912]–[1712, 920] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 2100a87d [1712, 920]–[1656, 920] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 34901765 [1656, 920]–[1608, 920] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru d7df0ffc [1664, 800]–[1656, 808] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 3746c140 [1656, 808]–[1656, 840] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru f64eb7ac [1656, 840]–[1648, 848] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru c5909bf2 [1648, 848]–[1536, 848] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru c65f1207 [1608, 920]–[1592, 920] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru d4fc7962 [1592, 920]–[1240, 920] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 50ba25d0 [1592, 920]–[1584, 912] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru bfe55bfe [1584, 912]–[1584, 880] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 654b2935 [1584, 880]–[1576, 872] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 3d422ffc [1576, 872]–[1240, 872] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru fe269ef6 [1656, 920]–[1648, 928] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru eaaa904f [1648, 928]–[1648, 952] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 4e452281 [1648, 952]–[1640, 960] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 6df288b4 [1640, 960]–[1608, 960] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 1c7230ad [1608, 960]–[1240, 960] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 03ab648e [1608, 960]–[1600, 968] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 5ede428d [1600, 968]–[1600, 992] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 2e8dafc7 [1600, 992]–[1592, 1000] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 963e6a6d [1592, 1000]–[1568, 1000] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru c78944ba [1568, 1000]–[1240, 1000] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru e7834689 [1568, 1000]–[1560, 1008] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru e20760be [1560, 1008]–[1560, 1032] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru edcb6125 [1560, 1032]–[1552, 1040] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 2f706b91 [1552, 1040]–[1528, 1040] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 9800e358 [1528, 1040]–[1240, 1040] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 43929d76 [2048, 800]–[2128, 880] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 0688fa52 [2048, 880]–[2144, 800] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 2493309f [1944, 888]–[1944, 1232] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 3e7bacdc [1936, 792]–[1936, 736] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 9b51aacd [1280, 1320]–[1248, 1320] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 93c01d72 [1248, 1320]–[776, 1320] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 24deb02a [1248, 1320]–[1240, 1312] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 30446816 [1240, 1312]–[1240, 1280] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru a19cec71 [1240, 1280]–[1232, 1272] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 7b859989 [1232, 1272]–[1200, 1272] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 48f67f8b [1200, 1272]–[768, 1272] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru ffc4d278 [1200, 1272]–[1192, 1264] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 14e11085 [1192, 1264]–[1192, 1232] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 8f3755c1 [1192, 1232]–[1184, 1224] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru cfa12995 [1184, 1224]–[1152, 1224] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 94915a76 [1152, 1224]–[768, 1224] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru b89ebe02 [1152, 1224]–[1144, 1216] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 077d741f [1144, 1216]–[1144, 1184] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru ea3e031e [1144, 1184]–[1136, 1176] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 7f485de2 [1136, 1176]–[768, 1176] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 6b385e83 [688, 1672]–[736, 1672] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 6ea3bd5a [688, 1616]–[744, 1616] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru fadbbed7 [688, 1576]–[744, 1576] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru b6da17af [424, 1528]–[992, 1528] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 198022c2 [992, 1528]–[1056, 1528] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru be1f1182 [424, 1480]–[1048, 1480] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 5bb64660 [424, 1424]–[1048, 1424] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru ddd19605 [424, 1376]–[1048, 1376] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru b4c9d079 [1048, 1376]–[1088, 1376] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru befd66f4 [1088, 1376]–[1192, 1376] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru ca48b086 [1192, 1376]–[1272, 1376] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru bf368ed5 [1280, 1320]–[1472, 1320] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 9e5691d5 [1472, 1320]–[1544, 1320] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru d92b73a0 [1600, 1320]–[1864, 1320] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru dfafc4d5 [1272, 1376]–[1304, 1376] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 3c94766f [1304, 1376]–[1368, 1376] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 0cc021bb [1368, 1376]–[1360, 1376] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 54b745f2 [1360, 1376]–[1544, 1376] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru e28f3db3 [1600, 1376]–[1936, 1376] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru bd98fe71 [1304, 1376]–[1296, 1384] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru e5e557fa [1296, 1384]–[1296, 1520] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 9caa0fba [1296, 1520]–[1288, 1528] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru b2458fcd [1288, 1528]–[1056, 1528] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru f5ac930a [744, 1576]–[976, 1576] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 0ebbcee9 [976, 1576]–[984, 1568] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 22fe3182 [984, 1568]–[984, 1536] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 1b85bc7c [984, 1536]–[992, 1528] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 3bee9808 [1056, 1528]–[1048, 1536] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 0c7a7b1c [1048, 1536]–[1048, 1608] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 1dfe9a36 [1048, 1608]–[1040, 1616] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru e2f74ded [1040, 1616]–[992, 1616] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru b671d10c [992, 1616]–[744, 1616] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru b758d0e7 [736, 1672]–[976, 1672] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 189e2e0c [976, 1672]–[984, 1664] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 9f51adc1 [984, 1664]–[984, 1624] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 91416bed [984, 1624]–[992, 1616] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 04434c97 [1048, 1480]–[1176, 1480] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 74a640ef [1176, 1480]–[1184, 1472] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru da690928 [1184, 1472]–[1184, 1384] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 781d3100 [1184, 1384]–[1192, 1376] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru d4d16397 [1048, 1424]–[1072, 1424] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 84f2da19 [1072, 1424]–[1080, 1416] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 7723084e [1080, 1416]–[1080, 1384] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru c6794508 [1080, 1384]–[1088, 1376] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 6eb07c53 [1536, 848]–[1528, 840] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru a21f21d8 [1528, 840]–[1528, 808] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 645987c8 [1528, 808]–[1520, 800] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru b23883d0 [1528, 1040]–[1520, 1048] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 3ef52a1b [1520, 1048]–[1520, 1072] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 86101157 [1520, 1072]–[1512, 1080] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 2686a830 [1512, 1080]–[1488, 1080] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru a5a01d35 [1488, 1080]–[1240, 1080] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 699f057b [1488, 1080]–[1480, 1088] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 26a138f6 [1480, 1088]–[1480, 1112] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 8a9e5b2e [1480, 1112]–[1472, 1120] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 9c1ebaaa [1472, 1120]–[1456, 1120] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 1d64308f [1456, 1120]–[1240, 1120] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 0310731c [1456, 1120]–[1448, 1128] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 7a2b3bb8 [1448, 1128]–[1448, 1152] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 68ddbd91 [1448, 1152]–[1440, 1160] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 87fcfc7b [1440, 1160]–[1416, 1160] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru a58a1743 [1416, 1160]–[1240, 1160] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 468d3585 [1416, 1160]–[1408, 1168] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 59783c54 [1408, 1168]–[1408, 1192] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 397d1ac8 [1408, 1192]–[1400, 1200] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru dbe23a4e [1400, 1200]–[1240, 1200] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 4178739c [424, 1424]–[224, 1424] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 99c099c6 [224, 1424]–[176, 1424] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru a841002c [176, 1424]–[0, 1424] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru de3467ca [176, 1424]–[168, 1416] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru de0d7ba0 [168, 1416]–[168, 1384] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru a8010f05 [168, 1384]–[160, 1376] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 16ae3563 [160, 1376]–[0, 1376] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru c8f4a33f [768, 1272]–[376, 1272] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru ae34ea3e [376, 1272]–[336, 1272] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 09191a8f [336, 1272]–[288, 1272] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 5d189d00 [288, 1272]–[0, 1272] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru ba6810cb [224, 1424]–[232, 1416] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru d39faefa [232, 1416]–[232, 1328] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 4b50363f [232, 1328]–[240, 1320] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru db056efb [240, 1320]–[288, 1320] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru c0e07a9e [288, 1320]–[336, 1320] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 8f755a8b [336, 1320]–[384, 1320] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru f7674075 [384, 1320]–[776, 1320] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 575d1915 [288, 1320]–[312, 1296] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru d0307eb0 [312, 1296]–[336, 1272] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 32743df2 [288, 1272]–[312, 1296] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 424de087 [312, 1296]–[336, 1320] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 1d03c4e4 [376, 1272]–[384, 1264] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru da9d5726 [384, 1264]–[384, 1232] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 2e097572 [384, 1232]–[392, 1224] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 6590942e [392, 1224]–[424, 1224] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru d0f392ba [424, 1224]–[768, 1224] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru a37676c3 [424, 1224]–[432, 1216] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 44ee6d57 [432, 1216]–[432, 1184] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 40480a37 [432, 1184]–[440, 1176] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 895c8012 [440, 1176]–[768, 1176] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru ad1958a1 [384, 1320]–[392, 1328] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru e83a1d1a [392, 1328]–[392, 1368] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 92537294 [392, 1368]–[400, 1376] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru b79c6c16 [400, 1376]–[424, 1376] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 863ed1a3 [1544, 1376]–[1572, 1348] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 5595075a [1572, 1348]–[1600, 1320] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 8c744113 [1544, 1320]–[1572, 1348] – bez obwodu gry (bez zajętości)
+Łazy Ła: odcinek toru 03878058 [1572, 1348]–[1600, 1376] – bez obwodu gry (bez zajętości)

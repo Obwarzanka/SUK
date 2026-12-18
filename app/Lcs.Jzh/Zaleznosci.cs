@@ -61,6 +61,10 @@ public sealed class ZwrotnicaStan
     /// <summary>Rejony, dla których zwrotnica stoi na granicy w położeniu ochronnym (nie wolno jej przestawić).</summary>
     public readonly List<RejonStan> OchronaRejonu = new();
     public string Nazwa => K.Nazwa;
+    /// <summary>Zwrotnica sprzężona (druga z pary) – przestawia się razem z tą; null – brak.</summary>
+    public ZwrotnicaStan Para;
+    /// <summary>Położenie zwrotnicy sprzężonej, gdy ta stoi w <paramref name="p"/>.</summary>
+    public Pol PolPary(Pol p) => K.SprzezonaOdwrotnie ? (p == Pol.Plus ? Pol.Minus : Pol.Plus) : p;
     /// <summary>Zamknięta rozkazem STOP albo utwierdzona jako ochrona rejonu manewrowego.</summary>
     public bool Zablokowana => Zamknieta || OchronaRejonu.Count > 0;
     public bool Kontrola => Cel == null && !Rozpruta && !BrakKontroli;
@@ -200,6 +204,12 @@ public sealed partial class Zaleznosci
             if (k.Typ == TypKostki.Zwrotnica) Zwrotnice[k] = new ZwrotnicaStan { K = k, Odc = Odc(k), Pol = Pol.Plus };
             else if (k.Typ == TypKostki.Sygnalizator) Sygnalizatory[k] = new SygnalizatorStan { K = k };
         }
+        // zwrotnice sprzężone – tylko para wzajemna (kontrola zgłasza resztę jako błąd)
+        foreach (var z in Zwrotnice.Values.Where(z => !string.IsNullOrWhiteSpace(z.K.Sprzezona)))
+            if (Zwrotnice.Values.FirstOrDefault(q => q != z && string.Equals(q.Nazwa, z.K.Sprzezona, StringComparison.OrdinalIgnoreCase)) is { } q &&
+                string.Equals(q.K.Sprzezona, z.Nazwa, StringComparison.OrdinalIgnoreCase))
+                z.Para = q;
+        foreach (var z in Zwrotnice.Values.Where(z => z.Para != null && z.K.SprzezonaOdwrotnie && string.CompareOrdinal(z.Nazwa, z.Para.Nazwa) > 0)) z.Pol = Pol.Minus;
         foreach (var k in p.Kostki.Where(k => k.Typ == TypKostki.Rejon))
         {
             var r = new RejonStan { K = k };
@@ -290,24 +300,42 @@ public sealed partial class Zaleznosci
         var z = Zwrotnice[a];
         bool iz = z.IzDo >= Teraz;
         z.IzDo = -1;
-        if (z.Lokalna) return Msg(z.Rejon != null ? $"Zwrotnica {z.Nazwa} w rejonie manewrowym {z.Rejon.Nazwa} (obsługa lokalna)." : $"Zwrotnica {z.Nazwa} w obsłudze lokalnej (Ln).");
-        if (z.Zamknieta) return Msg($"Zwrotnica {z.Nazwa} zamknięta (STOP) – zwolnij rozkazem Zw.");
-        if (z.OchronaRejonu.Count > 0) return Msg($"Zwrotnica {z.Nazwa} w położeniu ochronnym rejonu manewrowego {z.OchronaRejonu[0].Nazwa}.");
-        if (z.Utwierdzona) return Msg($"Zwrotnica {z.Nazwa} utwierdzona w przebiegu.");
-        if (GraZwalnia(z)) return Msg($"Zwrotnica {z.Nazwa}: przebieg zwolniony, ale gra jeszcze ją trzyma – ponów za chwilę.");
-        if (WInnymPrzebiegu(z)) return Msg($"Zwrotnica {z.Nazwa} utwierdzona w grze w przebiegu nastawionym poza pulpitem – przestawienie niemożliwe do jego zwolnienia.");
-        if (z.Uziemienie) return Msg($"Zwrotnica {z.Nazwa}: zwarcie doziemne – przestawienie niemożliwe.", true);
-        if (z.Rozpruta) return Msg($"Zwrotnica {z.Nazwa} rozpruta – po doprowadzeniu iglic skasuj rozkazem RZ.");
-        if (z.BrakKontroli) return Msg($"Zwrotnica {z.Nazwa}: brak kontroli położenia (usterka).", true);
-        if (z.Odc?.Zajety == true && !iz) return Msg($"Odcinek {z.Odc.Nazwa} zajęty – zwrotnicę {z.Nazwa} przestawia się rozkazem IZ (adres + IZ, potem {Zn(p)}).");
-        if (z.Cel == null && z.Pol == p) return Msg($"Zwrotnica {z.Nazwa} już w położeniu {Zn(p)}.");
+        if (Przeszkoda(z, p, iz) is { } pz) return pz;
+        // zwrotnica sprzężona przestawia się razem – te same warunki (IZ dotyczy pary)
+        if (z.Para is { } q && Przeszkoda(q, z.PolPary(p), iz, $"zwrotnica sprzężona z {z.Nazwa}: ") is { } pq) return pq;
+        if (z.Cel == null && z.Pol == p && (z.Para == null || z.Para.W(z.PolPary(p)))) return Msg($"Zwrotnica {z.Nazwa} już w położeniu {Zn(p)}.");
         if (!PradPozwala(z)) return Msg($"Zwrotnica {z.Nazwa}: pracują inne napędy, prąd nastawczy byłby za duży – powtórz za chwilę.");
         if (iz) Liczniki[Rozkazy.IZ]++;
         Rusz(z, p);
-        return Msg($"Zwrotnica {z.Nazwa} – przestawianie na {Zn(p)}" + (iz ? " (IZ)." : "."));
+        return Msg($"Zwrotnica {z.Nazwa}{(z.Para != null ? $" (sprzężona z {z.Para.Nazwa})" : "")} – przestawianie na {Zn(p)}" + (iz ? " (IZ)." : "."));
     }
 
+    /// <summary>Powód, dla którego zwrotnicy nie wolno przestawić rozkazem + / − (null – wolno). Komunikat od razu w dzienniku.</summary>
+    string Przeszkoda(ZwrotnicaStan z, Pol p, bool iz, string pre = "")
+    {
+        if (z.Lokalna) return Msg(pre + (z.Rejon != null ? $"Zwrotnica {z.Nazwa} w rejonie manewrowym {z.Rejon.Nazwa} (obsługa lokalna)." : $"Zwrotnica {z.Nazwa} w obsłudze lokalnej (Ln)."));
+        if (z.Zamknieta) return Msg(pre + $"Zwrotnica {z.Nazwa} zamknięta (STOP) – zwolnij rozkazem Zw.");
+        if (z.OchronaRejonu.Count > 0) return Msg(pre + $"Zwrotnica {z.Nazwa} w położeniu ochronnym rejonu manewrowego {z.OchronaRejonu[0].Nazwa}.");
+        // sprzężona, która już stoi jak trzeba, nie rusza się – wolno ją mieć utwierdzoną albo na zajętym odcinku
+        bool stoi = pre != "" && z.Cel == null && z.Pol == p;
+        if (z.Utwierdzona && !stoi) return Msg(pre + $"Zwrotnica {z.Nazwa} utwierdzona w przebiegu.");
+        if (GraZwalnia(z)) return Msg(pre + $"Zwrotnica {z.Nazwa}: przebieg zwolniony, ale gra jeszcze ją trzyma – ponów za chwilę.");
+        if (WInnymPrzebiegu(z)) return Msg(pre + $"Zwrotnica {z.Nazwa} utwierdzona w grze w przebiegu nastawionym poza pulpitem – przestawienie niemożliwe do jego zwolnienia.");
+        if (z.Uziemienie) return Msg(pre + $"Zwrotnica {z.Nazwa}: zwarcie doziemne – przestawienie niemożliwe.", true);
+        if (z.Rozpruta) return Msg(pre + $"Zwrotnica {z.Nazwa} rozpruta – po doprowadzeniu iglic skasuj rozkazem RZ.");
+        if (z.BrakKontroli) return Msg(pre + $"Zwrotnica {z.Nazwa}: brak kontroli położenia (usterka).", true);
+        if (z.Odc?.Zajety == true && !iz && !stoi) return Msg(pre + $"Odcinek {z.Odc.Nazwa} zajęty – zwrotnicę {z.Nazwa} przestawia się rozkazem IZ (adres + IZ, potem {Zn(p)}).");
+        return null;
+    }
+
+    /// <summary>Przestawienie zwrotnicy razem ze sprzężoną (para rusza jednocześnie, jak jeden napęd).</summary>
     void Rusz(ZwrotnicaStan z, Pol p)
+    {
+        RuszJedna(z, p);
+        if (z.Para is { } q) RuszJedna(q, z.PolPary(p));
+    }
+
+    void RuszJedna(ZwrotnicaStan z, Pol p)
     {
         if (z.Cel == p) return;
         if (z.Cel == null && z.Pol == p) return;
@@ -334,7 +362,8 @@ public sealed partial class Zaleznosci
             if (z.Cel != null) return Msg($"Zwrotnica {z.Nazwa} w trakcie przekładania.");
             if (z.Zamknieta) return Msg($"Zwrotnica {z.Nazwa} już zamknięta.");
             z.Zamknieta = true;
-            return Msg($"Zwrotnica {z.Nazwa} zamknięta w położeniu {Zn(z.Pol)} (STOP).");
+            if (z.Para is { } q) q.Zamknieta = true;
+            return Msg($"Zwrotnica {z.Nazwa}{(z.Para != null ? $" i sprzężona {z.Para.Nazwa}" : "")} zamknięta w położeniu {Zn(z.Pol)} (STOP).");
         }
         if (a?.Typ == TypKostki.Sygnalizator)
         {
@@ -377,7 +406,12 @@ public sealed partial class Zaleznosci
         if (a.Typ == TypKostki.Zwrotnica)
         {
             var z = Zwrotnice[a];
-            if (z.Zamknieta) { z.Zamknieta = false; return Msg($"Zwrotnica {z.Nazwa} zwolniona."); }
+            if (z.Zamknieta)
+            {
+                z.Zamknieta = false;
+                if (z.Para is { } q) q.Zamknieta = false;
+                return Msg($"Zwrotnica {z.Nazwa}{(z.Para != null ? $" i sprzężona {z.Para.Nazwa}" : "")} zwolniona.");
+            }
             if (z.Lokalna && z.Rejon != null) return Msg($"Zwrotnica {z.Nazwa} w rejonie manewrowym {z.Rejon.Nazwa} – odwołaj rejon (przycisk {z.Rejon.Nazwa} + Zw).");
             if (z.Lokalna) { z.Lokalna = false; return Msg($"Zwrotnica {z.Nazwa} – obsługa lokalna odwołana."); }
             return Msg($"Zwrotnica {z.Nazwa}: nic do zwolnienia.");
@@ -521,6 +555,8 @@ public sealed partial class Zaleznosci
         if (z.Rozpruta || z.Uziemienie || z.Cel != null) return Msg($"Zwrotnica {z.Nazwa}: przestawienie na miejscu niemożliwe.");
         if (!PradPozwala(z)) return Msg($"Zwrotnica {z.Nazwa}: pracują inne napędy, prąd nastawczy byłby za duży – powtórz za chwilę.");
         var p = z.Pol == Pol.Plus ? Pol.Minus : Pol.Plus;
+        if (z.Para is { } q && !q.W(z.PolPary(p)) && (q.Utwierdzona || q.Zablokowana || q.Rozpruta || q.Uziemienie))
+            return Msg($"Zwrotnica {z.Nazwa}: sprzężona {q.Nazwa} utwierdzona albo zamknięta – przestawienie na miejscu niemożliwe.");
         Rusz(z, p);
         return Msg($"Obsługa lokalna: zwrotnica {z.Nazwa} przestawiana na {Zn(p)}.");
     }
@@ -558,7 +594,13 @@ public sealed partial class Zaleznosci
         var dop = drogi.Where(Dopuszczalna).ToList();
         if (dop.Count == 0)
         {
-            var blok = Wymagania(drogi[0]).FirstOrDefault(w => w.Z.Lokalna || (w.Z.Zablokowana && w.Z.Pol != w.P)).Z;
+            var wym0 = Wymagania(drogi[0]);
+            if (drogi.All(d => SprzecznaPara(Wymagania(d))))
+            {
+                var g = wym0.First(w => w.Z.Para is { } q && wym0.Any(x => x.Z == q && x.P != w.Z.PolPary(w.P))).Z;
+                return Msg($"Przebieg {a.Nazwa} – {b.Nazwa} niemożliwy: zwrotnice sprzężone {g.Nazwa} i {g.Para?.Nazwa} musiałyby stać w niezgodnych położeniach.");
+            }
+            var blok = wym0.FirstOrDefault(w => w.Z.Lokalna || (w.Z.Zablokowana && w.Z.Pol != w.P)).Z;
             return Msg($"Przebieg {a.Nazwa} – {b.Nazwa} niemożliwy: zwrotnica {blok?.Nazwa} zamknięta w innym położeniu albo w obsłudze lokalnej.");
         }
         var droga = WybierzDroge(a, man, dop);
@@ -580,6 +622,9 @@ public sealed partial class Zaleznosci
             if (!z.W(w.P) && z.Odc?.Zajety == true) return Msg($"Zwrotnica {z.Nazwa} na zajętym odcinku – nie można jej przestawić.");
         }
 
+        // zwrotnice sprzężone ze zwrotnicami drogi (same spoza drogi): przestawiają się z parą i są utwierdzane jak ochronne – nie należą do drogi
+        var sprz = wym.Where(w => w.Z.Para is { } q && !wym.Any(x => x.Z == q)).Select(w => (Z: w.Z.Para, P: w.Z.PolPary(w.P), Dla: w.Z)).ToList();
+
         // ochrona boczna: dla każdej zwrotnicy w drodze – od nieużywanej nogi na zewnątrz; przebieg manewrowy jej nie wymaga (BN-79/3506-33 p. 3.1.6 a)
         var naDrodze = new HashSet<Kostka>(droga.Select(k => k.K)) { a };
         var surowe = new List<(ZwrotnicaStan Z, Pol P, ZwrotnicaStan Dla)>();
@@ -593,11 +638,17 @@ public sealed partial class Zaleznosci
             foreach (var (oz, op) in lista) surowe.Add((oz, op, dla));
         }
         // zwrotnica ochronna wjeżdżana od obu nóg (żądana w obu położeniach) nie chroni – w każdym położeniu prowadzi ku drodze;
-        // ochrony szuka się dalej, za jej ostrzem (domysł D1a)
+        // ochrony szuka się dalej, za jej ostrzem (domysł D1a). Tak samo zwrotnica spoza drogi, którą przebieg ustawia przez sprzężenie
+        // w innym położeniu, niż żądałaby ochrona – nie chroni, ochrona dalej za jej ostrzem (domysł). Także zwrotnica utwierdzona
+        // w innym położeniu jako ochrona innego przebiegu (albo sprzężona z jego zwrotnicą) – ochrona dalej za nią (decyzja właściciela
+        // 2026-12-16: „Tak, szukaj dalej”); stoi przy tym utwierdzona, więc nie zmieni położenia, póki tamten przebieg jej nie zwolni.
+        bool InnaOchrona(ZwrotnicaStan z, Pol p) => z.Ochrona.Any(r => r.Ochr.Any(x => x.Z == z && x.P != p));
         var zaOstrzem = new HashSet<ZwrotnicaStan>();
         for (int iter = 0; iter < 20; iter++)
         {
-            var obie = surowe.GroupBy(o => o.Z).Where(g => g.Select(o => o.P).Distinct().Count() > 1 && !wym.Any(w => w.Z == g.Key)).Select(g => g.Key).ToList();
+            var obie = surowe.GroupBy(o => o.Z).Where(g => !naDrodze.Contains(g.Key.K) &&
+                (g.Select(o => o.P).Distinct().Count() > 1 || sprz.Any(w => w.Z == g.Key && g.Any(o => o.P != w.P)) ||
+                 g.Any(o => InnaOchrona(o.Z, o.P) && !sprz.Any(w => w.Z == o.Z)))).Select(g => g.Key).ToList();
             if (obie.Count == 0) break;
             foreach (var oz in obie)
             {
@@ -611,11 +662,17 @@ public sealed partial class Zaleznosci
             }
         }
 
+        surowe.AddRange(sprz);
+        // zwrotnica ochronna przestawia też swoją sprzężoną – ta musi dać się ustawić i jest utwierdzana razem z nią
+        foreach (var (oz, op, dla) in surowe.ToList())
+            if (oz.Para is { } q && !surowe.Any(s => s.Z == q && s.P == oz.PolPary(op))) surowe.Add((q, oz.PolPary(op), dla));
+
         var ochr = new List<(ZwrotnicaStan Z, Pol P, ZwrotnicaStan Dla)>();
         foreach (var (oz, op, dla) in surowe)
         {
             string pow = null;
             if (wym.Any(w => w.Z == oz && w.P != op)) pow = "leży w drodze przebiegu w innym położeniu";
+            else if (surowe.Any(s => s.Z == oz && s.P != op)) pow = $"sprzężona z {oz.Para?.Nazwa} – ochrona wymaga obu położeń";
             else if (oz.Lokalna) pow = "w obsłudze lokalnej";
             else if (oz.Zablokowana && oz.Pol != op) pow = oz.Zamknieta ? "zamknięta (STOP) w innym położeniu" : "w położeniu ochronnym rejonu manewrowego";
             else if (oz.Rozpruta || oz.BrakKontroli) pow = "bez kontroli położenia";
@@ -625,7 +682,7 @@ public sealed partial class Zaleznosci
             else if (!oz.W(op) && oz.Odc?.Zajety == true) pow = "na zajętym odcinku";
             else if (!oz.W(op) && WInnymPrzebiegu(oz)) pow = "utwierdzona w grze w przebiegu nastawionym poza pulpitem";
             if (pow != null)
-                return Msg($"Brak ochrony bocznej zwrotnicy {dla.Nazwa}: zwrotnica {oz.Nazwa} ({Zn(op)}) {pow} – nastawianie przerwane.");
+                return Msg((sprz.Contains((oz, op, dla)) ? $"Przebieg {a.Nazwa} – {b.Nazwa}: zwrotnica {oz.Nazwa} sprzężona z {dla.Nazwa} ({Zn(op)})" : $"Brak ochrony bocznej zwrotnicy {dla.Nazwa}: zwrotnica {oz.Nazwa} ({Zn(op)})") + $" {pow} – nastawianie przerwane.");
             if (!wym.Any(w => w.Z == oz) && !ochr.Any(o => o.Z == oz && o.P == op)) ochr.Add((oz, op, dla));
         }
 
@@ -689,7 +746,10 @@ public sealed partial class Zaleznosci
         return r;
     }
 
-    bool Dopuszczalna(List<Krok> d) => Wymagania(d).All(w => !w.Z.Lokalna && !(w.Z.Zablokowana && w.Z.Pol != w.P));
+    bool Dopuszczalna(List<Krok> d) => Wymagania(d) is var wym && wym.All(w => !w.Z.Lokalna && !(w.Z.Zablokowana && w.Z.Pol != w.P)) && !SprzecznaPara(wym);
+
+    /// <summary>Droga przez obie zwrotnice pary sprzężonej w niezgodnych położeniach.</summary>
+    static bool SprzecznaPara(List<(ZwrotnicaStan Z, Pol P, bool Wybor)> wym) => wym.Any(w => w.Z.Para is { } q && wym.Any(x => x.Z == q && x.P != w.Z.PolPary(w.P)));
 
     /// <summary>
     /// Droga dopuszczalna o wariancie zasadniczym: najpierw wg tablicy przebiegów (tylko pociągowe), potem wg ustawień zwrotnic,

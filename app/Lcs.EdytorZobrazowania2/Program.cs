@@ -82,6 +82,25 @@ public static class Program
                 Application.Current.Shutdown();
             }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
         }
+        else if (args.Length > 3 && args[0] == "--przenies")
+        {
+            // bez okna: Z innego stylu… (obraz innego stylu do otwartego zobrazowania), zapis: --przenies wynik.txt cel.zob.json zrodlo.zob.json
+            w = new MainWindow(args[2]) { NoPrompt = true };
+            Test.OffScreenPublic(w);
+            w.ContentRendered += (s, e) => w.Dispatcher.BeginInvoke(() =>
+            {
+                var log = new List<string>();
+                try
+                {
+                    log.Add(w.PrzeniesZeStylu(args[3]) ?? "przeniesiono");
+                    log.Add(w.LastMessage);
+                    log.Add(w.SaveDoc(false) ? "zapisano" : "błąd zapisu");
+                }
+                catch (Exception ex) { log.Add("błąd: " + ex); }
+                File.WriteAllText(args[1], string.Join("\n", log));
+                Application.Current.Shutdown();
+            }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        }
         else w = new MainWindow(args.Length > 0 ? args[0] : null);
         app.Run(w);
     }
